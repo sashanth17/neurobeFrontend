@@ -201,10 +201,13 @@ const LoginBoxed = () => {
       <div className="pointer-events-none absolute left-1/3 top-1/2 h-[350px] w-[350px] -translate-y-1/2 rounded-full bg-[#805dca]/5 blur-3xl filter" />
 
       {/* Main Unified Split Card */}
-      <div className="relative z-10 flex w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-xl dark:border-gray-800/80 dark:bg-[#0e1726] lg:flex-row">
+      <div className="relative z-10 flex w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-[#eceffb] bg-white shadow-[0_20px_50px_-15px_rgba(29,14,255,0.12)] dark:border-gray-800/80 dark:bg-[#0e1726] lg:flex-row">
         
         {/* LEFT PANEL: Brand Hero Showcase (Desktop) */}
-        <div className="relative hidden w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#000E3B] via-[#100c38] to-[#5C28CA] p-7 text-white lg:flex lg:w-1/2 xl:w-7/12 xl:p-8">
+        <div
+          className="relative hidden w-full flex-col justify-between overflow-hidden p-7 text-white lg:flex lg:w-1/2 xl:w-7/12 xl:p-9"
+          style={{ background: "linear-gradient(145deg, #0b0736 0%, #170e68 50%, #5C28CA 100%)" }}
+        >
           {/* Subtle Grid Pattern Overlay */}
           <div
             className="pointer-events-none absolute inset-0 opacity-[0.08]"
@@ -216,12 +219,12 @@ const LoginBoxed = () => {
           />
 
           {/* Decorative glowing gradient accents */}
-          <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#5C28CA]/40 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-[#4361ee]/30 blur-2xl" />
+          <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#6E33F9]/40 blur-2xl" />
+          <div className="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-[#1D0EFF]/30 blur-2xl" />
 
           {/* Top Brand Pill & Logo */}
           <div className="relative z-10">
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-3">
               <div className="inline-flex items-center rounded-xl bg-white px-3.5 py-1.5 shadow-md">
                 <img
                   src="/assets/images/neurobe/logo.png"
@@ -229,46 +232,46 @@ const LoginBoxed = () => {
                   className="h-6 w-auto object-contain"
                 />
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-white/90 backdrop-blur-md">
-                <Sparkles className="h-3 w-3 text-amber-300" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 !text-xs font-semibold tracking-wide !text-white/95 backdrop-blur-md">
+                <Sparkles className="h-3.5 w-3.5 text-amber-300 shrink-0" />
                 Higher Education OBE Platform
               </span>
             </div>
 
             {/* Hero Copy */}
-            <div className="mt-5">
-              <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-white xl:text-3xl">
+            <div className="mt-6">
+              <h1 className="text-2xl font-extrabold leading-tight tracking-tight !text-white xl:text-[30px]">
                 Outcome-Based Academic &amp; Curriculum Intelligence
               </h1>
-              <p className="mt-2 max-w-lg text-xs leading-relaxed text-white/75 xl:text-sm">
+              <p className="mt-2.5 max-w-lg !text-[13px] xl:!text-sm !font-normal leading-relaxed !text-white/80">
                 Streamline direct and indirect CO-PO attainment, Bloom’s taxonomy-aligned pedagogy, automated CIA evaluations, and institutional accreditation.
               </p>
             </div>
           </div>
 
           {/* Middle: Feature Highlights & Academic Setup Visual */}
-          <div className="relative z-10 my-4 space-y-3">
+          <div className="relative z-10 my-5 space-y-4">
             {/* Feature Pills */}
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.07] p-2.5 backdrop-blur-sm transition hover:bg-white/[0.12]">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-white">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.08] p-3 backdrop-blur-sm transition hover:bg-white/[0.14]">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white">
                   <Target className="h-4 w-4 text-amber-300" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-white">CO-PO Attainment</p>
-                  <p className="truncate text-[10px] text-white/70">
+                  <p className="!text-sm font-bold !text-white leading-snug">CO-PO Attainment</p>
+                  <p className="truncate !text-xs !font-normal !text-white/75 leading-snug">
                     Direct &amp; indirect targets
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.07] p-2.5 backdrop-blur-sm transition hover:bg-white/[0.12]">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-white">
+              <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.08] p-3 backdrop-blur-sm transition hover:bg-white/[0.14]">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white">
                   <BookOpen className="h-4 w-4 text-[#AEEAD3]" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-white">Pedagogy &amp; Topics</p>
-                  <p className="truncate text-[10px] text-white/70">
+                  <p className="!text-sm font-bold !text-white leading-snug">Pedagogy &amp; Topics</p>
+                  <p className="truncate !text-xs !font-normal !text-white/75 leading-snug">
                     Bloom&apos;s level taxonomy
                   </p>
                 </div>
@@ -277,7 +280,7 @@ const LoginBoxed = () => {
 
             {/* Academic Asset Preview */}
             <div className="relative flex items-center justify-center py-2">
-              <div className="absolute h-40 w-40 rounded-full bg-[#5C28CA]/35 blur-3xl filter" />
+              <div className="absolute h-40 w-40 rounded-full bg-[#6E33F9]/35 blur-3xl filter" />
               <img
                 src="/assets/images/neurobe/Rectangle.png"
                 alt="Neurobe Academic Platform"
@@ -287,42 +290,42 @@ const LoginBoxed = () => {
           </div>
 
           {/* Bottom Security / Accreditation Footer */}
-          <div className="relative z-10 flex items-center justify-between border-t border-white/10 pt-3 text-xs text-white/70">
-            <div className="flex items-center gap-1.5 text-[11px]">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#10b981]" />
+          <div className="relative z-10 flex items-center justify-between border-t border-white/15 pt-3.5 text-xs !text-white/80">
+            <div className="flex items-center gap-2 !text-xs !text-white/80">
+              <ShieldCheck className="h-4 w-4 text-[#10b981] shrink-0" />
               <span>NBA, NAAC &amp; Washington Accord Aligned</span>
             </div>
-            <span className="text-[11px] font-semibold text-white/90">Institutional Portal</span>
+            <span className="!text-xs font-semibold !text-white/95">Institutional Portal</span>
           </div>
         </div>
 
         {/* RIGHT PANEL: Authentication Form */}
         <div className="flex w-full flex-col justify-center bg-white px-6 py-8 dark:bg-[#0e1726] sm:px-10 md:px-12 lg:w-1/2 xl:w-5/12 xl:px-10">
           {/* Mobile-Only Header with Logo */}
-          <div className="mb-4 flex flex-col items-center text-center lg:hidden">
-            <div className="mb-2 inline-flex items-center rounded-xl border border-gray-100 bg-white p-2.5 shadow-sm dark:border-gray-800 dark:bg-[#181f32]">
+          <div className="mb-5 flex flex-col items-center text-center lg:hidden">
+            <div className="mb-2.5 inline-flex items-center rounded-xl border border-[#eceffb] bg-white p-2.5 shadow-sm dark:border-gray-800 dark:bg-[#181f32]">
               <img
                 src="/assets/images/neurobe/logo.png"
                 alt="Neurobe Logo"
                 className="h-7 w-auto object-contain"
               />
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-color2-l px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-color2 dark:bg-[#5C28CA]/20 dark:text-[#c4a6ff]">
-              <Sparkles className="h-3 w-3" /> OBE Academic Platform
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#c7d2fe] bg-[#EEF2FF] px-3 py-1 !text-xs font-bold tracking-wide !text-[#1D0EFF] dark:border-indigo-800 dark:bg-[#5C28CA]/20 dark:!text-[#c4a6ff]">
+              <Sparkles className="h-3.5 w-3.5 shrink-0" /> OBE Academic Platform
             </span>
           </div>
 
           <div className="mx-auto w-full max-w-[380px]">
             {/* Form Title & Subtitle */}
-            <div className="mb-5">
-              <div className="hidden lg:inline-flex items-center gap-1.5 rounded-full bg-color2-l px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-color2 dark:bg-[#5C28CA]/20 dark:text-[#c4a6ff]">
-                <GraduationCap className="h-3 w-3" />
+            <div className="mb-6">
+              <div className="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-[#c7d2fe] bg-[#EEF2FF] px-3 py-1 !text-xs font-bold tracking-wide !text-[#1D0EFF] dark:border-indigo-800 dark:bg-[#5C28CA]/20 dark:!text-[#c4a6ff]">
+                <GraduationCap className="h-3.5 w-3.5 shrink-0" />
                 Institutional Sign In
               </div>
-              <h2 className="mt-1.5 text-xl font-extrabold tracking-tight text-color1 dark:text-white sm:text-2xl">
+              <h2 className="mt-2.5 !text-2xl font-extrabold tracking-tight text-[#040e1d] dark:text-white sm:!text-[26px]">
                 Welcome Back
               </h2>
-              <p className="mt-1 text-xs font-medium text-gray-500 dark:text-gray-400">
+              <p className="mt-1.5 !text-[13.5px] !font-normal leading-relaxed text-slate-500 dark:text-gray-400">
                 Enter your institutional credentials to access your academic workspace.
               </p>
             </div>
@@ -345,7 +348,7 @@ const LoginBoxed = () => {
                   }
                   error={state.error?.email}
                   icon={<IconMail fill={true} />}
-                  className="h-10 rounded-xl border-gray-200 text-xs transition focus:border-color2 focus:ring-1 focus:ring-color2 dark:border-gray-700 dark:bg-[#121e32] dark:text-white"
+                  className="!h-11 !rounded-xl !border-[#DDE3FA] bg-[#f9faff]/70 !text-sm font-medium text-slate-800 placeholder:text-slate-400 transition focus:bg-white focus:!border-[#1D0EFF] focus:!ring-2 focus:!ring-[#1D0EFF]/15 dark:!border-gray-700 dark:bg-[#121e32] dark:text-white"
                 />
               </div>
 
@@ -370,7 +373,7 @@ const LoginBoxed = () => {
                   rightIconOnlick={() =>
                     setState({ showPassword: !state.showPassword })
                   }
-                  className="h-10 rounded-xl border-gray-200 text-xs transition focus:border-color2 focus:ring-1 focus:ring-color2 dark:border-gray-700 dark:bg-[#121e32] dark:text-white"
+                  className="!h-11 !rounded-xl !border-[#DDE3FA] bg-[#f9faff]/70 !text-sm font-medium text-slate-800 placeholder:text-slate-400 transition focus:bg-white focus:!border-[#1D0EFF] focus:!ring-2 focus:!ring-[#1D0EFF]/15 dark:!border-gray-700 dark:bg-[#121e32] dark:text-white"
                 />
               </div>
 
@@ -379,7 +382,7 @@ const LoginBoxed = () => {
                 <button
                   type="button"
                   onClick={() => router.push("/auth/forget-password")}
-                  className="text-xs font-bold text-color2 transition hover:text-purple-700 hover:underline dark:text-[#a884f7]"
+                  className="!text-[13px] font-bold text-[#1D0EFF] transition hover:text-[#6E33F9] hover:underline dark:text-[#a884f7]"
                 >
                   Forgot Password?
                 </button>
@@ -389,20 +392,23 @@ const LoginBoxed = () => {
               <div className="pt-1">
                 <PrimaryButton
                   type="submit"
-                  text="Sign In to Portal"
-                  className="!mt-0 flex h-10.5 w-full items-center justify-center gap-2 rounded-xl border-0 bg-color2 text-xs font-bold uppercase tracking-wider text-white shadow-[0_10px_20px_-6px_rgba(92,40,202,0.4)] transition hover:bg-[#4d1fb0] hover:shadow-[0_14px_24px_-6px_rgba(92,40,202,0.5)] active:scale-[0.99] disabled:opacity-60"
+                  className="!mt-0 flex h-11 w-full items-center justify-center gap-2 !rounded-xl border-0 !text-sm font-bold !text-white [&_span]:!text-sm [&_span]:!font-bold [&_span]:!text-white shadow-[0_10px_24px_-6px_rgba(29,14,255,0.45)] transition hover:opacity-95 hover:shadow-[0_14px_28px_-6px_rgba(110,51,249,0.5)] active:scale-[0.99] disabled:opacity-60"
+                  style={{ background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }}
                   loading={state.btnLoading}
-                />
+                >
+                  <span>Sign In to Portal</span>
+                  <ArrowRight className="h-4 w-4 text-white shrink-0" />
+                </PrimaryButton>
               </div>
             </form>
 
             {/* Portal Footer / Help Notice */}
-            <div className="mt-8 border-t border-gray-100 pt-6 text-center dark:border-gray-800">
-              <p className="flex items-center justify-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-                <Lock className="h-3.5 w-3.5 text-gray-400" />
+            <div className="mt-7 border-t border-[#eceffb] pt-5 text-center dark:border-gray-800">
+              <p className="flex items-center justify-center gap-1.5 !text-xs font-medium text-slate-500 dark:text-gray-400">
+                <Lock className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
                 <span>Protected by 256-bit SSL Academic Encryption</span>
               </p>
-              <p className="mt-2 text-[11px] text-gray-400 dark:text-gray-500">
+              <p className="mt-1.5 !text-xs !font-normal text-slate-400 dark:text-gray-500">
                 Need help or role provisioning? Contact your Institutional Administrator.
               </p>
             </div>
@@ -413,34 +419,35 @@ const LoginBoxed = () => {
       {/* Redesigned Restricted Applicant Modal */}
       {showApplicantModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-          <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-gray-100 bg-white p-7 text-center shadow-2xl dark:border-gray-800 dark:bg-[#0e1726]">
+          <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-[#eceffb] bg-white p-7 text-center shadow-2xl dark:border-gray-800 dark:bg-[#0e1726]">
             {/* Amber Warning Icon */}
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-500 dark:bg-amber-950/40 dark:text-amber-400">
               <AlertTriangle className="h-7 w-7" />
             </div>
 
-            <h2 className="text-xl font-extrabold text-color1 dark:text-white">
+            <h2 className="text-xl font-extrabold text-[#040e1d] dark:text-white">
               Applicant Portal Notice
             </h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+            <p className="mt-2.5 !text-sm !font-normal leading-relaxed text-slate-600 dark:text-gray-300">
               This portal is dedicated for Institutional HR, Coordinators, and Faculty members. As an Applicant, please login through your dedicated candidate portal:
             </p>
 
-            <div className="mt-6 space-y-3">
+            <div className="mt-6 space-y-2.5">
               <a
                 href="https://facultypro.in/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-color2 px-5 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#4d1fb0] hover:shadow-lg"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold !text-white shadow-md transition hover:opacity-95 hover:shadow-lg"
+                style={{ background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }}
               >
-                Go to Faculty Candidate Portal
-                <ArrowRight className="h-4 w-4" />
+                <span>Go to Faculty Candidate Portal</span>
+                <ArrowRight className="h-4 w-4 text-white" />
               </a>
 
               <button
                 type="button"
                 onClick={() => setShowApplicantModal(false)}
-                className="w-full rounded-xl py-2 text-xs font-semibold text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-gray-800"
+                className="ui-btn-secondary w-full !rounded-xl !py-2.5 !text-xs font-semibold"
               >
                 Dismiss &amp; Return to Sign In
               </button>
