@@ -46,21 +46,22 @@ const AxisControls: React.FC<AxisControlsProps> = ({
   onBandStepChange,
 }) => {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-900/60 overflow-x-auto scrollbar-thin">
+    <div className="ui-card-compact flex flex-wrap items-center justify-between gap-4 overflow-x-auto scrollbar-thin">
       {/* Chart Type Selector */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-thin shrink-0 max-w-full">
-        <span className="mr-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-thin shrink-0 max-w-full">
+        <span className="ui-label uppercase tracking-wider shrink-0">
           Chart:
         </span>
-        <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-800 shrink-0">
+        <div className="ui-tab-bar-in !flex-nowrap shrink-0">
           {CHART_TYPES.map((t) => (
             <button
+              type="button"
               key={t.id}
               onClick={() => onChartTypeChange(t.id)}
-              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-all shrink-0 ${
+              className={`ui-tab-pill !px-3 !py-1.5 ${
                 chartType === t.id
-                  ? "bg-indigo-600 text-white shadow-sm"
-                  : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700/60"
+                  ? "ui-tab-pill-active"
+                  : "ui-tab-pill-idle"
               }`}
             >
               {t.icon}
@@ -71,22 +72,24 @@ const AxisControls: React.FC<AxisControlsProps> = ({
       </div>
 
       {/* Axis & Scale Adjustment */}
-      <div className="flex flex-wrap items-center gap-3 text-xs shrink-0">
+      <div className="flex flex-wrap items-center gap-3 shrink-0">
         {/* X-Axis Scale: Percent vs Raw */}
-        <div className="flex items-center gap-1.5">
-          <span className="text-[11px] font-semibold text-slate-500">X-Scale:</span>
-          <div className="flex items-center rounded-lg border border-slate-200 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-800">
+        <div className="flex items-center gap-2">
+          <span className="ui-label shrink-0">X-Scale:</span>
+          <div className="ui-tab-bar-in">
             <button
+              type="button"
               onClick={() => onScaleModeChange("percent")}
-              className={`rounded px-2 py-0.5 font-semibold transition-all ${
+              className={`ui-tab-pill !px-3 !py-1 ${
                 scaleMode === "percent"
-                  ? "bg-indigo-600 text-white"
-                  : "text-slate-600 hover:text-slate-900 dark:text-slate-300"
+                  ? "ui-tab-pill-active"
+                  : "ui-tab-pill-idle"
               }`}
             >
-              Percent (0–100%)
+              <span>Percent (0–100%)</span>
             </button>
             <button
+              type="button"
               onClick={() => canUseRawMarks && onScaleModeChange("raw")}
               disabled={!canUseRawMarks}
               title={
@@ -94,26 +97,24 @@ const AxisControls: React.FC<AxisControlsProps> = ({
                   ? "Raw marks mode is disabled because selected tests have different maximum marks."
                   : ""
               }
-              className={`rounded px-2 py-0.5 font-semibold transition-all ${
+              className={`ui-tab-pill !px-3 !py-1 ${
                 scaleMode === "raw"
-                  ? "bg-indigo-600 text-white"
-                  : !canUseRawMarks
-                  ? "cursor-not-allowed opacity-40 text-slate-400"
-                  : "text-slate-600 hover:text-slate-900 dark:text-slate-300"
-              }`}
+                  ? "ui-tab-pill-active"
+                  : "ui-tab-pill-idle"
+              } disabled:cursor-not-allowed disabled:opacity-40`}
             >
-              Raw Marks
+              <span>Raw Marks</span>
             </button>
           </div>
         </div>
 
         {/* Band Width Slider/Buttons */}
-        <div className="flex items-center gap-1.5">
-          <span className="text-[11px] font-semibold text-slate-500">Band Width:</span>
+        <div className="flex items-center gap-2">
+          <span className="ui-label shrink-0">Band Width:</span>
           <select
             value={bandStep}
             onChange={(e) => onBandStepChange(Number(e.target.value))}
-            className="rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-xs font-semibold text-slate-700 shadow-sm focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="ui-select !py-1.5"
           >
             <option value={5}>5 marks / band</option>
             <option value={10}>10 marks / band</option>
@@ -122,28 +123,30 @@ const AxisControls: React.FC<AxisControlsProps> = ({
         </div>
 
         {/* Y-Axis Mode: Student Count vs % of Class */}
-        <div className="flex items-center gap-1.5">
-          <span className="text-[11px] font-semibold text-slate-500">Y-Axis:</span>
-          <div className="flex items-center rounded-lg border border-slate-200 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-800">
+        <div className="flex items-center gap-2">
+          <span className="ui-label shrink-0">Y-Axis:</span>
+          <div className="ui-tab-bar-in">
             <button
+              type="button"
               onClick={() => onYAxisModeChange("count")}
-              className={`rounded px-2 py-0.5 font-semibold transition-all ${
+              className={`ui-tab-pill !px-3 !py-1 ${
                 yAxisMode === "count"
-                  ? "bg-indigo-600 text-white"
-                  : "text-slate-600 hover:text-slate-900 dark:text-slate-300"
+                  ? "ui-tab-pill-active"
+                  : "ui-tab-pill-idle"
               }`}
             >
-              Count
+              <span>Count</span>
             </button>
             <button
+              type="button"
               onClick={() => onYAxisModeChange("percent")}
-              className={`rounded px-2 py-0.5 font-semibold transition-all ${
+              className={`ui-tab-pill !px-3 !py-1 ${
                 yAxisMode === "percent"
-                  ? "bg-indigo-600 text-white"
-                  : "text-slate-600 hover:text-slate-900 dark:text-slate-300"
+                  ? "ui-tab-pill-active"
+                  : "ui-tab-pill-idle"
               }`}
             >
-              % of Class
+              <span>% of Class</span>
             </button>
           </div>
         </div>

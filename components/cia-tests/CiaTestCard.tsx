@@ -40,21 +40,21 @@ export const CiaTestCard: React.FC<CiaTestCardProps> = ({
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // Status color badge
+  // Status color badge (common classes)
   const getStatusBadge = (status: string) => {
     switch (status?.toLowerCase()) {
       case "draft":
-        return "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-700";
+        return "ui-badge-warning";
       case "scheduled":
-        return "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-700";
+        return "ui-badge-info";
       case "published":
-        return "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/30 dark:text-purple-300 dark:border-purple-700";
+        return "ui-badge-purple";
       case "completed":
-        return "bg-green-50 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-700";
+        return "ui-badge-success";
       case "archived":
-        return "bg-gray-100 text-gray-700 border-gray-300 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600";
+        return "ui-badge-code !bg-slate-100 !text-slate-600 !border-slate-200 dark:!bg-slate-800 dark:!text-slate-300 dark:!border-slate-700";
       default:
-        return "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/30 dark:text-purple-300";
+        return "ui-badge-purple";
     }
   };
 
@@ -65,26 +65,22 @@ export const CiaTestCard: React.FC<CiaTestCardProps> = ({
     assignedInstances.reduce((sum, inst) => sum + (inst.enrolled_students_count || 0), 0);
 
   return (
-    <div className="relative rounded-2xl border border-gray-200 bg-white p-6 shadow-sm transition-all duration-200 hover:border-purple-300 hover:shadow-md dark:border-gray-700 dark:bg-gray-800">
+    <div className="ui-subcard relative p-5 transition-all duration-200 hover:border-indigo-300 hover:shadow-md">
       {/* Top Header Row */}
       <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
         <div className="flex flex-wrap items-center gap-2">
           {/* Test Type Badge */}
-          <span className="rounded-lg bg-purple-600 px-3 py-1 text-xs font-bold text-white shadow-sm shadow-purple-500/20">
+          <span className="ui-badge-purple uppercase">
             {test.test_type || "CIA"}
           </span>
 
           {/* Test Code */}
-          <span className="rounded-lg bg-gray-100 px-2.5 py-1 text-xs font-bold text-gray-700 border border-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600">
+          <span className="ui-badge-code">
             {test.test_code}
           </span>
 
           {/* Status Badge */}
-          <span
-            className={`rounded-lg border px-2.5 py-0.5 text-xs font-semibold capitalize ${getStatusBadge(
-              test.status
-            )}`}
-          >
+          <span className={`capitalize ${getStatusBadge(test.status)}`}>
             {test.status || "Draft"}
           </span>
         </div>
@@ -92,11 +88,12 @@ export const CiaTestCard: React.FC<CiaTestCardProps> = ({
         {/* Action Button & Menu */}
         <div className="relative">
           <button
+            type="button"
             onClick={() => setMenuOpen(!menuOpen)}
             disabled={actionLoading}
-            className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-200 transition-colors"
+            className="ui-btn-icon !p-2"
           >
-            <MoreVertical className="h-5 w-5" />
+            <MoreVertical className="h-4 w-4" />
           </button>
 
           {menuOpen && (
@@ -105,9 +102,10 @@ export const CiaTestCard: React.FC<CiaTestCardProps> = ({
                 className="fixed inset-0 z-10"
                 onClick={() => setMenuOpen(false)}
               />
-              <div className="absolute right-0 top-8 z-20 w-44 rounded-xl border border-gray-200 bg-white py-1.5 shadow-xl dark:border-gray-700 dark:bg-gray-800">
+              <div className="ui-subcard absolute right-0 top-9 z-20 w-44 py-1.5 px-0 shadow-xl">
                 {!isArchivedView && (
                   <button
+                    type="button"
                     onClick={() => {
                       setMenuOpen(false);
                       if (onEdit) {
@@ -116,48 +114,51 @@ export const CiaTestCard: React.FC<CiaTestCardProps> = ({
                         alert("Edit screen coming soon!");
                       }
                     }}
-                    className="flex w-full items-center gap-2 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                    className="flex w-full items-center gap-2 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700"
                   >
-                    <Edit2 className="h-3.5 w-3.5 text-blue-500" />
-                    Edit Test
+                    <Edit2 className="h-3.5 w-3.5 text-color2" />
+                    <span>Edit Test</span>
                   </button>
                 )}
 
                 {!isArchivedView ? (
                   <button
+                    type="button"
                     onClick={() => {
                       setMenuOpen(false);
                       onArchive(test.id);
                     }}
-                    className="flex w-full items-center gap-2 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                    className="flex w-full items-center gap-2 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700"
                   >
                     <Archive className="h-3.5 w-3.5 text-amber-500" />
-                    Move to Archive
+                    <span>Move to Archive</span>
                   </button>
                 ) : (
                   <button
+                    type="button"
                     onClick={() => {
                       setMenuOpen(false);
                       onUnarchive(test.id);
                     }}
-                    className="flex w-full items-center gap-2 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                    className="flex w-full items-center gap-2 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700"
                   >
                     <RotateCcw className="h-3.5 w-3.5 text-purple-500" />
-                    Restore Test
+                    <span>Restore Test</span>
                   </button>
                 )}
 
                 <button
+                  type="button"
                   onClick={() => {
                     setMenuOpen(false);
                     if (window.confirm("Are you sure you want to delete this CIA test?")) {
                       onDelete(test.id);
                     }
                   }}
-                  className="flex w-full items-center gap-2 px-4 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30"
+                  className="flex w-full items-center gap-2 px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  Delete Test
+                  <span>Delete Test</span>
                 </button>
               </div>
             </>
@@ -166,15 +167,15 @@ export const CiaTestCard: React.FC<CiaTestCardProps> = ({
       </div>
 
       {/* Test Name */}
-      <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+      <h3 className="section-ti mb-2">
         {test.test_name}
       </h3>
 
       {/* Meta Grid: Date, Time, Duration, Max Marks, Branch & Sem */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 rounded-xl bg-gray-50/80 p-3 dark:bg-gray-750/50 border border-gray-100 dark:border-gray-700 mb-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 rounded-xl border border-[#eceffb] bg-[#f9faff] p-3 dark:border-slate-700 dark:bg-slate-800/60 mb-4">
         {/* Date & Time */}
-        <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300">
-          <Calendar className="h-4 w-4 text-purple-500 flex-shrink-0" />
+        <div className="ui-body-text flex items-center gap-2 !text-xs">
+          <Calendar className="h-4 w-4 text-tabicon shrink-0" />
           <span>
             {test.test_date || "Date Unscheduled"}
             {test.start_time && ` • ${test.start_time}`}
@@ -182,16 +183,16 @@ export const CiaTestCard: React.FC<CiaTestCardProps> = ({
         </div>
 
         {/* Duration & Marks */}
-        <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300">
-          <Clock className="h-4 w-4 text-blue-500 flex-shrink-0" />
+        <div className="ui-body-text flex items-center gap-2 !text-xs">
+          <Clock className="h-4 w-4 text-color2 shrink-0" />
           <span>
             {test.duration_minutes || 90} Mins • <strong>{test.max_marks || 50} Marks</strong>
           </span>
         </div>
 
         {/* Academic Details */}
-        <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300">
-          <Award className="h-4 w-4 text-amber-500 flex-shrink-0" />
+        <div className="ui-body-text flex items-center gap-2 !text-xs">
+          <Award className="h-4 w-4 text-amber-500 shrink-0" />
           <span>
             {test.branch || "CSE"} • Sem {test.semester || 1} • {test.academic_year || "2026-2027"}
           </span>
@@ -200,13 +201,13 @@ export const CiaTestCard: React.FC<CiaTestCardProps> = ({
 
       {/* Assigned Course Instances / Sections (M:N Assignment) */}
       <div className="mb-4">
-        <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 mb-2">
-          <span className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
-            <Users className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />
-            Assigned Sections ({assignedCount}):
+        <div className="flex items-center justify-between text-xs mb-2">
+          <span className="section-ti-sec flex items-center gap-1.5 uppercase tracking-wider !text-xs">
+            <Users className="h-3.5 w-3.5 text-tabicon" />
+            <span>Assigned Sections ({assignedCount}):</span>
           </span>
           {totalEnrolled > 0 && (
-            <span className="font-semibold text-purple-600 dark:text-purple-400">
+            <span className="ui-badge-info">
               {totalEnrolled} Total Students
             </span>
           )}
@@ -217,34 +218,37 @@ export const CiaTestCard: React.FC<CiaTestCardProps> = ({
             assignedInstances.map((inst, idx) => (
               <span
                 key={idx}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-purple-200 bg-purple-50 px-2.5 py-1 text-xs font-semibold text-purple-800 dark:border-purple-800 dark:bg-purple-900/30 dark:text-purple-300"
+                className="ui-badge-purple"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-purple-500" />
-                {inst.course_instance_name || inst.instance_name || `Section ${inst.course_instance_id || inst.instance_id || inst.id}`}
+                <span>
+                  {inst.course_instance_name || inst.instance_name || `Section ${inst.course_instance_id || inst.instance_id || inst.id}`}
+                </span>
                 {inst.enrolled_students_count ? (
-                  <span className="text-[10px] text-purple-600 dark:text-purple-400">
+                  <span className="text-[10px] opacity-80">
                     ({inst.enrolled_students_count} std)
                   </span>
                 ) : null}
               </span>
             ))
           ) : (
-            <span className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1">
-              <AlertCircle className="h-3 w-3" /> No sections assigned yet
+            <span className="ui-badge-warning">
+              <AlertCircle className="h-3 w-3" />
+              <span>No sections assigned yet</span>
             </span>
           )}
         </div>
       </div>
 
       {/* Question Paper & Template Link Status */}
-      <div className="pt-3 border-t border-gray-100 dark:border-gray-700 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="pt-3 border-t border-slate-100 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-1.5 text-gray-600 dark:text-gray-300">
+          <div className="ui-muted-text flex items-center gap-1.5">
             <FileCheck
               className={`h-4 w-4 ${
                 test.question_paper_template_id || test.has_template
-                  ? "text-green-500"
-                  : "text-gray-400"
+                  ? "text-emerald-500"
+                  : "text-slate-400"
               }`}
             />
             <span>
@@ -254,12 +258,12 @@ export const CiaTestCard: React.FC<CiaTestCardProps> = ({
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 text-gray-600 dark:text-gray-300">
+          <div className="ui-muted-text flex items-center gap-1.5">
             <FileText
               className={`h-4 w-4 ${
                 test.question_paper_id || test.has_question_paper
-                  ? "text-green-500"
-                  : "text-gray-400"
+                  ? "text-emerald-500"
+                  : "text-slate-400"
               }`}
             />
             <span>
@@ -274,6 +278,7 @@ export const CiaTestCard: React.FC<CiaTestCardProps> = ({
         <div className="flex items-center gap-2">
           {test.question_paper_template_id && (
             <button
+              type="button"
               onClick={() => {
                 const cId = test.course_id || router.query.courseId;
                 const testNameParam = test.test_name ? `&testName=${encodeURIComponent(test.test_name)}` : "";
@@ -281,7 +286,7 @@ export const CiaTestCard: React.FC<CiaTestCardProps> = ({
                   `/neurobe/question-bank/${cId}/templates/${test.question_paper_template_id}/assembly?testId=${test.id}${testNameParam}`
                 );
               }}
-              className="flex items-center gap-1.5 rounded-lg bg-purple-600 px-3 py-1.5 font-bold text-white shadow-sm shadow-purple-500/20 hover:bg-purple-700 transition-all text-xs"
+              className="ui-btn-primary-sm"
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>Assemble Paper</span>
@@ -290,18 +295,20 @@ export const CiaTestCard: React.FC<CiaTestCardProps> = ({
 
           {!isArchivedView ? (
             <button
+              type="button"
               onClick={() => onArchive(test.id)}
               disabled={actionLoading}
-              className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-1.5 font-semibold text-gray-600 hover:bg-gray-50 hover:text-amber-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition-colors"
+              className="ui-btn-secondary-sm"
             >
               <Archive className="h-3.5 w-3.5" />
               <span>Archive</span>
             </button>
           ) : (
             <button
+              type="button"
               onClick={() => onUnarchive(test.id)}
               disabled={actionLoading}
-              className="flex items-center gap-1 rounded-lg border border-purple-200 bg-purple-50 px-3 py-1.5 font-semibold text-purple-700 hover:bg-purple-100 dark:border-purple-800 dark:bg-purple-900/40 dark:text-purple-300 transition-colors"
+              className="ui-btn-secondary-sm"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Restore</span>

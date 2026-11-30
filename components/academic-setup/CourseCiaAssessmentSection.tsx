@@ -144,20 +144,24 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
   };
 
   return (
-    <div className="space-y-4">
-      {/* ── Top Level Sub-Navigation: Builder vs Analytics ── */}
-      <div className="ui-card-compact flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-2">
+    <div className="ui-card-bg  space-y-4">
+      {/* ── Top Level Sub-Navigation: Builder vs Analytics (merged like MCQ & CO-PSO) ── */}
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setActiveSubTab("builder")}
-            className={`ui-tab-pill ${
-              activeSubTab === "builder" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
-            }`}
+            className={`ui-tab-pill-2 ${activeSubTab === "builder" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
+              }`}
           >
             <FileCheck className="h-4 w-4" />
-            <span>Assessments & Question Papers</span>
-            <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold">
+            <span>Assessments &amp; Question Papers</span>
+            <span
+              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${activeSubTab === "builder"
+                  ? "bg-white/20 !text-white"
+                  : "bg-indigo-100 !text-indigo-700 dark:bg-indigo-950/60 dark:!text-indigo-300"
+                }`}
+            >
               {templates.length} Blueprints
             </span>
           </button>
@@ -165,12 +169,11 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
           <button
             type="button"
             onClick={() => setActiveSubTab("analytics")}
-            className={`ui-tab-pill ${
-              activeSubTab === "analytics" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
-            }`}
+            className={`ui-tab-pill-2 ${activeSubTab === "analytics" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
+              }`}
           >
             <BarChart2 className="h-4 w-4" />
-            <span>CIA Analytics & Performance</span>
+            <span>CIA Analytics &amp; Performance</span>
           </button>
         </div>
 
@@ -201,11 +204,17 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                   <button
                     type="button"
                     onClick={() => setFlowStep("template_selection")}
-                    className={`ui-tab-pill ${
-                      flowStep === "template_selection" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
-                    }`}
+                    className={`ui-tab-pill-2 ${flowStep === "template_selection"
+                        ? "ui-tab-pill-2-active"
+                        : "ui-tab-pill-2-idle"
+                      }`}
                   >
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/20 text-[10px]">
+                    <span
+                      className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${flowStep === "template_selection"
+                          ? "bg-white/20 !text-white"
+                          : "bg-indigo-100 !text-indigo-700 dark:bg-indigo-950/60 dark:!text-indigo-300"
+                        }`}
+                    >
                       1
                     </span>
                     <span>1. Choose / Create Template</span>
@@ -221,15 +230,17 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                     type="button"
                     disabled={!selectedTemplateId}
                     onClick={() => selectedTemplateId && setFlowStep("assembly")}
-                    className={`ui-tab-pill ${
-                      flowStep === "assembly"
-                        ? "ui-tab-pill-active"
-                        : selectedTemplateId
-                        ? "ui-tab-pill-idle"
-                        : "cursor-not-allowed opacity-50"
-                    }`}
+                    className={`ui-tab-pill-2 ${flowStep === "assembly"
+                        ? "ui-tab-pill-2-active"
+                        : "ui-tab-pill-2-idle"
+                      } ${!selectedTemplateId ? "cursor-not-allowed opacity-50" : ""}`}
                   >
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/20 text-[10px]">
+                    <span
+                      className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${flowStep === "assembly"
+                          ? "bg-white/20 !text-white"
+                          : "bg-indigo-100 !text-indigo-700 dark:bg-indigo-950/60 dark:!text-indigo-300"
+                        }`}
+                    >
                       2
                     </span>
                     <span>2. Question Assembly Studio</span>
@@ -242,15 +253,17 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                     type="button"
                     disabled={!selectedTemplateId}
                     onClick={() => selectedTemplateId && setFlowStep("schedule")}
-                    className={`ui-tab-pill ${
-                      flowStep === "schedule"
-                        ? "ui-tab-pill-active"
-                        : selectedTemplateId
-                        ? "ui-tab-pill-idle"
-                        : "cursor-not-allowed opacity-50"
-                    }`}
+                    className={`ui-tab-pill-2 ${flowStep === "schedule"
+                        ? "ui-tab-pill-2-active"
+                        : "ui-tab-pill-2-idle"
+                      } ${!selectedTemplateId ? "cursor-not-allowed opacity-50" : ""}`}
                   >
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/20 text-[10px]">
+                    <span
+                      className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${flowStep === "schedule"
+                          ? "bg-white/20 !text-white"
+                          : "bg-indigo-100 !text-indigo-700 dark:bg-indigo-950/60 dark:!text-indigo-300"
+                        }`}
+                    >
                       3
                     </span>
                     <span>3. Schedule CIA Test</span>
@@ -273,29 +286,29 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
           {flowStep === "overview" && (
             <div className="space-y-4">
               {/* Primary Linear Hero CTA Banner */}
-              <div className="flex flex-col justify-between gap-6 rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-700 p-5 text-white shadow-sm md:flex-row md:items-center sm:p-6">
+              <div className="ui-card flex flex-col justify-between gap-5 md:flex-row md:items-center">
                 <div className="max-w-xl space-y-2">
-                  <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
+                  <div className="ui-btn-secondary">
                     <Sparkles className="h-3.5 w-3.5" />
-                    <span className="!text-white">Linear Assessment Workflow</span>
+                    <span>Linear Assessment Workflow</span>
                   </div>
-                  <h2 className="text-lg font-bold tracking-tight !text-white sm:text-xl">
+                  <h2 className="page-ti">
                     Course Internal Assessment (CIA) Studio
                   </h2>
-                  <p className="text-xs leading-relaxed !text-indigo-100 sm:text-[13px]">
+                  <p className="ui-body-text">
                     A guided, step-by-step workflow: Select or configure your question paper blueprint, assemble questions with AI synthesis, preview the university exam paper, and schedule tests for classrooms.
                   </p>
                 </div>
 
-                <div className="flex shrink-0 flex-col items-stretch gap-2.5 sm:flex-row sm:items-center">
+                <div className="relative z-10 flex shrink-0 flex-col items-stretch gap-2.5 sm:flex-row sm:items-center">
                   <button
                     type="button"
                     onClick={() => setFlowStep("template_selection")}
-                    className="ui-btn-secondary"
+                    className="ui-btn-primary"
                   >
-                    <Plus className="h-4 w-4 text-indigo-600" />
+                    <Plus className="h-4 w-4" />
                     <span>Start CIA Assessment Flow</span>
-                    <ArrowRight className="h-4 w-4 text-indigo-600" />
+                    <ArrowRight className="h-4 w-4" />
                   </button>
                   <button
                     type="button"
@@ -303,10 +316,10 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                       setEditTestId(null);
                       setIsCreateTestModalOpen(true);
                     }}
-                    className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/15 px-4 py-2 text-xs font-semibold !text-white transition hover:bg-white/25"
+                    className="ui-btn-secondary"
                   >
                     <Calendar className="h-4 w-4" />
-                    <span className="!text-white">Quick Schedule</span>
+                    <span>Quick Schedule</span>
                   </button>
                 </div>
               </div>
@@ -436,7 +449,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                             }}
                             className="ui-btn-secondary-sm"
                           >
-                            Edit Blueprint
+                            <span>Edit Blueprint</span>
                           </button>
 
                           <button
@@ -703,7 +716,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                     }}
                     className="ui-btn-secondary-sm"
                   >
-                    Schedule Assessment Now
+                    <span>Schedule Assessment Now</span>
                   </button>
                 </div>
               </div>
