@@ -127,7 +127,7 @@ const InsCourseArtifacts = () => {
     if (courseIdParam) {
       try {
         localStorage.setItem("active_course_id", courseIdParam);
-      } catch {}
+      } catch { }
     }
   }, [courseIdParam]);
 
@@ -620,10 +620,10 @@ const InsCourseArtifacts = () => {
 
           const targetVer = selectedVersionData.syllabus?.extractions_id
             ? sortedExts.find(
-                (e: any) =>
-                  e.extractions_id ===
-                  selectedVersionData.syllabus.extractions_id,
-              )
+              (e: any) =>
+                e.extractions_id ===
+                selectedVersionData.syllabus.extractions_id,
+            )
             : pickPrioritizedVersion(sortedExts);
 
           if (targetVer?.extractions_id) {
@@ -635,7 +635,7 @@ const InsCourseArtifacts = () => {
                 setSelectedVersionData((prev) => ({ ...prev, syllabus: full }));
               }
               setSectionData((prev) => ({ ...prev, syllabus: full }));
-            } catch {}
+            } catch { }
           }
         } else if (tab === "copo") {
           const copoRes: any = await Models.copo.list({
@@ -652,8 +652,8 @@ const InsCourseArtifacts = () => {
 
           const targetVer = selectedVersionData.copo?.copo_id
             ? sortedCopos.find(
-                (c: any) => c.copo_id === selectedVersionData.copo.copo_id,
-              )
+              (c: any) => c.copo_id === selectedVersionData.copo.copo_id,
+            )
             : pickPrioritizedVersion(sortedCopos);
 
           if (targetVer?.copo_id) {
@@ -663,7 +663,7 @@ const InsCourseArtifacts = () => {
                 setSelectedVersionData((prev) => ({ ...prev, copo: full }));
               }
               setSectionData((prev) => ({ ...prev, copo: full }));
-            } catch {}
+            } catch { }
           }
         } else if (tab === "pedagogy") {
           const [pedRes, extractionsRes]: [any, any] = await Promise.all([
@@ -684,9 +684,9 @@ const InsCourseArtifacts = () => {
 
           const targetVer = selectedVersionData.pedagogy?.pedagogy_id
             ? sortedPeds.find(
-                (p: any) =>
-                  p.pedagogy_id === selectedVersionData.pedagogy.pedagogy_id,
-              )
+              (p: any) =>
+                p.pedagogy_id === selectedVersionData.pedagogy.pedagogy_id,
+            )
             : pickPrioritizedVersion(sortedPeds);
 
           if (targetVer?.pedagogy_id) {
@@ -704,9 +704,9 @@ const InsCourseArtifacts = () => {
                     full.extractions_id,
                   );
                   setSectionData((prev) => ({ ...prev, syllabus: ext }));
-                } catch {}
+                } catch { }
               }
-            } catch {}
+            } catch { }
           }
         } else if (tab === "lesson_plan") {
           const [lpRes, extractionsRes, pedRes]: [any, any, any] =
@@ -715,8 +715,8 @@ const InsCourseArtifacts = () => {
               sectionVersions.extractions.length > 0
                 ? Promise.resolve(sectionVersions.extractions)
                 : Models.syllabus.list_extractions({
-                    course_id: courseIdParam,
-                  }),
+                  course_id: courseIdParam,
+                }),
               sectionVersions.pedagogies.length > 0
                 ? Promise.resolve(sectionVersions.pedagogies)
                 : Models.pedagogy.list({ course_id: courseIdParam }),
@@ -734,10 +734,10 @@ const InsCourseArtifacts = () => {
 
           const targetVer = selectedVersionData.lesson_plan?.lesson_plan_id
             ? sortedLps.find(
-                (l: any) =>
-                  l.lesson_plan_id ===
-                  selectedVersionData.lesson_plan.lesson_plan_id,
-              )
+              (l: any) =>
+                l.lesson_plan_id ===
+                selectedVersionData.lesson_plan.lesson_plan_id,
+            )
             : pickPrioritizedVersion(sortedLps);
 
           if (targetVer?.lesson_plan_id) {
@@ -752,7 +752,7 @@ const InsCourseArtifacts = () => {
                 }));
               }
               setSectionData((prev) => ({ ...prev, lesson_plan: full }));
-            } catch {}
+            } catch { }
           }
         }
       } else {
@@ -760,7 +760,7 @@ const InsCourseArtifacts = () => {
           let act = null;
           try {
             act = await Models.syllabus.get_active_extraction(courseIdParam);
-          } catch {}
+          } catch { }
           if (!act) {
             try {
               const extractionsRes: any =
@@ -775,14 +775,14 @@ const InsCourseArtifacts = () => {
               if (best?.extractions_id) {
                 act = await Models.syllabus.get_extraction(best.extractions_id);
               }
-            } catch {}
+            } catch { }
           }
           setSectionData((prev) => ({ ...prev, syllabus: act }));
         } else if (tab === "copo") {
           let act = null;
           try {
             act = await Models.copo.get_active(courseIdParam);
-          } catch {}
+          } catch { }
           if (!act) {
             try {
               const copoRes: any = await Models.copo.list({
@@ -796,14 +796,14 @@ const InsCourseArtifacts = () => {
               if (best?.copo_id) {
                 act = await Models.copo.get(best.copo_id);
               }
-            } catch {}
+            } catch { }
           }
           setSectionData((prev) => ({ ...prev, copo: act }));
         } else if (tab === "pedagogy") {
           let act = null;
           try {
             act = await Models.pedagogy.get_active(courseIdParam);
-          } catch {}
+          } catch { }
           if (!act) {
             try {
               const pedRes: any = await Models.pedagogy.list({
@@ -817,7 +817,7 @@ const InsCourseArtifacts = () => {
               if (best?.pedagogy_id) {
                 act = await Models.pedagogy.get(best.pedagogy_id);
               }
-            } catch {}
+            } catch { }
           }
           setSectionData((prev) => ({ ...prev, pedagogy: act }));
           if (act?.extractions_id) {
@@ -826,13 +826,13 @@ const InsCourseArtifacts = () => {
                 act.extractions_id,
               );
               setSectionData((prev) => ({ ...prev, syllabus: ext }));
-            } catch {}
+            } catch { }
           }
         } else if (tab === "lesson_plan") {
           let act = null;
           try {
             act = await Models.lession_plan.get_active(courseIdParam);
-          } catch {}
+          } catch { }
           if (!act) {
             try {
               const lpRes: any = await Models.lession_plan.list({
@@ -846,7 +846,7 @@ const InsCourseArtifacts = () => {
               if (best?.lesson_plan_id) {
                 act = await Models.lession_plan.get(best.lesson_plan_id);
               }
-            } catch {}
+            } catch { }
           }
           setSectionData((prev) => ({ ...prev, lesson_plan: act }));
         }
@@ -886,15 +886,15 @@ const InsCourseArtifacts = () => {
             if (g) role = g.toLowerCase();
           }
         }
-      } catch {}
+      } catch { }
 
       const userIsCoord = Boolean(
         res?.permissions?.is_coordinator ||
-          res?.permissions?.can_edit ||
-          role.includes("coordinator") ||
-          role === "admin" ||
-          role === "super_admin" ||
-          (uid && res?.course && res.course.coordinator_id === uid),
+        res?.permissions?.can_edit ||
+        role.includes("coordinator") ||
+        role === "admin" ||
+        role === "super_admin" ||
+        (uid && res?.course && res.course.coordinator_id === uid),
       );
       loadSectionData(activeTab, true, userIsCoord);
     } catch (err: any) {
@@ -1069,7 +1069,7 @@ const InsCourseArtifacts = () => {
         URL.revokeObjectURL(url);
         return;
       }
-    } catch {}
+    } catch { }
     const token =
       typeof window !== "undefined" ? localStorage.getItem("token") : "";
     const tokenParam = token ? `?token=${encodeURIComponent(token)}` : "";
@@ -1788,8 +1788,8 @@ const InsCourseArtifacts = () => {
     const currentItemId = selectedVer
       ? selectedVer[idKey]
       : activeVer
-      ? activeVer[idKey]
-      : prioritizedVer?.[idKey] || versionsList[0]?.[idKey];
+        ? activeVer[idKey]
+        : prioritizedVer?.[idKey] || versionsList[0]?.[idKey];
     const currentItem =
       versionsList.find((v: any) => v[idKey] === currentItemId) ||
       activeVer ||
@@ -1832,8 +1832,8 @@ const InsCourseArtifacts = () => {
                     const tag = ver.is_active
                       ? "Active"
                       : ver.is_approved
-                      ? "Approved"
-                      : "Draft";
+                        ? "Approved"
+                        : "Draft";
                     return (
                       <option key={itemId} value={itemId}>
                         v{ver.version_number} - {tag}
@@ -1920,7 +1920,7 @@ const InsCourseArtifacts = () => {
                     disabled={
                       isCurrentBusy ||
                       actionLoading ===
-                        `${activateLoadingPrefix}${currentItemId}`
+                      `${activateLoadingPrefix}${currentItemId}`
                     }
                     className="ui-btn-primary-sm"
                     title={`Set v${currentItem.version_number} as active live version`}
@@ -1928,7 +1928,7 @@ const InsCourseArtifacts = () => {
                     <ShieldCheck className="h-4 w-4" />
                     <span>
                       {actionLoading ===
-                      `${activateLoadingPrefix}${currentItemId}`
+                        `${activateLoadingPrefix}${currentItemId}`
                         ? "Activating..."
                         : `Set v${currentItem.version_number} Active`}
                     </span>
@@ -1943,18 +1943,16 @@ const InsCourseArtifacts = () => {
                     [tabType]: !prev[tabType],
                   }))
                 }
-                className={`ui-btn-secondary-sm ${
-                  isExpanded
+                className={`ui-btn-secondary-sm ${isExpanded
                     ? "!border-indigo-400 !bg-indigo-50/70 !text-indigo-700 dark:!bg-indigo-950/60 dark:!text-indigo-300"
                     : ""
-                }`}
+                  }`}
                 title="Toggle version history card drawer"
               >
                 <span>All Versions ({versionsList.length})</span>
                 <ChevronDown
-                  className={`h-4 w-4 transition-transform duration-200 ${
-                    isExpanded ? "rotate-180" : ""
-                  }`}
+                  className={`h-4 w-4 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""
+                    }`}
                 />
               </button>
             </div>
@@ -1993,15 +1991,14 @@ const InsCourseArtifacts = () => {
                 return (
                   <div
                     key={itemId}
-                    className={`flex min-w-[230px] max-w-[260px] shrink-0 flex-col justify-between gap-3 rounded-xl border p-3.5 transition ${
-                      isSelected
+                    className={`flex min-w-[230px] max-w-[260px] shrink-0 flex-col justify-between gap-3 rounded-xl border p-3.5 transition ${isSelected
                         ? "border-indigo-500 bg-indigo-50/60 shadow-sm ring-1 ring-indigo-500/20 dark:border-indigo-500 dark:bg-indigo-950/40"
                         : "border-slate-200 bg-[#F8FAFC] hover:border-indigo-300 hover:bg-white dark:border-slate-700 dark:bg-slate-800/50"
-                    }`}
+                      }`}
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="card-ti">
+                        <span className="section-ti-sec">
                           Version {ver.version_number}
                         </span>
                         <div className="flex items-center gap-1">
@@ -2031,13 +2028,13 @@ const InsCourseArtifacts = () => {
                         <span>
                           {ver.created_at
                             ? new Date(ver.created_at).toLocaleDateString(
-                                undefined,
-                                {
-                                  month: "short",
-                                  day: "numeric",
-                                  year: "numeric",
-                                },
-                              )
+                              undefined,
+                              {
+                                month: "short",
+                                day: "numeric",
+                                year: "numeric",
+                              },
+                            )
                             : "—"}
                         </span>
                       </div>
@@ -2046,7 +2043,7 @@ const InsCourseArtifacts = () => {
                         <div
                           className={
                             ver.current_state === "sent_to_llm" ||
-                            ver.current_state === "processing"
+                              ver.current_state === "processing"
                               ? "ui-badge-purple"
                               : "ui-badge-warning"
                           }
@@ -2054,7 +2051,7 @@ const InsCourseArtifacts = () => {
                           <Sparkles className="h-3 w-3 animate-spin" />
                           <span>
                             {ver.current_state === "sent_to_llm" ||
-                            ver.current_state === "processing"
+                              ver.current_state === "processing"
                               ? "Processing LLM..."
                               : "Queued..."}
                           </span>
@@ -2097,14 +2094,14 @@ const InsCourseArtifacts = () => {
                             disabled={
                               isBusy ||
                               actionLoading ===
-                                `${approveLoadingPrefix}${itemId}`
+                              `${approveLoadingPrefix}${itemId}`
                             }
                             className="ui-btn-success-sm"
                           >
                             <Check className="h-3 w-3 stroke-[2.5]" />
                             <span>
                               {actionLoading ===
-                              `${approveLoadingPrefix}${itemId}`
+                                `${approveLoadingPrefix}${itemId}`
                                 ? "..."
                                 : "Approve"}
                             </span>
@@ -2118,14 +2115,14 @@ const InsCourseArtifacts = () => {
                             disabled={
                               isBusy ||
                               actionLoading ===
-                                `${activateLoadingPrefix}${itemId}`
+                              `${activateLoadingPrefix}${itemId}`
                             }
                             className="ui-btn-primary-sm"
                           >
                             <ShieldCheck className="h-3 w-3" />
                             <span>
                               {actionLoading ===
-                              `${activateLoadingPrefix}${itemId}`
+                                `${activateLoadingPrefix}${itemId}`
                                 ? "..."
                                 : "Activate"}
                             </span>
@@ -2712,21 +2709,21 @@ const InsCourseArtifacts = () => {
     setModalForm(
       mode === "edit"
         ? {
-            unit_number: unit.unit_number ?? 1,
-            unit_title: unit.unit_title ?? "",
-            unit_overview: unit.unit_overview ?? "",
-            theory_hours: unit.theory_hours ?? 0,
-            lab_hours: unit.lab_hours ?? 0,
-            tutorial_hours: unit.tutorial_hours ?? 0,
-          }
+          unit_number: unit.unit_number ?? 1,
+          unit_title: unit.unit_title ?? "",
+          unit_overview: unit.unit_overview ?? "",
+          theory_hours: unit.theory_hours ?? 0,
+          lab_hours: unit.lab_hours ?? 0,
+          tutorial_hours: unit.tutorial_hours ?? 0,
+        }
         : {
-            unit_number: units.length + 1,
-            unit_title: "",
-            unit_overview: "",
-            theory_hours: 0,
-            lab_hours: 0,
-            tutorial_hours: 0,
-          },
+          unit_number: units.length + 1,
+          unit_title: "",
+          unit_overview: "",
+          theory_hours: 0,
+          lab_hours: 0,
+          tutorial_hours: 0,
+        },
     );
   };
 
@@ -2745,19 +2742,19 @@ const InsCourseArtifacts = () => {
     setModalForm(
       mode === "edit"
         ? {
-            topic_code: topic.topic_code ?? "",
-            topic_name: topic.topic_name ?? "",
-            topic_description: topic.topic_description ?? "",
-            knowledge_level: topic.knowledge_level ?? "K2 - Understand",
-            learning_sequence: topic.learning_sequence ?? 1,
-          }
+          topic_code: topic.topic_code ?? "",
+          topic_name: topic.topic_name ?? "",
+          topic_description: topic.topic_description ?? "",
+          knowledge_level: topic.knowledge_level ?? "K2 - Understand",
+          learning_sequence: topic.learning_sequence ?? 1,
+        }
         : {
-            topic_code: "",
-            topic_name: "",
-            topic_description: "",
-            knowledge_level: "K2 - Understand",
-            learning_sequence: 1,
-          },
+          topic_code: "",
+          topic_name: "",
+          topic_description: "",
+          knowledge_level: "K2 - Understand",
+          learning_sequence: 1,
+        },
     );
   };
 
@@ -2776,15 +2773,15 @@ const InsCourseArtifacts = () => {
     setModalForm(
       mode === "edit"
         ? {
-            subtopic_code: subtopic.subtopic_code ?? "",
-            subtopic_name: subtopic.subtopic_name ?? "",
-            subtopic_description: subtopic.subtopic_description ?? "",
-          }
+          subtopic_code: subtopic.subtopic_code ?? "",
+          subtopic_name: subtopic.subtopic_name ?? "",
+          subtopic_description: subtopic.subtopic_description ?? "",
+        }
         : {
-            subtopic_code: "",
-            subtopic_name: "",
-            subtopic_description: "",
-          },
+          subtopic_code: "",
+          subtopic_name: "",
+          subtopic_description: "",
+        },
     );
   };
 
@@ -2930,14 +2927,7 @@ const InsCourseArtifacts = () => {
         <div className="relative z-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           {/* Left: Back + Thumbnail + Title + Code Badge */}
           <div className="flex min-w-0 items-center gap-3.5">
-            <button
-              type="button"
-              onClick={() => router.push("/neurobe/my-assigned-courses")}
-              className="ui-btn-icon shrink-0"
-              title="Back to My Courses"
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </button>
+
 
             <img
               src="/assets/images/neurobe/pageHeader/course-img.png"
@@ -2968,15 +2958,22 @@ const InsCourseArtifacts = () => {
 
           {/* Right: Action Buttons */}
           <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => router.push("/neurobe/my-assigned-courses")}
+              className="ui-btn-icon shrink-0 !py-1 !px-4 flex gap-2"
+              title="Back to My Courses"
+            >
+              <ArrowLeft className="h-3 w-3" /> Back
+            </button>
             {activeSyllabus && (
               <button
                 type="button"
                 onClick={() => setSplitScreenView(!splitScreenView)}
-                className={`ui-btn-secondary ${
-                  splitScreenView
+                className={`ui-btn-secondary ${splitScreenView
                     ? "!border-indigo-400 !bg-indigo-50 !text-indigo-700 dark:!bg-indigo-950/60 dark:!text-indigo-300"
                     : ""
-                }`}
+                  }`}
                 title={
                   splitScreenView
                     ? "Close split screen view"
@@ -3024,9 +3021,8 @@ const InsCourseArtifacts = () => {
               className="ui-btn-secondary"
             >
               <RefreshCw
-                className={`h-4 w-4 ${
-                  refreshing ? "animate-spin text-color2" : ""
-                }`}
+                className={`h-4 w-4 ${refreshing ? "animate-spin text-color2" : ""
+                  }`}
               />
               <span>{refreshing ? "Refreshing..." : "Refresh"}</span>
             </button>
@@ -3047,7 +3043,7 @@ const InsCourseArtifacts = () => {
                   className="ui-btn-icon"
                   title="Toggle version history"
                 >
-                  <MoreHorizontal className="h-4 w-4" />
+                  <MoreHorizontal className="h-4 w-4 text-gray-500" />
                 </button>
               )}
           </div>
@@ -3081,100 +3077,92 @@ const InsCourseArtifacts = () => {
           <button
             type="button"
             onClick={() => handleTabChange("dashboard")}
-            className={`ui-tab-pill ${
-              activeTab === "dashboard"
+            className={`ui-tab-pill ${activeTab === "dashboard"
                 ? "ui-tab-pill-active"
                 : "ui-tab-pill-idle"
-            }`}
+              }`}
           >
-            <LayoutDashboard  className={`${ activeTab === "dashboard" ? "text-white" : "text-tabicon"} h-4 w-4` } />
+            <LayoutDashboard className={`${activeTab === "dashboard" ? "text-white" : "text-tabicon"} h-4 w-4`} />
             <span>Dashboard</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleTabChange("syllabus")}
-            className={`ui-tab-pill ${
-              activeTab === "syllabus"
+            className={`ui-tab-pill ${activeTab === "syllabus"
                 ? "ui-tab-pill-active"
                 : "ui-tab-pill-idle"
-            }`}
+              }`}
           >
-            <BookOpen className={`${activeTab === "syllabus" ? "text-white" : "text-tabicon"} h-4 w-4` }/>
+            <BookOpen className={`${activeTab === "syllabus" ? "text-white" : "text-tabicon"} h-4 w-4`} />
             <span>1. Syllabus</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleTabChange("copo")}
-            className={`ui-tab-pill ${
-              activeTab === "copo" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
-            }`}
+            className={`ui-tab-pill ${activeTab === "copo" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+              }`}
           >
-            <GraduationCap className={`${activeTab === "copo" ? "text-white" : "text-tabicon"} h-4 w-4` } />
+            <GraduationCap className={`${activeTab === "copo" ? "text-white" : "text-tabicon"} h-4 w-4`} />
             <span>2. CO-PO</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleTabChange("copso")}
-            className={`ui-tab-pill ${
-              activeTab === "copso" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
-            }`}
+            className={`ui-tab-pill ${activeTab === "copso" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+              }`}
           >
-            <Users className={`${ activeTab === "copso" ? "text-white" : "text-tabicon"} h-4 w-4` } />
+            <Users className={`${activeTab === "copso" ? "text-white" : "text-tabicon"} h-4 w-4`} />
             <span>2b. CO-PSO</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleTabChange("pedagogy")}
-            className={`ui-tab-pill ${
-              activeTab === "pedagogy"
+            className={`ui-tab-pill ${activeTab === "pedagogy"
                 ? "ui-tab-pill-active"
                 : "ui-tab-pill-idle"
-            }`}
+              }`}
           >
-            <Presentation className={`${activeTab === "pedagogy" ? "text-white" : "text-tabicon"} h-4 w-4` } />
+            <Presentation className={`${activeTab === "pedagogy" ? "text-white" : "text-tabicon"} h-4 w-4`} />
             <span>3. Pedagogy</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleTabChange("lesson_plan")}
-            className={`ui-tab-pill ${
-              activeTab === "lesson_plan"
+            className={`ui-tab-pill ${activeTab === "lesson_plan"
                 ? "ui-tab-pill-active"
                 : "ui-tab-pill-idle"
-            }`}
+              }`}
           >
-            <Calendar className={`${ activeTab === "lesson_plan" ? "text-white" : "text-tabicon"} h-4 w-4` } />
+            <Calendar className={`${activeTab === "lesson_plan" ? "text-white" : "text-tabicon"} h-4 w-4`} />
             <span>4. Lesson Plan</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleTabChange("mcq_generation")}
-            className={`ui-tab-pill ${
-              activeTab === "mcq_generation" || activeTab === "mcq_viva"
+            className={`ui-tab-pill ${activeTab === "mcq_generation" || activeTab === "mcq_viva"
                 ? "ui-tab-pill-active"
                 : "ui-tab-pill-idle"
-            }`}
+              }`}
           >
-            <ClipboardList className={`${activeTab === "mcq_generation" || activeTab === "mcq_viva" ? "text-white" : "text-tabicon"} h-4 w-4` } />
+            <ClipboardList className={`${activeTab === "mcq_generation" || activeTab === "mcq_viva" ? "text-white" : "text-tabicon"} h-4 w-4`} />
             <span>5. MCQ & Viva</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleTabChange("cia")}
-            className={`ui-tab-pill ${
-              activeTab === "cia" || activeTab === "cia_analytics"
+            className={`ui-tab-pill ${activeTab === "cia" || activeTab === "cia_analytics"
                 ? "ui-tab-pill-active"
                 : "ui-tab-pill-idle"
-            }`}
+              }`}
           >
-            <BarChart2 className={`${activeTab === "cia" || activeTab === "cia_analytics" ? "text-white" : "text-tabicon"} h-4 w-4` } />
+            <BarChart2 className={`${activeTab === "cia" || activeTab === "cia_analytics" ? "text-white" : "text-tabicon"} h-4 w-4`} />
             <span>
               {isCoord ? "6. CIA Assessment" : "5. CIA Assessment"}
             </span>
@@ -3183,13 +3171,12 @@ const InsCourseArtifacts = () => {
           <button
             type="button"
             onClick={() => handleTabChange("report")}
-            className={`ui-tab-pill ${
-              activeTab === "report"
+            className={`ui-tab-pill ${activeTab === "report"
                 ? "ui-tab-pill-active"
                 : "ui-tab-pill-idle"
-            }`}
+              }`}
           >
-            <FileBarChart2 className={`${ activeTab === "report" ? "text-white" : "text-tabicon"}  h-4 w-4` }/>
+            <FileBarChart2 className={`${activeTab === "report" ? "text-white" : "text-tabicon"}  h-4 w-4`} />
             <span>{isCoord ? "7. Report" : "6. Report"}</span>
           </button>
         </nav>
@@ -3211,83 +3198,83 @@ const InsCourseArtifacts = () => {
                 {/* Syllabus Version & Active File Strip */}
                 <div className="ui-card-compact grid grid-cols-12 flex-wrap items-center justify-between gap-2">
                   <div className="col-span-12 md:col-span-8 flex flex-wrap items-center justify-between gap-2">
-                    
+
                     <div className="flex items-center gap-4">
                       <div className="flex gap-3">
-                      <Layers className="ui-icon-badge !text-[#2C49FF] !w-6 !h-6" />
-                      <span className="section-ti">Syllabus</span>
-                    </div>
+                        <Layers className="ui-icon-badge !text-[#2C49FF] !w-6 !h-6" />
+                        <span className="section-ti">Syllabus</span>
+                      </div>
 
-                    {isCoord && versionsExtractions.length > 0 && (
-                      <div className="relative inline-flex items-center">
-                        <select
-                          value={
-                            selectedVersionData.syllabus?.extractions_id ??
-                            currentExt?.extractions_id ??
-                            ""
-                          }
-                          onChange={(e) => {
-                            const targetId =
-                              Number(e.target.value) || e.target.value;
-                            const targetVer = versionsExtractions.find(
-                              (v: any) => v.extractions_id == targetId,
-                            );
-                            if (!targetVer) return;
-                            if (targetVer.is_active) {
+                      {isCoord && versionsExtractions.length > 0 && (
+                        <div className="relative inline-flex items-center">
+                          <select
+                            value={
+                              selectedVersionData.syllabus?.extractions_id ??
+                              currentExt?.extractions_id ??
+                              ""
+                            }
+                            onChange={(e) => {
+                              const targetId =
+                                Number(e.target.value) || e.target.value;
+                              const targetVer = versionsExtractions.find(
+                                (v: any) => v.extractions_id == targetId,
+                              );
+                              if (!targetVer) return;
+                              if (targetVer.is_active) {
+                                setSelectedVersionData((prev) => ({
+                                  ...prev,
+                                  syllabus: undefined,
+                                }));
+                                loadSectionData("syllabus", true);
+                              } else {
+                                handleSelectVersionCard(
+                                  "syllabus",
+                                  targetVer,
+                                  "extractions_id",
+                                );
+                              }
+                            }}
+                            disabled={loadingVersionDetail}
+                            className="ui-select cursor-pointer appearance-none !pr-10"
+                          >
+                            {versionsExtractions.map((ver: any) => (
+                              <option
+                                key={ver.extractions_id}
+                                value={ver.extractions_id}
+                              >
+                                v{ver.version_number} -{" "}
+                                {ver.is_active
+                                  ? "Active"
+                                  : ver.is_approved
+                                    ? "Approved"
+                                    : "Draft"}
+                              </option>
+                            ))}
+                          </select>
+                          <ChevronDown className="pointer-events-none absolute right-3.5 h-4 w-4 text-[#2563EB] dark:text-indigo-400" />
+                        </div>
+                      )}
+
+                      {selectedVersionData.syllabus &&
+                        !selectedVersionData.syllabus.is_active && (
+                          <button
+                            type="button"
+                            onClick={() => {
                               setSelectedVersionData((prev) => ({
                                 ...prev,
                                 syllabus: undefined,
                               }));
                               loadSectionData("syllabus", true);
-                            } else {
-                              handleSelectVersionCard(
-                                "syllabus",
-                                targetVer,
-                                "extractions_id",
-                              );
-                            }
-                          }}
-                          disabled={loadingVersionDetail}
-                          className="ui-select cursor-pointer appearance-none !pr-10"
-                        >
-                          {versionsExtractions.map((ver: any) => (
-                            <option
-                              key={ver.extractions_id}
-                              value={ver.extractions_id}
-                            >
-                              v{ver.version_number} -{" "}
-                              {ver.is_active
-                                ? "Active"
-                                : ver.is_approved
-                                ? "Approved"
-                                : "Draft"}
-                            </option>
-                          ))}
-                        </select>
-                        <ChevronDown className="pointer-events-none absolute right-3.5 h-4 w-4 text-[#2563EB] dark:text-indigo-400" />
-                      </div>
-                    )}
+                            }}
+                            className="ui-btn-secondary-sm"
+                            title="Return to the active live version"
+                          >
+                            <RotateCcw className="h-3 w-3" />
+                            <span>Back to Live</span>
+                          </button>
+                        )}
 
-                    {selectedVersionData.syllabus &&
-                      !selectedVersionData.syllabus.is_active && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedVersionData((prev) => ({
-                              ...prev,
-                              syllabus: undefined,
-                            }));
-                            loadSectionData("syllabus", true);
-                          }}
-                          className="ui-btn-secondary-sm"
-                          title="Return to the active live version"
-                        >
-                          <RotateCcw className="h-3 w-3" />
-                          <span>Back to Live</span>
-                        </button>
-                      )}
-
-                      </div>
+                    </div>
 
                     <div className="hidden h-8 w-0.5 bg-slate-200 dark:bg-slate-700 sm:block" />
 
@@ -3297,31 +3284,30 @@ const InsCourseArtifacts = () => {
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <h4 className="section-ti-sec max-w-[220px] truncate sm:max-w-xs">
+                          <h4 className="section-ti-sec max-w-[240px] truncate sm:max-w-xs">
                             {activeSyllabus?.original_filename ??
                               "No syllabus uploaded"}
                           </h4>
                           {(currentExt?.is_approved ||
                             currentExt?.is_active) && (
-                            <CheckCheck className="h-4 w-4 shrink-0 text-emerald-500" />
-                          )}
+                              <CheckCheck className="h-4 w-4 shrink-0 text-emerald-500" />
+                            )}
                         </div>
-                        <p className="ui-muted-text">
+                        <p className="section-mini-cap">
                           {activeSyllabus
-                            ? `PDF${
-                                activeSyllabus.created_at
-                                  ? ` • Updated on ${new Date(
-                                      activeSyllabus.created_at,
-                                    ).toLocaleDateString(undefined, {
-                                      day: "numeric",
-                                      month: "short",
-                                      year: "numeric",
-                                    })}`
-                                  : ""
-                              }`
+                            ? `PDF${activeSyllabus.created_at
+                              ? ` • Updated on ${new Date(
+                                activeSyllabus.created_at,
+                              ).toLocaleDateString(undefined, {
+                                day: "numeric",
+                                month: "short",
+                                year: "numeric",
+                              })}`
+                              : ""
+                            }`
                             : selectedVersionData.syllabus
-                            ? "Viewing Version File"
-                            : "Active Curriculum File"}
+                              ? "Viewing Version File"
+                              : "Active Curriculum File"}
                         </p>
                       </div>
                     </div>
@@ -3343,7 +3329,7 @@ const InsCourseArtifacts = () => {
                         <Check className="h-4 w-4" />
                         <span>
                           {actionLoading ===
-                          `approve_syllabus_${currentExt.extractions_id}`
+                            `approve_syllabus_${currentExt.extractions_id}`
                             ? "Approving..."
                             : "Approve Extraction"}
                         </span>
@@ -3368,7 +3354,7 @@ const InsCourseArtifacts = () => {
                           <ShieldCheck className="h-4 w-4" />
                           <span>
                             {actionLoading ===
-                            `activate_syllabus_${currentExt.extractions_id}`
+                              `activate_syllabus_${currentExt.extractions_id}`
                               ? "Activating..."
                               : "Set as Active"}
                           </span>
@@ -3420,7 +3406,7 @@ const InsCourseArtifacts = () => {
                   !currentExt && (
                     <div className="ui-card flex flex-col items-center justify-center py-8 text-center">
                       <RefreshCw className="mb-2 h-6 w-6 animate-spin text-color2" />
-                      <p className="card-ti">
+                      <p className="section-ti-sec">
                         Loading syllabus data...
                       </p>
                       <p className="ui-muted-text mt-1">
@@ -3511,7 +3497,12 @@ const InsCourseArtifacts = () => {
 
                       {editingSection === "hours" ? (
                         <div className="ui-card space-y-3">
-                          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                          <div
+                            className={`grid gap-3 ${splitScreenView
+                                ? "grid-cols-2 sm:grid-cols-3"
+                                : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6"
+                              }`}
+                          >
                             <div>
                               <label className="ui-label">
                                 Total Theory Hrs
@@ -3619,7 +3610,7 @@ const InsCourseArtifacts = () => {
                               type="button"
                               onClick={saveHours}
                               disabled={savingSection}
-                              className="ui-btn-success-sm"
+                              className="ui-btn-primary-sm"
                             >
                               <Save className="h-4 w-4" />
                               <span>
@@ -3629,7 +3620,12 @@ const InsCourseArtifacts = () => {
                           </div>
                         </div>
                       ) : (
-                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+                        <div
+                          className={`grid gap-3 ${splitScreenView
+                              ? "grid-cols-2 sm:grid-cols-3"
+                              : "grid-cols-2 sm:grid-cols-3 xl:grid-cols-6"
+                            }`}
+                        >
                           <div className="stat-card stat-card-indigo">
                             <BookOpen
                               aria-hidden="true"
@@ -3711,9 +3707,15 @@ const InsCourseArtifacts = () => {
                     </div>
 
                     {/* Two-Column Syllabus Grid */}
-                    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+                    <div
+                      className={`grid grid-cols-1 items-start gap-4 ${splitScreenView ? "" : "lg:grid-cols-12"
+                        }`}
+                    >
                       {/* Left Column: Objectives, COs, Books */}
-                      <div className="space-y-4 lg:col-span-5">
+                      <div
+                        className={`space-y-4 ${splitScreenView ? "" : "lg:col-span-5"
+                          }`}
+                      >
                         {/* Course Objectives */}
                         <div className="ui-card">
                           <div className="ui-card-header">
@@ -3829,7 +3831,7 @@ const InsCourseArtifacts = () => {
                             </div>
                           ) : (
                             <ul className="mt-3.5 space-y-2.5">
-                                {(currentExt?.objectives ?? []).map(
+                              {(currentExt?.objectives ?? []).map(
                                 (obj: any, idx: number) => (
                                   <li
                                     key={idx}
@@ -3842,10 +3844,10 @@ const InsCourseArtifacts = () => {
                               )}
                               {(!currentExt?.objectives ||
                                 currentExt.objectives.length === 0) && (
-                                <li className="no-content-text">
-                                  No specific objectives defined.
-                                </li>
-                              )}
+                                  <li className="no-content-text">
+                                    No specific objectives defined.
+                                  </li>
+                                )}
                             </ul>
                           )}
                         </div>
@@ -3937,9 +3939,9 @@ const InsCourseArtifacts = () => {
                                           outcomesDraft.map((item) =>
                                             item.id === co.id
                                               ? {
-                                                  ...item,
-                                                  knowledge_level: val,
-                                                }
+                                                ...item,
+                                                knowledge_level: val,
+                                              }
                                               : item,
                                           ),
                                         );
@@ -4000,12 +4002,12 @@ const InsCourseArtifacts = () => {
                                   )
                                     ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
                                     : bloomLower.includes("apply")
-                                    ? "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
-                                    : bloomLower.includes("analy")
-                                    ? "bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300"
-                                    : bloomLower.includes("evaluat")
-                                    ? "bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300"
-                                    : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300";
+                                      ? "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
+                                      : bloomLower.includes("analy")
+                                        ? "bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300"
+                                        : bloomLower.includes("evaluat")
+                                          ? "bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300"
+                                          : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300";
 
                                   return (
                                     <div
@@ -4043,10 +4045,10 @@ const InsCourseArtifacts = () => {
                               )}
                               {(!currentExt?.outcomes ||
                                 currentExt.outcomes.length === 0) && (
-                                <p className="no-content-text py-2">
-                                  No course outcomes extracted.
-                                </p>
-                              )}
+                                  <p className="no-content-text py-2">
+                                    No course outcomes extracted.
+                                  </p>
+                                )}
                             </div>
                           )}
                         </div>
@@ -4056,7 +4058,7 @@ const InsCourseArtifacts = () => {
                           <div className="ui-card-header">
                             <div className="flex items-center gap-2.5">
                               <div className="ui-icon-badge">
-                                <BookOpen  />
+                                <BookOpen />
                               </div>
                               <h3 className="section-ti">
                                 Prescribed Textbooks
@@ -4181,9 +4183,9 @@ const InsCourseArtifacts = () => {
                                           textbooksDraft.map((item) =>
                                             item.id === t.id
                                               ? {
-                                                  ...item,
-                                                  publication_year: val,
-                                                }
+                                                ...item,
+                                                publication_year: val,
+                                              }
                                               : item,
                                           ),
                                         );
@@ -4206,10 +4208,10 @@ const InsCourseArtifacts = () => {
                               {(currentExt?.textbooks ?? []).map(
                                 (b: any, idx: number) => (
                                   <div key={idx} className="ui-subcard">
-                                    <p className="card-ti">
+                                    <p className="section-ti-sec">
                                       {b.title}
                                     </p>
-                                    <p className="ui-muted-text mt-1">
+                                    <p className="section-mini-cap mt-1">
                                       {Array.isArray(b.authors)
                                         ? b.authors.join(", ")
                                         : b.authors}{" "}
@@ -4223,10 +4225,10 @@ const InsCourseArtifacts = () => {
                               )}
                               {(!currentExt?.textbooks ||
                                 currentExt.textbooks.length === 0) && (
-                                <p className="no-content-text">
-                                  No textbooks recorded.
-                                </p>
-                              )}
+                                  <p className="no-content-text">
+                                    No textbooks recorded.
+                                  </p>
+                                )}
                             </div>
                           )}
                         </div>
@@ -4236,7 +4238,7 @@ const InsCourseArtifacts = () => {
                           <div className="ui-card-header">
                             <div className="flex items-center gap-2.5">
                               <div className="ui-icon-badge">
-                                <BookOpen/>
+                                <BookOpen />
                               </div>
                               <h3 className="section-ti">Reference Books</h3>
                             </div>
@@ -4359,9 +4361,9 @@ const InsCourseArtifacts = () => {
                                           referenceBooksDraft.map((item) =>
                                             item.id === t.id
                                               ? {
-                                                  ...item,
-                                                  publication_year: val,
-                                                }
+                                                ...item,
+                                                publication_year: val,
+                                              }
                                               : item,
                                           ),
                                         );
@@ -4384,10 +4386,10 @@ const InsCourseArtifacts = () => {
                               {(currentExt?.reference_books ?? []).map(
                                 (b: any, idx: number) => (
                                   <div key={idx} className="ui-subcard">
-                                    <p className="card-ti">
+                                    <p className="section-ti-sec">
                                       {b.title}
                                     </p>
-                                    <p className="ui-muted-text mt-1">
+                                    <p className="section-mini-cap mt-1">
                                       {Array.isArray(b.authors)
                                         ? b.authors.join(", ")
                                         : b.authors}{" "}
@@ -4401,17 +4403,20 @@ const InsCourseArtifacts = () => {
                               )}
                               {(!currentExt?.reference_books ||
                                 currentExt.reference_books.length === 0) && (
-                                <p className="no-content-text">
-                                  No reference books recorded.
-                                </p>
-                              )}
+                                  <p className="no-content-text">
+                                    No reference books recorded.
+                                  </p>
+                                )}
                             </div>
                           )}
                         </div>
                       </div>
 
                       {/* Right Column: Curriculum Hierarchy */}
-                      <div className="space-y-4 lg:col-span-7">
+                      <div
+                        className={`space-y-4 ${splitScreenView ? "" : "lg:col-span-7"
+                          }`}
+                      >
                         <div className="ui-card">
                           <div className="flex flex-wrap items-center justify-between gap-2.5">
                             <div className="flex items-center gap-3">
@@ -4449,7 +4454,7 @@ const InsCourseArtifacts = () => {
                               return (
                                 <div key={unitKey} className="bg-white p-2 space-y-3">
                                   <div className="unit-header-bar">
-                                    <div className="flex min-w-0 flex-1 items-center gap-3">
+                                    <div className="flex min-w-[200px] flex-1 items-center gap-3">
                                       <button
                                         type="button"
                                         onClick={() =>
@@ -4557,74 +4562,74 @@ const InsCourseArtifacts = () => {
                                                     </div>
 
                                                     {t.topic_description && (
-                                                      <p className="ui-muted-text mt-1">
+                                                      <p className="section-mini-cap mt-1">
                                                         {t.topic_description}
                                                       </p>
                                                     )}
 
                                                     {(t.subtopics?.length ??
                                                       0) > 0 && (
-                                                      <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                                                        {(
-                                                          t.subtopics ?? []
-                                                        ).map(
-                                                          (
-                                                            st: any,
-                                                            stIdx: number,
-                                                          ) => (
-                                                            <div
-                                                              key={
-                                                                st.id ?? stIdx
-                                                              }
-                                                              title={
-                                                                st.subtopic_description ||
-                                                                st.subtopic_name
-                                                              }
-                                                              className="ui-chip"
-                                                            >
-                                                              <span className="ui-chip-label">
-                                                                {st.subtopic_code
-                                                                  ? `${st.subtopic_code}  `
-                                                                  : ""}
-                                                                {
+                                                        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                                                          {(
+                                                            t.subtopics ?? []
+                                                          ).map(
+                                                            (
+                                                              st: any,
+                                                              stIdx: number,
+                                                            ) => (
+                                                              <div
+                                                                key={
+                                                                  st.id ?? stIdx
+                                                                }
+                                                                title={
+                                                                  st.subtopic_description ||
                                                                   st.subtopic_name
                                                                 }
-                                                              </span>
-                                                              {canEdit && (
-                                                                <span className="ui-chip-actions">
-                                                                  <button
-                                                                    type="button"
-                                                                    onClick={() =>
-                                                                      openSubtopicModal(
-                                                                        "edit",
-                                                                        t.id,
-                                                                        st,
-                                                                      )
-                                                                    }
-                                                                    className="ui-chip-btn"
-                                                                    title="Edit Subtopic"
-                                                                  >
-                                                                    <Edit2 className="h-3 w-3" />
-                                                                  </button>
-                                                                  <button
-                                                                    type="button"
-                                                                    onClick={() =>
-                                                                      handleDeleteSubtopic(
-                                                                        st.id,
-                                                                      )
-                                                                    }
-                                                                    className="ui-chip-btn-danger"
-                                                                    title="Delete Subtopic"
-                                                                  >
-                                                                    <Trash2 className="h-3 w-3" />
-                                                                  </button>
+                                                                className="ui-chip"
+                                                              >
+                                                                <span className="ui-chip-label">
+                                                                  {st.subtopic_code
+                                                                    ? `${st.subtopic_code}  `
+                                                                    : ""}
+                                                                  {
+                                                                    st.subtopic_name
+                                                                  }
                                                                 </span>
-                                                              )}
-                                                            </div>
-                                                          ),
-                                                        )}
-                                                      </div>
-                                                    )}
+                                                                {canEdit && (
+                                                                  <span className="ui-chip-actions">
+                                                                    <button
+                                                                      type="button"
+                                                                      onClick={() =>
+                                                                        openSubtopicModal(
+                                                                          "edit",
+                                                                          t.id,
+                                                                          st,
+                                                                        )
+                                                                      }
+                                                                      className="ui-chip-btn"
+                                                                      title="Edit Subtopic"
+                                                                    >
+                                                                      <Edit2 className="h-3 w-3" />
+                                                                    </button>
+                                                                    <button
+                                                                      type="button"
+                                                                      onClick={() =>
+                                                                        handleDeleteSubtopic(
+                                                                          st.id,
+                                                                        )
+                                                                      }
+                                                                      className="ui-chip-btn-danger"
+                                                                      title="Delete Subtopic"
+                                                                    >
+                                                                      <Trash2 className="h-3 w-3" />
+                                                                    </button>
+                                                                  </span>
+                                                                )}
+                                                              </div>
+                                                            ),
+                                                          )}
+                                                        </div>
+                                                      )}
                                                   </div>
                                                 </div>
 
@@ -4718,7 +4723,7 @@ const InsCourseArtifacts = () => {
 
                             {units.length === 0 && (
                               <div className="ui-empty-state">
-                                <p className="card-ti">
+                                <p className="section-ti-sec">
                                   No curriculum units recorded
                                 </p>
                                 {canEdit && (
@@ -4823,7 +4828,7 @@ const InsCourseArtifacts = () => {
                   !currentCopo && (
                     <div className="ui-card flex flex-col items-center justify-center py-8 text-center">
                       <RefreshCw className="mb-2 h-6 w-6 animate-spin text-color2" />
-                      <p className="card-ti">Loading CO-PO matrix data...</p>
+                      <p className="section-ti-sec">Loading CO-PO matrix data...</p>
                       <p className="ui-muted-text mt-1">
                         Fetching latest correlation matrix
                       </p>
@@ -5019,7 +5024,7 @@ const InsCourseArtifacts = () => {
                                       className="ui-btn-success-sm"
                                     >
                                       {actionLoading ===
-                                      `approve_copo_${currentCopo.copo_id}`
+                                        `approve_copo_${currentCopo.copo_id}`
                                         ? "Approving..."
                                         : "Approve CO-PO"}
                                     </button>
@@ -5041,7 +5046,7 @@ const InsCourseArtifacts = () => {
                                       className="ui-btn-primary-sm"
                                     >
                                       {actionLoading ===
-                                      `activate_copo_${currentCopo.copo_id}`
+                                        `activate_copo_${currentCopo.copo_id}`
                                         ? "Activating..."
                                         : "Set as Active"}
                                     </button>
@@ -5173,15 +5178,13 @@ const InsCourseArtifacts = () => {
                                               ? `${co.co_code} → ${po.po_code}: ${currentJust}`
                                               : `${co.co_code} → ${po.po_code} (${currentVal})`
                                           }
-                                          className={`inline-flex h-8 w-8 items-center justify-center rounded-full border text-[13px] transition ${colorClass} ${
-                                            canEditMatrix
+                                          className={`inline-flex h-8 w-8 items-center justify-center rounded-full border text-[13px] transition ${colorClass} ${canEditMatrix
                                               ? "cursor-pointer hover:scale-110 hover:shadow-sm"
                                               : "cursor-default"
-                                          } ${
-                                            isDirty
+                                            } ${isDirty
                                               ? "ring-2 ring-indigo-500 ring-offset-1 dark:ring-offset-slate-900"
                                               : ""
-                                          }`}
+                                            }`}
                                         >
                                           {currentVal}
                                         </button>
@@ -5198,7 +5201,7 @@ const InsCourseArtifacts = () => {
                           <div className="ui-card-header">
                             <div className="flex items-center gap-2.5">
                               <div className="ui-icon-badge">
-                                <Sparkles  />
+                                <Sparkles />
                               </div>
                               <h4 className="section-ti">
                                 Matrix Correlation Justifications (
@@ -5215,7 +5218,12 @@ const InsCourseArtifacts = () => {
                               </h4>
                             </div>
                           </div>
-                          <div className="mt-3 grid max-h-80 grid-cols-1 gap-2.5 overflow-y-auto pr-1 md:grid-cols-2 lg:grid-cols-3">
+                          <div
+                            className={`mt-3 grid max-h-80 gap-2.5 overflow-y-auto pr-1 ${splitScreenView
+                                ? "grid-cols-1 sm:grid-cols-2"
+                                : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+                              }`}
+                          >
                             {entries
                               .filter(
                                 (e: any) =>
@@ -5233,7 +5241,7 @@ const InsCourseArtifacts = () => {
                                 return (
                                   <div key={e.id} className="ui-subcard">
                                     <div className="flex items-center justify-between gap-1">
-                                      <span className="card-ti !text-indigo-700 dark:!text-indigo-400">
+                                      <span className="section-ti-sec !text-indigo-700 dark:!text-indigo-400">
                                         {e.co_code ??
                                           `CO${e.course_outcome_id}`}{" "}
                                         → {e.po_code ?? `PO${e.po_id}`}
@@ -5275,7 +5283,7 @@ const InsCourseArtifacts = () => {
                 <div className="ui-card-compact flex flex-wrap items-center justify-between gap-2.5">
                   <div className="flex items-center gap-3">
                     <div className="ui-icon-badge">
-                      <Presentation  />
+                      <Presentation />
                     </div>
                     <div>
                       <h3 className="section-ti">
@@ -5329,7 +5337,7 @@ const InsCourseArtifacts = () => {
                           className="ui-btn-success-sm"
                         >
                           {actionLoading ===
-                          `approve_pedagogy_${currentPedagogy.pedagogy_id}`
+                            `approve_pedagogy_${currentPedagogy.pedagogy_id}`
                             ? "Approving..."
                             : "Approve Pedagogy"}
                         </button>
@@ -5351,7 +5359,7 @@ const InsCourseArtifacts = () => {
                           className="ui-btn-primary-sm"
                         >
                           {actionLoading ===
-                          `activate_pedagogy_${currentPedagogy.pedagogy_id}`
+                            `activate_pedagogy_${currentPedagogy.pedagogy_id}`
                             ? "Activating..."
                             : "Set as Active"}
                         </button>
@@ -5363,7 +5371,7 @@ const InsCourseArtifacts = () => {
                   !currentPedagogy && (
                     <div className="ui-card flex flex-col items-center justify-center py-8 text-center">
                       <RefreshCw className="mb-2 h-6 w-6 animate-spin text-color2" />
-                      <p className="card-ti">
+                      <p className="section-ti-sec">
                         Loading pedagogy suggestions...
                       </p>
                       <p className="ui-muted-text mt-1">
@@ -5461,94 +5469,98 @@ const InsCourseArtifacts = () => {
                       "K6 - Create",
                     ];
 
+                    const STRATEGY_DEFS = [
+                      {
+                        idx: 1 as const,
+                        label: "1. Primary Strategy",
+                        badgeClass: "ui-badge-success",
+                        cardBorder:
+                          "border-emerald-200/80 dark:border-emerald-900/60",
+                        editBg:
+                          "border-emerald-200 bg-emerald-50/30 dark:border-emerald-900/50 dark:bg-emerald-950/20",
+                        methodColor:
+                          "section-mini-cap",
+                        defaultName: "Direct Instruction & Discussion",
+                        defaultBloom: "K2 - Understand",
+                        namePlaceholder: "e.g. Direct Instruction & Discussion",
+                        methodPlaceholder: "e.g. Chalk & Talk, Interactive Slides",
+                      },
+                      {
+                        idx: 2 as const,
+                        label: "2. Alternative Strategy 1",
+                        badgeClass: "ui-badge-info",
+                        cardBorder: "border-sky-200/80 dark:border-sky-900/60",
+                        editBg:
+                          "border-sky-200 bg-sky-50/30 dark:border-sky-900/50 dark:bg-sky-950/20",
+                        methodColor: "section-mini-cap",
+                        defaultName: "Collaborative Problem Solving",
+                        defaultBloom: "K3 - Apply",
+                        namePlaceholder: "e.g. Collaborative Problem Solving",
+                        methodPlaceholder: "e.g. Think-Pair-Share, Case Study",
+                      },
+                      {
+                        idx: 3 as const,
+                        label: "3. Alternative Strategy 2",
+                        badgeClass: "ui-badge-purple",
+                        cardBorder:
+                          "border-violet-200/80 dark:border-violet-900/60",
+                        editBg:
+                          "border-violet-200 bg-violet-50/30 dark:border-violet-900/50 dark:bg-violet-950/20",
+                        methodColor: "section-mini-cap",
+                        defaultName: "Flipped Classroom / Project Work",
+                        defaultBloom: "K4 - Analyze",
+                        namePlaceholder: "e.g. Flipped Classroom / Project Work",
+                        methodPlaceholder: "e.g. Guided Lab / Demo",
+                      },
+                    ];
+
                     const renderStrategyCards = (sug: any) => (
-                      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                        <div className="flex flex-col justify-between rounded-xl border border-emerald-200/80 bg-white p-3.5 shadow-sm dark:border-emerald-900/60 dark:bg-slate-900">
-                          <div>
-                            <div className="mb-2 flex items-center justify-between gap-1">
-                              <span className="ui-badge-success">
-                                1. Primary Strategy
-                              </span>
-                              {sug.bloom_level_1 && (
-                                <span className="ui-badge-code">
-                                  {sug.bloom_level_1}
-                                </span>
-                              )}
+                      <div
+                        className={`grid gap-3 ${splitScreenView
+                            ? "grid-cols-1"
+                            : "grid-cols-1 md:grid-cols-3"
+                          }`}
+                      >
+                        {STRATEGY_DEFS.map((st) => {
+                          const nameKey = `pedagogy_suggested_${st.idx}`;
+                          const bloomKey = `bloom_level_${st.idx}`;
+                          const methodKey = `methodology_${st.idx}`;
+                          const descKey = `description_${st.idx}`;
+                          return (
+                            <div
+                              key={st.idx}
+                              className={`ui-card !p-3.5 flex flex-col justify-between ${st.cardBorder}`}
+                            >
+                              <div>
+                                <div className="mb-2 flex items-center justify-between gap-1">
+                                  <span className={st.badgeClass}>
+                                    {st.label}
+                                  </span>
+                                  {sug[bloomKey] && (
+                                    <span className="ui-badge-code">
+                                      {sug[bloomKey]}
+                                    </span>
+                                  )}
+                                </div>
+                                <h5 className="section-ti-sec">
+                                  {sug[nameKey] ?? st.defaultName}
+                                </h5>
+                                {sug[methodKey] && (
+                                  <p
+                                    className={`section-mini-cap mt-1 ${st.methodColor}`}
+                                  >
+                                    {sug[methodKey]}
+                                  </p>
+                                )}
+                                {sug[descKey] && (
+                                  <p className="ui-body-text mt-1.5">
+                                    {sug[descKey]}
+                                  </p>
+                                )}
+                              </div>
                             </div>
-                            <h5 className="card-ti">
-                              {sug.pedagogy_suggested_1 ??
-                                "Direct Instruction & Discussion"}
-                            </h5>
-                            {sug.methodology_1 && (
-                              <p className="mt-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                                {sug.methodology_1}
-                              </p>
-                            )}
-                            {sug.description_1 && (
-                              <p className="ui-body-text mt-1.5">
-                                {sug.description_1}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="flex flex-col justify-between rounded-xl border border-sky-200/80 bg-white p-3.5 shadow-sm dark:border-sky-900/60 dark:bg-slate-900">
-                          <div>
-                            <div className="mb-2 flex items-center justify-between gap-1">
-                              <span className="ui-badge-info">
-                                2. Alternative Strategy 1
-                              </span>
-                              {sug.bloom_level_2 && (
-                                <span className="ui-badge-code">
-                                  {sug.bloom_level_2}
-                                </span>
-                              )}
-                            </div>
-                            <h5 className="card-ti">
-                              {sug.pedagogy_suggested_2 ??
-                                "Collaborative Problem Solving"}
-                            </h5>
-                            {sug.methodology_2 && (
-                              <p className="mt-1 text-xs font-semibold text-sky-600 dark:text-sky-400">
-                                {sug.methodology_2}
-                              </p>
-                            )}
-                            {sug.description_2 && (
-                              <p className="ui-body-text mt-1.5">
-                                {sug.description_2}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="flex flex-col justify-between rounded-xl border border-violet-200/80 bg-white p-3.5 shadow-sm dark:border-violet-900/60 dark:bg-slate-900">
-                          <div>
-                            <div className="mb-2 flex items-center justify-between gap-1">
-                              <span className="ui-badge-purple">
-                                3. Alternative Strategy 2
-                              </span>
-                              {sug.bloom_level_3 && (
-                                <span className="ui-badge-code">
-                                  {sug.bloom_level_3}
-                                </span>
-                              )}
-                            </div>
-                            <h5 className="card-ti">
-                              {sug.pedagogy_suggested_3 ??
-                                "Flipped Classroom / Project Work"}
-                            </h5>
-                            {sug.methodology_3 && (
-                              <p className="mt-1 text-xs font-semibold text-violet-600 dark:text-violet-400">
-                                {sug.methodology_3}
-                              </p>
-                            )}
-                            {sug.description_3 && (
-                              <p className="ui-body-text mt-1.5">
-                                {sug.description_3}
-                              </p>
-                            )}
-                          </div>
-                        </div>
+                          );
+                        })}
                       </div>
                     );
 
@@ -5564,238 +5576,98 @@ const InsCourseArtifacts = () => {
                           </span>
                         </div>
 
-                        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                          {/* Strategy 1 */}
-                          <div className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50/30 p-3 dark:border-emerald-900/50 dark:bg-emerald-950/20">
-                            <span className="ui-badge-success">
-                              1. Primary Strategy
-                            </span>
-                            <div>
-                              <label className="ui-label">
-                                Strategy Name
-                              </label>
-                              <input
-                                type="text"
-                                value={pedagogyDraft.pedagogy_suggested_1 ?? ""}
-                                onChange={(e) =>
-                                  setPedagogyDraft({
-                                    ...pedagogyDraft,
-                                    pedagogy_suggested_1: e.target.value,
-                                  })
-                                }
-                                placeholder="e.g. Direct Instruction & Discussion"
-                                className="ui-input-sm mt-1"
-                              />
-                            </div>
-                            <div>
-                              <label className="ui-label">
-                                Bloom&apos;s Level
-                              </label>
-                              <select
-                                value={
-                                  pedagogyDraft.bloom_level_1 ??
-                                  "K2 - Understand"
-                                }
-                                onChange={(e) =>
-                                  setPedagogyDraft({
-                                    ...pedagogyDraft,
-                                    bloom_level_1: e.target.value,
-                                  })
-                                }
-                                className="ui-select mt-1 w-full"
+                        <div
+                          className={`grid gap-3 ${splitScreenView
+                              ? "grid-cols-1"
+                              : "grid-cols-1 md:grid-cols-3"
+                            }`}
+                        >
+                          {STRATEGY_DEFS.map((st) => {
+                            const nameKey = `pedagogy_suggested_${st.idx}`;
+                            const bloomKey = `bloom_level_${st.idx}`;
+                            const methodKey = `methodology_${st.idx}`;
+                            const descKey = `description_${st.idx}`;
+                            return (
+                              <div
+                                key={st.idx}
+                                className={`space-y-2.5 rounded-xl border p-3.5 ${st.editBg}`}
                               >
-                                {BLOOM_LEVELS.map((lvl) => (
-                                  <option key={lvl} value={lvl}>
-                                    {lvl}
-                                  </option>
-                                ))}
-                              </select>
-                            </div>
-                            <div>
-                              <label className="ui-label">Methodology</label>
-                              <input
-                                type="text"
-                                value={pedagogyDraft.methodology_1 ?? ""}
-                                onChange={(e) =>
-                                  setPedagogyDraft({
-                                    ...pedagogyDraft,
-                                    methodology_1: e.target.value,
-                                  })
-                                }
-                                placeholder="e.g. Chalk & Talk, Interactive Slides"
-                                className="ui-input-sm mt-1"
-                              />
-                            </div>
-                            <div>
-                              <label className="ui-label">Description</label>
-                              <textarea
-                                rows={2}
-                                value={pedagogyDraft.description_1 ?? ""}
-                                onChange={(e) =>
-                                  setPedagogyDraft({
-                                    ...pedagogyDraft,
-                                    description_1: e.target.value,
-                                  })
-                                }
-                                placeholder="Brief strategy description"
-                                className="ui-input-sm mt-1"
-                              />
-                            </div>
-                          </div>
-
-                          {/* Strategy 2 */}
-                          <div className="space-y-2 rounded-xl border border-sky-200 bg-sky-50/30 p-3 dark:border-sky-900/50 dark:bg-sky-950/20">
-                            <span className="ui-badge-info">
-                              2. Alternative Strategy 1
-                            </span>
-                            <div>
-                              <label className="ui-label">
-                                Strategy Name
-                              </label>
-                              <input
-                                type="text"
-                                value={pedagogyDraft.pedagogy_suggested_2 ?? ""}
-                                onChange={(e) =>
-                                  setPedagogyDraft({
-                                    ...pedagogyDraft,
-                                    pedagogy_suggested_2: e.target.value,
-                                  })
-                                }
-                                placeholder="e.g. Collaborative Problem Solving"
-                                className="ui-input-sm mt-1"
-                              />
-                            </div>
-                            <div>
-                              <label className="ui-label">
-                                Bloom&apos;s Level
-                              </label>
-                              <select
-                                value={
-                                  pedagogyDraft.bloom_level_2 ?? "K3 - Apply"
-                                }
-                                onChange={(e) =>
-                                  setPedagogyDraft({
-                                    ...pedagogyDraft,
-                                    bloom_level_2: e.target.value,
-                                  })
-                                }
-                                className="ui-select mt-1 w-full"
-                              >
-                                {BLOOM_LEVELS.map((lvl) => (
-                                  <option key={lvl} value={lvl}>
-                                    {lvl}
-                                  </option>
-                                ))}
-                              </select>
-                            </div>
-                            <div>
-                              <label className="ui-label">Methodology</label>
-                              <input
-                                type="text"
-                                value={pedagogyDraft.methodology_2 ?? ""}
-                                onChange={(e) =>
-                                  setPedagogyDraft({
-                                    ...pedagogyDraft,
-                                    methodology_2: e.target.value,
-                                  })
-                                }
-                                placeholder="e.g. Think-Pair-Share, Case Study"
-                                className="ui-input-sm mt-1"
-                              />
-                            </div>
-                            <div>
-                              <label className="ui-label">Description</label>
-                              <textarea
-                                rows={2}
-                                value={pedagogyDraft.description_2 ?? ""}
-                                onChange={(e) =>
-                                  setPedagogyDraft({
-                                    ...pedagogyDraft,
-                                    description_2: e.target.value,
-                                  })
-                                }
-                                placeholder="Brief strategy description"
-                                className="ui-input-sm mt-1"
-                              />
-                            </div>
-                          </div>
-
-                          {/* Strategy 3 */}
-                          <div className="space-y-2 rounded-xl border border-violet-200 bg-violet-50/30 p-3 dark:border-violet-900/50 dark:bg-violet-950/20">
-                            <span className="ui-badge-purple">
-                              3. Alternative Strategy 2
-                            </span>
-                            <div>
-                              <label className="ui-label">
-                                Strategy Name
-                              </label>
-                              <input
-                                type="text"
-                                value={pedagogyDraft.pedagogy_suggested_3 ?? ""}
-                                onChange={(e) =>
-                                  setPedagogyDraft({
-                                    ...pedagogyDraft,
-                                    pedagogy_suggested_3: e.target.value,
-                                  })
-                                }
-                                placeholder="e.g. Flipped Classroom / Project Work"
-                                className="ui-input-sm mt-1"
-                              />
-                            </div>
-                            <div>
-                              <label className="ui-label">
-                                Bloom&apos;s Level
-                              </label>
-                              <select
-                                value={
-                                  pedagogyDraft.bloom_level_3 ?? "K4 - Analyze"
-                                }
-                                onChange={(e) =>
-                                  setPedagogyDraft({
-                                    ...pedagogyDraft,
-                                    bloom_level_3: e.target.value,
-                                  })
-                                }
-                                className="ui-select mt-1 w-full"
-                              >
-                                {BLOOM_LEVELS.map((lvl) => (
-                                  <option key={lvl} value={lvl}>
-                                    {lvl}
-                                  </option>
-                                ))}
-                              </select>
-                            </div>
-                            <div>
-                              <label className="ui-label">Methodology</label>
-                              <input
-                                type="text"
-                                value={pedagogyDraft.methodology_3 ?? ""}
-                                onChange={(e) =>
-                                  setPedagogyDraft({
-                                    ...pedagogyDraft,
-                                    methodology_3: e.target.value,
-                                  })
-                                }
-                                placeholder="e.g. Guided Lab / Demo"
-                                className="ui-input-sm mt-1"
-                              />
-                            </div>
-                            <div>
-                              <label className="ui-label">Description</label>
-                              <textarea
-                                rows={2}
-                                value={pedagogyDraft.description_3 ?? ""}
-                                onChange={(e) =>
-                                  setPedagogyDraft({
-                                    ...pedagogyDraft,
-                                    description_3: e.target.value,
-                                  })
-                                }
-                                placeholder="Brief strategy description"
-                                className="ui-input-sm mt-1"
-                              />
-                            </div>
-                          </div>
+                                <span className={st.badgeClass}>
+                                  {st.label}
+                                </span>
+                                <div>
+                                  <label className="ui-label">
+                                    Strategy Name
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={pedagogyDraft[nameKey] ?? ""}
+                                    onChange={(e) =>
+                                      setPedagogyDraft({
+                                        ...pedagogyDraft,
+                                        [nameKey]: e.target.value,
+                                      })
+                                    }
+                                    placeholder={st.namePlaceholder}
+                                    className="ui-input"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="ui-label">
+                                    Bloom&apos;s Level
+                                  </label>
+                                  <select
+                                    value={
+                                      pedagogyDraft[bloomKey] ?? st.defaultBloom
+                                    }
+                                    onChange={(e) =>
+                                      setPedagogyDraft({
+                                        ...pedagogyDraft,
+                                        [bloomKey]: e.target.value,
+                                      })
+                                    }
+                                    className="ui-input"
+                                  >
+                                    {BLOOM_LEVELS.map((lvl) => (
+                                      <option key={lvl} value={lvl}>
+                                        {lvl}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </div>
+                                <div>
+                                  <label className="ui-label">Methodology</label>
+                                  <input
+                                    type="text"
+                                    value={pedagogyDraft[methodKey] ?? ""}
+                                    onChange={(e) =>
+                                      setPedagogyDraft({
+                                        ...pedagogyDraft,
+                                        [methodKey]: e.target.value,
+                                      })
+                                    }
+                                    placeholder={st.methodPlaceholder}
+                                    className="ui-input"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="ui-label">Description</label>
+                                  <textarea
+                                    rows={2}
+                                    value={pedagogyDraft[descKey] ?? ""}
+                                    onChange={(e) =>
+                                      setPedagogyDraft({
+                                        ...pedagogyDraft,
+                                        [descKey]: e.target.value,
+                                      })
+                                    }
+                                    placeholder="Brief strategy description"
+                                    className="ui-input"
+                                  />
+                                </div>
+                              </div>
+                            );
+                          })}
                         </div>
 
                         <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-2 dark:border-slate-800">
@@ -5834,12 +5706,12 @@ const InsCourseArtifacts = () => {
                         key={key}
                         className="ui-subcard space-y-2"
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/60 pb-2 dark:border-slate-700">
+                        <div className="flex flex-wrap items-center justify-between gap-2  pb-2 dark:border-slate-700">
                           <div className="flex items-center gap-2">
                             <span className="ui-badge-code">
                               {seqLabel}
                             </span>
-                            <span className="card-ti">
+                            <span className="section-ti">
                               {topicName}
                             </span>
                           </div>
@@ -5864,7 +5736,7 @@ const InsCourseArtifacts = () => {
                             renderStrategyCards(sug)
                           )
                         ) : (
-                          <div className="rounded-lg border border-dashed border-slate-200 p-3 text-center text-xs text-slate-400 dark:border-slate-700">
+                          <div className="no-content-text rounded-xl border border-dashed border-slate-200 p-3 text-center dark:border-slate-700">
                             No pedagogy strategies recorded for this topic.
                           </div>
                         )}
@@ -5873,8 +5745,8 @@ const InsCourseArtifacts = () => {
 
                     const unitsWithTopics = hasUnits
                       ? unitsList.filter(
-                          (u: any) => (u.topics?.length ?? 0) > 0,
-                        )
+                        (u: any) => (u.topics?.length ?? 0) > 0,
+                      )
                       : [];
                     const showByUnits = unitsWithTopics.length > 0;
 
@@ -5904,9 +5776,8 @@ const InsCourseArtifacts = () => {
                                     {uTopics.map((topic: any, tIdx: number) => {
                                       const sug = sugByTopicId.get(topic.id);
                                       if (sug) renderedSugIds.add(sug.id);
-                                      const topicLabel = `Topic ${
-                                        unit.unit_number
-                                      }.${topic.learning_sequence ?? tIdx + 1}`;
+                                      const topicLabel = `Topic ${unit.unit_number
+                                        }.${topic.learning_sequence ?? tIdx + 1}`;
                                       return renderTopicItem(
                                         topic.topic_name,
                                         topicLabel,
@@ -6010,7 +5881,7 @@ const InsCourseArtifacts = () => {
                 <div className="ui-card-compact flex flex-wrap items-center justify-between gap-2.5">
                   <div className="flex items-center gap-3">
                     <div className="ui-icon-badge">
-                      <Calendar/>
+                      <Calendar />
                     </div>
                     <div>
                       <h3 className="section-ti">
@@ -6067,7 +5938,7 @@ const InsCourseArtifacts = () => {
                           className="ui-btn-success-sm"
                         >
                           {actionLoading ===
-                          `approve_lesson_plan_${currentLessonPlan.lesson_plan_id}`
+                            `approve_lesson_plan_${currentLessonPlan.lesson_plan_id}`
                             ? "Approving..."
                             : "Approve Lesson Plan"}
                         </button>
@@ -6091,7 +5962,7 @@ const InsCourseArtifacts = () => {
                           className="ui-btn-primary-sm"
                         >
                           {actionLoading ===
-                          `activate_lesson_plan_${currentLessonPlan.lesson_plan_id}`
+                            `activate_lesson_plan_${currentLessonPlan.lesson_plan_id}`
                             ? "Activating..."
                             : "Set as Active"}
                         </button>
@@ -6103,7 +5974,7 @@ const InsCourseArtifacts = () => {
                   !currentLessonPlan && (
                     <div className="ui-card flex flex-col items-center justify-center py-8 text-center">
                       <RefreshCw className="mb-2 h-6 w-6 animate-spin text-color2" />
-                      <p className="card-ti">
+                      <p className="section-ti-sec">
                         Loading lesson plan schedule...
                       </p>
                     </div>
@@ -6196,7 +6067,7 @@ const InsCourseArtifacts = () => {
                                         <span className="ui-badge-code">
                                           Slot #{sIdx + 1}
                                         </span>
-                                        <span className="card-ti">
+                                        <span className="section-ti-sec">
                                           {slot.topic_name}
                                         </span>
                                       </div>
@@ -6275,7 +6146,7 @@ const InsCourseArtifacts = () => {
                                       </div>
                                     ) : (
                                       <div className="rounded-xl border border-slate-100 bg-white px-3 py-2 dark:border-slate-700/70 dark:bg-slate-800/60">
-                                        <span className="card-ti">
+                                        <span className="section-ti-sec">
                                           Activity:{" "}
                                         </span>
                                         <span className="ui-body-text">
@@ -6297,53 +6168,32 @@ const InsCourseArtifacts = () => {
             )}
 
             {(activeTab === "mcq_generation" || activeTab === "mcq_viva") && (
-              <div className="space-y-4">
+              <div className="ui-card-bg  space-y-4">
                 {/* MCQ & Viva Sub-navigation Toggle */}
-                <div className="ui-card-compact flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setMcqSubTab("generator")}
-                      className={`ui-tab-pill ${
-                        mcqSubTab === "generator"
-                          ? "ui-tab-pill-active"
-                          : "ui-tab-pill-idle"
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setMcqSubTab("generator")}
+                    className={` ${mcqSubTab === "generator"
+                        ? "ui-tab-pill-2 ui-tab-pill-2-active "
+                        : "ui-tab-pill-2-idle"
                       }`}
-                    >
-                      <Sparkles className="h-4 w-4" />
-                      <span>AI MCQ Generator</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setMcqSubTab("viva_report")}
-                      className={`ui-tab-pill ${
-                        mcqSubTab === "viva_report"
-                          ? "ui-tab-pill-active"
-                          : "ui-tab-pill-idle"
-                      }`}
-                    >
-                      <BarChart2 className="h-4 w-4" />
-                      <span>MCQ & Viva Performance / Analytics</span>
-                    </button>
-                  </div>
+                  >
+                    <Sparkles className="h-4 w-4" />
+                    <span>AI MCQ Generator</span>
+                  </button>
 
                   <button
                     type="button"
-                    onClick={() =>
-                      router.push(
-                        `/neurobe/question-bank/${courseIdParam}?code=${encodeURIComponent(
-                          course?.course_code ?? "",
-                        )}&title=${encodeURIComponent(
-                          course?.course_title ?? "",
-                        )}`,
-                      )
-                    }
-                    className="ui-btn-secondary-sm"
+                    onClick={() => setMcqSubTab("viva_report")}
+                    className={`ui-tab-pill-2 ${mcqSubTab === "viva_report"
+                        ? "ui-tab-pill-2-active "
+                        : "ui-tab-pill-2-idle"
+                      }`}
+
                   >
-                    <Layers className="h-4 w-4 text-color2" />
-                    <span>View Question Bank</span>
-                    <ExternalLink className="h-3 w-3 opacity-70" />
+                    <BarChart2 className="h-4 w-4" />
+                    <span>MCQ & Viva Performance / Analytics</span>
                   </button>
                 </div>
 
@@ -6355,8 +6205,8 @@ const InsCourseArtifacts = () => {
                     hierarchyUnits={mcqHierarchyUnits}
                     loadingHierarchy={Boolean(
                       loadingHierarchyUnits ||
-                        sectionLoading.syllabus ||
-                        loading,
+                      sectionLoading.syllabus ||
+                      loading,
                     )}
                     onGenerate={handleSimplifiedMCQGenerate}
                     isGeneratingAI={isGeneratingMCQ}
@@ -6393,42 +6243,44 @@ const InsCourseArtifacts = () => {
 
         if (splitScreenView) {
           return (
-            <div className="mt-2.5 grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
-              <div className="sticky top-3 flex h-[calc(100vh-140px)] min-h-[580px] flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-900 shadow-sm dark:border-slate-800 lg:col-span-6">
-                <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950 px-3.5 py-2.5 text-xs text-slate-300">
-                  <div className="flex items-center gap-2 truncate">
-                    <FileText className="h-4 w-4 shrink-0 text-indigo-400" />
-                    <span className="truncate font-semibold !text-slate-200">
-                      {activeSyllabus?.original_filename ?? "Syllabus Document"}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setSplitScreenView(false)}
-                    className="rounded-md px-2 py-0.5 text-xs font-semibold text-slate-400 transition hover:bg-slate-800 hover:text-white"
-                  >
-                    Close Split View ✕
-                  </button>
-                </div>
-                <div className="flex-1 overflow-hidden">
-                  {loadingDoc ? (
-                    <div className="flex h-full items-center justify-center text-xs text-slate-400">
+            <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+              <div className="sticky top-3 flex h-[calc(100vh-140px)] min-h-[600px] flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-900 shadow-sm dark:border-slate-800 lg:col-span-6">
+                {loadingDoc ? (
+                  <>
+                    <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950 px-4 py-3 text-xs text-slate-300">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <FileText className="h-4 w-4 shrink-0 text-indigo-400" />
+                        <span className="truncate font-semibold !text-slate-200">
+                          {activeSyllabus?.original_filename ??
+                            "Syllabus Document"}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setSplitScreenView(false)}
+                        className="rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white"
+                      >
+                        Close ✕
+                      </button>
+                    </div>
+                    <div className="flex flex-1 items-center justify-center text-xs text-slate-400">
                       <RefreshCw className="mr-2 h-5 w-5 animate-spin text-indigo-400" />
                       Loading document preview...
                     </div>
-                  ) : (
-                    <PDFViewer
-                      file={documentBlobUrl}
-                      fileName={
-                        activeSyllabus?.original_filename ??
-                        "Syllabus_Document.pdf"
-                      }
-                    />
-                  )}
-                </div>
+                  </>
+                ) : (
+                  <PDFViewer
+                    file={documentBlobUrl}
+                    fileName={
+                      activeSyllabus?.original_filename ??
+                      "Syllabus_Document.pdf"
+                    }
+                    onClose={() => setSplitScreenView(false)}
+                  />
+                )}
               </div>
 
-              <div className="h-[calc(100vh-140px)] min-h-[580px] space-y-4 overflow-y-auto pr-1 lg:col-span-6">
+              <div className="scrollbar-thin min-w-0 space-y-4 lg:col-span-6 lg:h-[calc(100vh-140px)] lg:min-h-[600px] lg:overflow-y-auto lg:pr-1">
                 {tabContent}
               </div>
             </div>
@@ -6448,12 +6300,12 @@ const InsCourseArtifacts = () => {
                     ? "Add Curriculum Unit"
                     : `Edit Unit ${modalForm.unit_number}`
                   : hierarchyModal.type === "topic"
-                  ? hierarchyModal.mode === "add"
-                    ? "Add Topic to Unit"
-                    : "Edit Topic"
-                  : hierarchyModal.mode === "add"
-                  ? "Add Subtopic to Topic"
-                  : "Edit Subtopic"}
+                    ? hierarchyModal.mode === "add"
+                      ? "Add Topic to Unit"
+                      : "Edit Topic"
+                    : hierarchyModal.mode === "add"
+                      ? "Add Subtopic to Topic"
+                      : "Edit Subtopic"}
               </h3>
               <button
                 type="button"
@@ -6955,13 +6807,11 @@ const InsCourseArtifacts = () => {
                           matrix_value: opt.val,
                         })
                       }
-                      className={`rounded-xl border py-2 text-center text-xs font-bold transition ${
-                        opt.color
-                      } ${
-                        copoEditingCell.matrix_value === opt.val
+                      className={`rounded-xl border py-2 text-center text-xs font-bold transition ${opt.color
+                        } ${copoEditingCell.matrix_value === opt.val
                           ? "border-indigo-600 ring-2 ring-indigo-500/30"
                           : "border-slate-200 dark:border-slate-700"
-                      }`}
+                        }`}
                     >
                       {opt.label}
                     </button>

@@ -48,41 +48,45 @@ export const CreateCiaTestModal: React.FC<CreateCiaTestModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
-        onClick={onClose}
-      />
-
+    <div className="ui-modal-backdrop overflow-y-auto" onClick={onClose}>
       {/* Modal Dialog */}
-      <div className="relative w-full max-w-3xl max-h-[90vh] flex flex-col rounded-3xl border border-gray-200 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-850 z-10 overflow-hidden">
+      <div
+        className="ui-card relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden !p-0 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4 dark:border-gray-700 bg-gradient-to-r from-purple-50/50 to-white dark:from-purple-950/20 dark:to-gray-850">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="rounded-md bg-purple-600 px-2 py-0.5 text-[11px] font-bold text-white uppercase tracking-wider">
-                {courseCode || "CS301"}
-              </span>
-              <h3 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white">
-                {editTestId ? "Edit CIA Assessment" : "Create CIA Assessment"}
-              </h3>
+        <div className="ui-card-header px-5 py-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <div className="ui-icon-badge">
+              <Sparkles />
             </div>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-              {courseTitle} • Multi-Section Course Level Test
-            </p>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="ui-badge-code uppercase tracking-wider">
+                  {courseCode || "CS301"}
+                </span>
+                <h3 className="section-ti">
+                  {editTestId ? "Edit CIA Assessment" : "Create CIA Assessment"}
+                </h3>
+              </div>
+              <p className="section-mini-cap mt-0.5">
+                {courseTitle} • Multi-Section Course Level Test
+              </p>
+            </div>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="rounded-full p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-750 dark:hover:text-gray-200 transition-colors"
+            className="ui-btn-icon"
+            title="Close"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Modal Body / Scrollable Form */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
+        <form onSubmit={handleSubmit} className="flex-1 space-y-5 overflow-y-auto bg-white p-5 dark:bg-slate-900 sm:p-6">
           {/* Section 1: Basic Details */}
           <BasicDetailsSection
             courseCode={courseCode}
@@ -118,26 +122,26 @@ export const CreateCiaTestModal: React.FC<CreateCiaTestModalProps> = ({
         </form>
 
         {/* Modal Footer */}
-        <div className="flex items-center justify-between border-t border-gray-200 px-6 py-4 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
-          <p className="text-[11px] text-gray-500 dark:text-gray-400">
+        <div className="ui-modal-footer !mt-0 flex-wrap justify-between border-t border-slate-100 bg-[#f9faff] px-5 py-3.5 dark:border-slate-800 dark:bg-slate-900 sm:px-6">
+          <p className="ui-muted-text">
             * All selected sections will be linked to this exam.
           </p>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-bold text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600 transition-colors"
+              className="ui-btn-secondary"
             >
-              Cancel
+              <span>Cancel</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleSubmit()}
               disabled={submitting}
-              className="flex items-center gap-2 rounded-xl bg-purple-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-purple-500/20 hover:bg-purple-700 active:scale-95 disabled:opacity-60 transition-all"
+              className="ui-btn-primary"
             >
               {submitting ? (
                 <>

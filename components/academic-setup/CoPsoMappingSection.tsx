@@ -415,11 +415,11 @@ export const CoPsoMappingSection: React.FC<CoPsoMappingSectionProps> = ({
   if (!selectedDept) {
     return (
       <div className="space-y-4">
-        {/* Header & Filter Bar */}
+        {/* Header & Search Bar */}
         <div className="ui-card-compact flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="ui-icon-badge">
-              <Building2 className="h-4 w-4" />
+            <div className="ui-icon-badge-2">
+              <Building2 />
             </div>
             <div>
               <h3 className="section-ti">
@@ -432,155 +432,154 @@ export const CoPsoMappingSection: React.FC<CoPsoMappingSectionProps> = ({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            {/* Search Input */}
-            <div className="relative">
-              <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
-              <input
-                type="text"
-                placeholder="Search department..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="ui-input-sm h-8 w-48 pl-8 pr-7 sm:w-60"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  className="absolute right-2 top-2 text-slate-400 hover:text-slate-600"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
-
-            {/* Filter Toggle */}
-            <div className="flex items-center rounded-xl border border-slate-200 bg-slate-50 p-0.5 dark:border-slate-800 dark:bg-slate-800/80">
+          {/* Search Input */}
+          <div className="ui-search-wrap w-56 sm:w-64">
+            <Search className="pointer-events-none absolute left-3.5 h-3.5 w-3.5 text-[#2563EB] dark:text-indigo-400" />
+            <input
+              type="text"
+              placeholder="Search department..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="ui-search-input"
+            />
+            {searchQuery && (
               <button
                 type="button"
-                onClick={() => setStatusFilter("all")}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                  statusFilter === "all"
-                    ? "bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white"
-                    : "text-slate-500 hover:text-slate-700 dark:text-slate-400"
-                }`}
+                onClick={() => setSearchQuery("")}
+                className="absolute right-3 text-slate-400 transition hover:text-slate-600 dark:hover:text-slate-200"
+                title="Clear search"
               >
-                All ({departments.length})
+                <X className="h-3.5 w-3.5" />
               </button>
-              <button
-                type="button"
-                onClick={() => setStatusFilter("mapped")}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                  statusFilter === "mapped"
-                    ? "bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white"
-                    : "text-slate-500 hover:text-slate-700 dark:text-slate-400"
-                }`}
-              >
-                Mapped ({departments.filter((d) => d.total_versions > 0).length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setStatusFilter("unmapped")}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                  statusFilter === "unmapped"
-                    ? "bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white"
-                    : "text-slate-500 hover:text-slate-700 dark:text-slate-400"
-                }`}
-              >
-                Unmapped ({departments.filter((d) => d.total_versions === 0).length})
-              </button>
-            </div>
+            )}
           </div>
         </div>
 
-        {/* Loading state */}
-        {loadingDepts && (
-          <div className="ui-card flex flex-col items-center justify-center py-12 text-center">
-            <RefreshCw className="mb-2 h-7 w-7 animate-spin text-indigo-600" />
-            <p className="card-ti">
-              Loading department mappings...
-            </p>
+        {/* Sub Tabs + Department Cards Section (merged like MCQ) */}
+        <div className="ui-card-bg  space-y-4">
+          {/* Sub Tabs Toggle */}
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setStatusFilter("all")}
+              className={`ui-tab-pill-2 ${statusFilter === "all"
+                  ? "ui-tab-pill-2-active"
+                  : "ui-tab-pill-2-idle"
+                }`}
+            >
+              <span>All ({departments.length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setStatusFilter("mapped")}
+              className={`ui-tab-pill-2 ${statusFilter === "mapped"
+                  ? "ui-tab-pill-2-active"
+                  : "ui-tab-pill-2-idle"
+                }`}
+            >
+              <span>Mapped ({departments.filter((d) => d.total_versions > 0).length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setStatusFilter("unmapped")}
+              className={`ui-tab-pill-2 ${statusFilter === "unmapped"
+                  ? "ui-tab-pill-2-active"
+                  : "ui-tab-pill-2-idle"
+                }`}
+            >
+              <span>Unmapped ({departments.filter((d) => d.total_versions === 0).length})</span>
+            </button>
           </div>
-        )}
 
-        {/* Empty state */}
-        {!loadingDepts && filteredDepartments.length === 0 && (
-          <div className="ui-empty-state">
-            <Building2 className="mb-2 h-9 w-9 text-slate-300 dark:text-slate-600" />
-            <h4 className="section-ti">
-              No departments found
-            </h4>
-            <p className="section-mini-cap mt-1">Try adjusting your search query or filters.</p>
-          </div>
-        )}
+          {/* Loading state */}
+          {loadingDepts && (
+            <div className="flex flex-col items-center justify-center py-12 text-center">
+              <RefreshCw className="mb-2 h-7 w-7 animate-spin text-indigo-600" />
+              <p className="card-ti">
+                Loading department mappings...
+              </p>
+            </div>
+          )}
 
-        {/* Department Cards Grid */}
-        {!loadingDepts && filteredDepartments.length > 0 && (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredDepartments.map((dept) => {
-              const hasActive = dept.is_active;
-              const hasVersions = dept.total_versions > 0;
+          {/* Empty state */}
+          {!loadingDepts && filteredDepartments.length === 0 && (
+            <div className="ui-empty-state">
+              <Building2 className="mb-2 h-9 w-9 text-slate-300 dark:text-slate-600" />
+              <h4 className="section-ti">
+                No departments found
+              </h4>
+              <p className="section-mini-cap mt-1">Try adjusting your search query or filters.</p>
+            </div>
+          )}
 
-              return (
-                <div
-                  key={dept.department_id}
-                  onClick={() => handleSelectDepartment(dept)}
-                  className="ui-card group relative flex cursor-pointer flex-col justify-between overflow-hidden transition hover:border-indigo-400 hover:shadow-md dark:hover:border-indigo-600"
-                >
-                  <div className="space-y-3">
-                    {/* Top Row: Department Code & Status Badges */}
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="ui-badge-code">
-                        {dept.department_code}
+          {/* Department Cards Grid */}
+          {!loadingDepts && filteredDepartments.length > 0 && (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {filteredDepartments.map((dept) => {
+                const hasActive = dept.is_active;
+                const hasVersions = dept.total_versions > 0;
+
+                return (
+                  <div
+                    key={dept.department_id}
+                    onClick={() => handleSelectDepartment(dept)}
+                    className="ui-card group relative flex cursor-pointer flex-col justify-between overflow-hidden transition hover:border-indigo-400 hover:shadow-md dark:hover:border-indigo-600"
+                  >
+                    <div className="space-y-3">
+                      {/* Top Row: Department Code & Status Badges */}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="ui-badge-code">
+                          {dept.department_code}
+                        </span>
+
+                        {hasActive ? (
+                          <span className="ui-badge-success">
+                            <CheckCircle2 className="h-3 w-3" />
+                            <span>Active v{dept.active_version_id}</span>
+                          </span>
+                        ) : hasVersions ? (
+                          <span className="ui-badge-warning">
+                            <Clock className="h-3 w-3" />
+                            <span>v{dept.latest_version_id} (Draft)</span>
+                          </span>
+                        ) : (
+                          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                            Not Mapped
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Department Name */}
+                      <div>
+                        <h4 className="section-ti transition group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
+                          {dept.department_name}
+                        </h4>
+                        <p className="ui-text-body mt-1">
+                          {dept.pso_count > 0
+                            ? `${dept.pso_count} Program Specific Outcomes defined`
+                            : "Standard PSOs will be auto-assigned"}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Card Bottom Meta & Open Button */}
+                    <div className="!mt-8 flex items-center justify-between border-t border-slate-200 pt-3 dark:border-slate-800/80">
+                      <div className="ui-muted-text flex items-center gap-2">
+                        <Layers className="h-3.5 w-3.5" />
+                        <span>{dept.total_versions} version{dept.total_versions === 1 ? "" : "s"}</span>
+                      </div>
+
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 transition group-hover:translate-x-0.5 dark:text-indigo-400">
+                        <span>{hasVersions ? "Open Studio" : "Configure"}</span>
+                        <ChevronRight className="h-3.5 w-3.5" />
                       </span>
-
-                      {hasActive ? (
-                        <span className="ui-badge-success">
-                          <CheckCircle2 className="h-3 w-3" />
-                          <span>Active v{dept.active_version_id}</span>
-                        </span>
-                      ) : hasVersions ? (
-                        <span className="ui-badge-warning">
-                          <Clock className="h-3 w-3" />
-                          <span>v{dept.latest_version_id} (Draft)</span>
-                        </span>
-                      ) : (
-                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-                          Not Mapped
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Department Name */}
-                    <div>
-                      <h4 className="card-ti transition group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
-                        {dept.department_name}
-                      </h4>
-                      <p className="ui-muted-text mt-1">
-                        {dept.pso_count > 0
-                          ? `${dept.pso_count} Program Specific Outcomes defined`
-                          : "Standard PSOs will be auto-assigned"}
-                      </p>
                     </div>
                   </div>
-
-                  {/* Card Bottom Meta & Open Button */}
-                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800/80">
-                    <div className="ui-muted-text flex items-center gap-2">
-                      <Layers className="h-3.5 w-3.5" />
-                      <span>{dept.total_versions} version{dept.total_versions === 1 ? "" : "s"}</span>
-                    </div>
-
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 transition group-hover:translate-x-0.5 dark:text-indigo-400">
-                      <span>{hasVersions ? "Open Studio" : "Configure"}</span>
-                      <ChevronRight className="h-3.5 w-3.5" />
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
     );
   }
@@ -869,15 +868,14 @@ export const CoPsoMappingSection: React.FC<CoPsoMappingSectionProps> = ({
                                 onChange={(e) =>
                                   handleCellChange(cell.id, Number(e.target.value))
                                 }
-                                className={`h-8 w-11 rounded-lg border text-center text-xs font-bold transition focus:outline-none ${
-                                  currentValue === 3
+                                className={`h-8 w-11 rounded-lg border text-center text-xs font-bold transition focus:outline-none ${currentValue === 3
                                     ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
                                     : currentValue === 2
-                                    ? "border-blue-300 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300"
-                                    : currentValue === 1
-                                    ? "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
-                                    : "border-slate-200 bg-slate-50 text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-500"
-                                }`}
+                                      ? "border-blue-300 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300"
+                                      : currentValue === 1
+                                        ? "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                                        : "border-slate-200 bg-slate-50 text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-500"
+                                  }`}
                               >
                                 <option value={0}>-</option>
                                 <option value={1}>1</option>

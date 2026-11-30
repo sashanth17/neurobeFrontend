@@ -118,11 +118,8 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
   // Topic search term
   const [topicSearch, setTopicSearch] = useState("");
 
-  // Accordion state for units
-  const [expandedUnits, setExpandedUnits] = useState<Record<number, boolean>>(() => {
-    // Default open first 2 units
-    return { 1: true, 2: true };
-  });
+  // Accordion state for units (all collapsed by default)
+  const [expandedUnits, setExpandedUnits] = useState<Record<number, boolean>>({});
 
   // Selected topics & subtopics tracked by unique keys
   // Key format: "u{unit_number}-t{topicIndex}" and "u{unit_number}-t{topicIndex}-s{subtopicIndex}"
@@ -517,29 +514,48 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
     }
   };
 
+  const BLOOM_STYLE_MAP: Record<
+    string,
+    { cardClass: string; codeColor: string }
+  > = {
+    K1: {
+      cardClass: "stat-card-purple",
+      codeColor: "!text-[#7046F8] dark:!text-purple-300",
+    },
+    K2: {
+      cardClass: "stat-card-cyan",
+      codeColor: "!text-cyan-600 dark:!text-cyan-300",
+    },
+    K3: {
+      cardClass: "stat-card-amber",
+      codeColor: "!text-amber-500 dark:!text-amber-300",
+    },
+    K4: {
+      cardClass: "stat-card-indigo",
+      codeColor: "!text-indigo-600 dark:!text-indigo-300",
+    },
+    K5: {
+      cardClass: "stat-card-emerald",
+      codeColor: "!text-emerald-600 dark:!text-emerald-300",
+    },
+    K6: {
+      cardClass: "stat-card-rose",
+      codeColor: "!text-rose-600 dark:!text-rose-300",
+    },
+  };
+
   return (
     <div className="space-y-4">
       {/* ── SECTION 1: Topics & Subtopics Selection ── */}
-      <div className="ui-card !p-0 transition-all">
+      <div className="ui-card  space-y-3.5">
         {/* Header */}
-        <div className="ui-card-header px-5 py-4">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5">
             <div className="ui-icon-badge">
-              <BookOpen className="h-4 w-4" />
+              <BookOpen />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="ui-badge-code">
-                  Step 1
-                </span>
-                <h3 className="section-ti">
-                  Select Topics & Subtopics
-                </h3>
-              </div>
-              <p className="section-mini-cap">
-                Populated from active Topic Hierarchy version data. Choose the scope for question generation.
-              </p>
-            </div>
+            <span className="ui-badge-code">Step 1</span>
+            <h3 className="section-ti">Select Topics &amp; Subtopics</h3>
           </div>
 
           {/* Quick Selection Actions */}
@@ -547,282 +563,285 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
             {courseId && (
               <button
                 type="button"
-                onClick={() => router.push(`/neurobe/question-bank/${courseId}?code=${encodeURIComponent(courseCode)}&title=${encodeURIComponent(courseTitle)}`)}
-                className="ui-btn-secondary-sm"
+                onClick={() =>
+                  router.push(
+                    `/neurobe/question-bank/${courseId}?code=${encodeURIComponent(
+                      courseCode,
+                    )}&title=${encodeURIComponent(courseTitle)}`,
+                  )
+                }
+                className="ui-btn-secondary-sm !rounded-full"
                 title="Open Course Question Bank"
               >
-                <Layers className="h-3.5 w-3.5 text-indigo-600" />
+                <Layers className="h-3.5 w-3.5" />
                 <span>View Question Bank</span>
-                <ExternalLink className="h-3 w-3 opacity-60" />
+                <ExternalLink className="h-3 w-3 opacity-70" />
               </button>
             )}
-            <span className="ui-badge-info">
-              {totalSelectedTopicsCount} Topics • {totalSelectedSubtopicsCount} Subtopics Selected
+            <span className="ui-badge-code !rounded-full !py-1">
+              {totalSelectedTopicsCount} Topics &bull;{" "}
+              {totalSelectedSubtopicsCount} Subtopics Selected
             </span>
-            <button
-              type="button"
-              onClick={handleSelectAllAll}
-              className="ui-btn-secondary-sm"
-            >
-              Select All
-            </button>
-            <button
-              type="button"
-              onClick={handleDeselectAllAll}
-              className="ui-btn-secondary-sm"
-            >
-              Clear
-            </button>
           </div>
         </div>
 
-        {/* Content */}
-        <div className="p-5 space-y-3">
-          {/* Search bar */}
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search topics or subtopics in syllabus..."
-              value={topicSearch}
-              onChange={(e) => setTopicSearch(e.target.value)}
-              className="h-9 w-full rounded-xl border border-gray-200 bg-gray-50/70 pl-9 pr-4 text-xs text-gray-900 placeholder:text-gray-400 focus:border-purple-500 focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-800/60 dark:text-white"
-            />
+        {/* Search bar */}
+        <div className="ui-search-wrap">
+          <Search className="pointer-events-none absolute left-3.5 h-3.5 w-3.5 text-slate-400" />
+          <input
+            type="text"
+            placeholder="Search topics or subtopics in syllabus..."
+            value={topicSearch}
+            onChange={(e) => setTopicSearch(e.target.value)}
+            className="ui-search-input !h-9 !rounded-xl"
+          />
+        </div>
+
+        {loadingHierarchy ? (
+          <div className="no-content-text py-8 text-center">
+            Loading topic hierarchy...
           </div>
+        ) : hierarchyUnits.length === 0 ? (
+          <div className="ui-empty-state">
+            <p className="no-content-text">
+              No topics found. Please ensure topic hierarchy or syllabus
+              extraction is active for this course.
+            </p>
+          </div>
+        ) : (
+          <div className="scrollbar-thin max-h-[380px] space-y-3 overflow-y-auto pr-1">
+            {hierarchyUnits.map((u) => {
+              const isExpanded =
+                Boolean(expandedUnits[u.unit_number]) ||
+                Boolean(topicSearch.trim());
+              const unitTopics = u.topics || [];
+              const filteredTopics = unitTopics.filter((t) => {
+                if (!topicSearch) return true;
+                const term = topicSearch.toLowerCase();
+                const matchTopic = t.title.toLowerCase().includes(term);
+                const matchSub = (t.subtopics || []).some((st) =>
+                  st.title.toLowerCase().includes(term),
+                );
+                return matchTopic || matchSub;
+              });
 
-          {loadingHierarchy ? (
-            <div className="py-8 text-center text-xs text-gray-400">Loading topic hierarchy...</div>
-          ) : hierarchyUnits.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-gray-200 p-6 text-center text-xs text-gray-500">
-              No topics found. Please ensure topic hierarchy or syllabus extraction is active for this course.
-            </div>
-          ) : (
-            <div className="max-h-[380px] overflow-y-auto space-y-3 pr-1 scrollbar-thin">
-              {hierarchyUnits.map((u) => {
-                const isExpanded = expandedUnits[u.unit_number] ?? true;
-                const unitTopics = u.topics || [];
-                const filteredTopics = unitTopics.filter((t) => {
-                  if (!topicSearch) return true;
-                  const term = topicSearch.toLowerCase();
-                  const matchTopic = t.title.toLowerCase().includes(term);
-                  const matchSub = (t.subtopics || []).some((st) => st.title.toLowerCase().includes(term));
-                  return matchTopic || matchSub;
-                });
+              if (filteredTopics.length === 0 && topicSearch) return null;
 
-                if (filteredTopics.length === 0 && topicSearch) return null;
+              const allInUnitSelected =
+                unitTopics.length > 0 &&
+                unitTopics.every((_, tIdx) =>
+                  selectedTopicKeys.has(`u${u.unit_number}-t${tIdx}`),
+                );
 
-                const allInUnitSelected =
-                  unitTopics.length > 0 &&
-                  unitTopics.every((_, tIdx) => selectedTopicKeys.has(`u${u.unit_number}-t${tIdx}`));
+              const someInUnitSelected =
+                !allInUnitSelected &&
+                unitTopics.some((_, tIdx) =>
+                  selectedTopicKeys.has(`u${u.unit_number}-t${tIdx}`),
+                );
 
-                const someInUnitSelected =
-                  !allInUnitSelected &&
-                  unitTopics.some((_, tIdx) => selectedTopicKeys.has(`u${u.unit_number}-t${tIdx}`));
+              const selectedInUnitCount = unitTopics.filter((_, tIdx) =>
+                selectedTopicKeys.has(`u${u.unit_number}-t${tIdx}`),
+              ).length;
 
-                const selectedInUnitCount = unitTopics.filter((_, tIdx) =>
-                  selectedTopicKeys.has(`u${u.unit_number}-t${tIdx}`)
-                ).length;
-
-                return (
-                  <div
-                    key={u.unit_number}
-                    className="rounded-xl border border-gray-200 bg-white overflow-hidden shadow-2xs dark:border-gray-700/80 dark:bg-gray-800/60"
-                  >
-                    {/* Unit Accordion Bar */}
-                    <div className="flex items-center justify-between bg-gray-50/80 px-4 py-2.5 dark:bg-gray-800">
-                      <div className="flex items-center gap-2.5">
-                        <input
-                          type="checkbox"
-                          checked={allInUnitSelected}
-                          ref={(el) => {
-                            if (el) el.indeterminate = someInUnitSelected;
-                          }}
-                          onChange={() => handleToggleUnitAll(u)}
-                          className="h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500 cursor-pointer"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => toggleUnitAccordion(u.unit_number)}
-                          className="flex items-center gap-2 text-left font-bold text-xs text-gray-900 dark:text-white"
-                        >
-                          <span className="rounded bg-purple-100 px-1.5 py-0.5 text-[10px] font-bold text-purple-800 dark:bg-purple-950 dark:text-purple-300">
-                            Unit {u.unit_number}
-                          </span>
-                          <span>{u.unit_title}</span>
-                        </button>
-                      </div>
-
-                      <div className="flex items-center gap-3">
-                        <span className="text-[11px] font-semibold text-gray-500 dark:text-gray-400">
-                          {selectedInUnitCount} / {unitTopics.length} Topics
+              return (
+                <div key={u.unit_number} className="space-y-2.5">
+                  {/* Unit Accordion Bar */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F5] bg-[#F5F7FF] px-3.5 py-2 dark:border-slate-700/80 dark:bg-slate-800/80">
+                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                      <input
+                        type="checkbox"
+                        checked={allInUnitSelected}
+                        ref={(el) => {
+                          if (el) el.indeterminate = someInUnitSelected;
+                        }}
+                        onChange={() => handleToggleUnitAll(u)}
+                        className="h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => toggleUnitAccordion(u.unit_number)}
+                        className="flex min-w-0 items-center gap-2 text-left"
+                      >
+                        <span className="ui-badge-code shrink-0">
+                          Unit {u.unit_number}
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => toggleUnitAccordion(u.unit_number)}
-                          className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
-                        >
-                          {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                        </button>
-                      </div>
+                        <span className="section-ti-sec truncate">
+                          {u.unit_title}
+                        </span>
+                      </button>
                     </div>
 
-                    {/* Unit Topics Grid */}
-                    {isExpanded && (
-                      <div className="p-3 grid grid-cols-1 md:grid-cols-2 gap-2.5 bg-white dark:bg-gray-900/30">
-                        {filteredTopics.map((topic) => {
-                          const origTIdx = unitTopics.findIndex((t) => t.title === topic.title);
-                          const tIdx = origTIdx >= 0 ? origTIdx : 0;
-                          const tKey = `u${u.unit_number}-t${tIdx}`;
-                          const isTopicChecked = selectedTopicKeys.has(tKey);
-                          const subtopics = topic.subtopics || [];
-
-                          return (
-                            <div
-                              key={tKey}
-                              className={`rounded-xl border p-2.5 transition-colors ${
-                                isTopicChecked
-                                  ? "border-purple-200 bg-purple-50/30 dark:border-purple-900/50 dark:bg-purple-950/20"
-                                  : "border-gray-200/70 bg-gray-50/30 dark:border-gray-700/60 dark:bg-gray-800/30"
-                              }`}
-                            >
-                              {/* Topic Checkbox + Title */}
-                              <label className="flex items-start gap-2.5 cursor-pointer">
-                                <input
-                                  type="checkbox"
-                                  checked={isTopicChecked}
-                                  onChange={() => handleToggleTopic(u.unit_number, tIdx, topic)}
-                                  className="mt-0.5 h-3.5 w-3.5 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
-                                />
-                                <div className="flex-1 text-xs">
-                                  <span className="font-semibold text-gray-900 dark:text-white">
-                                    {topic.title}
-                                  </span>
-                                </div>
-                              </label>
-
-                              {/* Nested Subtopics */}
-                              {subtopics.length > 0 && (
-                                <div className="ml-6 mt-2 space-y-1.5 border-l-2 border-purple-200 pl-2.5 dark:border-purple-800/60">
-                                  {subtopics.map((st, sIdx) => {
-                                    const sKey = `u${u.unit_number}-t${tIdx}-s${sIdx}`;
-                                    const isSubChecked = selectedTopicKeys.has(sKey);
-                                    return (
-                                      <label
-                                        key={sKey}
-                                        className="flex items-start gap-2 cursor-pointer text-[11px] text-gray-600 dark:text-gray-300"
-                                      >
-                                        <input
-                                          type="checkbox"
-                                          checked={isSubChecked}
-                                          onChange={() => handleToggleSubtopic(u.unit_number, tIdx, sIdx)}
-                                          className="mt-0.5 h-3 w-3 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
-                                        />
-                                        <span className="leading-tight">{st.title}</span>
-                                      </label>
-                                    );
-                                  })}
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
+                    <div className="flex shrink-0 items-center gap-2.5">
+                      <span className="ui-muted-text">
+                        {selectedInUnitCount} / {unitTopics.length} Topics
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => toggleUnitAccordion(u.unit_number)}
+                        className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                      >
+                        {isExpanded ? (
+                          <ChevronUp className="h-4 w-4" />
+                        ) : (
+                          <ChevronDown className="h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
                   </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+
+                  {/* Unit Topics Grid */}
+                  {isExpanded && (
+                    <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                      {filteredTopics.map((topic) => {
+                        const origTIdx = unitTopics.findIndex(
+                          (t) => t.title === topic.title,
+                        );
+                        const tIdx = origTIdx >= 0 ? origTIdx : 0;
+                        const tKey = `u${u.unit_number}-t${tIdx}`;
+                        const isTopicChecked = selectedTopicKeys.has(tKey);
+                        const subtopics = topic.subtopics || [];
+
+                        return (
+                          <div
+                            key={tKey}
+                            className={`rounded-xl border px-3.5 py-2.5 transition-colors ${
+                              isTopicChecked
+                                ? "border-indigo-300 bg-indigo-50/40 dark:border-indigo-800 dark:bg-indigo-950/20"
+                                : "border-slate-200/75 bg-[#FAFBFF] hover:border-indigo-200 dark:border-slate-700/60 dark:bg-slate-800/30"
+                            }`}
+                          >
+                            {/* Topic Checkbox + Title */}
+                            <label className="flex cursor-pointer items-center gap-2.5">
+                              <input
+                                type="checkbox"
+                                checked={isTopicChecked}
+                                onChange={() =>
+                                  handleToggleTopic(u.unit_number, tIdx, topic)
+                                }
+                                className="h-3.5 w-3.5 shrink-0 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                              />
+                              <span className="card-ti truncate">
+                                {topic.title}
+                              </span>
+                            </label>
+
+                            {/* Nested Subtopics */}
+                            {subtopics.length > 0 && (
+                              <div className="ml-6 mt-2 space-y-1.5 border-l-2 border-indigo-200 pl-2.5 dark:border-indigo-800/60">
+                                {subtopics.map((st, sIdx) => {
+                                  const sKey = `u${u.unit_number}-t${tIdx}-s${sIdx}`;
+                                  const isSubChecked =
+                                    selectedTopicKeys.has(sKey);
+                                  return (
+                                    <label
+                                      key={sKey}
+                                      className="ui-muted-text flex cursor-pointer items-start gap-2"
+                                    >
+                                      <input
+                                        type="checkbox"
+                                        checked={isSubChecked}
+                                        onChange={() =>
+                                          handleToggleSubtopic(
+                                            u.unit_number,
+                                            tIdx,
+                                            sIdx,
+                                          )
+                                        }
+                                        className="mt-0.5 h-3 w-3 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                                      />
+                                      <span className="leading-tight">
+                                        {st.title}
+                                      </span>
+                                    </label>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* ── SECTION 2: Knowledge Levels (Bloom's Stratification 1D) ── */}
-      <div className="ui-card !p-0 transition-all">
+      <div className="ui-card space-y-4">
         {/* Header */}
-        <div className="ui-card-header px-5 py-4">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
             <div className="ui-icon-badge">
-              <Sparkles className="h-4 w-4" />
+              <Layers />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="ui-badge-code">
-                  Step 2
-                </span>
-                <h3 className="section-ti">
-                  Knowledge Levels (Bloom&apos;s Taxonomy)
-                </h3>
-              </div>
-              <p className="section-mini-cap">
-                Specify question counts for each Bloom&apos;s level. The sum determines the total questions generated.
-              </p>
-            </div>
+            <span className="ui-badge-code">Step 2</span>
+            <h3 className="section-ti">
+              Knowledge Levels (Bloom&apos;s Taxonomy)
+            </h3>
           </div>
 
           {/* Controls: Breakdown Toggle & Preset Buttons */}
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-5">
             {/* Question Breakdown Toggle Button */}
-            <div className="flex items-center gap-2 rounded-xl border border-purple-200/80 bg-purple-50/50 px-3 py-1.5 dark:border-purple-800/60 dark:bg-purple-950/30">
+            <div className="flex items-center gap-2 rounded-full border border-[#DDE3FA] bg-[#F8FAFF] px-3 py-1.5 dark:border-slate-700 dark:bg-slate-800/60">
               <button
                 type="button"
                 role="switch"
                 aria-checked={enableBreakdown}
                 onClick={toggleBreakdown}
                 className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                  enableBreakdown ? "bg-purple-600" : "bg-gray-300 dark:bg-gray-600"
+                  enableBreakdown
+                    ? "bg-[#4F46E5]"
+                    : "bg-slate-300 dark:bg-slate-600"
                 }`}
               >
                 <span
-                  className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                  className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition duration-200 ease-in-out ${
                     enableBreakdown ? "translate-x-4" : "translate-x-0"
                   }`}
                 />
               </button>
               <label
                 onClick={toggleBreakdown}
-                className="cursor-pointer select-none text-xs font-bold text-gray-800 dark:text-gray-200 flex items-center gap-1.5"
+                className="cursor-pointer select-none pb-0 mb-0"
               >
                 Question Breakdown
-                <span
-                  className={`rounded-full px-1.5 py-0.2 text-[9px] font-bold ${
-                    enableBreakdown
-                      ? "bg-purple-200 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
-                      : "bg-gray-200 text-gray-600 dark:bg-gray-700 dark:text-gray-300"
-                  }`}
-                >
-                  {enableBreakdown ? "ON" : "OFF"}
-                </span>
               </label>
             </div>
 
             {/* Presets */}
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Presets:</span>
+              <span className="mr-1 text-[14px] font-bold uppercase tracking-wider text-[#000]">
+                PRESETS:
+              </span>
               <button
                 type="button"
                 onClick={() => applyPreset("balanced")}
-                className="rounded-lg border border-purple-200 bg-white px-2.5 py-1 text-xs font-semibold text-purple-700 hover:bg-purple-50 dark:border-purple-800 dark:bg-gray-800 dark:text-purple-300"
+                className="ui-badge-pill cursor-pointer "
               >
                 Balanced (K1–K4)
               </button>
               <button
                 type="button"
                 onClick={() => applyPreset("foundational")}
-                className="rounded-lg border border-purple-200 bg-white px-2.5 py-1 text-xs font-semibold text-purple-700 hover:bg-purple-50 dark:border-purple-800 dark:bg-gray-800 dark:text-purple-300"
+                className="ui-badge-pill"
               >
                 Foundational (K1–K2)
               </button>
               <button
                 type="button"
                 onClick={() => applyPreset("advanced")}
-                className="rounded-lg border border-purple-200 bg-white px-2.5 py-1 text-xs font-semibold text-purple-700 hover:bg-purple-50 dark:border-purple-800 dark:bg-gray-800 dark:text-purple-300"
+                className="ui-badge-pill "
               >
                 Advanced (K3–K6)
               </button>
               <button
                 type="button"
                 onClick={() => applyPreset("reset")}
-                className="rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs font-semibold text-gray-500 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800"
+                className="ui-btn-secondary-sm !rounded-full !text-gray-600"
               >
                 Reset
               </button>
@@ -830,205 +849,229 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
           </div>
         </div>
 
-        {/* 6 Cards Grid for K1..K6 */}
-        <div className="p-6">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            {BLOOM_LEVELS.map((bl) => {
-              const count = bloomCounts[bl.level] || 0;
-              const isFilled = count > 0;
-              const diff = difficultyBreakdown[bl.level] || { easy: 0, medium: 0, hard: 0 };
+        {/* Horizontal Pastel Cards Grid for K1..K6 */}
+        <div className="scrollbar-thin flex gap-3 overflow-x-auto pb-1.5 p-2">
+          {BLOOM_LEVELS.map((bl) => {
+            const count = bloomCounts[bl.level] || 0;
+            const isFilled = count > 0;
+            const diff = difficultyBreakdown[bl.level] || {
+              easy: 0,
+              medium: 0,
+              hard: 0,
+            };
+            const styleCfg = BLOOM_STYLE_MAP[bl.level] || BLOOM_STYLE_MAP.K1;
 
-              return (
-                <div
-                  key={bl.level}
-                  className={`flex flex-col justify-between rounded-xl border p-3.5 transition-all ${
-                    isFilled
-                      ? "border-purple-500 bg-purple-50/40 shadow-xs ring-1 ring-purple-500/20 dark:border-purple-500 dark:bg-purple-950/20"
-                      : "border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-800/40"
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="rounded-md bg-purple-100 px-2 py-0.5 text-xs font-bold text-purple-800 dark:bg-purple-950 dark:text-purple-300">
-                        {bl.level}
-                      </span>
+            return (
+              <div
+                key={bl.level}
+                className={`stat-card ${styleCfg.cardClass} !min-w-[300px] flex-1 !flex-col !items-stretch !gap-3 !p-3.5 ${
+                  isFilled ? "!ring-2 !ring-indigo-400/50" : ""
+                }`}
+              >
+                <div className="flex items-start gap-3">
+                  <span
+                    className={`shrink-0 text-xl font-extrabold leading-none mt-4 ${styleCfg.codeColor}`}
+                  >
+                    {bl.level}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="section-ti">{bl.shortName}</span>
                       {isFilled && (
-                        <span className="text-xs font-bold text-purple-700 dark:text-purple-300">
+                        <span className="ui-badge-code !px-1.5 !py-0 text-[10px]">
                           {count} Qs
                         </span>
                       )}
                     </div>
-                    <div className="mt-1 text-xs font-bold text-gray-900 dark:text-white">
-                      {bl.shortName}
-                    </div>
                     {!enableBreakdown && (
-                      <p className="mt-0.5 text-[10px] leading-relaxed text-gray-500 dark:text-gray-400 line-clamp-2">
+                      <p className="stat-label mt-0.5 line-clamp-2 w-[80%] !font-medium">
                         {bl.verbs}
                       </p>
                     )}
                   </div>
-
-                  {!enableBreakdown ? (
-                    /* Standard Stepper Input */
-                    <div className="mt-3 flex items-center justify-between gap-1 pt-2 border-t border-gray-100 dark:border-gray-700/60">
-                      <button
-                        type="button"
-                        onClick={() => updateBloomCount(bl.level, -1)}
-                        className="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-100 text-sm font-bold text-gray-700 hover:bg-gray-200 active:scale-95 transition dark:bg-gray-700 dark:text-gray-200"
-                      >
-                        <Minus className="h-3 w-3" />
-                      </button>
-                      <input
-                        type="number"
-                        min={0}
-                        max={50}
-                        value={count}
-                        onChange={(e) => setBloomExact(bl.level, parseInt(e.target.value) || 0)}
-                        className="w-12 rounded-lg border border-gray-200 bg-gray-50 py-1 text-center text-xs font-extrabold text-gray-900 focus:border-purple-500 focus:outline-none dark:border-gray-600 dark:bg-gray-900 dark:text-white"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => updateBloomCount(bl.level, 1)}
-                        className="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-100 text-sm font-bold text-gray-700 hover:bg-gray-200 active:scale-95 transition dark:bg-gray-700 dark:text-gray-200"
-                      >
-                        <Plus className="h-3 w-3" />
-                      </button>
-                    </div>
-                  ) : (
-                    /* Difficulty Breakdown Inputs (Easy / Medium / Hard) */
-                    <div className="mt-2.5 pt-2 border-t border-gray-100 dark:border-gray-700/60 space-y-1.5">
-                      {/* Easy */}
-                      <div className="flex items-center justify-between text-[11px]">
-                        <span className="font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                          Easy
-                        </span>
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => updateDifficultyCount(bl.level, "easy", -1)}
-                            className="flex h-5 w-5 items-center justify-center rounded bg-gray-100 text-gray-700 hover:bg-gray-200 active:scale-95 text-xs font-bold dark:bg-gray-700 dark:text-gray-200"
-                          >
-                            -
-                          </button>
-                          <input
-                            type="number"
-                            min={0}
-                            max={50}
-                            value={diff.easy}
-                            onChange={(e) => setDifficultyExact(bl.level, "easy", parseInt(e.target.value) || 0)}
-                            className="w-8 rounded border border-gray-200 bg-gray-50 py-0.5 text-center text-[11px] font-bold text-gray-900 focus:border-emerald-500 focus:outline-none dark:border-gray-600 dark:bg-gray-900 dark:text-white"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => updateDifficultyCount(bl.level, "easy", 1)}
-                            className="flex h-5 w-5 items-center justify-center rounded bg-gray-100 text-gray-700 hover:bg-gray-200 active:scale-95 text-xs font-bold dark:bg-gray-700 dark:text-gray-200"
-                          >
-                            +
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Medium */}
-                      <div className="flex items-center justify-between text-[11px]">
-                        <span className="font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1">
-                          <span className="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
-                          Med
-                        </span>
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => updateDifficultyCount(bl.level, "medium", -1)}
-                            className="flex h-5 w-5 items-center justify-center rounded bg-gray-100 text-gray-700 hover:bg-gray-200 active:scale-95 text-xs font-bold dark:bg-gray-700 dark:text-gray-200"
-                          >
-                            -
-                          </button>
-                          <input
-                            type="number"
-                            min={0}
-                            max={50}
-                            value={diff.medium}
-                            onChange={(e) => setDifficultyExact(bl.level, "medium", parseInt(e.target.value) || 0)}
-                            className="w-8 rounded border border-gray-200 bg-gray-50 py-0.5 text-center text-[11px] font-bold text-gray-900 focus:border-amber-500 focus:outline-none dark:border-gray-600 dark:bg-gray-900 dark:text-white"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => updateDifficultyCount(bl.level, "medium", 1)}
-                            className="flex h-5 w-5 items-center justify-center rounded bg-gray-100 text-gray-700 hover:bg-gray-200 active:scale-95 text-xs font-bold dark:bg-gray-700 dark:text-gray-200"
-                          >
-                            +
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Hard */}
-                      <div className="flex items-center justify-between text-[11px]">
-                        <span className="font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-1">
-                          <span className="h-1.5 w-1.5 rounded-full bg-rose-500"></span>
-                          Hard
-                        </span>
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => updateDifficultyCount(bl.level, "hard", -1)}
-                            className="flex h-5 w-5 items-center justify-center rounded bg-gray-100 text-gray-700 hover:bg-gray-200 active:scale-95 text-xs font-bold dark:bg-gray-700 dark:text-gray-200"
-                          >
-                            -
-                          </button>
-                          <input
-                            type="number"
-                            min={0}
-                            max={50}
-                            value={diff.hard}
-                            onChange={(e) => setDifficultyExact(bl.level, "hard", parseInt(e.target.value) || 0)}
-                            className="w-8 rounded border border-gray-200 bg-gray-50 py-0.5 text-center text-[11px] font-bold text-gray-900 focus:border-rose-500 focus:outline-none dark:border-gray-600 dark:bg-gray-900 dark:text-white"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => updateDifficultyCount(bl.level, "hard", 1)}
-                            className="flex h-5 w-5 items-center justify-center rounded bg-gray-100 text-gray-700 hover:bg-gray-200 active:scale-95 text-xs font-bold dark:bg-gray-700 dark:text-gray-200"
-                          >
-                            +
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  )}
                 </div>
-              );
-            })}
-          </div>
+
+                {!enableBreakdown ? (
+                  /* Separate White Pill Stepper Controls */
+                  <div className="mt-auto flex items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => updateBloomCount(bl.level, -1)}
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-slate-800 shadow-sm transition hover:bg-slate-50 active:scale-95 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+                    >
+                      <Minus className="h-3.5 w-3.5" />
+                    </button>
+                    <input
+                      type="number"
+                      min={0}
+                      max={50}
+                      value={count}
+                      onChange={(e) =>
+                        setBloomExact(bl.level, parseInt(e.target.value) || 0)
+                      }
+                      className="h-9 min-w-0 flex-1 rounded-xl border-0 bg-white text-center text-sm font-extrabold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-400/40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none dark:bg-slate-900 dark:text-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => updateBloomCount(bl.level, 1)}
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-slate-800 shadow-sm transition hover:bg-slate-50 active:scale-95 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ) : (
+                  /* Difficulty Breakdown Inputs (Easy / Medium / Hard) */
+                  <div className="mt-auto space-y-1.5 border-t border-white/60 pt-2 dark:border-slate-700/60">
+                    {/* Easy */}
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                        Easy
+                      </span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateDifficultyCount(bl.level, "easy", -1)
+                          }
+                          className="flex h-5 w-5 items-center justify-center rounded bg-white/90 text-xs font-bold text-slate-700 shadow-sm hover:bg-white dark:bg-slate-800 dark:text-slate-200"
+                        >
+                          -
+                        </button>
+                        <input
+                          type="number"
+                          min={0}
+                          max={50}
+                          value={diff.easy}
+                          onChange={(e) =>
+                            setDifficultyExact(
+                              bl.level,
+                              "easy",
+                              parseInt(e.target.value) || 0,
+                            )
+                          }
+                          className="w-8 rounded border border-slate-200 bg-white py-0.5 text-center text-[11px] font-bold text-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateDifficultyCount(bl.level, "easy", 1)
+                          }
+                          className="flex h-5 w-5 items-center justify-center rounded bg-white/90 text-xs font-bold text-slate-700 shadow-sm hover:bg-white dark:bg-slate-800 dark:text-slate-200"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Medium */}
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-400">
+                        <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                        Med
+                      </span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateDifficultyCount(bl.level, "medium", -1)
+                          }
+                          className="flex h-5 w-5 items-center justify-center rounded bg-white/90 text-xs font-bold text-slate-700 shadow-sm hover:bg-white dark:bg-slate-800 dark:text-slate-200"
+                        >
+                          -
+                        </button>
+                        <input
+                          type="number"
+                          min={0}
+                          max={50}
+                          value={diff.medium}
+                          onChange={(e) =>
+                            setDifficultyExact(
+                              bl.level,
+                              "medium",
+                              parseInt(e.target.value) || 0,
+                            )
+                          }
+                          className="w-8 rounded border border-slate-200 bg-white py-0.5 text-center text-[11px] font-bold text-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateDifficultyCount(bl.level, "medium", 1)
+                          }
+                          className="flex h-5 w-5 items-center justify-center rounded bg-white/90 text-xs font-bold text-slate-700 shadow-sm hover:bg-white dark:bg-slate-800 dark:text-slate-200"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Hard */}
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="flex items-center gap-1 font-semibold text-rose-700 dark:text-rose-400">
+                        <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+                        Hard
+                      </span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateDifficultyCount(bl.level, "hard", -1)
+                          }
+                          className="flex h-5 w-5 items-center justify-center rounded bg-white/90 text-xs font-bold text-slate-700 shadow-sm hover:bg-white dark:bg-slate-800 dark:text-slate-200"
+                        >
+                          -
+                        </button>
+                        <input
+                          type="number"
+                          min={0}
+                          max={50}
+                          value={diff.hard}
+                          onChange={(e) =>
+                            setDifficultyExact(
+                              bl.level,
+                              "hard",
+                              parseInt(e.target.value) || 0,
+                            )
+                          }
+                          className="w-8 rounded border border-slate-200 bg-white py-0.5 text-center text-[11px] font-bold text-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateDifficultyCount(bl.level, "hard", 1)
+                          }
+                          className="flex h-5 w-5 items-center justify-center rounded bg-white/90 text-xs font-bold text-slate-700 shadow-sm hover:bg-white dark:bg-slate-800 dark:text-slate-200"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
 
       {/* ── SECTION 3: Pedagogical Focus & Question Style (Just the 4 options) ── */}
-      <div className="ui-card !p-0 transition-all">
+      <div className="ui-card space-y-4">
         {/* Header */}
-        <div className="ui-card-header px-5 py-4">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
             <div className="ui-icon-badge">
-              <Code2 className="h-4 w-4" />
+              <Code2 />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="ui-badge-code">
-                  Step 3 (Optional)
-                </span>
-                <h3 className="section-ti">
-                  Pedagogical Focus & Question Style
-                </h3>
-              </div>
-              <p className="section-mini-cap">
-                Choose one of the 4 specialized problem orientations for the generated questions.
-              </p>
-            </div>
+            <span className="ui-badge-warning">Step 3 (Optional)</span>
+            <h3 className="section-ti">Pedagogical Focus &amp; Question Style</h3>
           </div>
 
           {activePresetId && (
             <button
               type="button"
               onClick={() => setActivePresetId(null)}
-              className="ui-btn-secondary-sm"
+              className="ui-muted-text transition hover:text-rose-600"
             >
               Reset Style
             </button>
@@ -1036,109 +1079,129 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
         </div>
 
         {/* 4 Options Cards */}
-        <div className="p-6">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {PEDAGOGICAL_PRESETS.map((p) => {
-              const isSelected = activePresetId === p.id;
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => setActivePresetId(isSelected ? null : p.id)}
-                  className={`flex flex-col items-start rounded-xl border p-4 text-left transition-all ${
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {PEDAGOGICAL_PRESETS.map((p) => {
+            const isSelected = activePresetId === p.id;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setActivePresetId(isSelected ? null : p.id)}
+                className={`relative flex items-start gap-3 rounded-2xl border p-4 text-left transition-all ${
+                  isSelected
+                    ? "border-2 border-[#4338CA] bg-white shadow-sm dark:border-indigo-500 dark:bg-slate-900"
+                    : "border-[#DFE6F2] bg-[#FAFCFF] hover:border-indigo-200 hover:bg-white dark:border-slate-800 dark:bg-slate-800/40 dark:hover:border-slate-700"
+                }`}
+              >
+                {isSelected && (
+                  <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-amber-500 text-white shadow-sm">
+                    <Check className="h-3 w-3 stroke-[3]" />
+                  </span>
+                )}
+
+                <div
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                     isSelected
-                      ? "border-amber-500 bg-amber-50/60 shadow-xs ring-1 ring-amber-500 dark:border-amber-500 dark:bg-amber-950/40"
-                      : "border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-800/40 dark:hover:border-gray-700"
+                      ? "bg-[#EEF2FF] text-color2 dark:bg-indigo-950/60 dark:text-indigo-300"
+                      : "bg-[#E9EDF5] text-[#466386] dark:bg-slate-800 dark:text-slate-300"
                   }`}
                 >
-                  <div className="mb-2 flex w-full items-center justify-between">
-                    <div
-                      className={`flex h-8 w-8 items-center justify-center rounded-lg ${
-                        isSelected
-                          ? "bg-amber-500 text-white"
-                          : "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300"
-                      }`}
-                    >
-                      {getPresetIcon(p.iconName)}
-                    </div>
-                    {isSelected && (
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-500 text-white">
-                        <Check className="h-3 w-3 stroke-[3]" />
-                      </span>
-                    )}
-                  </div>
-                  <span className="card-ti">{p.label}</span>
-                  <p className="ui-muted-text mt-1 line-clamp-2">
+                  {getPresetIcon(p.iconName)}
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <span className="section-ti block">{p.label}</span>
+                  <p className="ui-text-body mt-1 line-clamp-3 leading-relaxed">
                     {p.description}
                   </p>
-                </button>
-              );
-            })}
-          </div>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* ── SECTION 4: Generation Action Bar ── */}
-      <div className="ui-card border-indigo-200/80 bg-gradient-to-r from-indigo-50/70 via-white to-indigo-50/50 dark:border-slate-800 dark:from-indigo-950/30 dark:via-slate-900 dark:to-indigo-950/30">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          {/* Left: Summary Metrics */}
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
+      <div className="ui-card !py-3.5">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          {/* Left: Total Questions & Inline Options */}
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex items-center gap-2.5">
+              <div className="ui-icon-badge">
+                <Layers />
+              </div>
               <span className="section-ti">
                 Total Questions to Generate:
               </span>
-              <span className="ui-badge-code">
-                {totalQuestions} Questions
+              <span className="ui-btn-primary-sm !rounded-full !px-3.5 !py-1">
+                <span>{totalQuestions} Questions</span>
               </span>
-              {totalQuestions > 0 && (
-                <div className="flex items-center gap-1.5">
-                  {Object.entries(bloomCounts)
-                    .filter(([, c]) => c > 0)
-                    .map(([k, c]) => (
-                      <span
-                        key={k}
-                        className="ui-badge-purple"
-                      >
-                        {k}: {c}
-                      </span>
-                    ))}
-                </div>
-              )}
             </div>
 
-            <div className="section-mini-cap flex flex-wrap items-center gap-3">
-              <span>
-                Scope: <strong>{totalSelectedTopicsCount} Topics</strong> & <strong>{totalSelectedSubtopicsCount} Subtopics</strong> across {selectedUnitsPayload.length} Units
-              </span>
-              <span>•</span>
-              <label className="flex items-center gap-1.5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={includeExplanation}
-                  onChange={(e) => setIncludeExplanation(e.target.checked)}
-                  className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-                />
-                <span>Include Explanations</span>
-              </label>
-              <label className="flex items-center gap-1.5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={shuffleOptions}
-                  onChange={(e) => setShuffleOptions(e.target.checked)}
-                  className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-                />
-                <span>Shuffle Options</span>
-              </label>
+            <div className="hidden h-7 w-px bg-slate-200 dark:bg-slate-700 lg:block" />
+
+            <div className="space-y-0.5">
+              <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-700 dark:text-slate-300">
+                <span>
+                  Scope: <strong>{totalSelectedTopicsCount} Topics</strong>{" "}
+                  &amp; <strong>{totalSelectedSubtopicsCount} Subtopics</strong>{" "}
+                  across {selectedUnitsPayload.length} Units
+                </span>
+                <div className="hidden h-7 w-px bg-slate-200 dark:bg-slate-700 lg:block" />
+
+                <div className="flex items-center gap-5">
+                <label className="flex cursor-pointer items-center gap-3 mb-0">
+                  <input
+                    type="checkbox"
+                    checked={includeExplanation}
+                    onChange={(e) => setIncludeExplanation(e.target.checked)}
+                    className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                  />
+                  <span>Include Explanations</span>
+                </label>
+                <label className="flex cursor-pointer items-center gap-1.5 mb-0">
+                  <input
+                    type="checkbox"
+                    checked={shuffleOptions}
+                    onChange={(e) => setShuffleOptions(e.target.checked)}
+                    className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                  />
+                  <span>Shuffle Options</span>
+                </label>
+                </div>
+              </div>
+
+              {!canGenerate && (
+                <div className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                  {totalQuestions === 0
+                    ? "⚠ Set at least 1 question in the Bloom's levels (Step 2) to generate."
+                    : totalSelectedTopicsCount === 0
+                    ? "⚠ Select at least 1 topic or subtopic (Step 1) to generate."
+                    : null}
+                </div>
+              )}
             </div>
           </div>
 
           {/* Right: Generate Button */}
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center justify-end gap-2">
+            {totalQuestions > 0 && (
+              <div className="hidden items-center gap-1 xl:flex">
+                {Object.entries(bloomCounts)
+                  .filter(([, c]) => c > 0)
+                  .map(([k, c]) => (
+                    <span key={k} className="ui-badge-code">
+                      {k}: {c}
+                    </span>
+                  ))}
+              </div>
+            )}
+
             <button
               type="button"
               disabled={!canGenerate}
               onClick={handleGenerateClick}
-              className="ui-btn-primary !px-6 !py-2.5"
+              className="ui-btn-primary !px-5 !py-2.5"
             >
               {isGeneratingAI ? (
                 <>
@@ -1154,17 +1217,6 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
             </button>
           </div>
         </div>
-
-        {/* Validation hint if disabled */}
-        {!canGenerate && (
-          <div className="mt-2 text-xs font-semibold text-amber-600 dark:text-amber-400">
-            {totalQuestions === 0
-              ? "⚠ Set at least 1 question in the Bloom's levels (Step 2) to generate."
-              : totalSelectedTopicsCount === 0
-              ? "⚠ Select at least 1 topic or subtopic (Step 1) to generate."
-              : null}
-          </div>
-        )}
       </div>
     </div>
   );
