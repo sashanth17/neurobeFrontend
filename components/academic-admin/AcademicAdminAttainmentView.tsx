@@ -6,6 +6,7 @@ import {
   ClassInstanceAttainmentItem,
 } from "@/services/academicAdminAnalytics.service";
 import CourseAttainmentReport from "@/components/academic-setup/CourseAttainmentReport";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 
 interface AcademicAdminAttainmentViewProps {
   initialDepartmentCode?: string;
@@ -209,70 +210,102 @@ export const AcademicAdminAttainmentView: React.FC<
 
   if (loading || !attainmentData) {
     return (
-      <div className="p-12 text-center bg-white dark:bg-[#1a2234] rounded-2xl border border-gray-100 dark:border-gray-800">
-        <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-        <p className="text-xs text-gray-500 font-medium">Loading Department CO-PO Attainment...</p>
+      <div className="ui-card p-12 text-center">
+        <div className="w-8 h-8 border-4 border-[#1D0EFF] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+        <p className="section-mini-cap">Loading Department CO-PO Attainment...</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* -- Top Filters Bar -- */}
-      <div className="bg-white dark:bg-[#1a2234] rounded-2xl border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="ui-card space-y-4">
+        {/* Breadcrumb Path when Deep in Class Instance (Moved to Top) */}
+        {selectedCourse && selectedInstance && (
+          <div className="pb-3 border-b border-[#eceffb] dark:border-slate-800 flex items-center justify-between flex-wrap gap-2 text-xs">
+            <div className="flex items-center gap-2 text-slate-400">
+              <button
+                onClick={handleBackToAllCourses}
+                className="ui-btn-pill-soft flex items-center gap-1"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                <span>{selectedDept} All Courses</span>
+              </button>
+              <span>/</span>
+              <span className="font-bold text-slate-700 dark:text-slate-200">
+                {selectedCourse.course_code} - {selectedCourse.course_title}
+              </span>
+              <span>/</span>
+              <span className="ui-badge-code">
+                {selectedInstance.instance_name}
+              </span>
+            </div>
+
+            {/* <button
+              onClick={handleBackToAllCourses}
+              className="ui-btn-secondary-sm"
+            >
+              <span>Back to All Courses</span>
+            </button> */}
+          </div>
+        )}
+
+        <div className="flex flex-col gap-3">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-primary/10 text-primary">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="ui-badge-code uppercase">
                 Outcome Based Education (OBE)
               </span>
-              <h2 className="text-lg lg:text-xl font-bold text-gray-900 dark:text-white">
-                Course Outcome & Program Outcome (CO-PO / PSO) Attainment
+              <h2 className="section-ti">
+                Course Outcome &amp; Program Outcome (CO-PO / PSO) Attainment
               </h2>
             </div>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            <p className="section-mini-cap mt-1">
               Select Batch and Department to view all courses average attainment, or pick a specific course classroom for deep attainment reports.
             </p>
           </div>
 
-          {/* Department and Batch Dropdowns */}
-          <div className="flex flex-wrap items-center gap-3">
+          {/* Department, Batch, Course & Classroom Dropdowns in Single Row */}
+          <div className="flex flex-nowrap items-center gap-2.5 overflow-x-auto pb-0.5">
             {/* Batch Filter (Populated via API) */}
-            <div className="flex items-center gap-1.5 text-xs">
-              <span className="font-semibold text-gray-700 dark:text-gray-300">Batch:</span>
-              <select
+            <div className="flex items-center gap-1.5 text-xs shrink-0">
+              <span className="ui-label">Batch:</span>
+              <StyledSelect
                 value={selectedBatch}
                 onChange={(e) => setSelectedBatch(e.target.value)}
-                className="form-select text-xs py-1.5 pl-3 pr-8 min-w-[130px] rounded-lg border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-200 font-medium"
+                className="ui-select cursor-pointer !pr-3.5 min-w-[125px]"
               >
                 {batches.map((b) => (
                   <option key={String(b.id)} value={b.name}>
                     {b.name}
                   </option>
                 ))}
-              </select>
+              </StyledSelect>
             </div>
 
             {/* Department Filter (Populated via API) */}
-            <div className="flex items-center gap-1.5 text-xs">
-              <span className="font-semibold text-gray-700 dark:text-gray-300">Department:</span>
-              <select
+            <div className="flex items-center gap-1.5 text-xs shrink-0">
+              <span className="ui-label">Department:</span>
+              <StyledSelect
                 value={selectedDept}
                 onChange={(e) => handleDeptChange(e.target.value)}
-                className="form-select text-xs py-1.5 pl-3 pr-8 min-w-[160px] rounded-lg border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-200 font-medium"
+                className="ui-select cursor-pointer !pr-3.5 min-w-[165px] max-w-[230px]"
               >
                 {departments.map((d) => (
                   <option key={d.code} value={d.code}>
                     {d.name} ({d.code})
                   </option>
                 ))}
-              </select>
+              </StyledSelect>
             </div>
 
             {/* Course Filter */}
-            <div className="flex items-center gap-1.5 text-xs">
-              <span className="font-semibold text-gray-700 dark:text-gray-300">Course:</span>
-              <select
+            <div className="flex items-center gap-1.5 text-xs shrink-0">
+              <span className="ui-label">Course:</span>
+              <StyledSelect
                 value={selectedCourse ? selectedCourse.course_code : "ALL"}
                 onChange={(e) => {
                   const val = e.target.value;
@@ -289,7 +322,7 @@ export const AcademicAdminAttainmentView: React.FC<
                     }
                   }
                 }}
-                className="form-select text-xs py-1.5 pl-3 pr-8 min-w-[200px] rounded-lg border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-200 font-medium"
+                className="ui-select cursor-pointer !pr-3.5 min-w-[180px] max-w-[235px]"
               >
                 <option value="ALL">All Courses (Department Average)</option>
                 {attainmentData.courses.map((c) => (
@@ -297,14 +330,14 @@ export const AcademicAdminAttainmentView: React.FC<
                     {c.course_code} - {c.course_title}
                   </option>
                 ))}
-              </select>
+              </StyledSelect>
             </div>
 
             {/* Classroom Instance Filter */}
             {selectedCourse && (
-              <div className="flex items-center gap-1.5 text-xs animate-fadeIn">
-                <span className="font-semibold text-gray-700 dark:text-gray-300">Classroom:</span>
-                <select
+              <div className="flex items-center gap-1.5 text-xs shrink-0 animate-fadeIn">
+                <span className="ui-label">Classroom:</span>
+                <StyledSelect
                   value={selectedInstance ? String(selectedInstance.instance_id) : ""}
                   onChange={(e) => {
                     const val = e.target.value;
@@ -313,69 +346,37 @@ export const AcademicAdminAttainmentView: React.FC<
                     );
                     setSelectedInstance(matched || null);
                   }}
-                  className="form-select text-xs py-1.5 pl-3 pr-8 min-w-[170px] rounded-lg border-primary/50 dark:border-primary/50 bg-primary/5 dark:bg-primary/10 text-primary font-bold"
+                  className="ui-select cursor-pointer !pr-3.5 min-w-[175px] max-w-[235px] !border-indigo-400"
                 >
                   {selectedCourse.instances.map((inst) => (
                     <option key={inst.instance_id} value={String(inst.instance_id)}>
                       {inst.instance_name} ({inst.instructor_name})
                     </option>
                   ))}
-                </select>
+                </StyledSelect>
               </div>
             )}
           </div>
         </div>
-
-        {/* Breadcrumb Path when Deep in Class Instance */}
-        {selectedCourse && selectedInstance && (
-          <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between flex-wrap gap-2 text-xs">
-            <div className="flex items-center gap-2 text-gray-400">
-              <button
-                onClick={handleBackToAllCourses}
-                className="hover:text-primary font-semibold text-primary transition-colors flex items-center gap-1"
-              >
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                </svg>
-                <span>{selectedDept} All Courses</span>
-              </button>
-              <span>/</span>
-              <span className="font-bold text-gray-700 dark:text-gray-200">
-                {selectedCourse.course_code} - {selectedCourse.course_title}
-              </span>
-              <span>/</span>
-              <span className="font-extrabold text-primary px-2 py-0.5 rounded bg-primary/10">
-                {selectedInstance.instance_name}
-              </span>
-            </div>
-
-            <button
-              onClick={handleBackToAllCourses}
-              className="px-3 py-1 text-xs font-semibold rounded-lg border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-            >
-              Back to All Courses
-            </button>
-          </div>
-        )}
       </div>
 
       {/* -- VIEW 1: Batch & Department alone given (All courses comparison cards & table) -- */}
       {!selectedCourse && (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {/* Department Executive Overview & KPI Strip */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {/* Card 1: Department Info */}
-            <div className="p-4 rounded-2xl bg-white dark:bg-[#1a2234] border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between">
+            <div className="stat-card stat-card-indigo !flex-col !items-start !justify-between !gap-2">
               <div>
-                <span className="text-xs text-gray-400 font-semibold uppercase tracking-wider">
+                <span className="stat-label uppercase tracking-wider text-xs block">
                   Academic Department
                 </span>
-                <div className="text-lg font-black text-gray-900 dark:text-white mt-1">
+                <div className="stat-value !text-lg mt-1">
                   {attainmentData.department_name}
                 </div>
               </div>
-              <div className="flex items-center gap-2 mt-3 text-xs text-gray-500">
-                <span className="px-2 py-0.5 rounded bg-primary/10 text-primary font-bold">
+              <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                <span className="ui-badge-code">
                   {attainmentData.department_code}
                 </span>
                 <span>Batch: <strong>{attainmentData.academic_year}</strong></span>
@@ -383,45 +384,45 @@ export const AcademicAdminAttainmentView: React.FC<
             </div>
 
             {/* Card 2: Department Average Attainment */}
-            <div className="p-4 rounded-2xl bg-white dark:bg-[#1a2234] border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between">
+            <div className="stat-card stat-card-emerald !flex-col !items-start !justify-between !gap-2">
               <div>
-                <span className="text-xs text-gray-400 font-semibold uppercase tracking-wider">
-                  PO & PSO Attainment Avg
+                <span className="stat-label uppercase tracking-wider text-xs block">
+                  PO &amp; PSO Attainment Avg
                 </span>
-                <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1 flex items-baseline gap-2">
+                <div className="stat-value !text-emerald-700 dark:!text-emerald-300 mt-1 flex items-baseline gap-2">
                   <span>{deptAverageAttainment}%</span>
-                  <span className="text-xs font-bold text-gray-500 dark:text-gray-400">
+                  <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
                     (PO Level {(Number(deptAverageAttainment) * 0.03).toFixed(2)} / 3.0)
                   </span>
                 </div>
               </div>
-              <div className="mt-2 flex items-center justify-between gap-1 flex-wrap text-xs">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+              <div className="flex items-center justify-between gap-1.5 flex-wrap text-xs">
+                <span className="ui-badge-success !bg-white dark:!bg-slate-900">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                   Target: 60%
                 </span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60">
+                <span className="ui-badge-purple !bg-white dark:!bg-slate-900">
                   PSO Avg: Level {stats.deptPsoLevel} / 3.0
                 </span>
               </div>
             </div>
 
             {/* Card 3: Evaluated Courses & Distribution */}
-            <div className="p-4 rounded-2xl bg-white dark:bg-[#1a2234] border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between">
+            <div className="stat-card stat-card-purple !flex-col !items-start !justify-between !gap-2">
               <div>
-                <span className="text-xs text-gray-400 font-semibold uppercase tracking-wider">
+                <span className="stat-label uppercase tracking-wider text-xs block">
                   Evaluated Courses
                 </span>
-                <div className="text-2xl font-black text-primary mt-1">
-                  {stats.totalCourses} <span className="text-xs font-semibold text-gray-400">Courses</span>
+                <div className="stat-value mt-1">
+                  {stats.totalCourses} <span className="text-xs font-semibold text-slate-500">Courses</span>
                 </div>
               </div>
-              <div className="flex items-center gap-2 mt-2 text-xs">
-                <span className="px-2 py-0.5 rounded font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 text-[11px]">
+              <div className="flex items-center gap-2 text-xs">
+                <span className="ui-badge-success !bg-white dark:!bg-slate-900">
                   {stats.metCount} Target Met
                 </span>
                 {stats.focusCount > 0 && (
-                  <span className="px-2 py-0.5 rounded font-bold bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 text-[11px]">
+                  <span className="inline-flex items-center rounded-full border border-rose-200 bg-white px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:border-rose-800 dark:bg-slate-900 dark:text-rose-300">
                     {stats.focusCount} Action Needed
                   </span>
                 )}
@@ -429,19 +430,19 @@ export const AcademicAdminAttainmentView: React.FC<
             </div>
 
             {/* Card 4: Top Performing Course Spotlight */}
-            <div className="p-4 rounded-2xl bg-white dark:bg-[#1a2234] border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between">
+            <div className="stat-card stat-card-amber !flex-col !items-start !justify-between !gap-2">
               <div>
-                <span className="text-xs text-gray-400 font-semibold uppercase tracking-wider">
-                  Compliance Rate & Spotlight
+                <span className="stat-label uppercase tracking-wider text-xs block">
+                  Compliance Rate &amp; Spotlight
                 </span>
-                <div className="text-2xl font-black text-gray-900 dark:text-white mt-1">
+                <div className="stat-value mt-1">
                   {stats.metPct}%
                 </div>
               </div>
-              <div className="text-xs text-gray-500 mt-2 truncate">
+              <div className="text-xs text-slate-600 dark:text-slate-300 truncate w-full">
                 {stats.topCourse ? (
                   <span>
-                    Top: <strong className="text-primary">{stats.topCourse.course_code}</strong> ({stats.topCourse.average_copo_attainment_pct}%)
+                    Top: <strong className="text-[#2E24F6]">{stats.topCourse.course_code}</strong> ({stats.topCourse.average_copo_attainment_pct}%)
                   </span>
                 ) : (
                   <span>No course data evaluated</span>
@@ -451,14 +452,14 @@ export const AcademicAdminAttainmentView: React.FC<
           </div>
 
           {/* Comparison Cards Toolbar: Search, Filters, Sorters & View Switcher */}
-          <div className="bg-white dark:bg-[#1a2234] rounded-2xl border border-gray-100 dark:border-gray-800 p-4 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="ui-card-compact !py-2">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
               {/* Left: Search and Status Filters */}
-              <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[280px]">
+              <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
                 {/* Search Box */}
-                <div className="relative min-w-[220px] max-w-sm flex-1">
+                <div className="relative flex items-center w-full sm:w-[240px] lg:w-[260px] shrink-0">
                   <svg
-                    className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"
+                    className="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -475,12 +476,12 @@ export const AcademicAdminAttainmentView: React.FC<
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search course code or title..."
-                    className="w-full pl-9 pr-8 py-1.5 text-xs rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-200 placeholder-gray-400 focus:outline-none focus:border-primary"
+                    className="w-full rounded-full border border-[#DDE3FA] bg-white py-1.5 pl-8 pr-7 text-xs font-medium text-[#0F172A] placeholder:text-slate-400 shadow-2xs transition hover:border-indigo-300 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                   />
                   {searchQuery && (
                     <button
                       onClick={() => setSearchQuery("")}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs"
+                      className="absolute right-2.5 text-slate-400 hover:text-slate-600 text-xs font-bold"
                     >
                       ✕
                     </button>
@@ -488,103 +489,124 @@ export const AcademicAdminAttainmentView: React.FC<
                 </div>
 
                 {/* Status Filter Pills */}
-                <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-800 p-1 rounded-xl text-xs">
+                <div className="inline-flex items-center gap-1 flex-wrap rounded-full border border-[#eceffb] bg-white p-0.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
                   <button
                     onClick={() => setStatusFilter("all")}
-                    className={`px-3 py-1 rounded-lg font-semibold transition-all ${
-                      statusFilter === "all"
-                        ? "bg-white dark:bg-gray-900 text-primary shadow-xs"
-                        : "text-gray-600 dark:text-gray-400 hover:text-gray-900"
+                    className={`ui-tab-pill !py-1 !px-2.5 ${
+                      statusFilter === "all" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
                     }`}
+                    style={
+                      statusFilter === "all"
+                        ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+                        : undefined
+                    }
                   >
-                    All ({stats.totalCourses})
+                    <span>All ({stats.totalCourses})</span>
                   </button>
                   <button
                     onClick={() => setStatusFilter("met")}
-                    className={`px-3 py-1 rounded-lg font-semibold transition-all ${
-                      statusFilter === "met"
-                        ? "bg-white dark:bg-gray-900 text-emerald-600 shadow-xs"
-                        : "text-gray-600 dark:text-gray-400 hover:text-gray-900"
+                    className={`ui-tab-pill !py-1 !px-2.5 ${
+                      statusFilter === "met" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
                     }`}
+                    style={
+                      statusFilter === "met"
+                        ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+                        : undefined
+                    }
                   >
-                    Target Met ({stats.metCount})
+                    <span>Target Met ({stats.metCount})</span>
                   </button>
                   <button
                     onClick={() => setStatusFilter("focus")}
-                    className={`px-3 py-1 rounded-lg font-semibold transition-all ${
-                      statusFilter === "focus"
-                        ? "bg-white dark:bg-gray-900 text-rose-600 shadow-xs"
-                        : "text-gray-600 dark:text-gray-400 hover:text-gray-900"
+                    className={`ui-tab-pill !py-1 !px-2.5 ${
+                      statusFilter === "focus" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
                     }`}
+                    style={
+                      statusFilter === "focus"
+                        ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+                        : undefined
+                    }
                   >
-                    Action Needed ({stats.focusCount})
+                    <span>Action Needed ({stats.focusCount})</span>
                   </button>
                 </div>
 
                 {/* Outcome Scope: All / POs / PSOs */}
-                <div className="flex items-center gap-1 bg-purple-50/70 dark:bg-purple-950/20 border border-purple-200/60 dark:border-purple-800/40 p-1 rounded-xl text-xs">
+                <div className="inline-flex items-center gap-1 flex-wrap rounded-full border border-[#eceffb] bg-white p-0.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
                   <button
                     onClick={() => setOutcomeScope("both")}
-                    className={`px-2.5 py-1 rounded-lg font-semibold transition-all ${
-                      outcomeScope === "both"
-                        ? "bg-purple-600 text-white shadow-xs"
-                        : "text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/40"
+                    className={`ui-tab-pill !py-1 !px-2.5 ${
+                      outcomeScope === "both" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
                     }`}
+                    style={
+                      outcomeScope === "both"
+                        ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+                        : undefined
+                    }
                   >
-                    PO + PSO
+                    <span>PO + PSO</span>
                   </button>
                   <button
                     onClick={() => setOutcomeScope("po")}
-                    className={`px-2.5 py-1 rounded-lg font-semibold transition-all ${
-                      outcomeScope === "po"
-                        ? "bg-purple-600 text-white shadow-xs"
-                        : "text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/40"
+                    className={`ui-tab-pill !py-1 !px-2.5 ${
+                      outcomeScope === "po" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
                     }`}
+                    style={
+                      outcomeScope === "po"
+                        ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+                        : undefined
+                    }
                   >
-                    POs Only
+                    <span>POs Only</span>
                   </button>
                   <button
                     onClick={() => setOutcomeScope("pso")}
-                    className={`px-2.5 py-1 rounded-lg font-semibold transition-all ${
-                      outcomeScope === "pso"
-                        ? "bg-purple-600 text-white shadow-xs"
-                        : "text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/40"
+                    className={`ui-tab-pill !py-1 !px-2.5 ${
+                      outcomeScope === "pso" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
                     }`}
+                    style={
+                      outcomeScope === "pso"
+                        ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+                        : undefined
+                    }
                   >
-                    PSOs Only
+                    <span>PSOs Only</span>
                   </button>
                 </div>
               </div>
 
               {/* Right: Sorter & View Switcher */}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 {/* Sort Dropdown */}
                 <div className="flex items-center gap-1.5 text-xs">
-                  <span className="font-semibold text-gray-500 dark:text-gray-400">Sort:</span>
-                  <select
+                  <span className="ui-label">Sort:</span>
+                  <StyledSelect
                     value={sortBy}
                     onChange={(e: any) => setSortBy(e.target.value)}
-                    className="form-select text-xs py-1.5 pl-3 pr-8 min-w-[160px] rounded-lg border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-200 font-medium"
+                    className="ui-select cursor-pointer !py-1.5 !pr-3.5 min-w-[165px]"
                   >
                     <option value="attainment_desc">Highest Attainment</option>
                     <option value="attainment_asc">Lowest Attainment</option>
                     <option value="code">Course Code (A-Z)</option>
                     <option value="semester">Semester</option>
-                  </select>
+                  </StyledSelect>
                 </div>
 
                 {/* View Mode Toggle */}
-                <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-800 p-1 rounded-xl">
+                <div className="inline-flex items-center gap-1 rounded-full border border-[#eceffb] bg-white p-0.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
                   <button
                     onClick={() => setViewMode("cards")}
                     title="Comparison Cards View"
-                    className={`p-1.5 rounded-lg transition-all ${
-                      viewMode === "cards"
-                        ? "bg-white dark:bg-gray-900 text-primary shadow-xs"
-                        : "text-gray-500 hover:text-gray-900"
+                    className={`ui-tab-pill !p-1.5 ${
+                      viewMode === "cards" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
                     }`}
+                    style={
+                      viewMode === "cards"
+                        ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+                        : undefined
+                    }
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -596,13 +618,16 @@ export const AcademicAdminAttainmentView: React.FC<
                   <button
                     onClick={() => setViewMode("table")}
                     title="Tabular View"
-                    className={`p-1.5 rounded-lg transition-all ${
-                      viewMode === "table"
-                        ? "bg-white dark:bg-gray-900 text-primary shadow-xs"
-                        : "text-gray-500 hover:text-gray-900"
+                    className={`ui-tab-pill !p-1.5 ${
+                      viewMode === "table" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
                     }`}
+                    style={
+                      viewMode === "table"
+                        ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+                        : undefined
+                    }
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -620,16 +645,16 @@ export const AcademicAdminAttainmentView: React.FC<
           {viewMode === "cards" && (
             <div className="space-y-4">
               {filteredAndSortedCourses.length === 0 ? (
-                <div className="p-12 text-center bg-white dark:bg-[#1a2234] rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm">
-                  <div className="w-12 h-12 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mx-auto mb-3 text-gray-400">
+                <div className="ui-empty-state">
+                  <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-3 text-slate-400">
                     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                   </div>
-                  <h4 className="text-sm font-bold text-gray-800 dark:text-gray-200">
+                  <h4 className="section-ti-sec">
                     No courses match your search or filter
                   </h4>
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="section-mini-cap mt-1">
                     Try adjusting your search query or selecting &quot;All Courses&quot;.
                   </p>
                   <button
@@ -637,13 +662,13 @@ export const AcademicAdminAttainmentView: React.FC<
                       setSearchQuery("");
                       setStatusFilter("all");
                     }}
-                    className="mt-4 px-4 py-1.5 rounded-xl text-xs font-semibold bg-primary text-white hover:bg-primary/90 transition-colors"
+                    className="ui-btn-primary-sm mt-4"
                   >
-                    Reset Filters
+                    <span>Reset Filters</span>
                   </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {filteredAndSortedCourses.map((course) => {
                     const isMet = course.average_copo_attainment_pct >= 60 || course.attainment_level >= 2.0;
                     const isMod = !isMet && (course.average_copo_attainment_pct >= 45 || course.attainment_level >= 1.5);
@@ -651,44 +676,33 @@ export const AcademicAdminAttainmentView: React.FC<
                     return (
                       <div
                         key={course.course_id}
-                        className="group relative bg-white dark:bg-[#1a2234] rounded-2xl border border-gray-100 dark:border-gray-800 hover:border-primary/50 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden"
+                        className="ui-card group relative hover:border-indigo-300 hover:shadow-md transition-all duration-300 flex flex-col justify-between overflow-hidden"
                       >
-                        {/* Top Performance Accent Stripe */}
-                        <div
-                          className={`h-1.5 w-full ${
-                            isMet
-                              ? "bg-gradient-to-r from-emerald-500 to-teal-400"
-                              : isMod
-                              ? "bg-gradient-to-r from-amber-500 to-yellow-400"
-                              : "bg-gradient-to-r from-rose-500 to-red-400"
-                          }`}
-                        />
-
-                        <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <div className="flex-1 flex flex-col justify-between space-y-4">
                           {/* Card Header: Code, Sem, and Status Badge */}
                           <div>
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="px-2.5 py-1 text-xs font-black tracking-wide rounded-lg bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-foreground border border-primary/20">
+                                <span className="ui-badge-code">
                                   {course.course_code}
                                 </span>
-                                <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
+                                <span className="ui-badge-info">
                                   Sem {course.semester}
                                 </span>
                               </div>
 
                               {isMet ? (
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/80">
+                                <span className="ui-badge-success">
                                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                                   Target Met
                                 </span>
                               ) : isMod ? (
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/80">
+                                <span className="ui-badge-warning">
                                   <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                                   Moderate
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/80">
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/80">
                                   <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
                                   Action Required
                                 </span>
@@ -697,7 +711,7 @@ export const AcademicAdminAttainmentView: React.FC<
 
                             {/* Course Title */}
                             <h3
-                              className="text-base font-bold text-gray-900 dark:text-white mt-3 group-hover:text-primary transition-colors line-clamp-2"
+                              className="section-ti-sec mt-3 group-hover:text-[#1D0EFF] transition-colors line-clamp-2"
                               title={course.course_title}
                             >
                               {course.course_title}
@@ -722,7 +736,7 @@ export const AcademicAdminAttainmentView: React.FC<
                           </div>
 
                           {/* Attainment Score & Progress Gauge */}
-                          <div className="bg-gray-50/80 dark:bg-gray-800/40 rounded-xl p-3.5 border border-gray-100 dark:border-gray-800">
+                          <div className="ui-subcard !p-3.5">
                             <div className="flex items-baseline justify-between mb-1">
                               <div>
                                 <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
@@ -747,10 +761,10 @@ export const AcademicAdminAttainmentView: React.FC<
                               <div
                                 className={`h-full rounded-full transition-all duration-500 ${
                                   isMet
-                                    ? "bg-gradient-to-r from-emerald-500 to-teal-400"
+                                    ? "bg-[#76F6A6]"
                                     : isMod
-                                    ? "bg-gradient-to-r from-amber-500 to-yellow-400"
-                                    : "bg-gradient-to-r from-rose-500 to-red-400"
+                                    ? "bg-[#FEBFAE]"
+                                    : "bg-[#FFBDFA]"
                                 }`}
                                 style={{ width: `${Math.min(course.average_copo_attainment_pct, 100)}%` }}
                               />
@@ -848,10 +862,10 @@ export const AcademicAdminAttainmentView: React.FC<
                                         <div
                                           className={`h-full rounded-full ${
                                             psoMet
-                                              ? "bg-purple-600 dark:bg-purple-400"
+                                              ? "bg-[#714AFF]"
                                               : psoMod
-                                              ? "bg-amber-500"
-                                              : "bg-rose-500"
+                                              ? "bg-[#FEBFAE]"
+                                              : "bg-[#FFBDFA]"
                                           }`}
                                           style={{ width: `${Math.min(pct, 100)}%` }}
                                         />
@@ -876,7 +890,7 @@ export const AcademicAdminAttainmentView: React.FC<
                                     setSelectedCourse(course);
                                     setSelectedInstance(inst);
                                   }}
-                                  className="group/btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-gray-50 dark:bg-gray-800 hover:bg-primary hover:text-white dark:hover:bg-primary text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 transition-all shadow-xs"
+                                  className="ui-btn-pill-soft group/btn"
                                   title={`Inspect ${inst.instance_name} (${inst.instructor_name}) - ${inst.average_attainment_pct}%`}
                                 >
                                   <span>{inst.instance_name}</span>
@@ -898,7 +912,7 @@ export const AcademicAdminAttainmentView: React.FC<
                         </div>
 
                         {/* Card Action Footer */}
-                        <div className="p-4 bg-gray-50/70 dark:bg-gray-800/30 border-t border-gray-100 dark:border-gray-800">
+                        <div className="p-4 bg-[#F8FAFC] dark:bg-slate-800/30 border-t border-slate-100 dark:border-slate-800">
                           <button
                             onClick={() => {
                               setSelectedCourse(course);
@@ -906,10 +920,10 @@ export const AcademicAdminAttainmentView: React.FC<
                                 setSelectedInstance(course.instances[0]);
                               }
                             }}
-                            className="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-primary hover:bg-primary/90 transition-all flex items-center justify-center gap-2 shadow-sm hover:shadow"
+                            className="ui-btn-primary w-full"
                           >
                             <span>Inspect Detailed CO-PO Report</span>
-                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                             </svg>
                           </button>
@@ -924,34 +938,34 @@ export const AcademicAdminAttainmentView: React.FC<
 
           {/* -- VIEW MODE 2: TABULAR VIEW (ALTERNATIVE SCANNING MODE) -- */}
           {viewMode === "table" && (
-            <div className="bg-white dark:bg-[#1a2234] rounded-2xl border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
+            <div className="ui-card">
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h3 className="text-base font-bold text-gray-900 dark:text-white">
+                  <h3 className="section-ti">
                     Tabular Course Attainment Summary for {attainmentData.department_code}
                   </h3>
-                  <p className="text-xs text-gray-400 mt-0.5">
+                  <p className="section-mini-cap mt-0.5">
                     Click any classroom section to inspect its complete CO-PO matrix report.
                   </p>
                 </div>
               </div>
 
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
+              <div className="overflow-x-auto rounded-xl border border-[#eceffb] bg-white dark:border-slate-800 dark:bg-slate-900/50">
+                <table className="w-full text-left text-[13px] border-collapse [&_tbody_tr]:border-b [&_tbody_tr]:border-[#eceffb] dark:[&_tbody_tr]:border-slate-800 [&_tbody_tr]:bg-[#f9faff] [&_tbody_tr:hover]:bg-[#EEF2FF]/60 dark:[&_tbody_tr]:bg-slate-900/40 dark:[&_tbody_tr:hover]:bg-indigo-950/20">
                   <thead>
-                    <tr className="border-b border-gray-200 dark:border-gray-700 text-gray-400 uppercase tracking-wider font-semibold">
-                      <th className="py-3 px-4">Course Code</th>
-                      <th className="py-3 px-4">Course Title</th>
-                      <th className="py-3 px-3 text-center">Semester</th>
-                      <th className="py-3 px-3 text-center">Enrolled</th>
-                      <th className="py-3 px-4 text-center">Avg Attainment</th>
-                      <th className="py-3 px-4 text-center">OBE Level</th>
-                      <th className="py-3 px-4 text-center">PSO Level</th>
-                      <th className="py-3 px-4 text-center">Target Status</th>
-                      <th className="py-3 px-4 text-right">Classrooms</th>
+                    <tr className="border-b border-indigo-200/80 bg-[#EEF2FF] dark:border-slate-700 dark:bg-slate-800/60">
+                      <th className="!py-4 px-4 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">Course Code</th>
+                      <th className="!py-4 px-4 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">Course Title</th>
+                      <th className="!py-4 px-3 text-center text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">Semester</th>
+                      <th className="!py-4 px-3 text-center text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">Enrolled</th>
+                      <th className="!py-4 px-4 text-center text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">Avg Attainment</th>
+                      <th className="!py-4 px-4 text-center text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">OBE Level</th>
+                      <th className="!py-4 px-4 text-center text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">PSO Level</th>
+                      <th className="!py-4 px-4 text-center text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">Target Status</th>
+                      <th className="!py-4 px-4 text-right text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">Classrooms</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                  <tbody className="divide-y divide-[#eceffb] dark:divide-slate-800">
                     {filteredAndSortedCourses.length === 0 ? (
                       <tr>
                         <td colSpan={9} className="py-12 text-center text-gray-400 font-medium">
@@ -1017,10 +1031,10 @@ export const AcademicAdminAttainmentView: React.FC<
                                       setSelectedCourse(course);
                                       setSelectedInstance(inst);
                                     }}
-                                    className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-gray-100 hover:bg-primary text-gray-700 hover:text-white dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-primary transition-all shadow-xs"
+                                    className="ui-btn-pill-soft"
                                     title={`View ${inst.instance_name} (${inst.instructor_name})`}
                                   >
-                                    {inst.instance_name} ({inst.average_attainment_pct}%)
+                                    <span>{inst.instance_name} ({inst.average_attainment_pct}%)</span>
                                   </button>
                                 ))}
                               </div>
@@ -1041,40 +1055,40 @@ export const AcademicAdminAttainmentView: React.FC<
       {selectedCourse && selectedInstance && (
         <div className="space-y-6 animate-fadeIn">
           {/* Class Header Banner */}
-          <div className="p-4 rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-transparent border border-primary/20 flex flex-wrap items-center justify-between gap-4">
+          <div className="ui-card flex flex-wrap items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <span className="px-2 py-0.5 rounded text-xs font-bold bg-primary text-white">
+                <span className="ui-badge-code font-bold">
                   {selectedCourse.course_code}
                 </span>
-                <span className="text-sm font-bold text-gray-900 dark:text-white">
+                <span className="section-ti-sec !font-bold">
                   {selectedCourse.course_title}
                 </span>
               </div>
-              <p className="text-xs text-gray-500 mt-1">
-                Classroom Instance: <strong>{selectedInstance.instance_name}</strong>  -  Assigned Instructor: <strong>{selectedInstance.instructor_name}</strong>  -  Students: <strong>{selectedInstance.student_count}</strong>
+              <p className="section-mini-cap mt-1.5 !font-bold text-slate-700 dark:text-slate-200">
+                Classroom Instance: <strong className="font-extrabold text-slate-900 dark:text-white">{selectedInstance.instance_name}</strong>  -  Assigned Instructor: <strong className="font-extrabold text-slate-900 dark:text-white">{selectedInstance.instructor_name}</strong>  -  Students: <strong className="font-extrabold text-slate-900 dark:text-white">{selectedInstance.student_count}</strong>
               </p>
             </div>
 
             <div className="flex items-center gap-3">
               <div className="text-right">
-                <span className="text-[10px] text-gray-400 block font-medium">Class Average Attainment</span>
-                <span className="text-lg font-black text-emerald-600 dark:text-emerald-400">
+                <span className="text-xs text-slate-700 dark:text-slate-300 block font-bold">Class Average Attainment</span>
+                <span className="text-xl font-black text-emerald-600 dark:text-emerald-400">
                   {selectedInstance.average_attainment_pct}%
                 </span>
               </div>
 
-              <button
+              {/* <button
                 onClick={handleBackToAllCourses}
-                className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 transition-colors"
+                className="ui-btn-secondary-sm"
               >
-                ← Back to Courses
-              </button>
+                <span>← Back to Courses</span>
+              </button> */}
             </div>
           </div>
 
           {/* Embedded Course Attainment Report matching course-instance/[instanceId].tsx notation */}
-          <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm">
+          <div className="ui-card overflow-hidden">
             <CourseAttainmentReport
               key={`report-${selectedCourse.course_id}-${selectedInstance.instance_id}`}
               courseId={String(selectedCourse.course_id)}

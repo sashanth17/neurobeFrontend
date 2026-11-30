@@ -1,5 +1,25 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import {
+  ArrowRight,
+  BarChart2,
+  BarChart3,
+  Building2,
+  ChevronDown,
+  FileCheck2,
+  FileText,
+  GraduationCap,
+  History,
+  Layers,
+  Lightbulb,
+  Plus,
+  Search,
+  Share2,
+  SlidersHorizontal,
+  Sparkles,
+  Target,
+  Users,
+} from "lucide-react";
+import {
   CourseBreakdownItem,
   academicAdminService,
 } from "@/services/academicAdminAnalytics.service";
@@ -81,14 +101,14 @@ export const AcademicAiSuggestionsChat: React.FC<AcademicAiSuggestionsChatProps>
         id: `welcome-${Date.now()}`,
         sender: "assistant",
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        text: `### 👋 Greetings, Academic Administrator!
+        text: `### Greetings, Academic Administrator!
 I am your **AI Academic Intelligence & Analytics Advisor**.
 
 You can customize your analysis using the **filter bar above**:
-- 🏢 **Departments**: Multi-select any combination of departments without restriction.
-- 📚 **Courses**: Select one or multiple courses across the institution.
-- 🏫 **Classrooms**: Narrow down to specific sections **belonging strictly to your chosen courses**.
-- 🎯 **Benchmark**: Adjust the target performance slider (${targetBenchmark}%).
+- **Departments**: Multi-select any combination of departments without restriction.
+- **Courses**: Select one or multiple courses across the institution.
+- **Classrooms**: Narrow down to specific sections **belonging strictly to your chosen courses**.
+- **Benchmark**: Adjust the target performance threshold (${targetBenchmark}%).
 
 Use the quick inquiry chips below to get **targeted suggestion cards** (teaching strategies, outlier alerts, remedial doubt clinics, Bloom's cognitive breakdowns) or type any question!`,
       };
@@ -466,7 +486,7 @@ Use the quick inquiry chips below to get **targeted suggestion cards** (teaching
         }
 
         // Fallback local response if network error
-        const fallbackText = `### 💡 Analytics & Remedial Response for **${filterSummary}**\n\n- **Target Standard**: ${targetBenchmark}%\n- **Current ${scoreTerm}**: **${liveScopedMetrics.scorePct}%**\n\n\`\`\`card\ntitle: Targeted Remedial Doubt Clinics with Alternate Pedagogy\ntype: remedy\npriority: HIGH\nimpact: +14% ${scoreTerm} Boost\ntag: Remedial Intervention\nscope: Low-scoring students in ${filterSummary}\nalternate_pedagogy: Think-Pair-Share & Peer Instruction\n\n- Foundational retention (K1/K2) is solid at **${liveScopedMetrics.kLevels.K1 || 76}%**.\n- Primary growth area is numerical application and problem solving (K3/K4: **${liveScopedMetrics.kLevels.K3 || 58}%**).\n- **Alternate Pedagogy**: Deploy **Think-Pair-Share** and **Peer Instruction** rather than re-lecturing. Have students solve coupled problem variants in pairs with real-time feedback.\n- **Action**: Host two 30-minute structured clinics before mid-term assessments.\n\`\`\``;
+        const fallbackText = `### Analytics & Remedial Response for **${filterSummary}**\n\n- **Target Standard**: ${targetBenchmark}%\n- **Current ${scoreTerm}**: **${liveScopedMetrics.scorePct}%**\n\n\`\`\`card\ntitle: Targeted Remedial Doubt Clinics with Alternate Pedagogy\ntype: remedy\npriority: HIGH\nimpact: +14% ${scoreTerm} Boost\ntag: Remedial Intervention\nscope: Low-scoring students in ${filterSummary}\nalternate_pedagogy: Think-Pair-Share & Peer Instruction\n\n- Foundational retention (K1/K2) is solid at **${liveScopedMetrics.kLevels.K1 || 76}%**.\n- Primary growth area is numerical application and problem solving (K3/K4: **${liveScopedMetrics.kLevels.K3 || 58}%**).\n- **Alternate Pedagogy**: Deploy **Think-Pair-Share** and **Peer Instruction** rather than re-lecturing. Have students solve coupled problem variants in pairs with real-time feedback.\n- **Action**: Host two 30-minute structured clinics before mid-term assessments.\n\`\`\``;
 
         const fallbackMsg: ChatTurnMessage = {
           id: `asst-${Date.now()}`,
@@ -487,7 +507,7 @@ Use the quick inquiry chips below to get **targeted suggestion cards** (teaching
             id: `err-${Date.now()}`,
             sender: "assistant",
             timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-            text: "⚠️ Sorry, unable to complete the analytics request right now. Please check connectivity and try again.",
+            text: "Sorry, unable to complete the analytics request right now. Please check connectivity and try again.",
           },
         ]);
       } finally {
@@ -577,45 +597,55 @@ Use the quick inquiry chips below to get **targeted suggestion cards** (teaching
   }, [availableClassrooms, classSearch]);
 
   return (
-    <div className="bg-white dark:bg-[#1a2234] rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col h-full overflow-hidden relative">
+    <div className="ui-card !p-0 flex flex-col h-full overflow-hidden relative">
       {/* ─────────────────────────────────────────────────────────────
           1. SLEEK CONTROL TOOLBAR (ALWAYS VISIBLE & LOCKED AT TOP)
           ───────────────────────────────────────────────────────────── */}
-      <div className="bg-slate-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-2.5 py-1 shrink-0 flex flex-wrap items-center justify-between gap-1.5 text-xs min-h-[36px]">
-        {/* Left: AI Icon + Mode Toggle + Multi-Filter Dropdowns */}
-        <div className="flex items-center gap-1 flex-wrap">
-          <div className="w-5 h-5 rounded-md bg-gradient-to-tr from-violet-600 to-indigo-600 text-white flex items-center justify-center shadow-2xs shrink-0">
-            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
+      <div className="ui-card-compact !rounded-none !border-x-0 !border-t-0 !py-2 !px-3.5 shrink-0 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+        {/* Left: AI Icon + Mode Tabs + Multi-Filter Dropdowns */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#1D0EFF] to-[#6E33F9] text-white flex items-center justify-center shadow-xs shrink-0">
+            <Sparkles className="w-4 h-4 text-white" />
           </div>
-          <span className="font-black text-gray-900 dark:text-white text-[11px] mr-0.5 hidden sm:inline">
+          <span className="section-ti-sec !text-xs font-bold tracking-tight mr-0.5 hidden sm:inline">
             Advisor
           </span>
 
-          {/* Mode switch */}
-          <div className="flex items-center bg-gray-200 dark:bg-gray-700 p-0.5 rounded-md text-[9px] font-bold">
+          {/* Mode Tabs (matching compact .ui-tab-bar / .ui-tab-pill structure) */}
+          <div className="ui-tab-bar !mt-0 !p-0.5 !gap-0.5 h-8 items-center shrink-0">
             <button
               type="button"
               onClick={() => setSelectedMode("CIA")}
-              className={`px-1.5 py-0.2 rounded transition ${
+              className={`ui-tab-pill !py-1 !px-2.5 !text-[11px] [&_span]:!text-[11px] [&_span]:leading-none h-full ${
                 selectedMode === "CIA"
-                  ? "bg-white dark:bg-gray-900 text-primary shadow-2xs font-black"
-                  : "text-gray-600 dark:text-gray-300"
+                  ? "ui-tab-pill-active [&_span]:!text-white !text-white"
+                  : "ui-tab-pill-idle [&_span]:!text-slate-600"
               }`}
+              style={
+                selectedMode === "CIA"
+                  ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+                  : undefined
+              }
             >
-              CIA
+              <BarChart3 className={`w-3 h-3 shrink-0 ${selectedMode === "CIA" ? "text-white" : "text-tabicon"}`} />
+              <span>CIA</span>
             </button>
             <button
               type="button"
               onClick={() => setSelectedMode("MCQ")}
-              className={`px-1.5 py-0.2 rounded transition ${
+              className={`ui-tab-pill !py-1 !px-2.5 !text-[11px] [&_span]:!text-[11px] [&_span]:leading-none h-full ${
                 selectedMode === "MCQ"
-                  ? "bg-white dark:bg-gray-900 text-primary shadow-2xs font-black"
-                  : "text-gray-600 dark:text-gray-300"
+                  ? "ui-tab-pill-active [&_span]:!text-white !text-white"
+                  : "ui-tab-pill-idle [&_span]:!text-slate-600"
               }`}
+              style={
+                selectedMode === "MCQ"
+                  ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+                  : undefined
+              }
             >
-              MCQ
+              <FileCheck2 className={`w-3 h-3 shrink-0 ${selectedMode === "MCQ" ? "text-white" : "text-tabicon"}`} />
+              <span>MCQ</span>
             </button>
           </div>
 
@@ -628,29 +658,27 @@ Use the quick inquiry chips below to get **targeted suggestion cards** (teaching
                 setOpenCourseDropdown(false);
                 setOpenClassDropdown(false);
               }}
-              className="flex items-center gap-1 px-1.5 py-0.5 rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 font-bold text-gray-700 dark:text-gray-200 hover:border-primary transition text-[10px]"
+              className="ui-select h-8 !py-1 !pl-3 !pr-3 inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <span className="text-[9px] uppercase font-black text-gray-400">Dept:</span>
-              <span className="max-w-[80px] truncate">
+              <span className="text-[11px] uppercase font-bold text-slate-500 leading-none">Dept:</span>
+              <span className="max-w-[85px] truncate text-xs font-bold text-[#0F172A] dark:text-slate-100 leading-none">
                 {selectedDepts.length === 0
                   ? "All"
                   : selectedDepts.length === 1
                   ? selectedDepts[0]
                   : `${selectedDepts.length}`}
               </span>
-              <svg className="w-2.5 h-2.5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-              </svg>
+              <ChevronDown className="w-3.5 h-3.5 text-[#2563EB] dark:text-indigo-400 shrink-0" />
             </button>
 
             {openDeptDropdown && (
-              <div className="absolute left-0 mt-1 w-64 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl z-40 p-2.5 space-y-2">
-                <div className="flex items-center justify-between pb-1 border-b border-gray-100 dark:border-gray-700">
-                  <span className="text-[11px] font-black uppercase text-gray-500">Select Departments</span>
+              <div className="ui-card !p-3 absolute left-0 mt-1.5 w-64 shadow-xl z-40 space-y-2">
+                <div className="flex items-center justify-between pb-1.5 border-b border-slate-100 dark:border-slate-700">
+                  <span className="ui-label uppercase">Select Departments</span>
                   <button
                     type="button"
                     onClick={() => setSelectedDepts([])}
-                    className="text-[10px] font-bold text-primary hover:underline"
+                    className="text-[11px] font-bold text-[#2563EB] hover:underline"
                   >
                     Select All
                   </button>
@@ -660,7 +688,7 @@ Use the quick inquiry chips below to get **targeted suggestion cards** (teaching
                   value={deptSearch}
                   onChange={(e) => setDeptSearch(e.target.value)}
                   placeholder="Search departments..."
-                  className="form-input text-xs w-full py-1 px-2.5 rounded-lg border-gray-200 dark:border-gray-700 dark:bg-gray-900"
+                  className="ui-input-sm"
                 />
                 <div className="max-h-48 overflow-y-auto space-y-1">
                   {filteredDeptsList.map((d) => {
@@ -686,9 +714,9 @@ Use the quick inquiry chips below to get **targeted suggestion cards** (teaching
                   <button
                     type="button"
                     onClick={() => setOpenDeptDropdown(false)}
-                    className="px-2.5 py-1 bg-primary text-white rounded-lg text-[11px] font-bold"
+                    className="ui-btn-primary-sm !py-1 !px-2.5 text-[11px]"
                   >
-                    Done
+                    <span>Done</span>
                   </button>
                 </div>
               </div>
@@ -704,42 +732,40 @@ Use the quick inquiry chips below to get **targeted suggestion cards** (teaching
                 setOpenDeptDropdown(false);
                 setOpenClassDropdown(false);
               }}
-              className="flex items-center gap-1 px-1.5 py-0.5 rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 font-bold text-gray-700 dark:text-gray-200 hover:border-primary transition text-[10px] max-w-[140px] truncate"
+              className="ui-select h-8 !py-1 !pl-3 !pr-3 inline-flex items-center gap-1.5 max-w-[170px] cursor-pointer"
             >
-              <span className="text-[9px] uppercase font-black text-gray-400">Course:</span>
-              <span className="truncate">
+              <span className="text-[11px] uppercase font-bold text-slate-500 leading-none">Course:</span>
+              <span className="truncate text-xs font-bold text-[#0F172A] dark:text-slate-100 leading-none">
                 {selectedCourseCodes.length === 0
                   ? "All"
                   : selectedCourseCodes.length === 1
                   ? selectedCourseCodes[0]
                   : `${selectedCourseCodes.length}`}
               </span>
-              <svg className="w-2.5 h-2.5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-              </svg>
+              <ChevronDown className="w-3.5 h-3.5 text-[#2563EB] dark:text-indigo-400 shrink-0" />
             </button>
 
             {openCourseDropdown && (
-              <div className="absolute left-0 mt-1 w-80 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl z-40 p-2.5 space-y-2">
-                <div className="flex items-center justify-between pb-1 border-b border-gray-100 dark:border-gray-700">
-                  <span className="text-[11px] font-black uppercase text-gray-500">
+              <div className="ui-card !p-3 absolute left-0 mt-1.5 w-80 shadow-xl z-40 space-y-2">
+                <div className="flex items-center justify-between pb-1.5 border-b border-slate-100 dark:border-slate-700">
+                  <span className="ui-label uppercase">
                     Select Courses ({filteredCoursesList.length})
                   </span>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setSelectedCourseCodes([])}
-                      className="text-[10px] font-bold text-primary hover:underline"
+                      className="text-[11px] font-bold text-[#2563EB] hover:underline"
                     >
                       All Courses
                     </button>
-                    <span className="text-gray-300">•</span>
+                    <span className="text-slate-300">•</span>
                     <button
                       type="button"
                       onClick={() =>
                         setSelectedCourseCodes(filteredCoursesList.map((c) => c.course_code))
                       }
-                      className="text-[10px] font-bold text-gray-500 hover:underline"
+                      className="text-[11px] font-bold text-slate-500 hover:underline"
                     >
                       Select All Filtered
                     </button>
@@ -750,7 +776,7 @@ Use the quick inquiry chips below to get **targeted suggestion cards** (teaching
                   value={courseSearch}
                   onChange={(e) => setCourseSearch(e.target.value)}
                   placeholder="Search course code or title..."
-                  className="form-input text-xs w-full py-1 px-2.5 rounded-lg border-gray-200 dark:border-gray-700 dark:bg-gray-900"
+                  className="ui-input-sm"
                 />
                 <div className="max-h-52 overflow-y-auto space-y-1">
                   {filteredCoursesList.map((c) => {
@@ -787,9 +813,9 @@ Use the quick inquiry chips below to get **targeted suggestion cards** (teaching
                   <button
                     type="button"
                     onClick={() => setOpenCourseDropdown(false)}
-                    className="px-2.5 py-1 bg-primary text-white rounded-lg text-[11px] font-bold"
+                    className="ui-btn-primary-sm !py-1 !px-2.5 text-[11px]"
                   >
-                    Done
+                    <span>Done</span>
                   </button>
                 </div>
               </div>
@@ -805,29 +831,27 @@ Use the quick inquiry chips below to get **targeted suggestion cards** (teaching
                 setOpenDeptDropdown(false);
                 setOpenCourseDropdown(false);
               }}
-              className="flex items-center gap-1 px-1.5 py-0.5 rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 font-bold text-gray-700 dark:text-gray-200 hover:border-primary transition text-[10px] max-w-[140px] truncate"
+              className="ui-select h-8 !py-1 !pl-3 !pr-3 inline-flex items-center gap-1.5 max-w-[170px] cursor-pointer"
             >
-              <span className="text-[9px] uppercase font-black text-gray-400">Class:</span>
-              <span className="truncate">
+              <span className="text-[11px] uppercase font-bold text-slate-500 leading-none">Class:</span>
+              <span className="truncate text-xs font-bold text-[#0F172A] dark:text-slate-100 leading-none">
                 {selectedClassIds.length === 0
                   ? "All"
                   : selectedClassIds.length === 1
                   ? availableClassrooms.find((cl) => String(cl.id) === selectedClassIds[0])?.name || "1 Sec"
                   : `${selectedClassIds.length}`}
               </span>
-              <svg className="w-2.5 h-2.5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-              </svg>
+              <ChevronDown className="w-3.5 h-3.5 text-[#2563EB] dark:text-indigo-400 shrink-0" />
             </button>
 
             {openClassDropdown && (
-              <div className="absolute left-0 mt-1 w-84 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl z-40 p-2.5 space-y-2">
-                <div className="flex items-center justify-between pb-1 border-b border-gray-100 dark:border-gray-700">
+              <div className="ui-card !p-3 absolute left-0 mt-1.5 w-84 shadow-xl z-40 space-y-2">
+                <div className="flex items-center justify-between pb-1.5 border-b border-slate-100 dark:border-slate-700">
                   <div>
-                    <span className="text-[11px] font-black uppercase text-gray-500 block">
+                    <span className="ui-label uppercase block">
                       Sections ({availableClassrooms.length} available)
                     </span>
-                    <span className="text-[10px] text-gray-400">
+                    <span className="text-[10px] text-slate-400">
                       {selectedCourseCodes.length > 0
                         ? "Filtered strictly by chosen courses"
                         : "Across all courses in scope"}
@@ -836,7 +860,7 @@ Use the quick inquiry chips below to get **targeted suggestion cards** (teaching
                   <button
                     type="button"
                     onClick={() => setSelectedClassIds([])}
-                    className="text-[10px] font-bold text-primary hover:underline"
+                    className="text-[11px] font-bold text-[#2563EB] hover:underline"
                   >
                     All Sections
                   </button>
@@ -846,7 +870,7 @@ Use the quick inquiry chips below to get **targeted suggestion cards** (teaching
                   value={classSearch}
                   onChange={(e) => setClassSearch(e.target.value)}
                   placeholder="Search section or faculty..."
-                  className="form-input text-xs w-full py-1 px-2.5 rounded-lg border-gray-200 dark:border-gray-700 dark:bg-gray-900"
+                  className="ui-input-sm"
                 />
                 <div className="max-h-52 overflow-y-auto space-y-1">
                   {filteredClassroomsList.length === 0 ? (
@@ -887,9 +911,9 @@ Use the quick inquiry chips below to get **targeted suggestion cards** (teaching
                   <button
                     type="button"
                     onClick={() => setOpenClassDropdown(false)}
-                    className="px-2.5 py-1 bg-primary text-white rounded-lg text-[11px] font-bold"
+                    className="ui-btn-primary-sm !py-1 !px-2.5 text-[11px]"
                   >
-                    Done
+                    <span>Done</span>
                   </button>
                 </div>
               </div>
@@ -898,31 +922,32 @@ Use the quick inquiry chips below to get **targeted suggestion cards** (teaching
         </div>
 
         {/* Right: Target Benchmark Slider + New Chat + History */}
-        <div className="flex items-center gap-1.5 ml-auto shrink-0">
+        <div className="flex items-center gap-2 ml-auto shrink-0">
           {/* Target Benchmark Slider */}
-          <div className="flex items-center gap-1 bg-white dark:bg-gray-900 px-1.5 py-0.2 rounded-md border border-gray-200 dark:border-gray-700">
-            <span className="font-black text-[8px] text-gray-400 uppercase">Target:</span>
+          <div className="flex items-center gap-2 h-8 bg-white dark:bg-slate-800 px-3 rounded-full border border-[#DDE3FA] dark:border-slate-700 shadow-2xs">
+            <SlidersHorizontal className="w-3.5 h-3.5 text-[#7046F8] shrink-0" />
+            <span className="font-bold text-[11px] text-slate-500 uppercase leading-none">Target:</span>
             <input
               type="range"
               min="40"
               max="90"
               value={targetBenchmark}
               onChange={(e) => setTargetBenchmark(Number(e.target.value))}
-              className="w-10 accent-primary cursor-pointer h-0.5"
+              className="w-14 accent-[#1D0EFF] cursor-pointer h-1"
             />
-            <span className="font-black text-[10px] text-primary">{targetBenchmark}%</span>
+            <span className="font-extrabold text-xs text-[#1D0EFF] dark:text-indigo-400 leading-none min-w-[30px] text-right">
+              {targetBenchmark}%
+            </span>
           </div>
 
           {/* + New Chat */}
           <button
             type="button"
             onClick={handleStartNewChat}
-            className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-violet-400 hover:text-primary transition shadow-none"
+            className="ui-btn-secondary-sm h-8 !rounded-full !py-0 !px-3 [&_span]:text-xs [&_span]:font-semibold"
             title="Start new conversation"
           >
-            <svg className="w-2.5 h-2.5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
-            </svg>
+            <Plus className="w-3.5 h-3.5 text-[#1D0EFF] shrink-0" />
             <span>New</span>
           </button>
 
@@ -930,15 +955,9 @@ Use the quick inquiry chips below to get **targeted suggestion cards** (teaching
           <button
             type="button"
             onClick={() => setShowHistory((prev) => !prev)}
-            className={`flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold border transition ${
-              showHistory
-                ? "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/40 dark:text-violet-300 dark:border-violet-800"
-                : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700"
-            }`}
+            className={`${showHistory ? "ui-btn-pill-soft" : "ui-btn-secondary-sm"} h-8 !rounded-full !py-0 !px-3 [&_span]:text-xs [&_span]:font-semibold`}
           >
-            <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
+            <History className="w-3.5 h-3.5 shrink-0" />
             <span>History ({sessions.length})</span>
           </button>
         </div>
@@ -949,44 +968,145 @@ Use the quick inquiry chips below to get **targeted suggestion cards** (teaching
           ───────────────────────────────────────────────────────────── */}
       <div
         ref={scrollContainerRef}
-        className="flex-1 min-h-0 overflow-y-auto px-2 sm:px-3 py-1.5 space-y-2 bg-gradient-to-b from-gray-50/30 to-white dark:from-gray-900/30 dark:to-[#1a2234]"
+        className="flex-1 min-h-0 overflow-y-auto px-3.5 py-2 space-y-2.5 bg-[#f7f8ff] dark:bg-slate-900/30"
       >
-        {messages.map((msg) => (
-          <div
-            key={msg.id}
-            className={`flex flex-col ${msg.sender === "user" ? "items-end" : "items-start"} space-y-1`}
-          >
-            {/* Sender Label & Timestamp */}
-            <div className="flex items-center gap-1.5 text-[10px] text-gray-400 font-semibold px-1">
-              <span>{msg.sender === "user" ? "You (Principal)" : "AI Academic Advisor"}</span>
-              <span>•</span>
-              <span>{msg.timestamp}</span>
-              {msg.filterBadge && (
-                <span className="px-1.5 py-0.2 rounded-md bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 font-bold text-[9px]">
-                  {msg.filterBadge}
-                </span>
-              )}
-            </div>
+        {messages.map((msg) => {
+          const isWelcome =
+            msg.sender === "assistant" &&
+            (msg.id.startsWith("welcome-") || msg.text.includes("Greetings, Academic Administrator!"));
 
-            {/* Expansive Bubble with Markdown & Card Rendering */}
+          return (
             <div
-              className={`w-full max-w-full p-2.5 sm:p-3 rounded-xl text-xs leading-relaxed shadow-none ${
-                msg.sender === "user"
-                  ? "bg-primary text-white rounded-br-xs font-semibold whitespace-pre-wrap ml-auto max-w-2xl"
-                  : "bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 text-gray-800 dark:text-gray-200 rounded-bl-xs"
-              }`}
+              key={msg.id}
+              className={`flex flex-col ${msg.sender === "user" ? "items-end" : "items-start"} space-y-1`}
             >
-              {msg.sender === "user" ? (
-                <p>{msg.text}</p>
-              ) : (
-                <MarkdownRenderer content={msg.text} />
+              {/* Sender Label & Timestamp (hidden for the hero welcome card to keep view clean & scroll-free) */}
+              {!isWelcome && (
+                <div className="flex items-center gap-2 text-xs text-slate-500 font-semibold [&_span]:text-xs [&_span]:text-slate-500 px-1 flex-wrap">
+                  <span className="font-bold text-slate-700 dark:text-slate-200">
+                    {msg.sender === "user" ? "You (Principal)" : "AI Academic Advisor"}
+                  </span>
+                  <span>•</span>
+                  <span>{msg.timestamp}</span>
+                  {msg.filterBadge && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#EEF2FF] dark:bg-indigo-950/40 !text-[#1D0EFF] dark:!text-indigo-300 font-bold !text-[11px] leading-none border border-[#c7d2fe]">
+                      {msg.filterBadge}
+                    </span>
+                  )}
+                </div>
               )}
+
+              {/* Expansive Bubble with Markdown & Card Rendering */}
+              <div
+                className={`w-full max-w-full shadow-none ${
+                  msg.sender === "user"
+                    ? "px-4 py-2 rounded-2xl rounded-br-xs !text-white font-medium whitespace-pre-wrap ml-auto max-w-2xl"
+                    : "ui-card !bg-white !p-4 sm:!p-5 !rounded-2xl text-[#040e1d] dark:!bg-slate-800 dark:text-slate-200"
+                }`}
+                style={
+                  msg.sender === "user"
+                    ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+                    : undefined
+                }
+              >
+                {msg.sender === "user" ? (
+                  <p className="!text-white !text-sm !font-medium leading-relaxed">{msg.text}</p>
+                ) : isWelcome ? (
+                  <div className="w-full space-y-3">
+                    <div className="w-full flex flex-col md:flex-row items-center justify-between gap-6 md:gap-8">
+                      {/* Left: Structured Greeting & Feature Guide */}
+                      <div className="w-full md:flex-1 min-w-0 space-y-2.5">
+                        <div className="flex items-center gap-2.5">
+                          <span className="w-7 h-7 rounded-lg bg-[#fffbeb] border border-[#fde68a] flex items-center justify-center shrink-0">
+                            <Sparkles className="w-4 h-4 text-amber-500" />
+                          </span>
+                          <h3 className="!text-lg sm:!text-xl !font-bold text-[#222994] dark:text-white tracking-tight leading-snug">
+                            Greetings, Academic Administrator!
+                          </h3>
+                        </div>
+
+                        <div className="space-y-1">
+                          <p className="!text-[14.5px] !font-medium text-slate-800 dark:text-slate-200 leading-relaxed">
+                            I am your{" "}
+                            <strong className="font-bold text-slate-900 dark:text-white">
+                              AI Academic Intelligence &amp; Analytics Advisor.
+                            </strong>
+                          </p>
+                          <p className="!text-sm !font-medium text-slate-600 dark:text-slate-300 leading-relaxed">
+                            You can customize your analysis using the{" "}
+                            <strong className="font-bold text-slate-900 dark:text-white">filters above</strong>:
+                          </p>
+                        </div>
+
+                        <div className="space-y-2.5 pt-1">
+                          <div className="flex items-center gap-3">
+                            <span className="w-7 h-7 rounded-lg bg-[#eff4ff] border border-[#dce6ff] flex items-center justify-center shrink-0">
+                              <Building2 className="w-3.5 h-3.5 text-[#2850c8]" />
+                            </span>
+                            <p className="!text-[13.5px] !font-normal text-slate-700 dark:text-slate-200 leading-relaxed">
+                              <strong className="font-bold text-slate-900 dark:text-white">Departments:</strong> Multi-select any combination of departments without restriction.
+                            </p>
+                          </div>
+
+                          <div className="flex items-center gap-3">
+                            <span className="w-7 h-7 rounded-lg bg-[#edf9f2] border border-[#cdeedc] flex items-center justify-center shrink-0">
+                              <Layers className="w-3.5 h-3.5 text-[#15803d]" />
+                            </span>
+                            <p className="!text-[13.5px] !font-normal text-slate-700 dark:text-slate-200 leading-relaxed">
+                              <strong className="font-bold text-slate-900 dark:text-white">Courses:</strong> Select one or multiple courses across the institution.
+                            </p>
+                          </div>
+
+                          <div className="flex items-center gap-3">
+                            <span className="w-7 h-7 rounded-lg bg-[#fff8eb] border border-[#fde7be] flex items-center justify-center shrink-0">
+                              <Users className="w-3.5 h-3.5 text-[#d97706]" />
+                            </span>
+                            <p className="!text-[13.5px] !font-normal text-slate-700 dark:text-slate-200 leading-relaxed">
+                              <strong className="font-bold text-slate-900 dark:text-white">Classrooms:</strong> Narrow down to specific sections belonging strictly to your chosen courses.
+                            </p>
+                          </div>
+
+                          <div className="flex items-center gap-3">
+                            <span className="w-7 h-7 rounded-lg bg-[#fff1f4] border border-[#ffd6de] flex items-center justify-center shrink-0">
+                              <Target className="w-3.5 h-3.5 text-[#e11d48]" />
+                            </span>
+                            <p className="!text-[13.5px] !font-normal text-slate-700 dark:text-slate-200 leading-relaxed">
+                              <strong className="font-bold text-slate-900 dark:text-white">Benchmark:</strong> Adjust the target performance slider ({targetBenchmark}%).
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Right: AI Advisor Illustration */}
+                      <div className="w-full md:w-auto shrink-0 md:ml-auto md:pr-8 lg:pr-16 flex items-center justify-center md:justify-end">
+                        <img
+                          src="/ai.png"
+                          alt="AI Academic Intelligence Advisor"
+                          className="w-44 h-44 sm:w-52 sm:h-52 object-contain"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="border-t border-slate-100 dark:border-slate-700 pt-3">
+                      <p className="!text-[13.5px] !font-normal text-slate-600 dark:text-slate-300 leading-snug">
+                        Use the quick inquiry options below to get{" "}
+                        <strong className="font-bold text-slate-900 dark:text-white">
+                          targeted suggestion cards
+                        </strong>{" "}
+                        (teaching strategies, outlier alerts, remedial doubt clinics, Bloom&apos;s cognitive breakdowns) or type any question!
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <MarkdownRenderer content={msg.text} />
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
 
         {loading && (
-          <div className="flex items-center gap-2 p-2 rounded-xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 w-fit">
+          <div className="flex items-center gap-2 p-2.5 rounded-xl bg-[#f9faff] dark:bg-slate-900 border border-[#eceffb] dark:border-slate-800 w-fit">
             <div className="w-1.5 h-1.5 rounded-full bg-violet-600 animate-bounce" />
             <div className="w-1.5 h-1.5 rounded-full bg-indigo-600 animate-bounce [animation-delay:0.2s]" />
             <div className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-bounce [animation-delay:0.4s]" />
@@ -998,127 +1118,141 @@ Use the quick inquiry chips below to get **targeted suggestion cards** (teaching
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          3. ULTRA-SLIM QUICK SUGGESTIONS BAR (~22px)
+          3. QUICK INQUIRY BAR
           ───────────────────────────────────────────────────────────── */}
-      <div className="px-2 py-0.5 bg-slate-50/90 dark:bg-gray-800/60 border-t border-gray-100 dark:border-gray-800 flex items-center gap-1 overflow-x-auto text-[10px] shrink-0 h-6.5 min-h-0">
-        <span className="text-[9px] font-black uppercase text-gray-400 shrink-0 mr-0.5 flex items-center gap-0.5">
-          <svg className="w-3 h-3 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
-          Quick:
-        </span>
-        <button
-          type="button"
-          onClick={() =>
-            handleSendMessage(
-              `Provide comprehensive improvement suggestions and remedial cards for ${filterSummary}`
-            )
-          }
-          disabled={loading}
-          className="px-1.5 py-0.2 rounded-md bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 font-bold hover:border-violet-400 shrink-0 transition text-[9px] whitespace-nowrap"
-        >
-          💡 Suggestions
-        </button>
-        <button
-          type="button"
-          onClick={() =>
-            handleSendMessage(
-              `Detect outlier teachers and section divergences lagging behind benchmark in ${filterSummary}`
-            )
-          }
-          disabled={loading}
-          className="px-1.5 py-0.2 rounded-md bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 font-bold hover:border-violet-400 shrink-0 transition text-[9px] whitespace-nowrap"
-        >
-          🚨 Outliers
-        </button>
-        <button
-          type="button"
-          onClick={() =>
-            handleSendMessage(
-              `Diagnose K1-K6 Bloom's cognitive gaps and student struggle areas for ${filterSummary}`
-            )
-          }
-          disabled={loading}
-          className="px-1.5 py-0.2 rounded-md bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 font-bold hover:border-violet-400 shrink-0 transition text-[9px] whitespace-nowrap"
-        >
-          🧠 Bloom's Gaps
-        </button>
-        <button
-          type="button"
-          onClick={() =>
-            handleSendMessage(
-              `Recommend targeted remedial interventions incorporating alternate pedagogies (like Flipped Classroom, Think-Pair-Share, POGIL, and Peer Instruction) for ${filterSummary}`
-            )
-          }
-          disabled={loading}
-          className="px-1.5 py-0.2 rounded-md bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 font-black hover:border-indigo-400 shrink-0 transition flex items-center gap-0.5 text-[9px] whitespace-nowrap shadow-none"
-        >
-          <span>🎓</span>
-          <span>Alternate Pedagogies</span>
-        </button>
-        <button
-          type="button"
-          onClick={() =>
-            handleSendMessage(
-              `Recommend immediate remedial interventions and doubt clinics for low-scoring students in ${filterSummary}`
-            )
-          }
-          disabled={loading}
-          className="px-1.5 py-0.2 rounded-md bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 font-bold hover:border-violet-400 shrink-0 transition text-[9px] whitespace-nowrap"
-        >
-          🛠️ Remedial
-        </button>
-        <button
-          type="button"
-          onClick={() =>
-            handleSendMessage(
-              `Give question paper and test calibration tips under ${selectedMode} mode for ${filterSummary}`
-            )
-          }
-          disabled={loading}
-          className="px-1.5 py-0.2 rounded-md bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 font-bold hover:border-violet-400 shrink-0 transition text-[9px] whitespace-nowrap"
-        >
-          📝 Test Tips
-        </button>
+      <div className="px-3.5 pt-1.5 pb-1.5 bg-[#f7f8ff] dark:bg-slate-900 space-y-1.5 shrink-0">
+        <div className="flex items-center gap-1.5">
+          <Sparkles className="w-4 h-4 text-[#6E33F9] shrink-0" />
+          <span className="!text-sm !font-bold text-slate-900 dark:text-white leading-none">
+            Quick Inquiry
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              handleSendMessage(
+                `Provide comprehensive improvement suggestions and remedial cards for ${filterSummary}`
+              )
+            }
+            disabled={loading}
+            className="h-9 px-2.5 rounded-xl border border-[#fde68a]/80 bg-[#fffdf6] hover:border-amber-400 hover:bg-[#fef9e7] dark:border-slate-700 dark:bg-slate-800 flex items-center justify-center gap-1.5 shadow-2xs transition disabled:opacity-50 [&_span]:!text-[13px] [&_span]:!font-bold [&_span]:!text-slate-800 dark:[&_span]:!text-slate-100 [&_span]:leading-none whitespace-nowrap"
+          >
+            <Lightbulb className="w-4 h-4 text-amber-500 shrink-0" />
+            <span>Suggestions</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              handleSendMessage(
+                `Detect outlier teachers and section divergences lagging behind benchmark in ${filterSummary}`
+              )
+            }
+            disabled={loading}
+            className="h-9 px-2.5 rounded-xl border border-[#fecdd3]/80 bg-[#fff8f9] hover:border-rose-400 hover:bg-[#fff0f2] dark:border-slate-700 dark:bg-slate-800 flex items-center justify-center gap-1.5 shadow-2xs transition disabled:opacity-50 [&_span]:!text-[13px] [&_span]:!font-bold [&_span]:!text-slate-800 dark:[&_span]:!text-slate-100 [&_span]:leading-none whitespace-nowrap"
+          >
+            <BarChart2 className="w-4 h-4 text-rose-500 shrink-0" />
+            <span>Outliers</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              handleSendMessage(
+                `Diagnose K1-K6 Bloom's cognitive gaps and student struggle areas for ${filterSummary}`
+              )
+            }
+            disabled={loading}
+            className="h-9 px-2.5 rounded-xl border border-[#ddd6fe]/90 bg-[#faf8ff] hover:border-violet-400 hover:bg-[#f3efff] dark:border-slate-700 dark:bg-slate-800 flex items-center justify-center gap-1.5 shadow-2xs transition disabled:opacity-50 [&_span]:!text-[13px] [&_span]:!font-bold [&_span]:!text-slate-800 dark:[&_span]:!text-slate-100 [&_span]:leading-none whitespace-nowrap"
+          >
+            <Layers className="w-4 h-4 text-[#6E33F9] shrink-0" />
+            <span>Bloom&apos;s Gaps</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              handleSendMessage(
+                `Recommend targeted remedial interventions incorporating alternate pedagogies (like Flipped Classroom, Think-Pair-Share, POGIL, and Peer Instruction) for ${filterSummary}`
+              )
+            }
+            disabled={loading}
+            className="h-9 px-2.5 rounded-xl border border-[#bfdbfe]/90 bg-[#f6faff] hover:border-blue-400 hover:bg-[#edf5ff] dark:border-slate-700 dark:bg-slate-800 flex items-center justify-center gap-1.5 shadow-2xs transition disabled:opacity-50 [&_span]:!text-[13px] [&_span]:!font-bold [&_span]:!text-slate-800 dark:[&_span]:!text-slate-100 [&_span]:leading-none whitespace-nowrap"
+          >
+            <Share2 className="w-4 h-4 text-blue-600 shrink-0" />
+            <span>Alternate Pedagogies</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              handleSendMessage(
+                `Recommend immediate remedial interventions and doubt clinics for low-scoring students in ${filterSummary}`
+              )
+            }
+            disabled={loading}
+            className="h-9 px-2.5 rounded-xl border border-[#a7f3d0]/90 bg-[#f6fef9] hover:border-emerald-400 hover:bg-[#ecfdf3] dark:border-slate-700 dark:bg-slate-800 flex items-center justify-center gap-1.5 shadow-2xs transition disabled:opacity-50 [&_span]:!text-[13px] [&_span]:!font-bold [&_span]:!text-slate-800 dark:[&_span]:!text-slate-100 [&_span]:leading-none whitespace-nowrap"
+          >
+            <GraduationCap className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>Remedial</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              handleSendMessage(
+                `Give question paper and test calibration tips under ${selectedMode} mode for ${filterSummary}`
+              )
+            }
+            disabled={loading}
+            className="h-9 px-2.5 rounded-xl border border-[#fed7aa]/90 bg-[#fffcf5] hover:border-orange-400 hover:bg-[#fff6eb] dark:border-slate-700 dark:bg-slate-800 flex items-center justify-center gap-1.5 shadow-2xs transition disabled:opacity-50 [&_span]:!text-[13px] [&_span]:!font-bold [&_span]:!text-slate-800 dark:[&_span]:!text-slate-100 [&_span]:leading-none whitespace-nowrap"
+          >
+            <FileText className="w-4 h-4 text-amber-500 shrink-0" />
+            <span>Test Tips</span>
+          </button>
+        </div>
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          4. AUTO-EXTENDING CHAT INPUT SECTION (ULTRA-SLIM BASE ~32px)
+          4. AUTO-EXTENDING CHAT INPUT SECTION
           ───────────────────────────────────────────────────────────── */}
-      <form
-        onSubmit={handleSubmitText}
-        className="p-1 sm:px-2 sm:py-1 bg-white dark:bg-[#1a2234] border-t border-gray-100 dark:border-gray-800 flex items-end gap-1.5 shrink-0 transition-all"
-      >
-        <textarea
-          ref={textareaRef}
-          rows={1}
-          value={inputPrompt}
-          onChange={handleInputChange}
-          onKeyDown={handleKeyDown}
-          placeholder={`Ask about ${filterSummary} (Type query; Enter to send)...`}
-          className="form-textarea flex-1 text-xs py-1 px-2.5 rounded-lg border-gray-200 dark:border-gray-700 dark:bg-gray-800 resize-none min-h-[32px] max-h-[140px] overflow-y-auto leading-relaxed focus:ring-1 focus:ring-primary shadow-none"
-          disabled={loading}
-        />
-        <button
-          type="submit"
-          disabled={loading || !inputPrompt.trim()}
-          className="h-[32px] px-3 rounded-lg text-xs font-black bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white shadow-none transition disabled:opacity-50 shrink-0 flex items-center gap-1"
+      <div className="px-3.5 pb-2.5 pt-1 bg-[#f7f8ff] dark:bg-slate-900 shrink-0">
+        <form
+          onSubmit={handleSubmitText}
+          className="flex items-center gap-2 rounded-2xl border border-[#DDE3FA] bg-white dark:border-slate-700 dark:bg-slate-800 pl-3.5 pr-1.5 py-1 shadow-xs focus-within:border-[#6E33F9] focus-within:ring-2 focus-within:ring-[#6E33F9]/15 transition-all"
         >
-          <span>Send</span>
-          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-          </svg>
-        </button>
-      </form>
+          <Search className="w-4 h-4 text-slate-400 shrink-0" />
+          <textarea
+            ref={textareaRef}
+            rows={1}
+            value={inputPrompt}
+            onChange={handleInputChange}
+            onKeyDown={handleKeyDown}
+            placeholder={`Ask about ${filterSummary} (Type query; Enter to send)...`}
+            className="flex-1 self-center border-0 bg-transparent !text-sm !leading-5 text-slate-800 placeholder:text-slate-400 placeholder:!leading-5 dark:text-slate-100 resize-none min-h-[36px] max-h-[120px] overflow-y-auto !py-2 px-1 focus:outline-none focus:ring-0 shadow-none"
+            disabled={loading}
+          />
+          <button
+            type="submit"
+            disabled={loading || !inputPrompt.trim()}
+            className="ui-btn-primary h-[36px] !px-4 !rounded-xl inline-flex items-center gap-1.5 [&_span]:!text-[13px] [&_span]:!font-semibold [&_span]:!text-white [&_span]:leading-none shrink-0"
+          >
+            <span>Send</span>
+            <ArrowRight className="w-4 h-4 text-white shrink-0" />
+          </button>
+        </form>
+      </div>
 
       {/* ─────────────────────────────────────────────────────────────
           5. PAST CHAT HISTORY DRAWER
           ───────────────────────────────────────────────────────────── */}
       {showHistory && (
-        <div className="absolute inset-y-0 right-0 w-80 max-w-full bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 shadow-2xl z-40 flex flex-col animate-slideLeft">
-          <div className="p-3.5 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
-            <h4 className="text-xs font-black text-gray-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
-              <svg className="w-4 h-4 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="ui-card !rounded-none !border-y-0 !border-r-0 absolute inset-y-0 right-0 w-80 max-w-full shadow-2xl z-40 flex flex-col !p-0 animate-slideLeft">
+          <div className="ui-card-header !p-3.5">
+            <h4 className="section-ti-sec !text-xs uppercase tracking-wider flex items-center gap-1.5">
+              <svg className="w-4 h-4 text-[#2563EB]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -1131,17 +1265,19 @@ Use the quick inquiry chips below to get **targeted suggestion cards** (teaching
             <button
               type="button"
               onClick={() => setShowHistory(false)}
-              className="text-gray-400 hover:text-gray-700 dark:hover:text-white font-bold text-sm"
+              className="ui-btn-icon !rounded-full !p-1"
             >
-              ✕
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
             </button>
           </div>
 
-          <div className="p-2 border-b border-gray-100 dark:border-gray-700">
+          <div className="p-2.5 border-b border-slate-100 dark:border-slate-700">
             <button
               type="button"
               onClick={handleStartNewChat}
-              className="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-black bg-primary text-white shadow-2xs hover:bg-primary-focus transition"
+              className="ui-btn-primary w-full"
             >
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
@@ -1152,7 +1288,7 @@ Use the quick inquiry chips below to get **targeted suggestion cards** (teaching
 
           <div className="flex-1 overflow-y-auto p-3 space-y-2">
             {sessions.length === 0 ? (
-              <p className="text-xs text-gray-400 text-center py-8 font-semibold">No past chats recorded yet.</p>
+              <p className="section-mini-cap text-center py-8">No past chats recorded yet.</p>
             ) : (
               sessions.map((item) => {
                 const isActive = item.id === activeSessionId;
@@ -1160,24 +1296,24 @@ Use the quick inquiry chips below to get **targeted suggestion cards** (teaching
                   <div
                     key={item.id}
                     onClick={() => handleSelectSession(item.id)}
-                    className={`p-3 rounded-xl border text-xs space-y-1.5 cursor-pointer transition ${
+                    className={`ui-subcard text-xs space-y-1.5 cursor-pointer transition ${
                       isActive
-                        ? "border-violet-500 bg-violet-50/50 dark:bg-violet-950/30"
-                        : "border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-900/40 hover:border-violet-300"
+                        ? "!border-[#1D0EFF] !bg-indigo-50/50 dark:!bg-indigo-950/30"
+                        : "hover:border-indigo-300"
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-extrabold text-violet-600 dark:text-violet-400 text-[10px] uppercase">
+                      <span className="ui-badge-code !text-[10px] uppercase">
                         {item.mode} Mode
                       </span>
-                      <span className="text-[10px] text-gray-400">{item.timestamp}</span>
+                      <span className="text-[10px] text-slate-400">{item.timestamp}</span>
                     </div>
-                    <p className="font-bold text-gray-800 dark:text-gray-200 truncate">
+                    <p className="font-bold text-slate-800 dark:text-slate-200 truncate">
                       {item.title || "Academic Consultation"}
                     </p>
-                    <p className="text-[10px] text-gray-500 truncate">{item.filterSummary}</p>
-                    <div className="flex items-center justify-between pt-1 border-t border-gray-200/50 dark:border-gray-700/50">
-                      <span className="text-[10px] font-bold text-gray-400">
+                    <p className="text-[10px] text-slate-500 truncate">{item.filterSummary}</p>
+                    <div className="flex items-center justify-between pt-1 border-t border-slate-200/50 dark:border-slate-700/50">
+                      <span className="text-[10px] font-bold text-slate-400">
                         {item.messages.length} messages
                       </span>
                       <button

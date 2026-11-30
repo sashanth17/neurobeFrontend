@@ -19,14 +19,14 @@ interface DepartmentDrilldownViewProps {
 }
 
 const DEPT_COLORS = [
-  "#2563eb", // CSE - Blue
-  "#06b6d4", // IT - Cyan
-  "#8b5cf6", // ECE - Purple
-  "#f59e0b", // MECH - Amber
-  "#64748b", // CIVIL - Slate
-  "#10b981", // AIDS - Emerald
-  "#ec4899", // Pink
-  "#f97316", // Orange
+  "#714AFF", // Vibrant Violet Purple
+  "#76F6A6", // Mint Emerald
+  "#72E8FE", // Bright Sky Cyan
+  "#FEBFAE", // Warm Peach Coral
+  "#FFBDFA", // Bright Soft Pink
+  "#714AFF", // Vibrant Violet Purple
+  "#76F6A6", // Mint Emerald
+  "#72E8FE", // Bright Sky Cyan
 ];
 
 export const DepartmentDrilldownView: React.FC<DepartmentDrilldownViewProps> = ({
