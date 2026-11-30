@@ -475,7 +475,8 @@ const InsCourseArtifacts = () => {
       | "cia_analytics"
       | "mcq_viva",
     forceRefresh = false,
-    coordOverride?: boolean
+    coordOverride?: boolean,
+    targetVersionId?: number | null
   ) => {
     if (!courseIdParam) return;
     if (tab === "dashboard") return;
@@ -508,18 +509,21 @@ const InsCourseArtifacts = () => {
             syllabi: Array.isArray(syllabiRes) ? syllabiRes : [],
           }));
 
-          const targetVer = selectedVersionData.syllabus?.extractions_id
-            ? sortedExts.find(
-                (e: any) => e.extractions_id === selectedVersionData.syllabus.extractions_id
-              )
-            : pickPrioritizedVersion(sortedExts);
+          const targetVer =
+            targetVersionId !== undefined
+              ? (targetVersionId !== null
+                  ? sortedExts.find((e: any) => e.extractions_id === targetVersionId)
+                  : pickPrioritizedVersion(sortedExts))
+              : (selectedVersionData.syllabus?.extractions_id
+                  ? sortedExts.find(
+                      (e: any) => e.extractions_id === selectedVersionData.syllabus.extractions_id
+                    )
+                  : pickPrioritizedVersion(sortedExts));
 
           if (targetVer?.extractions_id) {
             try {
               const full = await Models.syllabus.get_extraction(targetVer.extractions_id);
-              if (selectedVersionData.syllabus) {
-                setSelectedVersionData((prev) => ({ ...prev, syllabus: full }));
-              }
+              setSelectedVersionData((prev) => ({ ...prev, syllabus: full }));
               setSectionData((prev) => ({ ...prev, syllabus: full }));
             } catch { }
           }
@@ -532,16 +536,19 @@ const InsCourseArtifacts = () => {
             copo: rawCopos,
           }));
 
-          const targetVer = selectedVersionData.copo?.copo_id
-            ? sortedCopos.find((c: any) => c.copo_id === selectedVersionData.copo.copo_id)
-            : pickPrioritizedVersion(sortedCopos);
+          const targetVer =
+            targetVersionId !== undefined
+              ? (targetVersionId !== null
+                  ? sortedCopos.find((c: any) => c.copo_id === targetVersionId)
+                  : pickPrioritizedVersion(sortedCopos))
+              : (selectedVersionData.copo?.copo_id
+                  ? sortedCopos.find((c: any) => c.copo_id === selectedVersionData.copo.copo_id)
+                  : pickPrioritizedVersion(sortedCopos));
 
           if (targetVer?.copo_id) {
             try {
               const full = await Models.copo.get(targetVer.copo_id);
-              if (selectedVersionData.copo) {
-                setSelectedVersionData((prev) => ({ ...prev, copo: full }));
-              }
+              setSelectedVersionData((prev) => ({ ...prev, copo: full }));
               setSectionData((prev) => ({ ...prev, copo: full }));
             } catch { }
           }
@@ -560,16 +567,19 @@ const InsCourseArtifacts = () => {
             extractions: Array.isArray(extractionsRes) ? extractionsRes : [],
           }));
 
-          const targetVer = selectedVersionData.pedagogy?.pedagogy_id
-            ? sortedPeds.find((p: any) => p.pedagogy_id === selectedVersionData.pedagogy.pedagogy_id)
-            : pickPrioritizedVersion(sortedPeds);
+          const targetVer =
+            targetVersionId !== undefined
+              ? (targetVersionId !== null
+                  ? sortedPeds.find((p: any) => p.pedagogy_id === targetVersionId)
+                  : pickPrioritizedVersion(sortedPeds))
+              : (selectedVersionData.pedagogy?.pedagogy_id
+                  ? sortedPeds.find((p: any) => p.pedagogy_id === selectedVersionData.pedagogy.pedagogy_id)
+                  : pickPrioritizedVersion(sortedPeds));
 
           if (targetVer?.pedagogy_id) {
             try {
               const full: any = await Models.pedagogy.get(targetVer.pedagogy_id);
-              if (selectedVersionData.pedagogy) {
-                setSelectedVersionData((prev) => ({ ...prev, pedagogy: full }));
-              }
+              setSelectedVersionData((prev) => ({ ...prev, pedagogy: full }));
               setSectionData((prev) => ({ ...prev, pedagogy: full }));
               if (full?.extractions_id) {
                 try {
@@ -598,19 +608,28 @@ const InsCourseArtifacts = () => {
             pedagogies: Array.isArray(pedRes) ? pedRes : [],
           }));
 
-          const targetVer = selectedVersionData.lesson_plan?.lesson_plan_id
-            ? sortedLps.find(
-                (l: any) => l.lesson_plan_id === selectedVersionData.lesson_plan.lesson_plan_id
-              )
-            : pickPrioritizedVersion(sortedLps);
+          const targetVer =
+            targetVersionId !== undefined
+              ? (targetVersionId !== null
+                  ? sortedLps.find((l: any) => l.lesson_plan_id === targetVersionId)
+                  : pickPrioritizedVersion(sortedLps))
+              : (selectedVersionData.lesson_plan?.lesson_plan_id
+                  ? sortedLps.find(
+                      (l: any) => l.lesson_plan_id === selectedVersionData.lesson_plan.lesson_plan_id
+                    )
+                  : pickPrioritizedVersion(sortedLps));
 
           if (targetVer?.lesson_plan_id) {
             try {
               const full = await Models.lession_plan.get(targetVer.lesson_plan_id);
-              if (selectedVersionData.lesson_plan) {
-                setSelectedVersionData((prev) => ({ ...prev, lesson_plan: full }));
-              }
+              setSelectedVersionData((prev) => ({ ...prev, lesson_plan: full }));
               setSectionData((prev) => ({ ...prev, lesson_plan: full }));
+              if (full?.extractions_id) {
+                try {
+                  const ext = await Models.syllabus.get_extraction(full.extractions_id);
+                  setSectionData((prev) => ({ ...prev, syllabus: ext }));
+                } catch { }
+              }
             } catch { }
           }
         }
@@ -935,7 +954,7 @@ const InsCourseArtifacts = () => {
       Success("Extraction activated as current version!");
       setSelectedVersionData((prev) => ({ ...prev, syllabus: undefined }));
       fetchPortfolio(true);
-      loadSectionData("syllabus", true);
+      loadSectionData("syllabus", true, undefined, targetId);
     } catch (err: any) {
       Failure(getErrorMessage(err, "Failed to activate extraction"));
     } finally {
@@ -1008,7 +1027,7 @@ const InsCourseArtifacts = () => {
       Success("CO-PO mapping activated as current version!");
       setSelectedVersionData((prev) => ({ ...prev, copo: undefined }));
       fetchPortfolio(true);
-      loadSectionData("copo", true);
+      loadSectionData("copo", true, undefined, targetId);
     } catch (err: any) {
       Failure(getErrorMessage(err, "Failed to activate CO-PO mapping"));
     } finally {
@@ -1083,7 +1102,7 @@ const InsCourseArtifacts = () => {
       Success("Pedagogy suggestions activated as current version!");
       setSelectedVersionData((prev) => ({ ...prev, pedagogy: undefined }));
       fetchPortfolio(true);
-      loadSectionData("pedagogy", true);
+      loadSectionData("pedagogy", true, undefined, targetId);
     } catch (err: any) {
       Failure(getErrorMessage(err, "Failed to activate pedagogy"));
     } finally {
@@ -1163,7 +1182,7 @@ const InsCourseArtifacts = () => {
       Success("Lesson plan activated as current version!");
       setSelectedVersionData((prev) => ({ ...prev, lesson_plan: undefined }));
       fetchPortfolio(true);
-      loadSectionData("lesson_plan", true);
+      loadSectionData("lesson_plan", true, undefined, targetId);
     } catch (err: any) {
       Failure(getErrorMessage(err, "Failed to activate lesson plan"));
     } finally {
@@ -1385,15 +1404,31 @@ const InsCourseArtifacts = () => {
       if (tabType === "syllabus") {
         const full = await Models.syllabus.get_extraction(itemId);
         setSelectedVersionData((prev) => ({ ...prev, syllabus: full }));
+        setSectionData((prev) => ({ ...prev, syllabus: full }));
       } else if (tabType === "copo") {
         const full = await Models.copo.get(itemId);
         setSelectedVersionData((prev) => ({ ...prev, copo: full }));
+        setSectionData((prev) => ({ ...prev, copo: full }));
       } else if (tabType === "pedagogy") {
-        const full = await Models.pedagogy.get(itemId);
+        const full: any = await Models.pedagogy.get(itemId);
         setSelectedVersionData((prev) => ({ ...prev, pedagogy: full }));
+        setSectionData((prev) => ({ ...prev, pedagogy: full }));
+        if (full?.extractions_id) {
+          try {
+            const ext = await Models.syllabus.get_extraction(full.extractions_id);
+            setSectionData((prev) => ({ ...prev, syllabus: ext }));
+          } catch { }
+        }
       } else if (tabType === "lesson_plan") {
-        const full = await Models.lession_plan.get(itemId);
+        const full: any = await Models.lession_plan.get(itemId);
         setSelectedVersionData((prev) => ({ ...prev, lesson_plan: full }));
+        setSectionData((prev) => ({ ...prev, lesson_plan: full }));
+        if (full?.extractions_id) {
+          try {
+            const ext = await Models.syllabus.get_extraction(full.extractions_id);
+            setSectionData((prev) => ({ ...prev, syllabus: ext }));
+          } catch { }
+        }
       }
     } catch (err: any) {
       Failure(getErrorMessage(err, "Failed to load version details"));
@@ -1557,12 +1592,7 @@ const InsCourseArtifacts = () => {
                   const targetId = Number(e.target.value) || e.target.value;
                   const targetVer = versionsList.find((v: any) => v[idKey] == targetId);
                   if (!targetVer) return;
-                  if (targetVer.is_active) {
-                    setSelectedVersionData((prev) => ({ ...prev, [tabType]: undefined }));
-                    loadSectionData(tabType, true);
-                  } else {
-                    handleSelectVersionCard(tabType, targetVer, idKey);
-                  }
+                  handleSelectVersionCard(tabType, targetVer, idKey);
                 }}
                 disabled={loadingVersionDetail}
                 className="h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800 pl-2.5 pr-7 py-0.5 text-xs font-semibold text-slate-800 dark:text-slate-200 transition hover:border-indigo-400 focus:border-indigo-500 focus:bg-white focus:outline-hidden cursor-pointer appearance-none shadow-2xs"
@@ -1604,10 +1634,15 @@ const InsCourseArtifacts = () => {
                 <button
                   type="button"
                   onClick={() => {
-                    setSelectedVersionData((prev) => ({ ...prev, [tabType]: undefined }));
-                    loadSectionData(tabType, true);
+                    const activeVer =
+                      versionsList.find((v: any) => Boolean(v.is_active)) ||
+                      pickPrioritizedVersion(versionsList);
+                    if (activeVer) {
+                      handleSelectVersionCard(tabType, activeVer, idKey);
+                    }
                   }}
-                  className="inline-flex items-center gap-1 rounded-md bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:text-slate-300 transition"
+                  disabled={loadingVersionDetail}
+                  className="inline-flex items-center gap-1 rounded-md bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:text-slate-300 transition cursor-pointer"
                   title="Return to the active live version"
                 >
                   <RotateCcw className="h-2.5 w-2.5" />
@@ -1785,15 +1820,10 @@ const InsCourseArtifacts = () => {
                         <button
                           type="button"
                           onClick={() => {
-                            if (isItemActive) {
-                              setSelectedVersionData((prev) => ({ ...prev, [tabType]: undefined }));
-                              loadSectionData(tabType, true);
-                            } else {
-                              handleSelectVersionCard(tabType, ver, idKey);
-                            }
+                            handleSelectVersionCard(tabType, ver, idKey);
                           }}
                           disabled={loadingVersionDetail}
-                          className="rounded-md border border-slate-300 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 transition"
+                          className="rounded-md border border-slate-300 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 transition cursor-pointer"
                         >
                           View
                         </button>
