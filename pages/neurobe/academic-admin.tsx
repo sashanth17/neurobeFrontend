@@ -76,121 +76,191 @@ const AcademicAdminPage = () => {
         `}</style>
       )}
 
-      <div className={`w-full ${activeTab === "suggestions" ? "h-[calc(100vh-140px)] flex flex-col overflow-hidden space-y-1.5" : "p-4 sm:p-6 lg:p-8 space-y-6"}`}>
-        {/* ── Top Navigation Bar: 5 Main Buttons (Always locked visible at the top) ── */}
-        <div className={`bg-white dark:bg-[#1a2234] rounded-xl border border-gray-100 dark:border-gray-800 shadow-xs flex flex-wrap items-center justify-between gap-1.5 shrink-0 ${
-          activeTab === "suggestions" ? "px-3 py-1.5 min-h-[38px]" : "p-4"
-        }`}>
-          {activeTab === "suggestions" ? (
+      <div className={`w-full ${activeTab === "suggestions" ? "h-[calc(100vh-140px)] flex flex-col overflow-hidden space-y-1.5" : "space-y-4 pb-10"}`}>
+        {/* ── Top Navigation Shell: Replicates course-artifacts?tab=cia Hero + ui-tab-bar ── */}
+        {activeTab === "suggestions" ? (
+          <div className="ui-card-compact flex flex-wrap items-center justify-between gap-2 !py-2 shrink-0">
             <div className="flex items-center gap-2 shrink-0">
-              <span className="w-2 h-2 rounded-full bg-violet-600 animate-pulse" />
-              <span className="text-xs font-black text-gray-900 dark:text-white uppercase tracking-wider">
+              <span className="w-2 h-2 rounded-full bg-[#1D0EFF] animate-pulse" />
+              <span className="section-ti text-xs uppercase tracking-wider">
                 AI Academic Suggestions & Advisor
               </span>
             </div>
-          ) : (
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-primary block leading-none">
-                Academic Administrator Workspace
-              </span>
-              <h1 className="text-xl lg:text-2xl font-extrabold text-gray-900 dark:text-white tracking-tight">
-                {activeTab === "mcq" && "MCQ Teaching Learning Effectiveness"}
-                {activeTab === "cia" && "CIA Teaching Learning Effectiveness"}
-                {activeTab === "attainment" && "CO-PO Attainment Analysis"}
-                {activeTab === "performance" && "Faculty & Classroom Performance & Abnormality Analytics"}
-              </h1>
-            </div>
-          )}
 
-          {/* 5 Nav Buttons */}
-          <div className={`flex items-center bg-gray-100 dark:bg-gray-800/80 rounded-xl border border-gray-200/80 dark:border-gray-700/80 flex-wrap gap-1 ${
-            activeTab === "suggestions" ? "p-1" : "p-1.5 rounded-2xl"
-          }`}>
-            {/* 1. MCQ Teaching Learning Effectiveness */}
-            <button
-              type="button"
-              onClick={() => handleTabChange("mcq")}
-              className={`flex items-center gap-1.5 ${activeTab === "suggestions" ? "px-2.5 py-1 text-[11px]" : "px-3.5 py-2 text-xs"} font-bold rounded-lg transition-all shadow-none ${
-                activeTab === "mcq"
-                  ? "bg-white dark:bg-gray-900 text-primary shadow-xs font-black"
-                  : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-              }`}
-            >
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 15l2 2 4-4" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 2v4M21 4h-4" />
-              </svg>
-              <span>MCQ</span>
-            </button>
+            <nav className="ui-tab-bar !mt-0 !py-1.5 !px-1.5">
+              <button
+                type="button"
+                onClick={() => handleTabChange("mcq")}
+                className="ui-tab-pill ui-tab-pill-idle !py-1.5 !px-3"
+              >
+                <svg className="h-4 w-4 text-tabicon shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 15l2 2 4-4" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 2v4M21 4h-4" />
+                </svg>
+                <span>MCQ</span>
+              </button>
 
-            {/* 2. CIA Teaching Learning Effectiveness */}
-            <button
-              type="button"
-              onClick={() => handleTabChange("cia")}
-              className={`flex items-center gap-1.5 ${activeTab === "suggestions" ? "px-2.5 py-1 text-[11px]" : "px-3.5 py-2 text-xs"} font-bold rounded-lg transition-all shadow-none ${
-                activeTab === "cia"
-                  ? "bg-white dark:bg-gray-900 text-primary shadow-xs font-black"
-                  : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-              }`}
-            >
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 20V10M12 20V4M6 20v-6" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 20h18" />
-              </svg>
-              <span>CIA</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => handleTabChange("cia")}
+                className="ui-tab-pill ui-tab-pill-idle !py-1.5 !px-3"
+              >
+                <svg className="h-4 w-4 text-tabicon shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 20V10M12 20V4M6 20v-6" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 20h18" />
+                </svg>
+                <span>CIA</span>
+              </button>
 
-            {/* 3. Attainment */}
-            <button
-              type="button"
-              onClick={() => handleTabChange("attainment")}
-              className={`flex items-center gap-1.5 ${activeTab === "suggestions" ? "px-2.5 py-1 text-[11px]" : "px-3.5 py-2 text-xs"} font-bold rounded-lg transition-all shadow-none ${
-                activeTab === "attainment"
-                  ? "bg-white dark:bg-gray-900 text-primary shadow-xs font-black"
-                  : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-              }`}
-            >
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15l-2 5l9-11h-7l2-5l-9 11h7z" />
-              </svg>
-              <span>Attainment</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => handleTabChange("attainment")}
+                className="ui-tab-pill ui-tab-pill-idle !py-1.5 !px-3"
+              >
+                <svg className="h-4 w-4 text-tabicon shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15l-2 5l9-11h-7l2-5l-9 11h7z" />
+                </svg>
+                <span>Attainment</span>
+              </button>
 
-            {/* 4. Faculty & Classroom Performance Analytics */}
-            <button
-              type="button"
-              onClick={() => handleTabChange("performance")}
-              className={`flex items-center gap-1.5 ${activeTab === "suggestions" ? "px-2.5 py-1 text-[11px]" : "px-3.5 py-2 text-xs"} font-bold rounded-lg transition-all shadow-none ${
-                activeTab === "performance"
-                  ? "bg-white dark:bg-gray-900 text-primary shadow-xs font-black"
-                  : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-              }`}
-            >
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-              </svg>
-              <span>Performance</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => handleTabChange("performance")}
+                className="ui-tab-pill ui-tab-pill-idle !py-1.5 !px-3"
+              >
+                <svg className="h-4 w-4 text-tabicon shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                <span>Performance</span>
+              </button>
 
-            {/* 5. AI Suggestions Chatbot */}
-            <button
-              type="button"
-              onClick={() => handleTabChange("suggestions")}
-              className={`flex items-center gap-1.5 ${activeTab === "suggestions" ? "px-3 py-1 text-[11px]" : "px-4 py-2 text-xs"} font-black rounded-lg transition-all shadow-none ${
-                activeTab === "suggestions"
-                  ? "bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-xs"
-                  : "text-violet-600 dark:text-violet-400 hover:text-violet-900 dark:hover:text-white"
-              }`}
-            >
-              <svg className="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-              <span>Ask for Suggestions</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => handleTabChange("suggestions")}
+                className="ui-tab-pill ui-tab-pill-active !py-1.5 !px-3.5"
+                style={{ background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }}
+              >
+                <svg className="h-4 w-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                <span>Ask for Suggestions</span>
+              </button>
+            </nav>
           </div>
-        </div>
+        ) : (
+          <div className="ui-hero-card">
+            <img
+              src="/assets/images/neurobe/pageHeader/header-book.png"
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-2 left-[57%] h-44 w-auto -translate-x-1/2 select-none object-contain opacity-90 dark:opacity-40 sm:h-52"
+            />
+            <div className="relative z-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+              {/* Left: Thumbnail + Page Heading + Workspace Badge */}
+              <div className="flex min-w-0 items-center gap-3.5">
+                <img
+                  src="/assets/images/academin-setup.jpeg"
+                  alt="Academic Administrator Workspace"
+                  className="h-14 w-24 shrink-0 rounded-xl object-cover shadow-sm sm:h-24 sm:w-32"
+                />
+
+                <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+                  <h1 className="page-ti">
+                    {activeTab === "mcq" && "MCQ Teaching Learning Effectiveness"}
+                    {activeTab === "cia" && "CIA Teaching Learning Effectiveness"}
+                    {activeTab === "attainment" && "CO-PO Attainment Analysis"}
+                    {activeTab === "performance" && "Faculty & Classroom Performance & Abnormality Analytics"}
+                  </h1>
+                  <span className="ui-badge-code">
+                    Academic Administrator Workspace
+                  </span>
+                </div>
+              </div>
+
+              {/* Right: Action Button */}
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleTabChange("suggestions")}
+                  className="ui-btn-primary"
+                >
+                  <svg className="h-4 w-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                  <span>Ask for Suggestions</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Pill Navigation Bar */}
+            <nav className="ui-tab-bar relative z-10 !py-1.5">
+              <button
+                type="button"
+                onClick={() => handleTabChange("mcq")}
+                className={`ui-tab-pill !py-1.5 ${activeTab === "mcq" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                  }`}
+              >
+                <svg className={`${activeTab === "mcq" ? "text-white" : "text-tabicon"} h-4 w-4 shrink-0`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 15l2 2 4-4" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 2v4M21 4h-4" />
+                </svg>
+                <span>MCQ</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleTabChange("cia")}
+                className={`ui-tab-pill !py-1.5 ${activeTab === "cia" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                  }`}
+              >
+                <svg className={`${activeTab === "cia" ? "text-white" : "text-tabicon"} h-4 w-4 shrink-0`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 20V10M12 20V4M6 20v-6" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 20h18" />
+                </svg>
+                <span>CIA</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleTabChange("attainment")}
+                className={`ui-tab-pill !py-1.5 ${activeTab === "attainment" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                  }`}
+              >
+                <svg className={`${activeTab === "attainment" ? "text-white" : "text-tabicon"} h-4 w-4 shrink-0`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15l-2 5l9-11h-7l2-5l-9 11h7z" />
+                </svg>
+                <span>Attainment</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleTabChange("performance")}
+                className={`ui-tab-pill !py-1.5 ${activeTab === "performance" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                  }`}
+              >
+                <svg className={`${activeTab === "performance" ? "text-white" : "text-tabicon"} h-4 w-4 shrink-0`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                <span>Performance</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleTabChange("suggestions")}
+                className="ui-tab-pill ui-tab-pill-idle !py-1.5"
+              >
+                <svg className="h-4 w-4 text-tabicon shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                <span>Ask for Suggestions</span>
+              </button>
+            </nav>
+          </div>
+        )}
 
         {/* ── Dynamic Tab Content View Container ── */}
         <div className={activeTab === "suggestions" ? "flex-1 min-h-0 h-full overflow-hidden flex flex-col" : "transition-opacity duration-300"}>

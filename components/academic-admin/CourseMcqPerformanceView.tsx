@@ -68,13 +68,15 @@ export const CourseMcqPerformanceView: React.FC<CourseMcqPerformanceViewProps> =
         "Average (40% - 60%)",
         "Needs Improvement (< 40%)",
       ],
-      colors: ["#10b981", "#3b82f6", "#f59e0b", "#ef4444"],
+      colors: ["#76F6A6", "#72E8FE", "#FEBFAE", "#FFBDFA"],
       legend: {
         position: "bottom",
         fontSize: "12px",
       },
       dataLabels: {
         enabled: true,
+        style: { colors: ["#111044"], fontWeight: "bold" },
+        dropShadow: { enabled: false },
         formatter: (val: number, opts: any) => {
           return `${opts.w.globals.series[opts.seriesIndex]} (${val.toFixed(0)}%)`;
         },
@@ -125,7 +127,7 @@ export const CourseMcqPerformanceView: React.FC<CourseMcqPerformanceViewProps> =
           dataLabels: { position: "top" },
         },
       },
-      colors: ["#6366f1", "#0ea5e9"],
+      colors: ["#714AFF", "#72E8FE"],
       dataLabels: {
         enabled: true,
         formatter: (val: number) => `${val}%`,
@@ -338,7 +340,7 @@ export const CourseMcqPerformanceView: React.FC<CourseMcqPerformanceViewProps> =
                           <span className="font-bold text-sky-800 dark:text-sky-200">{course.internal_pass_pct}%</span>
                         </div>
                         <div className="w-full bg-sky-200 dark:bg-sky-900 h-1.5 rounded-full mt-1.5 overflow-hidden">
-                          <div className="bg-sky-600 h-full rounded-full" style={{ width: `${course.internal_pass_pct}%` }} />
+                          <div className="bg-[#72E8FE] h-full rounded-full" style={{ width: `${course.internal_pass_pct}%` }} />
                         </div>
                       </div>
 
@@ -348,7 +350,7 @@ export const CourseMcqPerformanceView: React.FC<CourseMcqPerformanceViewProps> =
                           <span className="font-bold text-emerald-800 dark:text-emerald-200">{course.external_pass_pct}%</span>
                         </div>
                         <div className="w-full bg-emerald-200 dark:bg-emerald-900 h-1.5 rounded-full mt-1.5 overflow-hidden">
-                          <div className="bg-emerald-600 h-full rounded-full" style={{ width: `${course.external_pass_pct}%` }} />
+                          <div className="bg-[#76F6A6] h-full rounded-full" style={{ width: `${course.external_pass_pct}%` }} />
                         </div>
                       </div>
                     </div>
@@ -473,7 +475,7 @@ export const CourseMcqPerformanceView: React.FC<CourseMcqPerformanceViewProps> =
                     </div>
                     <div className="w-full bg-blue-100 dark:bg-blue-950/40 h-3 rounded-full overflow-hidden">
                       <div
-                        className="bg-blue-600 h-full rounded-full transition-all duration-500"
+                        className="bg-[#72E8FE] h-full rounded-full transition-all duration-500"
                         style={{ width: `${mcqData.cognitive_rigor_distribution.foundational_k1_k2_pct}%` }}
                       />
                     </div>
@@ -491,7 +493,7 @@ export const CourseMcqPerformanceView: React.FC<CourseMcqPerformanceViewProps> =
                     </div>
                     <div className="w-full bg-emerald-100 dark:bg-emerald-950/40 h-3 rounded-full overflow-hidden">
                       <div
-                        className="bg-emerald-600 h-full rounded-full transition-all duration-500"
+                        className="bg-[#76F6A6] h-full rounded-full transition-all duration-500"
                         style={{ width: `${mcqData.cognitive_rigor_distribution.analytical_k3_k4_pct}%` }}
                       />
                     </div>

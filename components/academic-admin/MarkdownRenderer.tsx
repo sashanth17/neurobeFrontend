@@ -1,4 +1,17 @@
 import React, { useMemo, useState } from "react";
+import {
+  AlertTriangle,
+  BookOpen,
+  Check,
+  ClipboardCheck,
+  Copy,
+  GraduationCap,
+  Lightbulb,
+  ShieldCheck,
+  Sparkles,
+  TrendingUp,
+  Zap,
+} from "lucide-react";
 
 interface MarkdownRendererProps {
   content: string;
@@ -15,71 +28,91 @@ interface CardMetadata {
   alternatePedagogy?: string;
 }
 
+const stripUiEmojis = (text: string): string =>
+  text
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+
 const CARD_STYLES: Record<
   string,
   {
     border: string;
     bg: string;
     headerBg: string;
+    headerBorder: string;
     text: string;
     badgeBg: string;
-    icon: string;
+    iconBg: string;
+    Icon: React.ComponentType<{ className?: string }>;
     defaultTag: string;
   }
 > = {
   pedagogy: {
-    border: "border-blue-400 dark:border-blue-600",
-    bg: "bg-blue-50/60 dark:bg-blue-950/20",
-    headerBg: "bg-blue-100/70 dark:bg-blue-900/40",
-    text: "text-blue-700 dark:text-blue-300",
-    badgeBg: "bg-blue-200 dark:bg-blue-900 text-blue-800 dark:text-blue-200",
+    border: "border-[#c7d2fe] dark:border-blue-800/70",
+    bg: "bg-[#f8faff] dark:bg-blue-950/20",
+    headerBg: "bg-gradient-to-r from-[#eef2ff] to-[#e0e7ff] dark:from-blue-900/40 dark:to-indigo-900/40",
+    headerBorder: "border-[#dbe4ff] dark:border-blue-800/60",
+    text: "text-[#1D0EFF] dark:text-blue-300",
+    badgeBg: "bg-white/95 text-[#1D0EFF] border border-[#c7d2fe] dark:bg-blue-900 dark:text-blue-200 dark:border-blue-700",
+    iconBg: "bg-white border border-[#dbe4ff] dark:bg-slate-800 dark:border-blue-800",
     defaultTag: "Pedagogical Tip",
-    icon: "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253",
+    Icon: BookOpen,
   },
   alert: {
-    border: "border-rose-400 dark:border-rose-600",
-    bg: "bg-rose-50/60 dark:bg-rose-950/20",
-    headerBg: "bg-rose-100/70 dark:bg-rose-900/40",
-    text: "text-rose-700 dark:text-rose-300",
-    badgeBg: "bg-rose-200 dark:bg-rose-900 text-rose-800 dark:text-rose-200",
+    border: "border-[#fbcfe8] dark:border-rose-800/70",
+    bg: "bg-[#fff9fc] dark:bg-rose-950/20",
+    headerBg: "bg-gradient-to-r from-[#fff0f6] to-[#ffe4ef] dark:from-rose-900/40 dark:to-pink-900/40",
+    headerBorder: "border-[#fce7f3] dark:border-rose-800/60",
+    text: "text-rose-600 dark:text-rose-300",
+    badgeBg: "bg-white/95 text-rose-700 border border-[#fbcfe8] dark:bg-rose-900 dark:text-rose-200 dark:border-rose-700",
+    iconBg: "bg-white border border-[#fbcfe8] dark:bg-slate-800 dark:border-rose-800",
     defaultTag: "Performance Alert",
-    icon: "M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z",
+    Icon: AlertTriangle,
   },
   remedy: {
-    border: "border-emerald-400 dark:border-emerald-600",
-    bg: "bg-emerald-50/60 dark:bg-emerald-950/20",
-    headerBg: "bg-emerald-100/70 dark:bg-emerald-900/40",
-    text: "text-emerald-700 dark:text-emerald-300",
-    badgeBg: "bg-emerald-200 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200",
+    border: "border-[#bbf7d0] dark:border-emerald-800/70",
+    bg: "bg-[#f6fef9] dark:bg-emerald-950/20",
+    headerBg: "bg-gradient-to-r from-[#ecfdf3] to-[#d1fae5] dark:from-emerald-900/40 dark:to-teal-900/40",
+    headerBorder: "border-[#d1fae5] dark:border-emerald-800/60",
+    text: "text-emerald-600 dark:text-emerald-300",
+    badgeBg: "bg-white/95 text-emerald-700 border border-[#a7f3d0] dark:bg-emerald-900 dark:text-emerald-200 dark:border-emerald-700",
+    iconBg: "bg-white border border-[#bbf7d0] dark:bg-slate-800 dark:border-emerald-800",
     defaultTag: "Remedial Intervention",
-    icon: "M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z",
+    Icon: ShieldCheck,
   },
   exam: {
-    border: "border-purple-400 dark:border-purple-600",
-    bg: "bg-purple-50/60 dark:bg-purple-950/20",
-    headerBg: "bg-purple-100/70 dark:bg-purple-900/40",
-    text: "text-purple-700 dark:text-purple-300",
-    badgeBg: "bg-purple-200 dark:bg-purple-900 text-purple-800 dark:text-purple-200",
+    border: "border-[#ddd6fe] dark:border-purple-800/70",
+    bg: "bg-[#faf8ff] dark:bg-purple-950/20",
+    headerBg: "bg-gradient-to-r from-[#f5f3ff] to-[#ede9fe] dark:from-purple-900/40 dark:to-violet-900/40",
+    headerBorder: "border-[#e9d5ff] dark:border-purple-800/60",
+    text: "text-[#6E33F9] dark:text-purple-300",
+    badgeBg: "bg-white/95 text-[#6E33F9] border border-[#ddd6fe] dark:bg-purple-900 dark:text-purple-200 dark:border-purple-700",
+    iconBg: "bg-white border border-[#ddd6fe] dark:bg-slate-800 dark:border-purple-800",
     defaultTag: "Exam & Assessment Tip",
-    icon: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4",
+    Icon: ClipboardCheck,
   },
   action: {
-    border: "border-indigo-400 dark:border-indigo-600",
-    bg: "bg-indigo-50/60 dark:bg-indigo-950/20",
-    headerBg: "bg-indigo-100/70 dark:bg-indigo-900/40",
-    text: "text-indigo-700 dark:text-indigo-300",
-    badgeBg: "bg-indigo-200 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-200",
+    border: "border-[#bae6fd] dark:border-sky-800/70",
+    bg: "bg-[#f6fbff] dark:bg-sky-950/20",
+    headerBg: "bg-gradient-to-r from-[#ecfeff] to-[#e0f2fe] dark:from-sky-900/40 dark:to-cyan-900/40",
+    headerBorder: "border-[#cffafe] dark:border-sky-800/60",
+    text: "text-sky-600 dark:text-sky-300",
+    badgeBg: "bg-white/95 text-sky-700 border border-[#bae6fd] dark:bg-sky-900 dark:text-sky-200 dark:border-sky-700",
+    iconBg: "bg-white border border-[#bae6fd] dark:bg-slate-800 dark:border-sky-800",
     defaultTag: "Action Plan",
-    icon: "M13 7h8m0 0v8m0-8l-8 8-4-4-6 6",
+    Icon: TrendingUp,
   },
   insight: {
-    border: "border-amber-400 dark:border-amber-600",
-    bg: "bg-amber-50/60 dark:bg-amber-950/20",
-    headerBg: "bg-amber-100/70 dark:bg-amber-900/40",
-    text: "text-amber-700 dark:text-amber-300",
-    badgeBg: "bg-amber-200 dark:bg-amber-900 text-amber-800 dark:text-amber-200",
+    border: "border-[#fed7aa] dark:border-amber-800/70",
+    bg: "bg-[#fffaf6] dark:bg-amber-950/20",
+    headerBg: "bg-gradient-to-r from-[#fff7ed] to-[#ffedd5] dark:from-amber-900/40 dark:to-orange-900/40",
+    headerBorder: "border-[#ffedd5] dark:border-amber-800/60",
+    text: "text-amber-600 dark:text-amber-300",
+    badgeBg: "bg-white/95 text-amber-800 border border-[#fed7aa] dark:bg-amber-900 dark:text-amber-200 dark:border-amber-700",
+    iconBg: "bg-white border border-[#fed7aa] dark:bg-slate-800 dark:border-amber-800",
     defaultTag: "Strategic Insight",
-    icon: "M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z",
+    Icon: Lightbulb,
   },
 };
 
@@ -122,9 +155,10 @@ const CardBlock: React.FC<{
   const [copied, setCopied] = useState(false);
   const typeKey = (metadata.type || "insight").toLowerCase();
   const style = CARD_STYLES[typeKey] || CARD_STYLES.insight;
+  const CardIcon = style.Icon;
 
   const handleCopy = async () => {
-    const textToCopy = `${metadata.title}\n\n${bodyLines.join("\n")}`;
+    const textToCopy = `${stripUiEmojis(metadata.title)}\n\n${bodyLines.map(stripUiEmojis).join("\n")}`;
     const ok = await safeCopyToClipboard(textToCopy);
     if (ok) {
       setCopied(true);
@@ -134,85 +168,81 @@ const CardBlock: React.FC<{
 
   const priorityColor =
     metadata.priority === "CRITICAL"
-      ? "bg-rose-500 text-white"
+      ? "bg-rose-600 !text-white"
       : metadata.priority === "HIGH"
-      ? "bg-amber-500 text-white"
+      ? "bg-amber-500 !text-white"
       : metadata.priority === "MEDIUM"
-      ? "bg-blue-500 text-white"
-      : "bg-gray-500 text-white";
+      ? "bg-[#1D0EFF] !text-white"
+      : "bg-slate-500 !text-white";
 
   return (
     <div
-      className={`my-1.5 rounded-xl border ${style.border} ${style.bg} overflow-hidden shadow-2xs transition hover:shadow-xs`}
+      className={`my-2.5 rounded-2xl border ${style.border} ${style.bg} overflow-hidden shadow-2xs transition hover:shadow-sm`}
     >
       {/* Card Header */}
-      <div className={`px-3 py-1.5 ${style.headerBg} flex flex-wrap items-center justify-between gap-1.5 border-b border-inherit`}>
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="w-5 h-5 rounded-md bg-white dark:bg-gray-800 flex items-center justify-center shadow-2xs shrink-0">
-            <svg className={`w-3 h-3 ${style.text}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={style.icon} />
-            </svg>
+      <div className={`px-4 py-3 ${style.headerBg} flex flex-wrap items-start justify-between gap-2.5 border-b ${style.headerBorder}`}>
+        <div className="flex items-start gap-3 min-w-0 flex-1">
+          <div className={`w-8 h-8 rounded-xl ${style.iconBg} flex items-center justify-center shadow-2xs shrink-0 mt-0.5`}>
+            <CardIcon className={`w-4 h-4 ${style.text}`} />
           </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-1 flex-wrap">
-              <span className={`text-[9px] font-black uppercase px-1.5 py-0.2 rounded-full ${style.badgeBg}`}>
-                {metadata.tag || style.defaultTag}
-              </span>
-              {metadata.priority && (
-                <span className={`text-[9px] font-black uppercase px-1.5 py-0.2 rounded-full ${priorityColor}`}>
-                  {metadata.priority}
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              {metadata.alternatePedagogy && (
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full leading-none bg-indigo-100/90 dark:bg-indigo-950/70 text-[#1D0EFF] dark:text-indigo-300 border border-[#c7d2fe] dark:border-indigo-800">
+                  <GraduationCap className="w-3.5 h-3.5 shrink-0" />
+                  <span>Alternate Pedagogy: {stripUiEmojis(metadata.alternatePedagogy)}</span>
                 </span>
               )}
               {metadata.impact && (
-                <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300">
-                  ⚡ {metadata.impact}
+                <span className="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-full leading-none bg-emerald-100/90 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  <Zap className="w-3.5 h-3.5 shrink-0" />
+                  <span>{stripUiEmojis(metadata.impact)}</span>
                 </span>
               )}
-              {metadata.alternatePedagogy && (
-                <span className="text-[9px] font-black px-1.5 py-0.2 rounded-full bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-                  🎓 Alternate Pedagogy: {metadata.alternatePedagogy}
+              <span className={`inline-flex items-center text-xs font-bold uppercase tracking-wide px-3 py-1 rounded-full leading-none ${style.badgeBg}`}>
+                {stripUiEmojis(metadata.tag || style.defaultTag)}
+              </span>
+              {metadata.priority && (
+                <span className={`inline-flex items-center text-xs font-bold uppercase tracking-wide px-3 py-1 rounded-full leading-none ${priorityColor}`}>
+                  {metadata.priority}
                 </span>
               )}
             </div>
-            <h4 className="text-xs font-black text-gray-900 dark:text-white mt-0.5 truncate">
-              {metadata.title || "AI Improvement Recommendation"}
+            <h4 className="!text-[15px] sm:!text-base !font-bold text-slate-900 dark:text-white mt-2 leading-snug">
+              {stripUiEmojis(metadata.title || "AI Improvement Recommendation")}
             </h4>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 ml-auto">
+        <div className="flex items-center gap-2 ml-auto shrink-0">
           {metadata.scope && (
-            <span className="text-[9px] font-semibold text-gray-500 dark:text-gray-400 bg-white/70 dark:bg-gray-800/70 px-1.5 py-0.5 rounded-md">
-              {metadata.scope}
+            <span className="inline-flex items-center text-xs font-semibold text-slate-600 dark:text-slate-300 bg-white/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 px-3 py-1.5 rounded-lg leading-none">
+              {stripUiEmojis(metadata.scope)}
             </span>
           )}
           <button
             type="button"
             onClick={handleCopy}
-            className="p-1 rounded-md text-gray-500 hover:text-gray-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-gray-800/60 transition text-[11px] font-bold"
+            className="p-1.5 rounded-lg bg-white/80 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700 text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-white transition text-xs font-bold inline-flex items-center gap-1"
             title="Copy suggestion"
           >
             {copied ? (
-              <span className="text-emerald-600 dark:text-emerald-400 text-[9px] font-extrabold">Copied!</span>
+              <>
+                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                <span className="text-emerald-600 dark:text-emerald-400 text-xs font-bold leading-none">Copied</span>
+              </>
             ) : (
-              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
-                />
-              </svg>
+              <Copy className="w-3.5 h-3.5" />
             )}
           </button>
         </div>
       </div>
 
       {/* Card Content */}
-      <div className="p-2.5 sm:p-3 space-y-1 text-xs leading-relaxed text-gray-800 dark:text-gray-200">
+      <div className="p-4 space-y-2.5 !text-sm leading-relaxed text-slate-700 dark:text-slate-200">
         {bodyLines.map((bLine, idx) => {
-          const trimmed = bLine.trim();
-          if (!trimmed) return <div key={idx} className="h-0.5" />;
+          const trimmed = stripUiEmojis(bLine);
+          if (!trimmed) return null;
 
           // Highlighted Alternate Pedagogy Box
           const isAlternatePedagogy =
@@ -224,10 +254,12 @@ const CardBlock: React.FC<{
             return (
               <div
                 key={idx}
-                className="my-1 p-2 rounded-lg border border-indigo-300 dark:border-indigo-800 bg-indigo-50/80 dark:bg-indigo-950/40 text-indigo-950 dark:text-indigo-200 flex items-start gap-2 shadow-2xs"
+                className="my-1.5 px-3.5 py-2.5 rounded-xl border border-[#c7d2fe] dark:border-indigo-800 bg-white/95 dark:bg-indigo-950/40 text-slate-800 dark:text-indigo-200 flex items-start gap-2.5 shadow-2xs"
               >
-                <span className="text-sm leading-none mt-0.5">🎓</span>
-                <div className="flex-1 text-[11px] font-semibold leading-relaxed">
+                <div className="w-6 h-6 rounded-lg bg-[#EEF2FF] dark:bg-indigo-900/60 flex items-center justify-center shrink-0 mt-0.5">
+                  <GraduationCap className="w-4 h-4 text-[#1D0EFF] dark:text-indigo-300" />
+                </div>
+                <div className="flex-1 !text-sm !font-normal leading-relaxed text-slate-700 dark:text-indigo-100">
                   {parseInlineFormatting(trimmed.replace(/^[-*]\s*/, ""))}
                 </div>
               </div>
@@ -237,9 +269,11 @@ const CardBlock: React.FC<{
           // Bullet point
           if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
             return (
-              <div key={idx} className="flex items-start gap-1.5 pl-1 my-0.5">
-                <span className="text-primary mt-1 font-black leading-none">•</span>
-                <div className="flex-1 font-medium">{parseInlineFormatting(trimmed.slice(2))}</div>
+              <div key={idx} className="flex items-start gap-2 pl-0.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#6E33F9] mt-2 shrink-0" />
+                <div className="flex-1 !text-sm !font-normal leading-relaxed text-slate-700 dark:text-slate-200">
+                  {parseInlineFormatting(trimmed.slice(2))}
+                </div>
               </div>
             );
           }
@@ -248,15 +282,17 @@ const CardBlock: React.FC<{
           const numMatch = trimmed.match(/^(\d+)\.\s+(.*)$/);
           if (numMatch) {
             return (
-              <div key={idx} className="flex items-start gap-1.5 pl-1 my-0.5">
-                <span className="font-extrabold text-primary text-[10px] min-w-[14px]">{numMatch[1]}.</span>
-                <div className="flex-1 font-medium">{parseInlineFormatting(numMatch[2])}</div>
+              <div key={idx} className="flex items-start gap-2 pl-0.5">
+                <span className="font-bold text-[#1D0EFF] !text-xs min-w-[16px] mt-1">{numMatch[1]}.</span>
+                <div className="flex-1 !text-sm !font-normal leading-relaxed text-slate-700 dark:text-slate-200">
+                  {parseInlineFormatting(numMatch[2])}
+                </div>
               </div>
             );
           }
 
           return (
-            <p key={idx} className="font-medium">
+            <p key={idx} className="!text-sm !font-normal leading-relaxed text-slate-700 dark:text-slate-200">
               {parseInlineFormatting(trimmed)}
             </p>
           );
@@ -292,13 +328,13 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, cla
       if (inList && listItems.length > 0) {
         if (isNumberedList) {
           elements.push(
-            <ol key={`ol-${elements.length}`} className="list-decimal pl-5 space-y-1 my-2 text-xs">
+            <ol key={`ol-${elements.length}`} className="list-decimal pl-5 space-y-1.5 my-2.5 !text-sm text-slate-700 dark:text-slate-300">
               {listItems}
             </ol>
           );
         } else {
           elements.push(
-            <ul key={`ul-${elements.length}`} className="list-disc pl-5 space-y-1 my-2 text-xs">
+            <ul key={`ul-${elements.length}`} className="list-disc pl-5 space-y-1.5 my-2.5 !text-sm text-slate-700 dark:text-slate-300 marker:text-[#6E33F9]">
               {listItems}
             </ul>
           );
@@ -316,24 +352,24 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, cla
         elements.push(
           <div
             key={`table-${elements.length}`}
-            className="my-3 overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700 shadow-2xs"
+            className="my-3 overflow-x-auto rounded-xl border border-[#eceffb] bg-white dark:border-slate-700 dark:bg-slate-900/40"
           >
-            <table className="w-full text-left text-xs">
-              <thead className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 font-extrabold uppercase text-[10px]">
+            <table className="w-full text-left text-[13px] border-collapse">
+              <thead className="bg-[#EEF2FF] dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold uppercase text-xs tracking-wider">
                 <tr>
                   {header.map((col, idx) => (
-                    <th key={idx} className="py-2.5 px-3 border-b border-gray-200 dark:border-gray-700">
-                      {parseInlineFormatting(col.trim())}
+                    <th key={idx} className="py-3 px-3.5 border-b border-indigo-200/80 dark:border-slate-700">
+                      {parseInlineFormatting(stripUiEmojis(col))}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-gray-800 font-medium">
+              <tbody className="divide-y divide-[#eceffb] dark:divide-slate-800 font-normal">
                 {bodyRows.map((row, rIdx) => (
-                  <tr key={rIdx} className="hover:bg-gray-50/70 dark:hover:bg-gray-800/40">
+                  <tr key={rIdx} className="bg-[#f9faff] hover:bg-[#EEF2FF]/60 dark:bg-slate-900/40 dark:hover:bg-indigo-950/20">
                     {row.map((cell, cIdx) => (
-                      <td key={cIdx} className="py-2 px-3 text-gray-800 dark:text-gray-200">
-                        {parseInlineFormatting(cell.trim())}
+                      <td key={cIdx} className="py-2.5 px-3.5 text-slate-800 dark:text-slate-200">
+                        {parseInlineFormatting(stripUiEmojis(cell))}
                       </td>
                     ))}
                   </tr>
@@ -456,8 +492,8 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, cla
       if (line.startsWith("# ")) {
         flushList();
         elements.push(
-          <h1 key={`h1-${elements.length}`} className="text-base sm:text-lg font-black text-gray-900 dark:text-white mt-3 mb-1.5 flex items-center gap-1.5">
-            {parseInlineFormatting(line.slice(2))}
+          <h1 key={`h1-${elements.length}`} className="!text-lg sm:!text-xl !font-bold text-slate-900 dark:text-white mt-3 mb-1.5 flex items-center gap-2 leading-snug">
+            {parseInlineFormatting(stripUiEmojis(line.slice(2)))}
           </h1>
         );
         continue;
@@ -465,8 +501,8 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, cla
       if (line.startsWith("## ")) {
         flushList();
         elements.push(
-          <h2 key={`h2-${elements.length}`} className="text-sm sm:text-base font-extrabold text-gray-900 dark:text-white mt-2.5 mb-1 flex items-center gap-1.5">
-            {parseInlineFormatting(line.slice(3))}
+          <h2 key={`h2-${elements.length}`} className="!text-base sm:!text-lg !font-bold text-slate-900 dark:text-white mt-2.5 mb-1.5 flex items-center gap-2 leading-snug">
+            {parseInlineFormatting(stripUiEmojis(line.slice(3)))}
           </h2>
         );
         continue;
@@ -474,8 +510,11 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, cla
       if (line.startsWith("### ")) {
         flushList();
         elements.push(
-          <h3 key={`h3-${elements.length}`} className="text-xs sm:text-sm font-black text-primary dark:text-violet-400 mt-2 mb-1">
-            {parseInlineFormatting(line.slice(4))}
+          <h3 key={`h3-${elements.length}`} className="!text-[15px] sm:!text-base !font-bold text-[#1D0EFF] dark:text-violet-400 mt-1 mb-1.5 flex items-center gap-2 leading-snug">
+            <span className="w-6 h-6 rounded-lg bg-[#EEF2FF] dark:bg-indigo-950/60 flex items-center justify-center shrink-0">
+              <Sparkles className="w-3.5 h-3.5 text-[#1D0EFF] dark:text-violet-400" />
+            </span>
+            <span>{parseInlineFormatting(stripUiEmojis(line.slice(4)))}</span>
           </h3>
         );
         continue;
@@ -483,8 +522,8 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, cla
       if (line.startsWith("#### ")) {
         flushList();
         elements.push(
-          <h4 key={`h4-${elements.length}`} className="text-xs font-black text-gray-800 dark:text-gray-200 uppercase tracking-wider mt-2 mb-1">
-            {parseInlineFormatting(line.slice(5))}
+          <h4 key={`h4-${elements.length}`} className="!text-[13px] !font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mt-2.5 mb-1 leading-snug">
+            {parseInlineFormatting(stripUiEmojis(line.slice(5)))}
           </h4>
         );
         continue;
@@ -494,8 +533,8 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, cla
       if (line.startsWith("> ")) {
         flushList();
         elements.push(
-          <blockquote key={`bq-${elements.length}`} className="my-2 border-l-4 border-violet-500 bg-violet-50/60 dark:bg-violet-950/30 p-2.5 rounded-r-xl text-xs text-gray-700 dark:text-gray-300 italic font-medium">
-            {parseInlineFormatting(line.slice(2))}
+          <blockquote key={`bq-${elements.length}`} className="my-2.5 border-l-4 border-[#6E33F9] bg-[#f9faff] dark:bg-violet-950/30 p-3 rounded-r-xl !text-sm text-slate-700 dark:text-slate-300 italic font-normal leading-relaxed">
+            {parseInlineFormatting(stripUiEmojis(line.slice(2)))}
           </blockquote>
         );
         continue;
@@ -510,8 +549,8 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, cla
           isNumberedList = false;
         }
         listItems.push(
-          <li key={`li-${listItems.length}`} className="leading-relaxed text-gray-700 dark:text-gray-300">
-            {parseInlineFormatting(bulletMatch[2])}
+          <li key={`li-${listItems.length}`} className="!text-sm !font-normal leading-relaxed text-slate-700 dark:text-slate-300">
+            {parseInlineFormatting(stripUiEmojis(bulletMatch[2]))}
           </li>
         );
         continue;
@@ -526,8 +565,8 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, cla
           isNumberedList = true;
         }
         listItems.push(
-          <li key={`li-${listItems.length}`} className="leading-relaxed text-gray-700 dark:text-gray-300">
-            {parseInlineFormatting(numberedMatch[2])}
+          <li key={`li-${listItems.length}`} className="!text-sm !font-normal leading-relaxed text-slate-700 dark:text-slate-300">
+            {parseInlineFormatting(stripUiEmojis(numberedMatch[2]))}
           </li>
         );
         continue;
@@ -542,8 +581,8 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, cla
       // Regular Paragraph
       flushList();
       elements.push(
-        <p key={`p-${elements.length}`} className="text-xs leading-relaxed text-gray-800 dark:text-gray-200 my-1 font-medium">
-          {parseInlineFormatting(line)}
+        <p key={`p-${elements.length}`} className="!text-sm !font-normal leading-relaxed text-slate-700 dark:text-slate-200 my-1.5">
+          {parseInlineFormatting(stripUiEmojis(line))}
         </p>
       );
     }
@@ -584,7 +623,7 @@ function parseInlineFormatting(text: string): React.ReactNode[] {
     // Bold: **text**
     if (part.startsWith("**") && part.endsWith("**") && part.length >= 4) {
       return (
-        <strong key={index} className="font-black text-gray-900 dark:text-white">
+        <strong key={index} className="font-bold text-slate-900 dark:text-white">
           {part.slice(2, -2)}
         </strong>
       );

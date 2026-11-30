@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { AlertTriangle, Star, Zap } from "lucide-react";
 import {
   academicAdminService,
   CourseComparativeData,
@@ -8,6 +9,7 @@ import {
   CourseBreakdownItem,
 } from "@/services/academicAdminAnalytics.service";
 import MistakeAnalysisModal from "@/components/academic-admin/MistakeAnalysisModal";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 
 interface PrincipalPerformanceViewProps {
   initialDepartment?: string;
@@ -322,30 +324,30 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
   };
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="space-y-4 w-full">
       {/* ── 1. Top Executive KPI Cards (Abnormality & Divergence Focused) ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {/* Card 1: Total Courses & Faculties Evaluated */}
-        <div className="bg-white dark:bg-[#1a2234] rounded-2xl p-5 border border-gray-100 dark:border-gray-800 shadow-sm relative overflow-hidden">
-          <div className="flex items-center justify-between">
+        <div className="stat-card stat-card-indigo !flex-col !items-start !justify-between !gap-2">
+          <div className="flex items-center justify-between w-full">
             <div>
-              <span className="text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider block">
+              <span className="stat-label uppercase tracking-wider text-xs block">
                 Total Scope Evaluated
               </span>
-              <h3 className="text-2xl font-black text-gray-900 dark:text-white mt-1">
-                {courses.length} <span className="text-sm font-semibold text-gray-400">Courses</span>
+              <h3 className="stat-value mt-1">
+                {courses.length} <span className="text-sm font-semibold text-slate-500">Courses</span>
               </h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              <p className="section-mini-cap mt-1">
                 {summary?.total_faculties_evaluated ?? 0} teaching faculties tracked
               </p>
             </div>
-            <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-xl bg-white/70 dark:bg-slate-800/70 text-[#2E24F6] flex items-center justify-center shrink-0">
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
               </svg>
             </div>
           </div>
-          <div className="mt-3 flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+          <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
             <span>{selectedMode === "MCQ" ? "Avg College Score:" : "Avg Attainment:"}</span>
             <span className="font-extrabold">
               {summary?.average_faculty_attainment !== undefined ? `${summary.average_faculty_attainment}%` : "—"}
@@ -354,82 +356,82 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
         </div>
 
         {/* Card 2: Course Faculty Abnormalities */}
-        <div className="bg-white dark:bg-[#1a2234] rounded-2xl p-5 border border-gray-100 dark:border-gray-800 shadow-sm relative overflow-hidden">
-          <div className="flex items-center justify-between">
+        <div className="stat-card stat-card-amber !flex-col !items-start !justify-between !gap-2">
+          <div className="flex items-center justify-between w-full">
             <div className="min-w-0 pr-2">
-              <span className="text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider block">
+              <span className="stat-label uppercase tracking-wider text-xs block">
                 Teacher Divergences
               </span>
-              <h3 className="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1">
-                {totalNegativeOutliersCount + totalPositiveOutliersCount} <span className="text-xs font-semibold text-gray-400">Outliers</span>
+              <h3 className="stat-value !text-amber-700 dark:!text-amber-400 mt-1">
+                {totalNegativeOutliersCount + totalPositiveOutliersCount} <span className="text-xs font-semibold text-slate-500">Outliers</span>
               </h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              <p className="section-mini-cap mt-1">
                 Across multi-teacher courses
               </p>
             </div>
-            <div className="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-xl bg-white/70 dark:bg-slate-800/70 text-amber-600 flex items-center justify-center shrink-0">
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
               </svg>
             </div>
           </div>
-          <div className="mt-3 flex items-center justify-between text-xs">
+          <div className="flex items-center justify-between w-full text-xs">
             <span className="text-rose-600 font-extrabold">
               ↓ {totalNegativeOutliersCount} Dragging Down
             </span>
-            <span className="text-emerald-600 font-extrabold">
+            <span className="text-emerald-700 font-extrabold">
               ↑ {totalPositiveOutliersCount} Star Performers
             </span>
           </div>
         </div>
 
         {/* Card 3: Classroom Multi-Course Drop Anomalies */}
-        <div className="bg-white dark:bg-[#1a2234] rounded-2xl p-5 border border-gray-100 dark:border-gray-800 shadow-sm relative overflow-hidden">
-          <div className="flex items-center justify-between">
+        <div className="stat-card stat-card-purple !flex-col !items-start !justify-between !gap-2">
+          <div className="flex items-center justify-between w-full">
             <div className="min-w-0 pr-2">
-              <span className="text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider block">
+              <span className="stat-label uppercase tracking-wider text-xs block">
                 Class Course Drops
               </span>
-              <h3 className="text-2xl font-black text-purple-600 dark:text-purple-400 mt-1">
-                {totalClassroomsWithDropAnomalies} <span className="text-xs font-semibold text-gray-400">Classes</span>
+              <h3 className="stat-value !text-purple-700 dark:!text-purple-400 mt-1">
+                {totalClassroomsWithDropAnomalies} <span className="text-xs font-semibold text-slate-500">Classes</span>
               </h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              <p className="section-mini-cap mt-1">
                 Passing overall but failed specific subjects
               </p>
             </div>
-            <div className="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-xl bg-white/70 dark:bg-slate-800/70 text-purple-600 flex items-center justify-center shrink-0">
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
               </svg>
             </div>
           </div>
-          <div className="mt-3 flex items-center gap-1.5 text-xs text-purple-600 dark:text-purple-400 font-bold">
+          <div className="flex items-center gap-1.5 text-xs text-purple-700 dark:text-purple-400 font-bold">
             <span className="w-2 h-2 rounded-full bg-purple-500" />
             <span>Multi-Subject Deficit Alerts</span>
           </div>
         </div>
 
         {/* Card 4: Critical Divergence & Intervention Alerts */}
-        <div className="bg-white dark:bg-[#1a2234] rounded-2xl p-5 border border-gray-100 dark:border-gray-800 shadow-sm relative overflow-hidden">
-          <div className="flex items-center justify-between">
+        <div className="stat-card stat-card-rose !flex-col !items-start !justify-between !gap-2">
+          <div className="flex items-center justify-between w-full">
             <div>
-              <span className="text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider block">
+              <span className="stat-label uppercase tracking-wider text-xs block">
                 Critical Interventions
               </span>
-              <h3 className="text-2xl font-black text-rose-600 dark:text-rose-400 mt-1">
+              <h3 className="stat-value !text-rose-700 dark:!text-rose-400 mt-1">
                 {totalNegativeOutliersCount}
               </h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              <p className="section-mini-cap mt-1">
                 Sections failing while course passes
               </p>
             </div>
-            <div className="w-12 h-12 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-xl bg-white/70 dark:bg-slate-800/70 text-rose-600 flex items-center justify-center shrink-0">
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
               </svg>
             </div>
           </div>
-          <div className="mt-3 flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400 font-bold">
+          <div className="flex items-center gap-1.5 text-xs text-rose-700 dark:text-rose-400 font-bold">
             <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
             <span>Direct Mistake Diagnostics Available</span>
           </div>
@@ -437,20 +439,23 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
       </div>
 
       {/* ── 2. Filters & Sub-Tab Toolbar ── */}
-      <div className="bg-white dark:bg-[#1a2234] rounded-2xl border border-gray-100 dark:border-gray-800 p-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
-        {/* Sub-tab Switcher: Abnormality Focused (Leaderboard Removed as Requested) */}
-        <div className="flex items-center bg-gray-100 dark:bg-gray-800/80 p-1.5 rounded-xl border border-gray-200/80 dark:border-gray-700/80 flex-wrap gap-1">
+      <div className="ui-card-compact !py-2 flex flex-wrap items-center justify-between gap-3">
+        {/* Sub-tab Switcher: Abnormality Focused */}
+        <div className="inline-flex items-center flex-wrap gap-1 rounded-full border border-[#eceffb] bg-white p-0.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
           {/* Sub-Tab 1: Course-Level Faculty Abnormalities */}
           <button
             type="button"
             onClick={() => setActiveSubTab("course_faculty_abnormalities")}
-            className={`flex items-center gap-2 px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all ${
-              activeSubTab === "course_faculty_abnormalities"
-                ? "bg-white dark:bg-gray-900 text-primary shadow-sm"
-                : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+            className={`ui-tab-pill !py-1 !px-3 ${
+              activeSubTab === "course_faculty_abnormalities" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
             }`}
+            style={
+              activeSubTab === "course_faculty_abnormalities"
+                ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+                : undefined
+            }
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className={`w-3.5 h-3.5 ${activeSubTab === "course_faculty_abnormalities" ? "text-white" : "text-tabicon"}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
             </svg>
             <span>1. Course Faculty Abnormalities</span>
@@ -460,13 +465,16 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
           <button
             type="button"
             onClick={() => setActiveSubTab("classroom_multicourse_abnormalities")}
-            className={`flex items-center gap-2 px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all ${
-              activeSubTab === "classroom_multicourse_abnormalities"
-                ? "bg-white dark:bg-gray-900 text-primary shadow-sm"
-                : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+            className={`ui-tab-pill !py-1 !px-3 ${
+              activeSubTab === "classroom_multicourse_abnormalities" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
             }`}
+            style={
+              activeSubTab === "classroom_multicourse_abnormalities"
+                ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+                : undefined
+            }
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className={`w-3.5 h-3.5 ${activeSubTab === "classroom_multicourse_abnormalities" ? "text-white" : "text-tabicon"}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
             </svg>
             <span>2. Classroom Multi-Course Abnormalities</span>
@@ -476,13 +484,16 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
           <button
             type="button"
             onClick={() => setActiveSubTab("course_comparative")}
-            className={`flex items-center gap-2 px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all ${
-              activeSubTab === "course_comparative"
-                ? "bg-white dark:bg-gray-900 text-primary shadow-sm"
-                : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+            className={`ui-tab-pill !py-1 !px-3 ${
+              activeSubTab === "course_comparative" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
             }`}
+            style={
+              activeSubTab === "course_comparative"
+                ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+                : undefined
+            }
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className={`w-3.5 h-3.5 ${activeSubTab === "course_comparative" ? "text-white" : "text-tabicon"}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
             </svg>
             <span>3. Single Course Diagnostics</span>
@@ -493,11 +504,11 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
         <div className="flex items-center flex-wrap gap-2.5">
           {/* Batch */}
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-bold text-gray-500 uppercase">Batch:</span>
-            <select
+            <span className="ui-label uppercase">Batch:</span>
+            <StyledSelect
               value={selectedBatch}
               onChange={(e) => setSelectedBatch(e.target.value)}
-              className="form-select text-xs py-1.5 pl-3 pr-8 min-w-[125px] rounded-lg border-gray-200 dark:border-gray-700 dark:bg-gray-800 font-bold"
+              className="ui-select cursor-pointer !pr-3.5 min-w-[140px]"
             >
               <option value="ALL">All Batches</option>
               {batches.map((b) => (
@@ -505,16 +516,16 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
                   {b.year}
                 </option>
               ))}
-            </select>
+            </StyledSelect>
           </div>
 
           {/* Department */}
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-bold text-gray-500 uppercase">Dept:</span>
-            <select
+            <span className="ui-label uppercase">Dept:</span>
+            <StyledSelect
               value={selectedDept}
               onChange={(e) => setSelectedDept(e.target.value)}
-              className="form-select text-xs py-1.5 pl-3 pr-8 min-w-[160px] rounded-lg border-gray-200 dark:border-gray-700 dark:bg-gray-800 font-bold"
+              className="ui-select cursor-pointer !pr-3.5 min-w-[175px]"
             >
               <option value="ALL">All Departments</option>
               {departments.map((d) => (
@@ -522,31 +533,31 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
                   {d.code} - {d.name}
                 </option>
               ))}
-            </select>
+            </StyledSelect>
           </div>
 
           {/* Mode */}
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-bold text-gray-500 uppercase">Mode:</span>
-            <select
+            <span className="ui-label uppercase">Mode:</span>
+            <StyledSelect
               value={selectedMode}
               onChange={(e) => setSelectedMode(e.target.value as any)}
-              className="form-select text-xs py-1.5 pl-3 pr-8 min-w-[180px] rounded-lg border-gray-200 dark:border-gray-700 dark:bg-gray-800 font-bold"
+              className="ui-select cursor-pointer !pr-3.5 min-w-[190px]"
             >
               <option value="COMBINED">Combined (CIA + MCQ)</option>
               <option value="CIA">CIA Only</option>
               <option value="MCQ">MCQ Only</option>
-            </select>
+            </StyledSelect>
           </div>
 
           {/* Ask AI for Suggestions Button */}
           <button
             type="button"
             onClick={handleAskSuggestionsClick}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white shadow-xs hover:shadow-md transition-all scale-100 hover:scale-105"
+            className="ui-btn-primary-sm"
             title="Open Principal Suggestions Chatbot"
           >
-            <svg className="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-3.5 h-3.5 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
             </svg>
             <span>Ask for Suggestions</span>
@@ -573,7 +584,7 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
           <button
             type="button"
             onClick={fetchData}
-            className="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shrink-0 transition-colors shadow-xs"
+            className="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 !text-white shrink-0 transition-colors shadow-xs"
           >
             Retry Request
           </button>
@@ -582,9 +593,9 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
 
       {/* Loading Indicator */}
       {loading && (
-        <div className="flex items-center justify-center p-12 bg-white dark:bg-[#1a2234] rounded-2xl border border-gray-100 dark:border-gray-800">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-          <span className="ml-3 text-xs font-bold text-gray-600 dark:text-gray-400">
+        <div className="ui-card flex items-center justify-center p-12">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#1D0EFF]" />
+          <span className="ml-3 section-mini-cap font-bold">
             Calculating principal abnormality analytics...
           </span>
         </div>
@@ -599,82 +610,130 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
           {/* teachers performing better while others drop, or teacher classes going down */}
           {/* ========================================================================= */}
           {activeSubTab === "course_faculty_abnormalities" && (
-            <div className="space-y-6">
+            <div className="space-y-4">
               {/* Abnormality Filter Bar & Search */}
-              <div className="bg-white dark:bg-[#1a2234] rounded-2xl border border-gray-100 dark:border-gray-800 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-gray-400 mr-1">
+              <div className="ui-card-compact !py-2 flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="ui-label uppercase tracking-wider mr-1">
                     Filter Outliers:
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => setOutlierFilter("ALL")}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
-                      outlierFilter === "ALL"
-                        ? "bg-primary text-white shadow-xs"
-                        : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300"
-                    }`}
-                  >
-                    All Courses ({analyzedCourseAbnormalities.length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setOutlierFilter("OUTLIERS_ONLY")}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
-                      outlierFilter === "OUTLIERS_ONLY"
-                        ? "bg-amber-600 text-white shadow-xs"
-                        : "bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
-                    }`}
-                  >
-                    ⚡ All Abnormalities (
-                    {analyzedCourseAbnormalities.filter((c) => c.hasAbnormality).length}
-                    )
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setOutlierFilter("NEGATIVE_ONLY")}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
-                      outlierFilter === "NEGATIVE_ONLY"
-                        ? "bg-rose-600 text-white shadow-xs"
-                        : "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200 dark:border-rose-800"
-                    }`}
-                  >
-                    🚨 Dragging Down / At-Risk ({totalNegativeOutliersCount})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setOutlierFilter("POSITIVE_ONLY")}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
-                      outlierFilter === "POSITIVE_ONLY"
-                        ? "bg-emerald-600 text-white shadow-xs"
-                        : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
-                    }`}
-                  >
-                    ⭐ Star Performers ({totalPositiveOutliersCount})
-                  </button>
+                  <div className="inline-flex items-center gap-1 flex-wrap rounded-full border border-[#eceffb] bg-white p-0.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+                    <button
+                      type="button"
+                      onClick={() => setOutlierFilter("ALL")}
+                      className={`ui-tab-pill !py-1 !px-2.5 ${
+                        outlierFilter === "ALL" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                      }`}
+                      style={
+                        outlierFilter === "ALL"
+                          ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+                          : undefined
+                      }
+                    >
+                      <span>All Courses ({analyzedCourseAbnormalities.length})</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setOutlierFilter("OUTLIERS_ONLY")}
+                      className={`ui-tab-pill !py-1 !px-2.5 ${
+                        outlierFilter === "OUTLIERS_ONLY" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                      }`}
+                      style={
+                        outlierFilter === "OUTLIERS_ONLY"
+                          ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+                          : undefined
+                      }
+                    >
+                      <span
+                        className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
+                          outlierFilter === "OUTLIERS_ONLY"
+                            ? "bg-white/20 border-white/30 !text-white"
+                            : "bg-[#f5f3ff] border-[#ddd6fe] !text-[#6E33F9]"
+                        }`}
+                      >
+                        <Zap className="w-3 h-3" />
+                      </span>
+                      <span>All Abnormalities ({analyzedCourseAbnormalities.filter((c) => c.hasAbnormality).length})</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setOutlierFilter("NEGATIVE_ONLY")}
+                      className={`ui-tab-pill !py-1 !px-2.5 ${
+                        outlierFilter === "NEGATIVE_ONLY" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                      }`}
+                      style={
+                        outlierFilter === "NEGATIVE_ONLY"
+                          ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+                          : undefined
+                      }
+                    >
+                      <span
+                        className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
+                          outlierFilter === "NEGATIVE_ONLY"
+                            ? "bg-white/20 border-white/30 !text-white"
+                            : "bg-[#fff1f4] border-[#ffd6de] !text-[#e11d48]"
+                        }`}
+                      >
+                        <AlertTriangle className="w-3 h-3" />
+                      </span>
+                      <span>Dragging Down / At-Risk ({totalNegativeOutliersCount})</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setOutlierFilter("POSITIVE_ONLY")}
+                      className={`ui-tab-pill !py-1 !px-2.5 ${
+                        outlierFilter === "POSITIVE_ONLY" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                      }`}
+                      style={
+                        outlierFilter === "POSITIVE_ONLY"
+                          ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+                          : undefined
+                      }
+                    >
+                      <span
+                        className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
+                          outlierFilter === "POSITIVE_ONLY"
+                            ? "bg-white/20 border-white/30 !text-white"
+                            : "bg-[#fff8eb] border-[#fde7be] !text-[#d97706]"
+                        }`}
+                      >
+                        <Star className="w-3 h-3" />
+                      </span>
+                      <span>Star Performers ({totalPositiveOutliersCount})</span>
+                    </button>
+                  </div>
                 </div>
 
                 {/* Search Box */}
-                <div className="relative w-full sm:w-64">
+                <div className="relative flex items-center w-full sm:w-64 shrink-0">
+                  <svg className="pointer-events-none w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
                   <input
                     type="text"
                     placeholder="Search course, code, or faculty..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="form-input text-xs py-1.5 pl-8 pr-3 rounded-xl border-gray-200 dark:border-gray-700 dark:bg-gray-800 w-full"
+                    className="h-9 w-full rounded-full border border-[#DDE3FA] bg-white pl-9 pr-8 text-xs font-medium text-[#0F172A] placeholder:text-slate-400 shadow-2xs transition hover:border-indigo-300 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                   />
-                  <svg className="w-4 h-4 text-gray-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 font-bold"
+                    >
+                      ✕
+                    </button>
+                  )}
                 </div>
               </div>
 
               {/* Course-by-Course Abnormality Cards Grid */}
               <div className="space-y-4">
                 {filteredCourseAbnormalities.length === 0 && (
-                  <div className="bg-white dark:bg-[#1a2234] rounded-2xl p-12 text-center text-gray-400 border border-gray-100 dark:border-gray-800">
-                    <p className="text-sm font-bold text-gray-700 dark:text-gray-300">No Course Abnormalities Found</p>
-                    <p className="text-xs mt-1">No courses match the selected outlier filter or search query.</p>
+                  <div className="ui-empty-state">
+                    <p className="section-ti-sec">No Course Abnormalities Found</p>
+                    <p className="section-mini-cap mt-1">No courses match the selected outlier filter or search query.</p>
                   </div>
                 )}
 
@@ -685,34 +744,34 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
                   return (
                     <div
                       key={crs.course_id}
-                      className={`bg-white dark:bg-[#1a2234] rounded-2xl border p-5 transition space-y-4 ${
+                      className={`ui-card space-y-4 transition ${
                         hasNegative
-                          ? "border-rose-200 dark:border-rose-900/60 shadow-xs hover:border-rose-300"
+                          ? "!border-rose-200 dark:!border-rose-900/60 hover:!border-rose-300"
                           : hasPositive
-                          ? "border-emerald-200 dark:border-emerald-900/60 shadow-xs"
-                          : "border-gray-100 dark:border-gray-800"
+                          ? "!border-emerald-200 dark:!border-emerald-900/60"
+                          : ""
                       }`}
                     >
                       {/* Course Header Banner */}
                       <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 border-b border-gray-100 dark:border-gray-800 pb-3">
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-black text-sm text-primary">
+                            <span className="ui-badge-code">
                               {crs.course_code}
                             </span>
-                            <span className="font-black text-sm text-gray-900 dark:text-white">
+                            <span className="section-ti-sec">
                               {crs.course_title}
                             </span>
-                            <span className="px-2 py-0.5 rounded bg-gray-100 dark:bg-gray-800 font-bold text-[10px] text-gray-600 dark:text-gray-400">
+                            <span className="ui-badge-info">
                               {crs.department_code}
                             </span>
                             {hasNegative && (
-                              <span className="px-2 py-0.5 rounded-full bg-rose-500 text-white font-black text-[9px] uppercase tracking-wider animate-pulse">
+                              <span className="px-2 py-0.5 rounded-full bg-rose-600 !text-white font-black text-[10px] uppercase tracking-wider animate-pulse">
                                 Teacher Class Going Down
                               </span>
                             )}
                             {hasPositive && (
-                              <span className="px-2 py-0.5 rounded-full bg-emerald-500 text-white font-black text-[9px] uppercase tracking-wider">
+                              <span className="px-2 py-0.5 rounded-full bg-emerald-600 !text-white font-black text-[10px] uppercase tracking-wider">
                                 Star Teacher Detected
                               </span>
                             )}
@@ -723,16 +782,16 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
                         </div>
 
                         {/* Course Baseline Stats */}
-                        <div className="flex items-center gap-4 text-xs font-semibold">
+                        <div className="flex items-center gap-4">
                           <div className="text-right">
-                            <span className="text-[10px] text-gray-400 uppercase block">Course Baseline</span>
-                            <span className="font-extrabold text-gray-900 dark:text-white">
+                            <span className="text-xs text-slate-700 dark:text-slate-300 block font-bold">Course Baseline</span>
+                            <span className="text-xl font-black text-slate-900 dark:text-white">
                               {crs.baseline_attainment_pct}% {selectedMode === "MCQ" ? "Score" : "Attain"}
                             </span>
                           </div>
-                          <div className="text-right pl-3 border-l border-gray-200 dark:border-gray-700">
-                            <span className="text-[10px] text-gray-400 uppercase block">Baseline Pass</span>
-                            <span className="font-extrabold text-emerald-600 dark:text-emerald-400">
+                          <div className="text-right pl-4 border-l border-[#eceffb] dark:border-gray-700">
+                            <span className="text-xs text-slate-700 dark:text-slate-300 block font-bold">Baseline Pass</span>
+                            <span className="text-xl font-black text-emerald-600 dark:text-emerald-400">
                               {crs.baseline_pass_pct}%
                             </span>
                           </div>
@@ -740,21 +799,21 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
                       </div>
 
                       {/* Faculty & Classrooms Table inside Course */}
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-left text-xs">
-                          <thead className="text-[10px] font-black uppercase text-gray-400 bg-gray-50/70 dark:bg-gray-800/40 rounded-xl">
-                            <tr>
-                              <th className="py-2.5 px-3">Faculty Name</th>
-                              <th className="py-2.5 px-3">Classroom / Section</th>
-                              <th className="py-2.5 px-3 text-center">Students</th>
-                              <th className="py-2.5 px-3 text-right">{selectedMode === "MCQ" ? "Score %" : "Attainment %"}</th>
-                              <th className="py-2.5 px-3 text-right">Pass %</th>
-                              <th className="py-2.5 px-3 text-right">vs Baseline</th>
-                              <th className="py-2.5 px-3">Abnormality Diagnosis</th>
-                              <th className="py-2.5 px-3 text-center">Action</th>
+                      <div className="overflow-x-auto rounded-xl border border-[#eceffb] bg-white dark:border-slate-800 dark:bg-slate-900/50">
+                        <table className="w-full text-left text-[13px] border-collapse">
+                          <thead>
+                            <tr className="border-b border-indigo-200/80 bg-[#EEF2FF] dark:border-slate-700 dark:bg-slate-800/60">
+                              <th className="!py-4 px-3 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">Faculty Name</th>
+                              <th className="!py-4 px-3 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">Classroom / Section</th>
+                              <th className="!py-4 px-3 text-center text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">Students</th>
+                              <th className="!py-4 px-3 text-right text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">{selectedMode === "MCQ" ? "Score %" : "Attainment %"}</th>
+                              <th className="!py-4 px-3 text-right text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">Pass %</th>
+                              <th className="!py-4 px-3 text-right text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">vs Baseline</th>
+                              <th className="!py-4 px-3 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">Abnormality Diagnosis</th>
+                              <th className="!py-4 px-3 text-center text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">Action</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-gray-100 dark:divide-gray-800 font-semibold">
+                          <tbody className="divide-y divide-[#eceffb] dark:divide-slate-800 font-semibold">
                             {crs.evaluatedSections.map((sec) => {
                               const isNeg = sec.abnormalityType === "NEGATIVE_OUTLIER";
                               const isPos = sec.abnormalityType === "POSITIVE_OUTLIER";
@@ -762,12 +821,12 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
                               return (
                                 <tr
                                   key={sec.instance_id}
-                                  className={`hover:bg-gray-50/60 dark:hover:bg-gray-800/40 transition ${
+                                  className={`transition ${
                                     isNeg
-                                      ? "bg-rose-50/30 dark:bg-rose-950/20"
+                                      ? "bg-rose-50/40 hover:bg-rose-50/70 dark:bg-rose-950/20"
                                       : isPos
-                                      ? "bg-emerald-50/20 dark:bg-emerald-950/10"
-                                      : ""
+                                      ? "bg-emerald-50/30 hover:bg-emerald-50/60 dark:bg-emerald-950/10"
+                                      : "bg-[#f9faff] hover:bg-[#EEF2FF]/60 dark:bg-slate-900/40"
                                   }`}
                                 >
                                   {/* Faculty Name */}
@@ -786,7 +845,7 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
                                         <span className="font-extrabold text-gray-900 dark:text-white block">
                                           {sec.faculty_name || "Assigned Faculty"}
                                         </span>
-                                        <span className="text-[10px] text-gray-400">Teacher</span>
+                                        <span className="text-xs text-gray-500">Teacher</span>
                                       </div>
                                     </div>
                                   </td>
@@ -816,7 +875,7 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
                                   {/* Delta vs Baseline */}
                                   <td className="py-3 px-3 text-right font-extrabold">
                                     <span
-                                      className={`px-2 py-0.5 rounded text-[10px] ${
+                                      className={`px-2 py-0.5 rounded text-xs font-bold ${
                                         sec.delta_from_baseline >= 0
                                           ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
                                           : "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
@@ -832,16 +891,16 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
                                   <td className="py-3 px-3">
                                     <div className="flex items-center gap-1.5 flex-wrap">
                                       {isNeg && (
-                                        <span className="px-2 py-0.5 rounded bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300 font-black text-[9px] uppercase tracking-wider">
+                                        <span className="px-2 py-0.5 rounded bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300 font-black text-[11px] uppercase tracking-wider">
                                           Dragging Down
                                         </span>
                                       )}
                                       {isPos && (
-                                        <span className="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-black text-[9px] uppercase tracking-wider">
+                                        <span className="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-black text-[11px] uppercase tracking-wider">
                                           Excelling
                                         </span>
                                       )}
-                                      <span className="text-[11px] text-gray-600 dark:text-gray-300 font-medium">
+                                      <span className="text-[13px] text-gray-600 dark:text-gray-300 font-medium">
                                         {sec.diagnosis}
                                       </span>
                                     </div>
@@ -853,16 +912,16 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
                                       <button
                                         type="button"
                                         onClick={() => handleOpenMistakeModal(sec)}
-                                        className="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-black rounded-lg shadow-xs transition flex items-center gap-1 mx-auto"
+                                        className="px-2.5 py-1.5 bg-rose-600 hover:bg-rose-700 !text-white [&_span]:!text-white text-xs font-bold rounded-xl shadow-xs transition inline-flex items-center gap-1 mx-auto whitespace-nowrap"
                                         title="View root causes and remedial interventions"
                                       >
-                                        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                                         </svg>
                                         <span>Mistake Analysis</span>
                                       </button>
                                     ) : (
-                                      <span className="text-[10px] text-gray-400 font-semibold">—</span>
+                                      <span className="text-xs text-gray-400 font-semibold">—</span>
                                     )}
                                   </td>
                                 </tr>
@@ -886,26 +945,26 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
           {activeSubTab === "classroom_multicourse_abnormalities" && (
             <div className="space-y-6">
               {/* Header Card */}
-              <div className="bg-white dark:bg-[#1a2234] rounded-2xl p-5 border border-gray-100 dark:border-gray-800 shadow-sm flex flex-wrap items-center justify-between gap-4">
+              <div className="ui-card flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
+                  <span className="ui-badge-code uppercase">
                     Multi-Subject Classroom Diagnostics
                   </span>
-                  <h3 className="text-lg font-black text-gray-900 dark:text-white mt-0.5">
-                    Classroom Multi-Course Performance & Drop Abnormalities
+                  <h3 className="section-ti mt-1">
+                    Classroom Multi-Course Performance &amp; Drop Abnormalities
                   </h3>
-                  <p className="text-xs text-gray-400 mt-0.5">
+                  <p className="section-mini-cap mt-0.5">
                     Analyzes how each class cohort performs across all their subjects to detect specific course failures
                   </p>
                 </div>
 
                 {/* Semester Filter */}
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-gray-500">Semester:</span>
-                  <select
+                  <span className="ui-label">Semester:</span>
+                  <StyledSelect
                     value={selectedSemester}
                     onChange={(e) => setSelectedSemester(e.target.value)}
-                    className="form-select text-xs py-1.5 pl-3 pr-8 min-w-[140px] rounded-xl border-gray-200 dark:border-gray-700 dark:bg-gray-800 font-bold"
+                    className="ui-select cursor-pointer !pr-3.5 min-w-[155px]"
                   >
                     <option value="ALL">All Semesters</option>
                     {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
@@ -913,14 +972,14 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
                         Semester {s}
                       </option>
                     ))}
-                  </select>
+                  </StyledSelect>
                 </div>
               </div>
 
               {/* Classroom Cohort Cards */}
               <div className="space-y-4">
                 {analyzedClassroomMultiCourse.length === 0 && (
-                  <div className="bg-white dark:bg-[#1a2234] rounded-2xl p-12 text-center text-gray-400 border border-gray-100 dark:border-gray-800">
+                  <div className="ui-empty-state">
                     <p className="text-sm font-bold text-gray-700 dark:text-gray-300">No Classroom Cohorts Found</p>
                     <p className="text-xs mt-1">No classroom data available for the selected department/semester.</p>
                   </div>
@@ -933,10 +992,10 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
                   return (
                     <div
                       key={cohort.cohort_key}
-                      className={`bg-white dark:bg-[#1a2234] rounded-2xl border p-5 transition space-y-4 ${
+                      className={`ui-card transition space-y-4 ${
                         hasAnomaly
-                          ? "border-rose-200 dark:border-rose-900/60 shadow-xs"
-                          : "border-gray-100 dark:border-gray-800 hover:border-primary/40"
+                          ? "!border-rose-200 dark:!border-rose-900/60"
+                          : "hover:border-[#1D0EFF]/40"
                       }`}
                     >
                       {/* Cohort Header Bar */}
@@ -1002,9 +1061,9 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
                           <button
                             type="button"
                             onClick={() => setExpandedClassKey(isExpanded ? null : cohort.cohort_key)}
-                            className="px-3 py-1.5 text-xs font-bold rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition"
+                            className="ui-btn-secondary-sm"
                           >
-                            {isExpanded ? "Hide Courses" : "Inspect All Courses"}
+                            <span>{isExpanded ? "Hide Courses" : "Inspect All Courses"}</span>
                           </button>
                         </div>
                       </div>
@@ -1055,12 +1114,12 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
                                   {crs.course_code}
                                 </span>
                                 {crs.isDropAbnormality && (
-                                  <span className="px-2 py-0.5 rounded bg-rose-500 text-white font-black text-[9px] uppercase tracking-wider">
+                                  <span className="px-2 py-0.5 rounded bg-rose-600 !text-white font-black text-[9px] uppercase tracking-wider">
                                     Drop Anomaly
                                   </span>
                                 )}
                                 {crs.isBreakthrough && (
-                                  <span className="px-2 py-0.5 rounded bg-emerald-500 text-white font-black text-[9px] uppercase tracking-wider">
+                                  <span className="px-2 py-0.5 rounded bg-emerald-600 !text-white font-black text-[9px] uppercase tracking-wider">
                                     Breakthrough
                                   </span>
                                 )}
@@ -1111,48 +1170,48 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
           {activeSubTab === "course_comparative" && (
             <div className="space-y-6">
               {courses.length === 0 ? (
-                <div className="bg-white dark:bg-[#1a2234] rounded-2xl p-12 text-center text-gray-400 border border-gray-100 dark:border-gray-800">
-                  <p className="text-sm font-bold text-gray-700 dark:text-gray-300">No Course Comparative Data</p>
-                  <p className="text-xs mt-1">No courses found matching the selected filter criteria.</p>
+                <div className="ui-empty-state">
+                  <p className="section-ti-sec">No Course Comparative Data</p>
+                  <p className="section-mini-cap mt-1">No courses found matching the selected filter criteria.</p>
                 </div>
               ) : (
                 <>
                   {/* Course Selector Header */}
-                  <div className="bg-white dark:bg-[#1a2234] rounded-2xl p-5 border border-gray-100 dark:border-gray-800 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                  <div className="ui-card flex flex-wrap items-center justify-between gap-4">
                     <div className="space-y-1">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
+                      <span className="ui-badge-code uppercase">
                         Single Course Deep-Dive Diagnostics
                       </span>
-                      <h3 className="text-lg font-extrabold text-gray-900 dark:text-white">
+                      <h3 className="section-ti">
                         {currentCourse?.course_code} - {currentCourse?.course_title}
                       </h3>
-                      <p className="text-xs text-gray-400">
+                      <p className="section-mini-cap">
                         Comparing all classrooms and teachers against the course baseline
                       </p>
                     </div>
 
                     {/* Course Switcher */}
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-gray-500">Select Course:</span>
-                      <select
+                      <span className="ui-label">Select Course:</span>
+                      <StyledSelect
                         value={currentCourse?.course_id ?? ""}
                         onChange={(e) => setSelectedCourseId(Number(e.target.value))}
-                        className="form-select text-xs py-1.5 pl-3 pr-8 min-w-[200px] rounded-xl border-gray-200 dark:border-gray-700 dark:bg-gray-800 font-bold"
+                        className="ui-select cursor-pointer !pr-3.5 min-w-[215px]"
                       >
                         {courses.map((c) => (
                           <option key={c.course_id} value={c.course_id}>
                             {c.course_code} - {c.course_title}
                           </option>
                         ))}
-                      </select>
+                      </StyledSelect>
                     </div>
                   </div>
 
                   {/* Course Baseline Stats Banner */}
                   {currentCourse && (
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-gray-50 dark:bg-gray-800/40 p-4 rounded-2xl border border-gray-200 dark:border-gray-700/60">
+                    <div className="ui-card grid grid-cols-2 sm:grid-cols-4 gap-3 !p-4">
                       <div>
-                        <span className="text-[10px] font-bold text-gray-400 uppercase">
+                        <span className="text-xs text-slate-700 dark:text-slate-300 block font-bold">
                           {selectedMode === "MCQ" ? "Course Baseline Score" : "Course Baseline Attainment"}
                         </span>
                         <p className="text-xl font-black text-gray-900 dark:text-white mt-0.5">
@@ -1160,19 +1219,19 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
                         </p>
                       </div>
                       <div>
-                        <span className="text-[10px] font-bold text-gray-400 uppercase">Course Baseline Pass Rate</span>
+                        <span className="text-xs text-slate-700 dark:text-slate-300 block font-bold">Course Baseline Pass Rate</span>
                         <p className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
                           {currentCourse.baseline_pass_pct}%
                         </p>
                       </div>
                       <div>
-                        <span className="text-[10px] font-bold text-gray-400 uppercase">Total Classrooms</span>
+                        <span className="text-xs text-slate-700 dark:text-slate-300 block font-bold">Total Classrooms</span>
                         <p className="text-xl font-black text-primary mt-0.5">
                           {currentCourse.total_classrooms} sections
                         </p>
                       </div>
                       <div>
-                        <span className="text-[10px] font-bold text-gray-400 uppercase">Evaluated Students</span>
+                        <span className="text-xs text-slate-700 dark:text-slate-300 block font-bold">Evaluated Students</span>
                         <p className="text-xl font-black text-purple-600 dark:text-purple-400 mt-0.5">
                           {currentCourse.total_students} students
                         </p>
@@ -1183,13 +1242,13 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
                   {/* Dual Panel: Star Teachers + Classroom Divergence */}
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     {/* Panel A: Teacher Leaderboard */}
-                    <div className="bg-white dark:bg-[#1a2234] rounded-2xl p-5 border border-gray-100 dark:border-gray-800 shadow-sm space-y-4">
-                      <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800 pb-3">
+                    <div className="ui-card space-y-4">
+                      <div className="ui-card-header">
                         <div>
-                          <h4 className="text-sm font-extrabold text-gray-900 dark:text-white">
+                          <h4 className="section-ti-sec">
                             Course Teacher Leaderboard
                           </h4>
-                          <p className="text-[11px] text-gray-400 mt-0.5">
+                          <p className="section-mini-cap mt-0.5">
                             Sections handled by each teacher for this course
                           </p>
                         </div>
@@ -1199,10 +1258,10 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
                         {currentCourse?.teacher_leaderboard.map((t) => (
                           <div
                             key={t.faculty_id}
-                            className={`p-3.5 rounded-xl border transition ${
+                            className={`ui-subcard transition ${
                               t.is_star_performer
-                                ? "bg-amber-50/40 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800/60 shadow-sm"
-                                : "bg-gray-50/50 dark:bg-gray-800/40 border-gray-100 dark:border-gray-800"
+                                ? "!bg-amber-50/50 dark:!bg-amber-950/20 !border-amber-200 dark:!border-amber-800/60 shadow-sm"
+                                : ""
                             }`}
                           >
                             <div className="flex items-center justify-between">
@@ -1242,13 +1301,13 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
                     </div>
 
                     {/* Panel B: Classroom Divergence & Mistake Analysis */}
-                    <div className="bg-white dark:bg-[#1a2234] rounded-2xl p-5 border border-gray-100 dark:border-gray-800 shadow-sm space-y-4">
-                      <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800 pb-3">
+                    <div className="ui-card space-y-4">
+                      <div className="ui-card-header">
                         <div>
-                          <h4 className="text-sm font-extrabold text-gray-900 dark:text-white">
-                            Classroom Divergence & Mistake Analysis
+                          <h4 className="section-ti-sec">
+                            Classroom Divergence &amp; Mistake Analysis
                           </h4>
-                          <p className="text-[11px] text-gray-400 mt-0.5">
+                          <p className="section-mini-cap mt-0.5">
                             Detects cases where course passes but specific section fails
                           </p>
                         </div>
@@ -1262,12 +1321,12 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
                           return (
                             <div
                               key={cl.instance_id}
-                              className={`p-3.5 rounded-xl border transition ${
+                              className={`ui-subcard transition ${
                                 isAtRisk
-                                  ? "bg-rose-50/40 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900 shadow-sm"
+                                  ? "!bg-rose-50/40 dark:!bg-rose-950/20 !border-rose-200 dark:!border-rose-900 shadow-sm"
                                   : isStar
-                                  ? "bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900"
-                                  : "bg-gray-50/50 dark:bg-gray-800/40 border-gray-100 dark:border-gray-800"
+                                  ? "!bg-emerald-50/40 dark:!bg-emerald-950/20 !border-emerald-200 dark:!border-emerald-900"
+                                  : ""
                               }`}
                             >
                               <div className="flex items-center justify-between">
@@ -1277,12 +1336,12 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
                                       {cl.instance_name}
                                     </h5>
                                     {isAtRisk && (
-                                      <span className="px-2 py-0.5 rounded-full bg-rose-500 text-white font-extrabold text-[9px] uppercase tracking-wider animate-pulse">
+                                      <span className="px-2 py-0.5 rounded-full bg-rose-600 !text-white font-extrabold text-[9px] uppercase tracking-wider animate-pulse">
                                         Failing Section
                                       </span>
                                     )}
                                     {isStar && (
-                                      <span className="px-2 py-0.5 rounded-full bg-emerald-500 text-white font-extrabold text-[9px] uppercase tracking-wider">
+                                      <span className="px-2 py-0.5 rounded-full bg-emerald-600 !text-white font-extrabold text-[9px] uppercase tracking-wider">
                                         Top Section
                                       </span>
                                     )}
@@ -1312,7 +1371,7 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => handleOpenMistakeModal(cl)}
-                                    className="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-extrabold rounded-lg shadow-sm transition flex items-center gap-1.5"
+                                    className="px-3 py-1 bg-rose-600 hover:bg-rose-700 !text-white [&_span]:!text-white text-[11px] font-bold rounded-xl shadow-sm transition flex items-center gap-1.5"
                                   >
                                     <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
