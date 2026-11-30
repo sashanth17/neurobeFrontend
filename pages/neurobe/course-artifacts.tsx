@@ -1825,7 +1825,7 @@ const InsCourseArtifacts = () => {
                     }
                   }}
                   disabled={loadingVersionDetail}
-                  className="ui-select h-8 cursor-pointer appearance-none py-1 pl-3 pr-8"
+                  className="ui-select cursor-pointer appearance-none !pr-10"
                 >
                   {versionsList.map((ver: any) => {
                     const itemId = ver[idKey];
@@ -1841,7 +1841,7 @@ const InsCourseArtifacts = () => {
                     );
                   })}
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-2.5 h-4 w-4 text-slate-400" />
+                <ChevronDown className="pointer-events-none absolute right-3.5 h-4 w-4 text-[#2563EB] dark:text-indigo-400" />
               </div>
 
               <div className="flex shrink-0 items-center gap-1.5">
@@ -1966,7 +1966,7 @@ const InsCourseArtifacts = () => {
             <div className="ui-card-header mb-3">
               <div className="flex items-center gap-2.5">
                 <div className="ui-icon-badge">
-                  <History className="h-4 w-4" />
+                  <History />
                 </div>
                 <span className="section-ti">
                   Version Timeline & Approvals
@@ -2983,7 +2983,7 @@ const InsCourseArtifacts = () => {
                     : "View source document in split screen"
                 }
               >
-                <Columns className="h-4 w-4 text-color2 dark:text-indigo-400" />
+                <Columns className="!h-4 !w-4 ui-icon-badge-2" />
                 <span>{splitScreenView ? "Close Split" : "Split View"}</span>
               </button>
             )}
@@ -3087,7 +3087,7 @@ const InsCourseArtifacts = () => {
                 : "ui-tab-pill-idle"
             }`}
           >
-            <LayoutDashboard  className={`${ activeTab === "dashboard" ? "text-white" : "text-color2"} h-4 w-4` } />
+            <LayoutDashboard  className={`${ activeTab === "dashboard" ? "text-white" : "text-tabicon"} h-4 w-4` } />
             <span>Dashboard</span>
           </button>
 
@@ -3100,7 +3100,7 @@ const InsCourseArtifacts = () => {
                 : "ui-tab-pill-idle"
             }`}
           >
-            <BookOpen className={`${activeTab === "syllabus" ? "text-white" : "text-color2"} h-4 w-4` }/>
+            <BookOpen className={`${activeTab === "syllabus" ? "text-white" : "text-tabicon"} h-4 w-4` }/>
             <span>1. Syllabus</span>
           </button>
 
@@ -3111,7 +3111,7 @@ const InsCourseArtifacts = () => {
               activeTab === "copo" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
             }`}
           >
-            <GraduationCap className={`${activeTab === "copo" ? "text-white" : "text-color2"} h-4 w-4` } />
+            <GraduationCap className={`${activeTab === "copo" ? "text-white" : "text-tabicon"} h-4 w-4` } />
             <span>2. CO-PO</span>
           </button>
 
@@ -3122,7 +3122,7 @@ const InsCourseArtifacts = () => {
               activeTab === "copso" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
             }`}
           >
-            <Users className={`${ activeTab === "copso" ? "text-white" : "text-color2"} h-4 w-4` } />
+            <Users className={`${ activeTab === "copso" ? "text-white" : "text-tabicon"} h-4 w-4` } />
             <span>2b. CO-PSO</span>
           </button>
 
@@ -3135,7 +3135,7 @@ const InsCourseArtifacts = () => {
                 : "ui-tab-pill-idle"
             }`}
           >
-            <Presentation className={`${activeTab === "pedagogy" ? "text-white" : "text-color2"} h-4 w-4` } />
+            <Presentation className={`${activeTab === "pedagogy" ? "text-white" : "text-tabicon"} h-4 w-4` } />
             <span>3. Pedagogy</span>
           </button>
 
@@ -3148,7 +3148,7 @@ const InsCourseArtifacts = () => {
                 : "ui-tab-pill-idle"
             }`}
           >
-            <Calendar className={`${ activeTab === "lesson_plan" ? "text-white" : "text-color2"} h-4 w-4` } />
+            <Calendar className={`${ activeTab === "lesson_plan" ? "text-white" : "text-tabicon"} h-4 w-4` } />
             <span>4. Lesson Plan</span>
           </button>
 
@@ -3161,7 +3161,7 @@ const InsCourseArtifacts = () => {
                 : "ui-tab-pill-idle"
             }`}
           >
-            <ClipboardList className={`${activeTab === "mcq_generation" || activeTab === "mcq_viva" ? "text-white" : "text-color2"} h-4 w-4` } />
+            <ClipboardList className={`${activeTab === "mcq_generation" || activeTab === "mcq_viva" ? "text-white" : "text-tabicon"} h-4 w-4` } />
             <span>5. MCQ & Viva</span>
           </button>
 
@@ -3174,7 +3174,7 @@ const InsCourseArtifacts = () => {
                 : "ui-tab-pill-idle"
             }`}
           >
-            <BarChart2 className={`${activeTab === "cia" || activeTab === "cia_analytics" ? "text-white" : "text-color2"} h-4 w-4` } />
+            <BarChart2 className={`${activeTab === "cia" || activeTab === "cia_analytics" ? "text-white" : "text-tabicon"} h-4 w-4` } />
             <span>
               {isCoord ? "6. CIA Assessment" : "5. CIA Assessment"}
             </span>
@@ -3189,7 +3189,7 @@ const InsCourseArtifacts = () => {
                 : "ui-tab-pill-idle"
             }`}
           >
-            <FileBarChart2 className={`${ activeTab === "report" ? "text-white" : "text-color2"}  h-4 w-4` }/>
+            <FileBarChart2 className={`${ activeTab === "report" ? "text-white" : "text-tabicon"}  h-4 w-4` }/>
             <span>{isCoord ? "7. Report" : "6. Report"}</span>
           </button>
         </nav>
@@ -3209,11 +3209,13 @@ const InsCourseArtifacts = () => {
             {activeTab === "syllabus" && (
               <div className="space-y-4">
                 {/* Syllabus Version & Active File Strip */}
-                <div className="ui-card-compact flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <div className="flex items-center gap-2">
-                      <Layers className="h-4 w-4 text-color2 dark:text-indigo-400" />
-                      <span className="card-ti">Syllabus</span>
+                <div className="ui-card-compact grid grid-cols-12 flex-wrap items-center justify-between gap-2">
+                  <div className="col-span-12 md:col-span-8 flex flex-wrap items-center justify-between gap-2">
+                    
+                    <div className="flex items-center gap-4">
+                      <div className="flex gap-3">
+                      <Layers className="ui-icon-badge !text-[#2C49FF] !w-6 !h-6" />
+                      <span className="section-ti">Syllabus</span>
                     </div>
 
                     {isCoord && versionsExtractions.length > 0 && (
@@ -3246,7 +3248,7 @@ const InsCourseArtifacts = () => {
                             }
                           }}
                           disabled={loadingVersionDetail}
-                          className="ui-select h-8 cursor-pointer appearance-none py-1 pl-3 pr-8"
+                          className="ui-select cursor-pointer appearance-none !pr-10"
                         >
                           {versionsExtractions.map((ver: any) => (
                             <option
@@ -3262,7 +3264,7 @@ const InsCourseArtifacts = () => {
                             </option>
                           ))}
                         </select>
-                        <ChevronDown className="pointer-events-none absolute right-2.5 h-4 w-4 text-slate-400" />
+                        <ChevronDown className="pointer-events-none absolute right-3.5 h-4 w-4 text-[#2563EB] dark:text-indigo-400" />
                       </div>
                     )}
 
@@ -3285,7 +3287,9 @@ const InsCourseArtifacts = () => {
                         </button>
                       )}
 
-                    <div className="hidden h-7 w-px bg-slate-200 dark:bg-slate-700 sm:block" />
+                      </div>
+
+                    <div className="hidden h-8 w-0.5 bg-slate-200 dark:bg-slate-700 sm:block" />
 
                     <div className="flex min-w-0 items-center gap-3">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-100 bg-rose-50 text-rose-500 dark:border-rose-900/40 dark:bg-rose-950/40 dark:text-rose-400">
@@ -3293,7 +3297,7 @@ const InsCourseArtifacts = () => {
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <h4 className="card-ti max-w-[220px] truncate sm:max-w-xs">
+                          <h4 className="section-ti-sec max-w-[220px] truncate sm:max-w-xs">
                             {activeSyllabus?.original_filename ??
                               "No syllabus uploaded"}
                           </h4>
@@ -3323,7 +3327,7 @@ const InsCourseArtifacts = () => {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="col-span-12 md:col-span-4 flex flex-wrap items-center gap-2 md:justify-end">
                     {isCoord && currentExt && !currentExt.is_approved && (
                       <button
                         type="button"
@@ -3499,9 +3503,9 @@ const InsCourseArtifacts = () => {
                 {currentExt && !isBusyState(currentExt.current_state) && (
                   <div className="space-y-4">
                     {/* Overview & Credits */}
-                    <div className="space-y-3">
+                    <div className="space-y-5">
                       <div className="flex items-center gap-2">
-                        <BarChart2 className="h-4 w-4 text-color2 dark:text-indigo-400" />
+                        <BarChart2 className="ui-icon-badge-2" />
                         <h3 className="section-ti">Overview & Credits</h3>
                       </div>
 
@@ -3715,7 +3719,7 @@ const InsCourseArtifacts = () => {
                           <div className="ui-card-header">
                             <div className="flex items-center gap-2.5">
                               <div className="ui-icon-badge">
-                                <Target className="h-4 w-4" />
+                                <Target />
                               </div>
                               <h3 className="section-ti">Course Objectives</h3>
                             </div>
@@ -3851,7 +3855,7 @@ const InsCourseArtifacts = () => {
                           <div className="ui-card-header">
                             <div className="flex items-center gap-2.5">
                               <div className="ui-icon-badge">
-                                <Layers className="h-4 w-4" />
+                                <Layers />
                               </div>
                               <h3 className="section-ti">
                                 Course Outcomes (COs)
@@ -4052,7 +4056,7 @@ const InsCourseArtifacts = () => {
                           <div className="ui-card-header">
                             <div className="flex items-center gap-2.5">
                               <div className="ui-icon-badge">
-                                <BookOpen className="h-4 w-4" />
+                                <BookOpen  />
                               </div>
                               <h3 className="section-ti">
                                 Prescribed Textbooks
@@ -4232,7 +4236,7 @@ const InsCourseArtifacts = () => {
                           <div className="ui-card-header">
                             <div className="flex items-center gap-2.5">
                               <div className="ui-icon-badge">
-                                <BookOpen className="h-4 w-4" />
+                                <BookOpen/>
                               </div>
                               <h3 className="section-ti">Reference Books</h3>
                             </div>
@@ -4451,7 +4455,7 @@ const InsCourseArtifacts = () => {
                                         onClick={() =>
                                           toggleUnitCollapse(unitKey)
                                         }
-                                        className="rounded-md p-1 text-white/90 transition hover:bg-white/15 hover:text-white"
+                                        className="ui-bar-icon-btn"
                                         title={
                                           isCollapsed
                                             ? "Expand Unit"
@@ -4464,7 +4468,7 @@ const InsCourseArtifacts = () => {
                                           <ChevronUp className="h-4 w-4" />
                                         )}
                                       </button>
-                                      <span className="shrink-0 rounded-full bg-white px-3.5 py-0.5 text-xs font-bold !text-slate-900 shadow-sm">
+                                      <span className="pill-style ">
                                         Unit {u.unit_number}
                                       </span>
                                       <h4 className="truncate text-xs font-bold uppercase tracking-wide !text-white sm:text-[13px]">
@@ -4473,7 +4477,7 @@ const InsCourseArtifacts = () => {
                                     </div>
 
                                     <div className="flex shrink-0 items-center gap-2">
-                                      <span className="shrink-0 rounded-full bg-white px-3.5 py-0.5 text-xs font-bold !text-slate-900 shadow-sm">
+                                      <span className="pill-style">
                                         {u.theory_hours ?? 0} Th /{" "}
                                         {u.lab_hours ?? 0} Lab
                                       </span>
@@ -4484,20 +4488,18 @@ const InsCourseArtifacts = () => {
                                             onClick={() =>
                                               openTopicModal("add", u.id)
                                             }
-                                            className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold !text-white transition hover:bg-white/25"
+                                            className="ui-bar-btn"
                                             title="Add Topic to this Unit"
                                           >
                                             <Plus className="h-3 w-3" />
-                                            <span className="!text-white">
-                                              Add Topic
-                                            </span>
+                                            <span>Add Topic</span>
                                           </button>
                                           <button
                                             type="button"
                                             onClick={() =>
                                               openUnitModal("edit", u)
                                             }
-                                            className="rounded-lg p-1.5 text-white/90 transition hover:bg-white/15 hover:text-white"
+                                            className="ui-bar-icon-btn"
                                             title="Edit Unit"
                                           >
                                             <Edit2 className="h-4 w-4" />
@@ -4507,7 +4509,7 @@ const InsCourseArtifacts = () => {
                                             onClick={() =>
                                               handleDeleteUnit(u.id)
                                             }
-                                            className="rounded-lg p-1.5 text-white/90 transition hover:bg-rose-500/40 hover:text-white"
+                                            className="ui-bar-icon-btn-danger"
                                             title="Delete Unit"
                                           >
                                             <Trash2 className="h-4 w-4" />
@@ -4538,10 +4540,10 @@ const InsCourseArtifacts = () => {
                                             >
                                               <div className="flex flex-wrap items-center justify-between gap-3">
                                                 <div className="flex min-w-0 flex-1 items-start gap-3">
-                                                  <Network className="mt-0.5 h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" />
+                                                  <Network className="mt-0.5 h-5 w-5 shrink-0 text-color2 dark:text-blue-400" />
                                                   <div className="min-w-0 flex-1">
                                                     <div className="flex flex-wrap items-center gap-2">
-                                                      <span className="card-ti">
+                                                      <span className="section-ti-sec">
                                                         {t.topic_code
                                                           ? `${t.topic_code}  `
                                                           : ""}
@@ -4578,9 +4580,9 @@ const InsCourseArtifacts = () => {
                                                                 st.subtopic_description ||
                                                                 st.subtopic_name
                                                               }
-                                                              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50/80 px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50/40 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-300"
+                                                              className="ui-chip"
                                                             >
-                                                              <span className="text-[11px] font-medium text-slate-700 dark:text-slate-300">
+                                                              <span className="ui-chip-label">
                                                                 {st.subtopic_code
                                                                   ? `${st.subtopic_code}  `
                                                                   : ""}
@@ -4589,7 +4591,7 @@ const InsCourseArtifacts = () => {
                                                                 }
                                                               </span>
                                                               {canEdit && (
-                                                                <span className="ml-1 inline-flex items-center gap-0.5 border-l border-slate-200 pl-1.5 dark:border-slate-700">
+                                                                <span className="ui-chip-actions">
                                                                   <button
                                                                     type="button"
                                                                     onClick={() =>
@@ -4599,7 +4601,7 @@ const InsCourseArtifacts = () => {
                                                                         st,
                                                                       )
                                                                     }
-                                                                    className="rounded p-0.5 text-slate-400 hover:text-color2"
+                                                                    className="ui-chip-btn"
                                                                     title="Edit Subtopic"
                                                                   >
                                                                     <Edit2 className="h-3 w-3" />
@@ -4611,7 +4613,7 @@ const InsCourseArtifacts = () => {
                                                                         st.id,
                                                                       )
                                                                     }
-                                                                    className="rounded p-0.5 text-slate-400 hover:text-rose-600"
+                                                                    className="ui-chip-btn-danger"
                                                                     title="Delete Subtopic"
                                                                   >
                                                                     <Trash2 className="h-3 w-3" />
@@ -4647,7 +4649,7 @@ const InsCourseArtifacts = () => {
                                                             t.id,
                                                           )
                                                         }
-                                                        className="inline-flex items-center gap-1 rounded-full bg-slate-50/80 px-3 py-1 text-xs font-semibold text-[#203796] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                                        className="ui-btn-pill-soft"
                                                         title="Add Subtopic under this Topic"
                                                       >
                                                         <Plus className="h-4 w-4" />
@@ -4667,7 +4669,7 @@ const InsCourseArtifacts = () => {
                                                         className="ui-btn-icon-edit"
                                                         title="Edit Topic"
                                                       >
-                                                        <Edit2 className="h-4 w-4 text-black" />
+                                                        <Edit2 className="h-4 w-4" />
                                                       </button>
                                                       <button
                                                         type="button"
@@ -4676,7 +4678,7 @@ const InsCourseArtifacts = () => {
                                                             t.id,
                                                           )
                                                         }
-                                                        className="ui-btn-icon-danger !rounded-full !p-2"
+                                                        className="ui-btn-icon-danger"
                                                         title="Delete Topic"
                                                       >
                                                         <Trash2 className="h-4 w-4" />
@@ -4748,7 +4750,7 @@ const InsCourseArtifacts = () => {
                   <div className="ui-card-compact flex flex-wrap items-center justify-between gap-2.5">
                     <div className="flex items-center gap-3">
                       <div className="ui-icon-badge">
-                        <GraduationCap className="h-4 w-4" />
+                        <GraduationCap />
                       </div>
                       <div>
                         <h3 className="section-ti">
@@ -4964,7 +4966,7 @@ const InsCourseArtifacts = () => {
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div className="flex flex-wrap items-center gap-2.5">
                                 <div className="ui-icon-badge">
-                                  <GraduationCap className="h-4 w-4" />
+                                  <GraduationCap />
                                 </div>
                                 <h3 className="section-ti">
                                   Course Outcome to Program Outcome (CO-PO)
@@ -5196,7 +5198,7 @@ const InsCourseArtifacts = () => {
                           <div className="ui-card-header">
                             <div className="flex items-center gap-2.5">
                               <div className="ui-icon-badge">
-                                <Sparkles className="h-4 w-4" />
+                                <Sparkles  />
                               </div>
                               <h4 className="section-ti">
                                 Matrix Correlation Justifications (
@@ -5273,7 +5275,7 @@ const InsCourseArtifacts = () => {
                 <div className="ui-card-compact flex flex-wrap items-center justify-between gap-2.5">
                   <div className="flex items-center gap-3">
                     <div className="ui-icon-badge">
-                      <Presentation className="h-4 w-4" />
+                      <Presentation  />
                     </div>
                     <div>
                       <h3 className="section-ti">
@@ -5289,7 +5291,7 @@ const InsCourseArtifacts = () => {
                   <div className="flex flex-wrap items-center gap-2">
                     {currentPedagogy?.is_approved ? (
                       <span className="ui-badge-success">
-                        <CheckCircle2 className="h-4 w-4" />
+                        <CheckCircle2 />
                         Pedagogy Approved
                       </span>
                     ) : currentPedagogy ? (
@@ -6008,7 +6010,7 @@ const InsCourseArtifacts = () => {
                 <div className="ui-card-compact flex flex-wrap items-center justify-between gap-2.5">
                   <div className="flex items-center gap-3">
                     <div className="ui-icon-badge">
-                      <Calendar className="h-4 w-4" />
+                      <Calendar/>
                     </div>
                     <div>
                       <h3 className="section-ti">
@@ -6169,7 +6171,7 @@ const InsCourseArtifacts = () => {
                             <div className="ui-card-header">
                               <div className="flex items-center gap-2.5">
                                 <div className="ui-icon-badge">
-                                  <BookOpen className="h-4 w-4" />
+                                  <BookOpen />
                                 </div>
                                 <h4 className="section-ti">{group.unitTitle}</h4>
                               </div>

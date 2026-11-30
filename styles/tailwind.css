@@ -56,7 +56,7 @@
   }
 
   body {
-    @apply bg-[#faf8ff] ;
+    @apply bg-[#faf9fe] ;
     font-family: "Inter", sans-serif;
     font-style: normal;
     letter-spacing: 0.2px;
@@ -1554,11 +1554,11 @@ select:focus,
 
 
   .bg-color1 {
-    background: linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%);;
+    background: linear-gradient(90deg, #7a56f4 0%, #333cc1 55%);
   }
 
   .btn-bg {
-    background : linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%);;
+    background : linear-gradient(90deg, #7a56f4 0%, #333cc1 55%);
   }
 
   .bg-color2 {
@@ -1575,6 +1575,10 @@ select:focus,
   }
 
   .text-color2 {
+    color: #2c49ff;
+  }
+
+  .text-tabicon {
     color: #7046F8;
   }
 
@@ -1592,7 +1596,11 @@ select:focus,
   }
 
   .section-ti {
-    @apply text-[15px] font-bold text-color1 dark:text-white sm:text-base;
+    @apply text-[16px] font-bold text-color1 dark:text-white sm:text-base;
+  }
+
+   .section-ti-sec {
+    @apply text-[14px] font-bold text-color1 dark:text-white sm:text-base;
   }
 
   .section-mini-cap {
@@ -1661,15 +1669,16 @@ select:focus,
   /* ── Reusable Global UI Classes (Cards, Titles, Stat Cards, Buttons, Badges, Forms) ── */
 
   .ui-card {
-    @apply rounded-2xl border border-[#eceffb]  bg-[#eeeefd8c] p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5;
+    @apply rounded-2xl border border-[#eceffb]  bg-[#f9faff] p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5;
   }
 
   .ui-card-compact {
-    @apply rounded-2xl border border-[10px] border-[#fff] bg-[#eeeefd8c] px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900;
+    @apply rounded-2xl border border-[10px] border-[#fff] bg-[#fafbff] px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900;
   }
 
   .ui-card-header {
     @apply flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-100 pb-3 dark:border-slate-800;
+
   }
 
   .ui-subcard {
@@ -1677,12 +1686,14 @@ select:focus,
   }
 
   .ui-hero-card {
-    @apply relative overflow-hidden rounded-2xl border border-slate-200/80 p-4 shadow-sm dark:border-slate-800 sm:p-5;
-    background-color: #BBADFB26;
+    @apply relative overflow-hidden rounded-2xl border border-slate-200/80 p-4  dark:border-slate-800 sm:p-5 ;
+    /* background-color: #BBADFB26; */
+    background: linear-gradient(to right, #f3f5fb, #f9f8fd);
     background-image: url("/assets/images/neurobe/pageHeader/header-abstarct.png");
     background-size: 62% 100%;
     background-position: right center;
     background-repeat: no-repeat;
+    box-shadow: 0 4px 60px #bbadfb79;
   }
 
   .dark .ui-hero-card {
@@ -1698,7 +1709,7 @@ select:focus,
   }
 
   .card-ti {
-    @apply text-[13.5px] font-bold leading-snug text-slate-900 dark:text-white;
+    @apply text-[14px] ;
   }
 
   .ui-body-text {
@@ -1710,7 +1721,11 @@ select:focus,
   }
 
   .ui-icon-badge {
-    @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#D9DDFF] text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400;
+    @apply flex h-8 w-8  items-center justify-center  text-tabicon 
+  }
+
+  .ui-icon-badge-2{
+    @apply flex h-6 w-6  text-color2
   }
 
   /* Stat Cards */
@@ -1718,12 +1733,12 @@ select:focus,
     @apply flex min-h-[76px] items-center gap-8 rounded-xl border px-4 py-3 transition hover:shadow-sm border border-2 border-[#fff];
   }
 
-  .stat-card-indigo { @apply bg-[#D8D6FD] dark:border-indigo-900/50 dark:bg-indigo-950/30; }
-  .stat-card-cyan { @apply bg-[#CDF0F6] dark:border-cyan-900/50 dark:bg-cyan-950/30; }
-  .stat-card-amber { @apply  bg-[#FFE8E1] dark:border-amber-900/50 dark:bg-amber-950/30; }
-  .stat-card-purple { @apply  bg-[#E8E2FD] dark:border-purple-900/50 dark:bg-purple-950/30; }
-  .stat-card-emerald { @apply  bg-[#C9F6D9] dark:border-emerald-900/50 dark:bg-emerald-950/30; }
-  .stat-card-rose { @apply  bg-[#FBD8F8] dark:border-rose-900/50 dark:bg-rose-950/30; }
+  .stat-card-indigo { @apply bg-gradient-to-r from-[#e6f0ff] to-[#d8d6fd] dark:border-indigo-900/50 dark:bg-indigo-950/30; }
+  .stat-card-cyan { @apply bg-gradient-to-r from-[#e2f9fc] to-[#cdf0f6]  dark:border-cyan-900/50 dark:bg-cyan-950/30; }
+  .stat-card-amber { @apply  bg-gradient-to-r from-[#fdf5ea] to-[#ffe8e1]  dark:border-amber-900/50 dark:bg-amber-950/30; }
+  .stat-card-purple { @apply  bg-gradient-to-r from-[#f0ecfb] to-[#e8e2fd]  dark:border-purple-900/50 dark:bg-purple-950/30; }
+  .stat-card-emerald { @apply  bg-gradient-to-r from-[#e5fcec] to-[#c9f6d9]  dark:border-emerald-900/50 dark:bg-emerald-950/30; }
+  .stat-card-rose { @apply  bg-gradient-to-r from-[#ffeafc] to-[#fbd8f8]  dark:border-rose-900/50 dark:bg-rose-950/30; }
 
   .stat-value {
     @apply text-2xl font-bold leading-none text-color1 dark:text-white;
@@ -1777,11 +1792,31 @@ select:focus,
   }
 
   .ui-btn-icon-edit {
-    @apply inline-flex items-center justify-center rounded-lg p-1.5 text-slate-500 transition hover:bg-[#D9DDFF] hover:text-indigo-600 dark:text-slate-400 dark:hover:bg-indigo-950/50 dark:hover:text-indigo-400;
+    @apply inline-flex items-center justify-center rounded-full p-1.5 text-[#000] transition hover:bg-[#D9DDFF] hover:text-indigo-600 dark:text-slate-300 dark:hover:bg-indigo-950/50 dark:hover:text-indigo-400;
   }
 
   .ui-btn-icon-danger {
-    @apply inline-flex items-center justify-center rounded-lg border border-rose-200/80 bg-rose-50/70 p-1.5 text-rose-600 transition hover:bg-rose-100 hover:text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-400;
+    @apply inline-flex items-center justify-center rounded-full border border-rose-200/80 bg-rose-50/70 p-2 text-rose-600 transition hover:bg-rose-100 hover:text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-400;
+  }
+
+  .ui-chip {
+    @apply inline-flex items-center gap-1.5 rounded-lg border border-2 border-[#E4F3FE] bg-[#FFFFFF] px-2.5 py-1 text-[14px] font-medium text-[#17201D]  
+  }
+
+  .ui-chip-label {
+    @apply text-[13px] font-medium text-[#17201D] dark:text-slate-300;
+  }
+
+  .ui-chip-actions {
+    @apply ml-1 inline-flex items-center gap-0.5 border-l border-slate-200 pl-1.5 dark:border-slate-700;
+  }
+
+  .ui-chip-btn {
+    @apply rounded p-0.5 text-[#000] ;
+  }
+
+  .ui-chip-btn-danger {
+    @apply rounded p-0.5 text-[#e11d48] ;
   }
 
   /* Badges */
@@ -1807,7 +1842,7 @@ select:focus,
 
   /* Tab Bar */
   .ui-tab-bar {
-    @apply scrollbar-thin mt-4 flex items-center gap-1.5 overflow-x-auto rounded-full border border-slate-200/70 bg-white/80 p-1.5 shadow-sm backdrop-blur-sm dark:border-slate-800 dark:bg-slate-950/70;
+    @apply scrollbar-thin mt-4 flex items-center gap-1.5 overflow-x-auto rounded-full border border-slate-200/70 bg-white/80 px-1.5 py-3 shadow-sm backdrop-blur-sm dark:border-slate-800 dark:bg-slate-950/70;
   }
 
   .ui-tab-pill {
@@ -1841,7 +1876,7 @@ select:focus,
   }
 
   .ui-select {
-    @apply rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200;
+    @apply rounded-full border border-[#DDE3FA] bg-white py-2 pl-4 pr-3 text-xs font-bold text-[#0F172A] shadow-sm transition hover:border-indigo-300 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100;
   }
 
   .ui-modal-backdrop {
@@ -1863,9 +1898,37 @@ select:focus,
   /* Unit Accordion Gradient Header */
   .unit-header-bar {
     @apply flex flex-wrap items-center justify-between gap-2 rounded-xl px-4 py-2.5 text-white shadow-sm;
-    background: linear-gradient(90deg, #5B4CE6 0%, #4338CA 55%, #2D32B8 100%);
+    background: linear-gradient(90deg, #7a56f4 0%, #333cc1 55%);
   }
 
   .unit-header-bar h4 {
     @apply !text-white;
+  }
+
+  .unit-header-bar .pill-style {
+    @apply shrink-0 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold !text-slate-900 shadow-sm
+  }
+
+  .ui-bar-btn {
+    @apply inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold !text-white transition hover:bg-white/25;
+  }
+
+  .ui-bar-btn span {
+    @apply !text-white;
+  }
+
+  .ui-bar-icon-btn {
+    @apply rounded-lg p-1.5 text-white/90 transition hover:bg-white/15 hover:text-white;
+  }
+
+  .ui-bar-icon-btn-danger {
+    @apply rounded-lg p-1.5 text-white/90 transition hover:bg-rose-500/40 hover:text-white;
+  }
+
+  .ui-btn-pill-soft {
+    @apply inline-flex items-center gap-1 rounded-full bg-[#F4F7FA] px-3 py-1 text-xs font-semibold text-[#203796] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200;
+  }
+
+  .ui-btn-pill-soft span {
+    @apply text-xs font-semibold text-[#203796] dark:text-slate-200;
   }
