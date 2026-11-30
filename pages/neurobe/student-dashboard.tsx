@@ -4,6 +4,8 @@ import { useDispatch } from 'react-redux';
 import { setPageTitle } from '@/store/themeConfigSlice';
 import PrivateRouter from '@/hook/privateRouter';
 import Models from '@/imports/models.import';
+import PageHeader from '@/components/common-components/PageHeader';
+import StatTabCard from '@/components/academic-setup/StatTabCard';
 
 // Icons
 import {
@@ -84,6 +86,20 @@ interface ScheduledTest {
   can_start?: boolean;
   secure_code?: string;
 }
+
+const parseUtcDate = (dateStr?: string | null): Date | null => {
+  if (!dateStr) return null;
+  let str = String(dateStr).trim();
+  if (!str) return null;
+  if (/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}/.test(str)) {
+    str = str.replace(' ', 'T');
+  }
+  if (str.includes('T') && !str.endsWith('Z') && !/[+-]\d{2}:?\d{2}$/.test(str)) {
+    str += 'Z';
+  }
+  const d = new Date(str);
+  return isNaN(d.getTime()) ? null : d;
+};
 
 const StudentDashboard = () => {
   const dispatch = useDispatch();
@@ -177,27 +193,85 @@ const StudentDashboard = () => {
         return rawSt !== 'draft' && rawSt !== 'setup_required';
       })
       .map((test) => {
+        let localStartTime = test.start_time;
+        let localEndTime = test.end_time;
+        let localTestDate = test.test_date;
+
+        const startDate = parseUtcDate(test.test_window_start);
+        const endDate = parseUtcDate(test.test_window_end);
+
+        if (startDate) {
+          localStartTime = startDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
+          const year = startDate.getFullYear();
+          const month = String(startDate.getMonth() + 1).padStart(2, '0');
+          const day = String(startDate.getDate()).padStart(2, '0');
+          localTestDate = `${year}-${month}-${day}`;
+        }
+
+        if (endDate) {
+          localEndTime = endDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
+        }
+
         const rawSt = (test.raw_status || test.status || '').toLowerCase();
         if (rawSt === 'cancelled' || rawSt === 'canceled' || test.status === 'Cancelled') {
-          return { ...test, status: 'Cancelled' as const, can_start: false };
+          return {
+            ...test,
+            start_time: localStartTime,
+            end_time: localEndTime,
+            test_date: localTestDate,
+            status: 'Cancelled' as const,
+            can_start: false,
+          };
         }
         if (rawSt === 'completed' || rawSt === 'finished' || test.status === 'Completed') {
-          return { ...test, status: 'Completed' as const, can_start: false };
+          return {
+            ...test,
+            start_time: localStartTime,
+            end_time: localEndTime,
+            test_date: localTestDate,
+            status: 'Completed' as const,
+            can_start: false,
+          };
         }
-        if (test.test_window_start && test.test_window_end) {
-          const ws = new Date(test.test_window_start).getTime();
-          const we = new Date(test.test_window_end).getTime();
+        if (startDate && endDate) {
+          const ws = startDate.getTime();
+          const we = endDate.getTime();
           if (currentTime >= ws && currentTime <= we) {
-            return { ...test, status: 'Live' as const, can_start: true };
+            return {
+              ...test,
+              start_time: localStartTime,
+              end_time: localEndTime,
+              test_date: localTestDate,
+              status: 'Live' as const,
+              can_start: true,
+            };
           }
           if (currentTime > we) {
-            return { ...test, status: 'Completed' as const, can_start: false };
+            return {
+              ...test,
+              start_time: localStartTime,
+              end_time: localEndTime,
+              test_date: localTestDate,
+              status: 'Completed' as const,
+              can_start: false,
+            };
           }
           if (currentTime < ws) {
-            return { ...test, status: 'Upcoming' as const };
+            return {
+              ...test,
+              start_time: localStartTime,
+              end_time: localEndTime,
+              test_date: localTestDate,
+              status: 'Upcoming' as const,
+            };
           }
         }
-        return test;
+        return {
+          ...test,
+          start_time: localStartTime,
+          end_time: localEndTime,
+          test_date: localTestDate,
+        };
       });
   }, [scheduledTests, currentTime]);
 
@@ -288,200 +362,90 @@ const StudentDashboard = () => {
   };
 
   return (
-    <div className="min-h-screen space-y-3 pb-8">
-      {/* ── Header Row: Space-optimized Single-line Identity Bar ────────────── */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-200/60 pb-2.5 dark:border-slate-800">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white shadow-xs">
-              <GraduationCap className="h-4.5 w-4.5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white sm:text-xl">
-                  {student?.full_name || student?.first_name || 'Student Dashboard'}
-                </h1>
-                {dynamicStats.live_tests > 0 && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 ring-1 ring-emerald-600/20 dark:bg-emerald-950/60 dark:text-emerald-300">
-                    <span className="relative flex h-2 w-2">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                      <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
-                    </span>
-                    {dynamicStats.live_tests} Live Assessment{dynamicStats.live_tests > 1 ? 's' : ''}
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Student Metadata Badges */}
-          <div className="hidden items-center gap-1.5 text-xs sm:flex">
-            {student?.register_number && (
-              <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 font-mono font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                <span className="text-slate-400 dark:text-slate-500">Reg:</span>
-                {student.register_number}
-              </span>
-            )}
-            {student?.department_name && (
-              <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                {student.department_name}
-              </span>
-            )}
-            {student?.semester && (
-              <span className="inline-flex items-center rounded-md bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300">
-                Sem {student.semester}
-              </span>
-            )}
-            {student?.batch_name && (
-              <span className="inline-flex items-center rounded-md bg-purple-50 px-2 py-0.5 font-medium text-purple-700 dark:bg-purple-950/50 dark:text-purple-300">
-                {student.batch_name}
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Actions */}
-        <div className="flex items-center gap-2">
-          {lastRefreshed && (
-            <span className="hidden text-xs text-slate-400 dark:text-slate-500 md:inline">
-              Sync: {lastRefreshed.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={() => fetchDashboardData()}
-            disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50 active:scale-95 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700/80"
-          >
-            <RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin text-indigo-500' : ''}`} />
-            <span>{loading ? 'Refreshing...' : 'Refresh'}</span>
-          </button>
-        </div>
-      </div>
+    <div className="min-h-screen space-y-4 pb-8">
+      {/* ── Header: Standard PageHeader ────────────────────────────────────── */}
+      <PageHeader
+        title={student?.full_name || student?.first_name || 'Student Dashboard'}
+        subtitle={
+          student?.email
+            ? `Student Portal &bull; <span class="font-semibold text-slate-700 dark:text-slate-200">${student.email}</span>`
+            : 'Academic Performance & Online Assessments'
+        }
+        icon={<GraduationCap className="h-6 w-6 text-[#2E24F6]" />}
+        records={student?.register_number ? `Reg: ${student.register_number}` : undefined}
+        record2={student?.department_name || undefined}
+        record3={student?.semester ? `Sem ${student.semester}` : undefined}
+        record4={student?.batch_name || undefined}
+        draft={
+          dynamicStats.live_tests > 0
+            ? `${dynamicStats.live_tests} Live Assessment${dynamicStats.live_tests > 1 ? 's' : ''}`
+            : undefined
+        }
+        actionBtn1={{
+          label: loading ? 'Refreshing...' : 'Refresh',
+          icon: <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />,
+          onClick: () => fetchDashboardData(),
+          outline: true,
+        }}
+      />
 
       {/* ── Metric Strip: 4 Interactive KPI Cards ────────────────────────────── */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {/* Live Assessments */}
-        <button
-          type="button"
+        <StatTabCard
+          icon={<Zap className="h-8 w-8 shrink-0 text-emerald-600 dark:text-emerald-400" />}
+          label="Live Assessments"
+          subLabel="Active Now"
+          count={dynamicStats.live_tests}
+          colorTheme="emerald"
+          active={activeTab === 'tests' && statusFilter === 'LIVE'}
           onClick={() => {
             setActiveTab('tests');
             setStatusFilter('LIVE');
           }}
-          className={`flex items-center justify-between rounded-xl border p-2.5 text-left transition hover:shadow-xs active:scale-[0.99] ${
-            activeTab === 'tests' && statusFilter === 'LIVE'
-              ? 'border-emerald-500/80 bg-emerald-50/70 ring-1 ring-emerald-500/40 dark:border-emerald-700/80 dark:bg-emerald-950/30'
-              : 'border-slate-200/90 bg-white dark:border-slate-800 dark:bg-slate-900'
-          }`}
-        >
-          <div>
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              <span className="relative flex h-1.5 w-1.5">
-                {dynamicStats.live_tests > 0 && (
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                )}
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-              </span>
-              <span>Live Now</span>
-            </div>
-            <div className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-xl font-black text-slate-900 dark:text-white sm:text-2xl">
-                {dynamicStats.live_tests}
-              </span>
-              <span className="text-[10px] font-medium text-slate-400">active</span>
-            </div>
-          </div>
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-100/70 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-400">
-            <Zap className="h-4 w-4" />
-          </div>
-        </button>
+        />
 
         {/* Upcoming Exams */}
-        <button
-          type="button"
+        <StatTabCard
+          icon={<Calendar className="h-8 w-8 shrink-0 text-color2 dark:text-indigo-400" />}
+          label="Upcoming Exams"
+          subLabel="Scheduled"
+          count={dynamicStats.upcoming_tests}
+          colorTheme="indigo"
+          active={activeTab === 'tests' && statusFilter === 'UPCOMING'}
           onClick={() => {
             setActiveTab('tests');
             setStatusFilter('UPCOMING');
           }}
-          className={`flex items-center justify-between rounded-xl border p-2.5 text-left transition hover:shadow-xs active:scale-[0.99] ${
-            activeTab === 'tests' && statusFilter === 'UPCOMING'
-              ? 'border-indigo-500/80 bg-indigo-50/70 ring-1 ring-indigo-500/40 dark:border-indigo-700/80 dark:bg-indigo-950/30'
-              : 'border-slate-200/90 bg-white dark:border-slate-800 dark:bg-slate-900'
-          }`}
-        >
-          <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Upcoming
-            </div>
-            <div className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-xl font-black text-slate-900 dark:text-white sm:text-2xl">
-                {dynamicStats.upcoming_tests}
-              </span>
-              <span className="text-[10px] font-medium text-slate-400">scheduled</span>
-            </div>
-          </div>
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-100/70 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-400">
-            <Calendar className="h-4 w-4" />
-          </div>
-        </button>
+        />
 
         {/* Completed Tests */}
-        <button
-          type="button"
+        <StatTabCard
+          icon={<CheckCircle2 className="h-8 w-8 shrink-0 text-purple-600 dark:text-purple-400" />}
+          label="Completed Tests"
+          subLabel="Finished"
+          count={dynamicStats.completed_tests}
+          colorTheme="purple"
+          active={activeTab === 'tests' && statusFilter === 'COMPLETED'}
           onClick={() => {
             setActiveTab('tests');
             setStatusFilter('COMPLETED');
           }}
-          className={`flex items-center justify-between rounded-xl border p-2.5 text-left transition hover:shadow-xs active:scale-[0.99] ${
-            activeTab === 'tests' && statusFilter === 'COMPLETED'
-              ? 'border-purple-500/80 bg-purple-50/70 ring-1 ring-purple-500/40 dark:border-purple-700/80 dark:bg-purple-950/30'
-              : 'border-slate-200/90 bg-white dark:border-slate-800 dark:bg-slate-900'
-          }`}
-        >
-          <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Completed
-            </div>
-            <div className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-xl font-black text-slate-900 dark:text-white sm:text-2xl">
-                {dynamicStats.completed_tests}
-              </span>
-              <span className="text-[10px] font-medium text-slate-400">finished</span>
-            </div>
-          </div>
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-100/70 text-purple-600 dark:bg-purple-900/40 dark:text-purple-400">
-            <CheckCircle2 className="h-4 w-4" />
-          </div>
-        </button>
+        />
 
         {/* Enrolled Courses */}
-        <button
-          type="button"
+        <StatTabCard
+          icon={<BookOpen className="h-8 w-8 shrink-0 text-teal-600 dark:text-teal-400" />}
+          label="My Courses"
+          subLabel="Enrolled"
+          count={dynamicStats.enrolled_courses_count}
+          colorTheme="cyan"
+          active={activeTab === 'courses'}
           onClick={() => {
             setActiveTab('courses');
             setStatusFilter('ALL');
           }}
-          className={`flex items-center justify-between rounded-xl border p-2.5 text-left transition hover:shadow-xs active:scale-[0.99] ${
-            activeTab === 'courses'
-              ? 'border-sky-500/80 bg-sky-50/70 ring-1 ring-sky-500/40 dark:border-sky-700/80 dark:bg-sky-950/30'
-              : 'border-slate-200/90 bg-white dark:border-slate-800 dark:bg-slate-900'
-          }`}
-        >
-          <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              My Courses
-            </div>
-            <div className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-xl font-black text-slate-900 dark:text-white sm:text-2xl">
-                {dynamicStats.enrolled_courses_count}
-              </span>
-              <span className="text-[10px] font-medium text-slate-400">enrolled</span>
-            </div>
-          </div>
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-100/70 text-sky-600 dark:bg-sky-900/40 dark:text-sky-400">
-            <BookOpen className="h-4 w-4" />
-          </div>
-        </button>
+        />
       </div>
 
       {/* ── Unified Compact Control Bar ────────────────────────────────────── */}
@@ -496,7 +460,7 @@ const StudentDashboard = () => {
             }}
             className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
               activeTab === 'tests' && statusFilter === 'ALL'
-                ? 'bg-indigo-600 text-white shadow-xs'
+                ? 'btn-bg text-white shadow-xs'
                 : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
             }`}
           >
@@ -546,7 +510,7 @@ const StudentDashboard = () => {
             }}
             className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
               activeTab === 'tests' && statusFilter === 'UPCOMING'
-                ? 'bg-indigo-600 text-white shadow-xs'
+                ? 'btn-bg text-white shadow-xs'
                 : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
             }`}
           >
@@ -571,7 +535,7 @@ const StudentDashboard = () => {
             }}
             className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
               activeTab === 'tests' && statusFilter === 'COMPLETED'
-                ? 'bg-purple-600 text-white shadow-xs'
+                ? 'btn-bg text-white shadow-xs'
                 : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
             }`}
           >
@@ -595,7 +559,7 @@ const StudentDashboard = () => {
             }}
             className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
               activeTab === 'courses'
-                ? 'bg-sky-600 text-white shadow-xs'
+                ? 'btn-bg text-white shadow-xs'
                 : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
             }`}
           >
@@ -812,7 +776,7 @@ const StudentDashboard = () => {
                       <button
                         type="button"
                         onClick={() => setSelectedTest(test)}
-                        className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                        className="ui-btn-secondary-sm flex-1"
                       >
                         <Eye className="h-3.5 w-3.5" />
                         <span>Details</span>
@@ -822,7 +786,7 @@ const StudentDashboard = () => {
                         <button
                           type="button"
                           onClick={() => handleStartTest(test)}
-                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-emerald-600 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 active:scale-95"
+                          className="ui-btn-primary-sm flex-1 !bg-emerald-600 hover:!bg-emerald-700 font-bold"
                         >
                           <Zap className="h-3.5 w-3.5" />
                           <span>Start Test</span>
@@ -833,7 +797,7 @@ const StudentDashboard = () => {
                         <button
                           type="button"
                           onClick={() => handleStartTest(test)}
-                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-indigo-600 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 active:scale-95"
+                          className="ui-btn-primary-sm flex-1"
                         >
                           <span>Join Screen</span>
                           <ArrowRight className="h-3 w-3" />
@@ -844,7 +808,7 @@ const StudentDashboard = () => {
                         <button
                           type="button"
                           onClick={() => handleViewReport(test)}
-                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-purple-600 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-purple-700 active:scale-95"
+                          className="ui-btn-primary-sm flex-1"
                         >
                           <span>View Result</span>
                           <ArrowRight className="h-3 w-3" />
@@ -922,7 +886,7 @@ const StudentDashboard = () => {
                         setActiveTab('tests');
                         setStatusFilter('ALL');
                       }}
-                      className="inline-flex w-full items-center justify-center gap-1 rounded-lg border border-slate-200 bg-slate-50 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                      className="ui-btn-secondary-sm w-full"
                     >
                       <Layers className="h-3 w-3" />
                       <span>View Course Tests</span>

@@ -1,4 +1,4 @@
-﻿@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
 
 /* Animate css */
 @import "./animate.css";
@@ -1362,18 +1362,19 @@ pre.hljs {
   }
 
   .create-btn {
-    @apply bg-color2 text-white px-5 py-2 text-sm rounded-full shadow hover:opacity-90 flex shrink-0 items-center gap-2;
+    @apply inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl text-xs font-semibold !text-white shadow-sm transition hover:opacity-95 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 px-4 py-2;
+    background: linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%);
   }
   .create-btn-p-outline{
-     @apply bg-transparent text-color2 border border-color2 px-5 py-2 text-sm font-semibold rounded-full shadow hover:opacity-90 flex shrink-0 items-center gap-2;
+     @apply bg-transparent text-color2 border border-color2 px-4 py-2 text-xs font-semibold rounded-xl shadow-sm hover:opacity-90 flex shrink-0 items-center gap-1.5;
   }
 
   .create-btn-sec {
-    @apply rounded-full bg-gray-200 px-4 py-2 text-sm font-medium text-[#000] hover:bg-gray-100 flex items-center gap-2;
+    @apply inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] disabled:opacity-50 px-3.5 py-2;
   }
 
   .create-btn-outline {
-    @apply rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-sm font-bold text-[#13112E] hover:bg-gray-50 flex items-center gap-2.5 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100;
+    @apply inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] disabled:opacity-50 px-3.5 py-2;
   }
 
   .disabled-create-btn {
@@ -2039,4 +2040,25 @@ select:focus,
 
   .ui-table-code {
     @apply font-mono text-[13px] font-bold text-indigo-700 dark:text-indigo-400;
+  }
+
+  /* Mantine DataTable & Table-Style standard Repute UI theme */
+  .table-style thead tr,
+  .mantine-DataTable-root thead tr {
+    @apply border-b border-indigo-200/80 !bg-[#EEF2FF] dark:border-slate-700 dark:!bg-slate-800/60;
+  }
+
+  .table-style thead tr th,
+  .mantine-DataTable-root thead tr th {
+    @apply !py-3.5 !px-4 text-xs font-bold uppercase tracking-wider !text-slate-800 dark:!text-slate-100 !bg-[#EEF2FF] dark:!bg-slate-800/60 border-b border-indigo-200/80 dark:border-slate-700;
+  }
+
+  .table-style tbody tr,
+  .mantine-DataTable-root tbody tr {
+    @apply !border-0 transition-colors hover:!bg-slate-50 dark:hover:!bg-slate-800/40;
+  }
+
+  .table-style tbody tr td,
+  .mantine-DataTable-root tbody tr td {
+    @apply !py-3.5 !px-4 text-[13px] text-slate-700 dark:text-slate-300 border-b border-slate-100 dark:border-slate-800;
   }

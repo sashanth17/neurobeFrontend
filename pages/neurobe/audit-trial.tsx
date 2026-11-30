@@ -125,22 +125,21 @@ const AuditTrial = () => {
         records={`${MOCK_AUDIT.length} Records`}
       />
 
-      {/* ── Search + Filters — same panel structure as user-list ─────────────── */}
-      <div className=" mb-6 flex flex-wrap items-center gap-3 border-b border-gray-100 dark:border-gray-700">
+      {/* ── Search + Filters Card ───────────────────────────────────────────── */}
+      <div className="ui-card-compact mb-4 flex flex-wrap items-center gap-3">
         {/* Search */}
-        <div className="relative  min-w-[220px]  flex-1">
-           <TextInput
+        <div className="relative min-w-[220px] flex-1">
+          <TextInput
             placeholder="Search by user, role, action, entity or category..."
-              type="text"
-              value={state.search}
-              onChange={(e) => setState({ search: e.target.value })}
-              icon={<IconSearch className="h-4 w-4" />}
-            />
-          
+            type="text"
+            value={state.search}
+            onChange={(e) => setState({ search: e.target.value })}
+            icon={<IconSearch className="h-4 w-4 text-slate-400" />}
+          />
         </div>
 
-        {/* Filter dropdowns — all CustomSelect with filter-input class */}
-        <div className="flex gap-3">
+        {/* Filter dropdowns */}
+        <div className="flex flex-wrap items-center gap-3">
           <CustomSelect
             options={CATEGORY_OPTS}
             value={state.categoryFilter}
@@ -176,28 +175,16 @@ const AuditTrial = () => {
         </div>
       </div>
 
-      {/* ── Directory label — same as user-list ─────────────────────────────── */}
-      {/* <div className="mb-2 flex items-center gap-2 px-1">
-        <p className="text-sm font-semibold text-[#000] dark:text-white">
-          Audit Trail
-        </p>
-        <span className="text-xs text-[#000]">
-          Shown {filtered.length} of {MOCK_AUDIT.length}
-        </span>
-      </div> */}
-
       {/* ── Table — pagination handled inside TableComponent ────────────────── */}
-      <div className="panel">
-        <TableComponent
-          records={filtered}
-          columns={AUDIT_COLUMNS}
-          loading={state.loading}
-          noRecordsText="No audit entries found"
-          showPagination
-          pageSize={8}
-          paginationLabel="activities"
-        />
-      </div>
+      <TableComponent
+        records={filtered}
+        columns={AUDIT_COLUMNS}
+        loading={state.loading}
+        noRecordsText="No audit entries found"
+        showPagination
+        pageSize={8}
+        paginationLabel="activities"
+      />
 
       {/* ── Footer count ────────────────────────────────────────────────────── */}
       <div className="mt-3 px-1">

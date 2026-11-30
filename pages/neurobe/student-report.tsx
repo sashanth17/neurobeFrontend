@@ -30,6 +30,8 @@ import {
 import { setPageTitle } from "@/store/themeConfigSlice";
 import PrivateRouter from "@/hook/privateRouter";
 import Models from "@/imports/models.import";
+import PageHeader from "@/components/common-components/PageHeader";
+import StatTabCard from "@/components/academic-setup/StatTabCard";
 import { getAuthUser } from "@/utils/function.utils";
 import VivaResultComponent from "@/components/viva_result_component";
 import { loadKatex, renderMathInHtml } from "@/components/common-components/katexLoader";
@@ -209,6 +211,16 @@ const StudentReportPage = () => {
   useEffect(() => {
     dispatch(setPageTitle("Student Assessment Report"));
     loadKatex();
+
+    const wasDark = document.body.classList.contains("dark");
+    document.body.classList.remove("dark");
+    document.documentElement.classList.remove("dark");
+
+    return () => {
+      if (wasDark) {
+        document.body.classList.add("dark");
+      }
+    };
   }, [dispatch]);
 
   const fetchReport = async () => {
@@ -256,7 +268,14 @@ const StudentReportPage = () => {
   const formatDateTime = (isoStr?: string | null) => {
     if (!isoStr) return "—";
     try {
-      const d = new Date(isoStr);
+      let str = String(isoStr).trim();
+      if (/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}/.test(str)) {
+        str = str.replace(' ', 'T');
+      }
+      if (str.includes('T') && !str.endsWith('Z') && !/[+-]\d{2}:?\d{2}$/.test(str)) {
+        str += 'Z';
+      }
+      const d = new Date(str);
       if (isNaN(d.getTime())) return isoStr;
       return d.toLocaleString("en-US", {
         month: "short",
@@ -384,115 +403,34 @@ const StudentReportPage = () => {
         <title>Assessment Report — {reportData.title || "Neurobe"}</title>
       </Head>
 
-      <div className="space-y-3">
-        {/* ── Top Header Card - Compact Single Unit ────────────────────── */}
-        <div className="rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-xs dark:border-slate-800 dark:bg-slate-900 space-y-2.5">
-          <div className="flex flex-wrap items-start sm:items-center justify-between gap-3">
-            <div className="flex items-start sm:items-center gap-3">
-              <button
-                type="button"
-                onClick={() => router.push("/neurobe/student-dashboard")}
-                className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors cursor-pointer mt-0.5 sm:mt-0"
-                title="Return to Dashboard"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <div>
-                <div className="flex items-center gap-1.5 flex-wrap mb-0.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                    Student Evaluation Report
-                  </span>
-                  <span className="rounded-md bg-slate-100 border border-slate-200 px-1.5 py-0.2 text-[10px] text-slate-600 font-mono dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300">
-                    {valOrDash(reportData.test_code)}
-                  </span>
-                  <span
-                    className={`rounded-full px-2 py-0.2 text-[10px] font-bold uppercase tracking-wider border ${
-                      reportData.status?.toLowerCase() === "completed"
-                        ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800"
-                        : "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800"
-                    }`}
-                  >
-                    {valOrDash(reportData.status)}
-                  </span>
-                  {isPassed !== undefined && (
-                    <span
-                      className={`rounded-full px-2 py-0.2 text-[10px] font-bold uppercase tracking-wider border ${
-                        isPassed
-                          ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800"
-                          : "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800"
-                      }`}
-                    >
-                      {isPassed ? "Passed" : "Needs Review"}
-                    </span>
-                  )}
-                </div>
-
-                <h1 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">
-                  {valOrDash(reportData.title)}
-                </h1>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 w-full sm:w-auto">
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition shadow-2xs cursor-pointer"
-              >
-                <Printer className="h-3.5 w-3.5 text-slate-500" />
-                <span>Print</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => router.push("/neurobe/student-dashboard")}
-                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs transition cursor-pointer"
-              >
-                <span>Dashboard</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Sub-bar with Test Window & Metadata */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px]">
-            <div className="flex items-center gap-1.5">
-              <User className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-              <span className="text-slate-500 dark:text-slate-400">Candidate:</span>
-              <strong className="text-slate-800 dark:text-slate-200 font-mono truncate">
-                {valOrDash(reportData.student_email)}
-              </strong>
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <Calendar className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-              <span className="text-slate-500 dark:text-slate-400">Window Start:</span>
-              <span className="text-slate-800 dark:text-slate-200 font-mono">
-                {formatDateTime(reportData.test_window_start)}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-              <span className="text-slate-500 dark:text-slate-400">Window End:</span>
-              <span className="text-slate-800 dark:text-slate-200 font-mono">
-                {formatDateTime(reportData.test_window_end)}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-amber-500 shrink-0" />
-              <span className="text-slate-500 dark:text-slate-400">Viva Round:</span>
-              <span className="text-slate-800 dark:text-slate-200 font-medium">
-                {!reportData.have_viva ? (
-                  "—"
-                ) : reportData.viva_eligible ? (
-                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Eligible ({valOrDash(reportData.viva_threshold)}%)</span>
-                ) : (
-                  <span className="text-amber-600 dark:text-amber-400 font-semibold">Threshold Not Met ({valOrDash(reportData.viva_threshold)}%)</span>
-                )}
-              </span>
-            </div>
-          </div>
-        </div>
+      <div className="space-y-4">
+        {/* ── Top Header Card - Standard PageHeader ────────────────────── */}
+        <PageHeader
+          title={valOrDash(reportData.title)}
+          subtitle={`Student Evaluation Report &bull; Candidate: <span class="font-semibold text-slate-700 dark:text-slate-200">${valOrDash(reportData.student_email)}</span>${reportData.test_window_start ? ` &bull; Window: <span class="font-mono text-slate-700 dark:text-slate-200">${formatDateTime(reportData.test_window_start)}</span>` : ''}`}
+          icon={<Award className="h-6 w-6 text-[#2E24F6]" />}
+          records={reportData.test_code ? `Code: ${reportData.test_code}` : undefined}
+          record2={valOrDash(reportData.status)}
+          record3={isPassed !== undefined ? (isPassed ? "Passed" : "Needs Review") : undefined}
+          draft={
+            reportData.have_viva
+              ? reportData.viva_eligible
+                ? `Viva Eligible (${valOrDash(reportData.viva_threshold)}%)`
+                : `Viva Threshold Not Met (${valOrDash(reportData.viva_threshold)}%)`
+              : undefined
+          }
+          actionBtn1={{
+            label: "Dashboard",
+            icon: <ChevronLeft className="h-4 w-4" />,
+            onClick: () => router.push("/neurobe/student-dashboard"),
+          }}
+          actionBtn2={{
+            label: "Print",
+            icon: <Printer className="h-4 w-4" />,
+            onClick: () => window.print(),
+            outline: true,
+          }}
+        />
 
         {/* ── System / API Message Banner ─────────────────────────────────── */}
         {reportData.message && (
@@ -530,6 +468,59 @@ const StudentReportPage = () => {
           </div>
         )}
 
+        {/* ── KPI Metric Cards - Standard Horizontal Pastel StatTabCards ─────── */}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {/* Score Pct */}
+          <StatTabCard
+            icon={<Award className="h-8 w-8 shrink-0 text-color2 dark:text-indigo-400" />}
+            label="Evaluated Score"
+            subLabel={isPassed !== undefined ? (isPassed ? "Passed" : "Needs Review") : undefined}
+            count={scorePct !== undefined && scorePct !== null ? `${scorePct}%` : "—"}
+            colorTheme="indigo"
+          />
+
+          {/* Correct */}
+          <StatTabCard
+            icon={<CheckCircle className="h-8 w-8 shrink-0 text-emerald-600 dark:text-emerald-400" />}
+            label="Correct Answers"
+            subLabel={`${score_summary?.correct_count ?? 0} of ${totalQuestions} questions`}
+            count={score_summary?.correct_count ?? "—"}
+            colorTheme="emerald"
+          />
+
+          {/* Viva Score / Status or Incorrect */}
+          {reportData.have_viva ? (
+            <StatTabCard
+              icon={<Sparkles className="h-8 w-8 shrink-0 text-amber-500 dark:text-amber-400" />}
+              label="AI Viva Voce"
+              subLabel={reportData.viva_eligible ? "Oral Viva Evaluation" : "Threshold Not Met"}
+              count={
+                reportData.viva_score !== null && reportData.viva_score !== undefined
+                  ? `${reportData.viva_score}%`
+                  : (parsedVivaReport?.assessment_summary?.overall_understanding?.replace(/_/g, " ") || (reportData.viva_eligible ? "Evaluated" : "N/A"))
+              }
+              colorTheme="amber"
+            />
+          ) : (
+            <StatTabCard
+              icon={<XCircle className="h-8 w-8 shrink-0 text-rose-600 dark:text-rose-400" />}
+              label="Incorrect Answers"
+              subLabel={`${incorrectCount} of ${totalQuestions} questions`}
+              count={score_summary ? incorrectCount : "—"}
+              colorTheme="rose"
+            />
+          )}
+
+          {/* Result / Status */}
+          <StatTabCard
+            icon={<Target className="h-8 w-8 shrink-0 text-purple-600 dark:text-purple-400" />}
+            label="Assessment Status"
+            subLabel={isPassed !== undefined ? (isPassed ? "Completed & Passed" : "Requires Attention") : "Evaluation Completed"}
+            count={isPassed !== undefined ? (isPassed ? "PASSED" : "NEEDS REVIEW") : "EVALUATED"}
+            colorTheme="purple"
+          />
+        </div>
+
         {/* ── Mode Toggle: Shown if Viva is Enabled ──────────────────────── */}
         {hasVivaTab && (
           <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200 dark:bg-slate-800 dark:border-slate-700 w-fit">
@@ -538,7 +529,7 @@ const StudentReportPage = () => {
               onClick={() => setActiveTab("mcq")}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                 activeTab === "mcq"
-                  ? "bg-white text-indigo-600 shadow-2xs dark:bg-slate-900 dark:text-indigo-400"
+                  ? "btn-bg text-white shadow-2xs"
                   : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
               }`}
             >
@@ -550,7 +541,7 @@ const StudentReportPage = () => {
               onClick={() => setActiveTab("viva")}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                 activeTab === "viva"
-                  ? "bg-white text-indigo-600 shadow-2xs dark:bg-slate-900 dark:text-indigo-400"
+                  ? "btn-bg text-white shadow-2xs"
                   : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
               }`}
             >
@@ -565,94 +556,6 @@ const StudentReportPage = () => {
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {activeTab === "mcq" && (
           <div className="space-y-3">
-            {/* KPI Metric Cards - Compact High Density */}
-            <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-              {/* Score Pct */}
-              <div className="rounded-xl border border-indigo-200 bg-white p-3 shadow-2xs dark:border-indigo-900/40 dark:bg-slate-900 flex flex-col justify-between">
-                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-                  <span className="font-semibold uppercase tracking-wider text-[10px]">Evaluated Score</span>
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-400">
-                    <Award className="h-3.5 w-3.5" />
-                  </div>
-                </div>
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-2xl font-black text-indigo-600 dark:text-indigo-400 font-mono">
-                    {scorePct !== undefined && scorePct !== null ? `${scorePct}%` : "—"}
-                  </span>
-                  {isPassed !== undefined && (
-                    <span className={`text-[11px] font-bold ${isPassed ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}`}>
-                      {isPassed ? "Passed" : "Review"}
-                    </span>
-                  )}
-                </div>
-                <div className="w-full bg-slate-100 dark:bg-slate-800 h-1 rounded-full mt-2 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full ${isPassed ? "bg-emerald-500" : "bg-amber-500"}`}
-                    style={{ width: `${Math.min(100, Math.max(0, scorePct ?? 0))}%` }}
-                  />
-                </div>
-              </div>
-
-              {/* Correct */}
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50/30 p-3 shadow-2xs dark:border-emerald-900/40 dark:bg-emerald-950/20 flex flex-col justify-between">
-                <div className="flex items-center justify-between text-xs text-emerald-700 dark:text-emerald-400 mb-1">
-                  <span className="font-semibold uppercase tracking-wider text-[10px]">Correct Answers</span>
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-300">
-                    <CheckCircle className="h-3.5 w-3.5" />
-                  </div>
-                </div>
-                <div className="flex items-baseline gap-1">
-                  <span className="text-2xl font-black text-emerald-700 dark:text-emerald-300 font-mono">
-                    {score_summary?.correct_count !== undefined && score_summary?.correct_count !== null
-                      ? score_summary.correct_count
-                      : "—"}
-                  </span>
-                  <span className="text-xs text-emerald-600/70 dark:text-emerald-400/70 font-mono">
-                    / {totalQuestions}
-                  </span>
-                </div>
-                <p className="text-[10px] text-emerald-600 dark:text-emerald-400 mt-1">Verified correct selections</p>
-              </div>
-
-              {/* Incorrect */}
-              <div className="rounded-xl border border-rose-200 bg-rose-50/30 p-3 shadow-2xs dark:border-rose-900/40 dark:bg-rose-950/20 flex flex-col justify-between">
-                <div className="flex items-center justify-between text-xs text-rose-700 dark:text-rose-400 mb-1">
-                  <span className="font-semibold uppercase tracking-wider text-[10px]">Incorrect Answers</span>
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-100 text-rose-600 dark:bg-rose-900/50 dark:text-rose-300">
-                    <XCircle className="h-3.5 w-3.5" />
-                  </div>
-                </div>
-                <div className="flex items-baseline gap-1">
-                  <span className="text-2xl font-black text-rose-700 dark:text-rose-300 font-mono">
-                    {score_summary ? incorrectCount : "—"}
-                  </span>
-                  <span className="text-xs text-rose-600/70 dark:text-rose-400/70 font-mono">
-                    / {totalQuestions}
-                  </span>
-                </div>
-                <p className="text-[10px] text-rose-600 dark:text-rose-400 mt-1">Wrong option selected</p>
-              </div>
-
-              {/* Unanswered */}
-              <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs dark:border-slate-800 dark:bg-slate-900 flex flex-col justify-between">
-                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
-                  <span className="font-semibold uppercase tracking-wider text-[10px]">Unanswered</span>
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                    <HelpCircle className="h-3.5 w-3.5" />
-                  </div>
-                </div>
-                <div className="flex items-baseline gap-1">
-                  <span className="text-2xl font-black text-slate-800 dark:text-slate-200 font-mono">
-                    {score_summary?.unanswered_count !== undefined && score_summary?.unanswered_count !== null
-                      ? score_summary.unanswered_count
-                      : "—"}
-                  </span>
-                  <span className="text-xs text-slate-500 font-mono">/ {totalQuestions}</span>
-                </div>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">Skipped or unattempted</p>
-              </div>
-            </div>
-
             {/* Detailed Question Review Section */}
             <div className="rounded-xl border border-slate-200/90 bg-white p-3.5 sm:p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 space-y-3.5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3 dark:border-slate-800">

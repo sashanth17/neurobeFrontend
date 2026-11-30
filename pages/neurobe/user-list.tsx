@@ -367,15 +367,15 @@ const UserList = () => {
         records={`${records.length} Records`}
       />
 
-      {/* ── Filters ────────────────────────────────────────────────────────── */}
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      {/* ── Filters Card ───────────────────────────────────────────────────── */}
+      <div className="ui-card-compact mb-4 flex flex-wrap items-center gap-3">
         <div className="relative min-w-[220px] flex-1">
           <TextInput
             placeholder="Search by name, email, register number..."
             type="text"
             value={state.search}
             onChange={(e) => setState({ search: e.target.value })}
-            icon={<IconSearch className="h-4 w-4" />}
+            icon={<IconSearch className="h-4 w-4 text-slate-400" />}
           />
         </div>
         <CustomSelect
@@ -421,19 +421,15 @@ const UserList = () => {
       </div>
 
       {/* ── Table ──────────────────────────────────────────────────────────── */}
-      <div className="panel">
-        <TableComponent
-          records={records}
-          columns={makeUserListColumns(openEdit, handleDeleteUser)}
-          loading={state.loading}
-          noRecordsText="No users found"
-        />
-      </div>
-
-      {/* ── Footer count ───────────────────────────────────────────────────── */}
-      <p className="mt-3 text-xs text-[#000]">
-        Showing 1–{records.length} of {records.length} users
-      </p>
+      <TableComponent
+        records={records}
+        columns={makeUserListColumns(openEdit, handleDeleteUser)}
+        loading={state.loading}
+        pageSize={10}
+        showPagination={records.length > 10}
+        paginationLabel="users"
+        noRecordsText="No users found"
+      />
 
       {/* ── Add User Modal ─────────────────────────────────────────────────── */}
       <AddUserModal

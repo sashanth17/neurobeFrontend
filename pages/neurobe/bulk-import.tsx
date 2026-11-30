@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import * as XLSX from "xlsx";
 
-import BulkImportBanner from "@/components/bulk-import/BulkImportBanner";
+import PageHeader from "@/components/common-components/PageHeader";
 import ImportProgressStepper from "@/components/bulk-import/ImportProgressStepper";
 import DownloadTemplate from "@/components/bulk-import/DownloadTemplate";
 import FileUploadDropzone from "@/components/bulk-import/FileUploadDropzone";
@@ -1186,18 +1186,56 @@ const BulkImport = () => {
 
   return (
     <div className="min-h-screen">
-      {/* Banner — import type toggle */}
-      <BulkImportBanner
-        importType={state.importType}
-        onTypeChange={(type) =>
-          setState({
-            importType: type,
-            currentStep: 1,
-            selectedFile: null,
-            parsedExcelRows: [],
-            UserValidationList: null,
-            CourseValidationList: null,
-          })
+      {/* Header — import type toggle */}
+      <PageHeader
+        title="Bulk Import"
+        subtitle="Import users and courses from Excel or CSV files with validation before final import."
+        icon={<Upload className="h-5 w-5 text-color2" />}
+        actionBtn1={
+          state.importType === "course"
+            ? {
+                label: "Course Import",
+                icon: <Library className="h-4 w-4" />,
+                onClick: () => {},
+                outline: false,
+              }
+            : {
+                label: "Course Import",
+                icon: <Library className="h-4 w-4" />,
+                onClick: () =>
+                  setState({
+                    importType: "course",
+                    currentStep: 1,
+                    selectedFile: null,
+                    parsedExcelRows: [],
+                    UserValidationList: null,
+                    CourseValidationList: null,
+                  }),
+                outline: true,
+              }
+        }
+        actionBtn2={
+          state.importType === "user"
+            ? {
+                label: "User Import",
+                icon: <Users className="h-4 w-4" />,
+                onClick: () => {},
+                outline: false,
+              }
+            : {
+                label: "User Import",
+                icon: <Users className="h-4 w-4" />,
+                onClick: () =>
+                  setState({
+                    importType: "user",
+                    currentStep: 1,
+                    selectedFile: null,
+                    parsedExcelRows: [],
+                    UserValidationList: null,
+                    CourseValidationList: null,
+                  }),
+                outline: true,
+              }
         }
       />
 

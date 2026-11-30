@@ -1,25 +1,68 @@
+/* Standard Repute Table Header & Cell Styling */
 table > thead > tr > th,
-table > tbody > tr > td {
-    @apply !py-3 !px-4 text-sm;
+.datatables table thead tr th,
+.table-style thead tr th,
+.mantine-Table-root thead tr th {
+    @apply !py-3.5 !px-4 text-xs font-bold uppercase tracking-wider !text-slate-800;
+    background-color: #EEF2FF !important;
+    border-bottom: 1px solid #c7d2fe !important;
 }
-table > thead > tr > th.mantine-187dsit {
-    background-color: rgb(224 230 237 / 0.3);
+
+.dark table > thead > tr > th,
+.dark .datatables table thead tr th,
+.dark .table-style thead tr th,
+.dark .mantine-Table-root thead tr th {
+    @apply !text-slate-100;
+    background-color: rgba(30, 41, 59, 0.7) !important;
+    border-bottom: 1px solid #334155 !important;
 }
-.datatables table tbody tr {
-    @apply bg-white dark:!border-[#191e3a] dark:bg-black;
+
+.mantine-Table-root thead tr th .mantine-Text-root,
+.mantine-Table-root thead tr th span,
+.mantine-Table-root thead tr th div,
+.datatables table thead tr th span,
+.table-style thead tr th span {
+    color: #1e293b !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+}
+
+.dark .mantine-Table-root thead tr th .mantine-Text-root,
+.dark .mantine-Table-root thead tr th span,
+.dark .mantine-Table-root thead tr th div,
+.dark .datatables table thead tr th span,
+.dark .table-style thead tr th span {
+    color: #f1f5f9 !important;
+}
+
+table > tbody > tr > td,
+.datatables table tbody tr td,
+.table-style tbody tr td,
+.mantine-Table-root tbody tr td {
+    @apply !py-3.5 !px-4 text-[13px] text-slate-700 dark:text-slate-300;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.dark table > tbody > tr > td,
+.dark .datatables table tbody tr td,
+.dark .table-style tbody tr td,
+.dark .mantine-Table-root tbody tr td {
+    border-bottom: 1px solid #1e293b;
+}
+
+.datatables table tbody tr,
+.table-style tbody tr,
+.mantine-Table-root tbody tr {
+    @apply bg-white dark:bg-slate-900 transition-colors hover:!bg-slate-50 dark:hover:!bg-slate-800/40;
 }
 
 .datatables table tr.mantine-1ublbff.mantine-1ublbff {
     @apply bg-transparent;
 }
-.datatables table tbody tr td {
-    @apply !border-0 !border-none;
-}
 table tr .mantine-Checkbox-root {
     @apply flex;
-}
-.datatables table thead tr th {
-    @apply !border-b-0 !bg-white-light/30  text-black dark:!bg-[#1a2941] dark:!text-white-dark;
 }
 
 .datatables .table-bordered table thead tr th,

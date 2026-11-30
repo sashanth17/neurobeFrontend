@@ -175,9 +175,23 @@ export default function InstanceMCQExecutionTab({
         ? testsRes
         : testsRes?.data ?? testsRes?.results ?? [];
 
+      const parseUtcDate = (dateStr?: string | null): Date | null => {
+        if (!dateStr) return null;
+        let str = String(dateStr).trim();
+        if (!str) return null;
+        if (/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}/.test(str)) {
+          str = str.replace(' ', 'T');
+        }
+        if (str.includes('T') && !str.endsWith('Z') && !/[+-]\d{2}:?\d{2}$/.test(str)) {
+          str += 'Z';
+        }
+        const d = new Date(str);
+        return isNaN(d.getTime()) ? null : d;
+      };
+
       const formattedTests: MCQTestExecutionItem[] = rawTests.map((t: any) => {
-        const startT = t.test_window_start ? new Date(t.test_window_start) : null;
-        const endT = t.test_window_end ? new Date(t.test_window_end) : null;
+        const startT = parseUtcDate(t.test_window_start);
+        const endT = parseUtcDate(t.test_window_end);
         const now = new Date();
         let status: any = "upcoming";
         let statusLabel = "Upcoming Test";

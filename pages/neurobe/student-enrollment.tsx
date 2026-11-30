@@ -335,7 +335,7 @@ const StudentEnrollment = () => {
       />
 
       {/* Offering Selector & Controls */}
-      <div className="panel mb-5 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+      <div className="ui-card-compact mb-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-[280px] flex-1">
             <CustomSelect
@@ -351,7 +351,7 @@ const StudentEnrollment = () => {
               type="button"
               onClick={() => setBulkModalOpen(true)}
               disabled={!state.selectedInstance?.value}
-              className="flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-[#000] hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200"
+              className="flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 cursor-pointer shadow-2xs"
             >
               <Upload className="h-4 w-4 text-color2" />
               Import Excel / CSV
@@ -361,14 +361,14 @@ const StudentEnrollment = () => {
       </div>
 
       {/* Filters */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 py-2">
+      <div className="ui-card-compact mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="relative max-w-[340px] flex-1">
           <TextInput
             placeholder="Search by student name, register number or email"
             type="text"
             value={state.search}
             onChange={(e) => setState({ search: e.target.value })}
-            icon={<IconSearch className="h-4 w-4" />}
+            icon={<IconSearch className="h-4 w-4 text-slate-400" />}
           />
         </div>
         <div className="flex gap-3">
@@ -384,21 +384,19 @@ const StudentEnrollment = () => {
       </div>
 
       {/* Table */}
-      <div className="panel">
-        <TableComponent
-          records={filteredRecords}
-          columns={COLUMNS}
-          loading={state.loading}
-          noRecordsText={
-            state.selectedInstance
-              ? "No students enrolled in this offering yet."
-              : "Please select a course offering above."
-          }
-          showPagination
-          pageSize={10}
-          paginationLabel="students"
-        />
-      </div>
+      <TableComponent
+        records={filteredRecords}
+        columns={COLUMNS}
+        loading={state.loading}
+        noRecordsText={
+          state.selectedInstance
+            ? "No students enrolled in this offering yet."
+            : "Please select a course offering above."
+        }
+        showPagination
+        pageSize={10}
+        paginationLabel="students"
+      />
 
       {/* Manual Enroll Modal */}
       <EnrollStudentsModal
