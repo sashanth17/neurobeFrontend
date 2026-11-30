@@ -1302,8 +1302,8 @@ pre.hljs {
   .Toastify__toast--info    .neurobe-toast-progress  { background: #6c8fff !important; }
 
   .sidebar-nav-item:not([disabled]):hover {
-    background: linear-gradient(to right, #e1f1fd, #c1e2f9) !important;
-    color: #000E3B !important;
+    background: rgba(255, 255, 255, 0.11);
+    color: #ffffff;
   }
 
   /* .sidebar-nav-item:not([disabled]):hover * {

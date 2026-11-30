@@ -144,15 +144,16 @@ const DefaultLayout = ({ children }: PropsWithChildren) => {
                     {/* BEGIN SIDEBAR */}
                     <AppTour run={tourRun} onFinish={() => setTourRun(false)} />
                     <SidebarDynamic onHoverChange={setSidebarHovered} />
-                    <Header />
+                    {/* <Header /> */}
+                    {/* <SidebarDynamic /> */}
                     {/* END SIDEBAR */}
                     <div className="main-content flex flex-col min-h-screen">
                         {/* BEGIN TOP NAVBAR */}
-                        
+                        <Header />
                         {/* END TOP NAVBAR */}
 
                         {/* BEGIN CONTENT AREA */}
-                        <div className={`${animation} animate__animated p-6 flex-1`}>{children}</div>
+                        <div className={`${animation} animate__animated p-4 lg:p-5 flex-1`}>{children}</div>
                         {/* END CONTENT AREA */}
 
                         {/* BEGIN FOOTER */}
