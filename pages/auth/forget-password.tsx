@@ -18,13 +18,13 @@ import * as Validation from "@/utils/validation.utils";
 import Models from "@/imports/models.import";
 import TextInput from "@/components/FormFields/TextInput.component";
 import IconLockDots from "@/components/Icon/IconLockDots";
-import { Loader } from "lucide-react";
+import { ArrowLeft, ArrowRight, KeyRound, Loader, Lock } from "lucide-react";
 
 const RecoverIdBox = () => {
   const dispatch = useDispatch();
   useEffect(() => {
-    dispatch(setPageTitle("Recover Id Box"));
-  });
+    dispatch(setPageTitle("Forgot Password | NEUROBE"));
+  }, [dispatch]);
   const router = useRouter();
 
   const [state, setState] = useSetState({
@@ -104,117 +104,85 @@ const RecoverIdBox = () => {
   const { t, i18n } = useTranslation();
 
   return (
-    <div>
-      <div className="absolute inset-0">
-        {/* <img
-          src="/assets/images/auth/bg-gradient.png"
-          alt="image"
-          className="h-full w-full object-cover"
-        /> */}
-      </div>
+    <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#F7F9FE] p-4 font-inter selection:bg-[#5C28CA] selection:text-white dark:bg-[#060818] sm:p-6">
+      {/* Background ambient lighting effects */}
+      <div className="pointer-events-none absolute -left-40 -top-40 h-[460px] w-[460px] rounded-full bg-[#5C28CA]/10 blur-3xl filter dark:bg-[#5C28CA]/20" />
+      <div className="pointer-events-none absolute -bottom-40 -right-40 h-[460px] w-[460px] rounded-full bg-[#1D0EFF]/10 blur-3xl filter dark:bg-[#1D0EFF]/15" />
 
-      <div className="bg-lblue relative flex min-h-screen items-center justify-center bg-cover bg-center bg-no-repeat px-6 py-10 dark:bg-[#060818] sm:px-16">
-        {/* <img
-          src="/assets/images/auth/coming-soon-object1.png"
-          alt="image"
-          className="absolute left-0 top-1/2 h-full max-h-[893px] -translate-y-1/2"
-        />
-        <img
-          src="/assets/images/auth/coming-soon-object2.png"
-          alt="image"
-          className="absolute left-24 top-0 h-40 md:left-[30%]"
-        />
-        <img
-          src="/assets/images/auth/coming-soon-object3.png"
-          alt="image"
-          className="absolute right-0 top-0 h-[300px]"
-        />
-        <img
-          src="/assets/images/auth/polygon-object.svg"
-          alt="image"
-          className="absolute bottom-0 end-[28%]"
-        /> */}
-        <div className="relative w-full max-w-[600px]  rounded-lg">
-          <div className="flex items-center justify-center">
+      <div className="relative z-10 w-full max-w-[460px]">
+        {/* NeuroBE Brand Logo */}
+        <div className="mb-6 flex items-center justify-center">
+          <div className="inline-flex items-center rounded-2xl border border-[#eceffb] bg-white px-5 py-2.5 shadow-sm dark:border-gray-800 dark:bg-[#0e1726]">
             <img
-              src="/assets/images/faculty-logo.png"
-              alt=""
-              className="mb-10 h-10 w-[200px] text-center"
+              src="/assets/images/neurobe/logo.png"
+              alt="Neurobe Logo"
+              className="h-8 w-auto object-contain"
             />
           </div>
-          <div className="relative flex flex-col justify-center rounded-lg bg-white px-6 py-10 backdrop-blur-lg dark:bg-black/50 ">
-            {/* <div className="absolute end-6 top-6">
-                            <div className="dropdown">
-                                {flag && (
-                                    <Dropdown
-                                        offset={[0, 8]}
-                                        placement={`${isRtl ? 'bottom-start' : 'bottom-end'}`}
-                                        btnClassName="flex items-center gap-2.5 rounded-lg border border-white-dark/30 bg-white px-2 py-1.5 text-white-dark hover:border-primary hover:text-primary dark:bg-black"
-                                        button={
-                                            <>
-                                                <div>
-                                                    <img src={`/assets/images/flags/${flag.toUpperCase()}.svg`} alt="image" className="h-5 w-5 rounded-full object-cover" />
-                                                </div>
-                                                <div className="text-base font-bold uppercase">{flag}</div>
-                                                <span className="shrink-0">
-                                                    <IconCaretDown />
-                                                </span>
-                                            </>
-                                        }
-                                    >
-                                        <ul className="grid w-[280px] grid-cols-2 gap-2 !px-2 font-semibold text-dark dark:text-white-dark dark:text-white-light/90">
-                                            {themeConfig.languageList.map((item: any) => {
-                                                return (
-                                                    <li key={item.code}>
-                                                        <button
-                                                            type="button"
-                                                            className={`flex w-full rounded-lg hover:text-primary ${i18n.language === item.code ? 'bg-primary/10 text-primary' : ''}`}
-                                                            onClick={() => {
-                                                                dispatch(toggleLocale(item.code));
-                                                                i18n.changeLanguage(item.code);
-                                                                setLocale(item.code);
-                                                            }}
-                                                        >
-                                                            <img src={`/assets/images/flags/${item.code.toUpperCase()}.svg`} alt="flag" className="h-5 w-5 rounded-full object-cover" />
-                                                            <span className="ltr:ml-3 rtl:mr-3">{item.name}</span>
-                                                        </button>
-                                                    </li>
-                                                );
-                                            })}
-                                        </ul>
-                                    </Dropdown>
-                                )}
-                            </div>
-                        </div> */}
-            <div className="mx-auto w-full max-w-[440px]">
-              <div className="mb-7 text-center">
-                <h1 className="text-dblue  text-xl font-extrabold uppercase !leading-snug">
-                  Forget Password
-                </h1>
-                <p>Enter your email to recover your ID</p>
-              </div>
+        </div>
 
+        <div className="rounded-3xl border border-[#eceffb] bg-white px-6 py-8 shadow-[0_20px_50px_-15px_rgba(29,14,255,0.12)] dark:border-gray-800 dark:bg-[#0e1726] sm:px-9 sm:py-9">
+          <div className="mx-auto w-full">
+            <div className="mb-6 text-center">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#c7d2fe] bg-[#EEF2FF] px-3 py-1 !text-xs font-bold tracking-wide !text-[#1D0EFF] dark:border-indigo-800 dark:bg-[#5C28CA]/20 dark:!text-[#c4a6ff]">
+                <KeyRound className="h-3.5 w-3.5 shrink-0" />
+                Account Recovery
+              </div>
+              <h1 className="mt-3 !text-2xl font-extrabold tracking-tight text-[#040e1d] dark:text-white !leading-snug">
+                Forget Password
+              </h1>
+              <p className="mt-1.5 !text-[13.5px] !font-normal text-slate-500 dark:text-gray-400">
+                Enter your email to recover your ID
+              </p>
+            </div>
+
+            <div className="space-y-4">
               <TextInput
                 name="email"
                 type="text"
-                title="Email"
-                placeholder="Enter Email"
+                title="Institutional Email"
+                placeholder="e.g. coordinator@institution.edu"
                 value={state.email}
                 onChange={(e) => setState({ email: e.target.value })}
                 error={state.errors?.email}
                 icon={<IconMail fill={true} />}
+                className="!h-11 !rounded-xl !border-[#DDE3FA] bg-[#f9faff]/70 !text-sm font-medium text-slate-800 placeholder:text-slate-400 transition focus:bg-white focus:!border-[#1D0EFF] focus:!ring-2 focus:!ring-[#1D0EFF]/15 dark:!border-gray-700 dark:bg-[#121e32] dark:text-white"
               />
+
               <button
                 onClick={() => handleSubmit()}
                 type="button"
-                className="btn bg-dblue !mt-6 w-full border-0 uppercase text-white shadow-[0_10px_20px_-10px_rgba(67,97,238,0.44)]"
+                disabled={state.btnLoading}
+                className="!mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-xl border-0 !text-sm font-bold !text-white [&_span]:!text-sm [&_span]:!font-bold [&_span]:!text-white shadow-[0_10px_24px_-6px_rgba(29,14,255,0.45)] transition hover:opacity-95 hover:shadow-[0_14px_28px_-6px_rgba(110,51,249,0.5)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                style={{ background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }}
               >
                 {state.btnLoading ? (
-                  <Loader className="animate-spin" size={20} />
+                  <Loader className="h-4 w-4 animate-spin text-white" />
                 ) : (
-                  "Send Reset Link"
+                  <>
+                    <span>Send Reset Link</span>
+                    <ArrowRight className="h-4 w-4 text-white shrink-0" />
+                  </>
                 )}
               </button>
+
+              <div className="pt-2 text-center">
+                <button
+                  type="button"
+                  onClick={() => router.push("/auth/signin")}
+                  className="inline-flex items-center gap-1.5 !text-[13px] font-bold text-[#1D0EFF] transition hover:text-[#6E33F9] hover:underline dark:text-[#a884f7]"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+                  <span>Back to Sign In</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-6 border-t border-[#eceffb] pt-4 text-center dark:border-gray-800">
+              <p className="flex items-center justify-center gap-1.5 !text-xs font-medium text-slate-500 dark:text-gray-400">
+                <Lock className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                <span>Protected by 256-bit SSL Academic Encryption</span>
+              </p>
             </div>
           </div>
         </div>
