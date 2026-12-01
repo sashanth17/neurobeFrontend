@@ -96,7 +96,7 @@ const PageHeader = ({
         <div className="flex min-w-0 items-center gap-3.5">
         {!hideImage ? (
           <img
-            src={image || "/assets/images/neurobe/pageHeader/course-img.png"}
+            src={image || "/assets/images/neurobe-new/header/classroom-head.webp"}
             alt={title || "Page Header"}
             className="h-14 w-24 shrink-0 rounded-xl object-cover shadow-sm sm:h-24 sm:w-32"
           />

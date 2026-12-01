@@ -275,13 +275,11 @@ const MyAssignedCourses = () => {
         />
         <div className="relative z-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div className="flex min-w-0 items-center gap-3.5">
-            <div className="ui-icon-badge shrink-0 rounded-2xl bg-white/80 shadow-sm dark:bg-slate-800/80">
-              {mainTab === "courses" ? (
-                <BookOpen className="h-5 w-5" />
-              ) : (
-                <Building2 className="h-5 w-5" />
-              )}
-            </div>
+            <img
+              src="/assets/images/neurobe-new/header/my-assign-head.png"
+              alt={mainTab === "courses" ? "My Assigned Courses" : "My Assigned Departments"}
+              className="h-14 w-24 shrink-0 rounded-xl object-cover shadow-sm sm:h-24 sm:w-32"
+            />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="page-ti">

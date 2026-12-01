@@ -178,7 +178,7 @@ export default function StudentMCQTestPage() {
   const [wsConnected, setWsConnected] = useState(false);
   const [mcqPaletteFilter, setMcqPaletteFilter] = useState<"all" | "answered" | "unanswered" | "flagged">("all");
 
-  // Viva Voce State (Aligned with sashanth17/McqEvaluvator)
+  // Viva Voice State (Aligned with sashanth17/McqEvaluvator)
   const [vivaConnected, setVivaConnected] = useState(false);
   const [vivaMessages, setVivaMessages] = useState<VivaMessage[]>([]);
   const [vivaInput, setVivaInput] = useState("");
@@ -193,9 +193,11 @@ export default function StudentMCQTestPage() {
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const [isMicOn, setIsMicOn] = useState(true);
-  const [activeResponseTab, setActiveResponseTab] = useState<"type" | "speak">("type");
+  const [activeResponseTab, setActiveResponseTab] = useState<"type" | "speak">("speak");
   const [isRecordingSpeech, setIsRecordingSpeech] = useState(false);
+  const [speechNotice, setSpeechNotice] = useState<string | null>(null);
   const [showHistoryDrawer, setShowHistoryDrawer] = useState(false);
 
   // Student Review & Post-Test Answer Key State
@@ -257,6 +259,9 @@ export default function StudentMCQTestPage() {
   const vivaQuestionStartTimeRef = useRef<number | null>(null);
   const chatScrollRef = useRef<HTMLDivElement | null>(null);
   const recognitionRef = useRef<any>(null);
+  const micStreamRef = useRef<MediaStream | null>(null);
+  const wantsRecordingRef = useRef<boolean>(false);
+  const speechFinalRef = useRef<string>("");
   const stopCalledRef = useRef<boolean>(false);
   // Tracks how many times we auto-retried START_INTERVIEW while context was preparing
   const vivaContextRetryCountRef = useRef<number>(0);
@@ -461,15 +466,27 @@ export default function StudentMCQTestPage() {
   // Audio Speech Synthesis (TTS) & Recognition (STT)
   // ─────────────────────────────────────────────────────────────────────────
   const speakQuestion = useCallback((textToSpeak: string) => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+    if (typeof window !== "undefined" && "speechSynthesis" in window && textToSpeak) {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(textToSpeak);
       utterance.rate = 0.95;
       utterance.pitch = 1.0;
-      utterance.onstart = () => setIsPlayingAudio(true);
-      utterance.onend = () => setIsPlayingAudio(false);
-      utterance.onerror = () => setIsPlayingAudio(false);
-      window.speechSynthesis.speak(utterance);
+      utteranceRef.current = utterance;
+      utterance.onstart = () => {
+        if (utteranceRef.current === utterance) setIsPlayingAudio(true);
+      };
+      utterance.onend = () => {
+        if (utteranceRef.current === utterance) setIsPlayingAudio(false);
+      };
+      utterance.onerror = () => {
+        if (utteranceRef.current === utterance) setIsPlayingAudio(false);
+      };
+      setIsPlayingAudio(true);
+      setTimeout(() => {
+        if (utteranceRef.current === utterance) {
+          window.speechSynthesis.speak(utterance);
+        }
+      }, 40);
     }
   }, []);
 
@@ -495,6 +512,59 @@ export default function StudentMCQTestPage() {
     }
   };
 
+  const stopSpeechRecording = useCallback(() => {
+    wantsRecordingRef.current = false;
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {
+        try {
+          recognitionRef.current.abort();
+        } catch { }
+      }
+      recognitionRef.current = null;
+    }
+    if (micStreamRef.current) {
+      micStreamRef.current.getTracks().forEach((track) => track.stop());
+      micStreamRef.current = null;
+    }
+    setIsRecordingSpeech(false);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      stopSpeechRecording();
+    };
+  }, [stopSpeechRecording]);
+
+  const startMicStreamFallback = useCallback(async (noticeMsg: string) => {
+    try {
+      if (typeof navigator !== "undefined" && navigator.mediaDevices?.getUserMedia) {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (!wantsRecordingRef.current) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        micStreamRef.current = stream;
+        setSpeechNotice(noticeMsg);
+        setIsRecordingSpeech(true);
+        return;
+      }
+    } catch (err: any) {
+      wantsRecordingRef.current = false;
+      setIsRecordingSpeech(false);
+      Failure(
+        err?.name === "NotAllowedError"
+          ? "Microphone permission denied. Please allow mic access or use Type Response."
+          : "No microphone detected. Please check your device or use Type Response."
+      );
+      return;
+    }
+    wantsRecordingRef.current = false;
+    setIsRecordingSpeech(false);
+    Failure("Voice input is unavailable in this browser. Please use Type Response.");
+  }, []);
+
   const initSpeechRecognition = useCallback(() => {
     if (typeof window === "undefined") return null;
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
@@ -505,59 +575,128 @@ export default function StudentMCQTestPage() {
     rec.interimResults = true;
     rec.lang = "en-US";
 
+    rec.onstart = () => {
+      if (wantsRecordingRef.current) {
+        setIsRecordingSpeech(true);
+      }
+    };
+
     rec.onresult = (event: any) => {
-      let finalTranscript = "";
+      let newlyFinalized = "";
       let interimTranscript = "";
 
       for (let i = event.resultIndex; i < event.results.length; ++i) {
+        const chunk = event.results[i][0]?.transcript || "";
         if (event.results[i].isFinal) {
-          finalTranscript += event.results[i][0].transcript;
+          newlyFinalized += ` ${chunk}`;
         } else {
-          interimTranscript += event.results[i][0].transcript;
+          interimTranscript += ` ${chunk}`;
         }
       }
 
-      setVivaInput((prev) => {
-        const base = prev.trim();
-        const addition = (finalTranscript || interimTranscript).trim();
-        return addition ? (base ? `${base} ${addition}` : addition) : prev;
-      });
+      if (newlyFinalized.trim()) {
+        speechFinalRef.current = [speechFinalRef.current, newlyFinalized.trim()]
+          .filter(Boolean)
+          .join(" ");
+      }
+
+      const combined = [speechFinalRef.current, interimTranscript.trim()]
+        .filter(Boolean)
+        .join(" ");
+      if (combined) {
+        setVivaInput(combined);
+      }
     };
 
     rec.onerror = (e: any) => {
       console.warn("Speech recognition notice:", e.error);
-      setIsRecordingSpeech(false);
+      if (!wantsRecordingRef.current) return;
+
+      if (e.error === "no-speech") {
+        // Keep listening continuously until student taps stop
+        return;
+      }
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+        stopSpeechRecording();
+        Failure("Microphone access denied. Please allow mic permission or use Type Response.");
+        return;
+      }
+      if (e.error === "audio-capture") {
+        stopSpeechRecording();
+        Failure("No microphone detected. Please connect a mic or use Type Response.");
+        return;
+      }
+      if (e.error === "network") {
+        recognitionRef.current = null;
+        startMicStreamFallback(
+          "Microphone active, but live speech-to-text requires Chrome/Edge speech service. Switch to Type Response if text does not appear."
+        );
+        return;
+      }
+      stopSpeechRecording();
     };
 
     rec.onend = () => {
-      setIsRecordingSpeech(false);
+      if (wantsRecordingRef.current && recognitionRef.current === rec) {
+        setTimeout(() => {
+          if (!wantsRecordingRef.current) return;
+          try {
+            rec.start();
+          } catch {
+            stopSpeechRecording();
+          }
+        }, 120);
+        return;
+      }
+      if (!micStreamRef.current) {
+        setIsRecordingSpeech(false);
+      }
     };
 
     return rec;
-  }, []);
+  }, [startMicStreamFallback, stopSpeechRecording]);
 
   const toggleSpeechRecording = () => {
-    if (!recognitionRef.current) {
-      recognitionRef.current = initSpeechRecognition();
-    }
-
-    if (!recognitionRef.current) {
-      alert("Speech recognition is not natively supported in this browser. Please use Chrome or Edge, or type your response.");
+    if (isRecordingSpeech || wantsRecordingRef.current) {
+      stopSpeechRecording();
       return;
     }
 
-    if (isRecordingSpeech) {
+    setSpeechNotice(null);
+    setIsMicOn(true);
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      setIsPlayingAudio(false);
+    }
+
+    wantsRecordingRef.current = true;
+    speechFinalRef.current = vivaInput.trim();
+
+    if (recognitionRef.current) {
       try {
-        recognitionRef.current.stop();
+        recognitionRef.current.abort();
       } catch { }
-      setIsRecordingSpeech(false);
-    } else {
-      try {
-        recognitionRef.current.start();
-        setIsRecordingSpeech(true);
-      } catch (err) {
-        console.warn("Could not start speech recognition:", err);
-      }
+      recognitionRef.current = null;
+    }
+
+    const rec = initSpeechRecognition();
+    if (!rec) {
+      startMicStreamFallback(
+        "Microphone active, but live transcription is supported in Chrome or Edge. Use Type Response if needed."
+      );
+      return;
+    }
+
+    recognitionRef.current = rec;
+    try {
+      rec.start();
+      setIsRecordingSpeech(true);
+    } catch (err) {
+      console.warn("Could not start speech recognition:", err);
+      recognitionRef.current = null;
+      startMicStreamFallback(
+        "Microphone active; live voice-to-text could not initialize in this browser."
+      );
     }
   };
 
@@ -719,7 +858,7 @@ export default function StudentMCQTestPage() {
         break;
 
       case "START_VIVA":
-        Success(data.message || "MCQ submitted! Transitioning to live AI Viva Voce session.");
+        Success(data.message || "MCQ submitted! Transitioning to live AI Viva Voice session.");
         transitionToViva();
         break;
 
@@ -914,7 +1053,7 @@ export default function StudentMCQTestPage() {
   };
 
   // ─────────────────────────────────────────────────────────────────────────
-  // 5. Viva Voce WebSocket Lifecycle
+  // 5. Viva Voice WebSocket Lifecycle
   // ─────────────────────────────────────────────────────────────────────────
   const transitionToViva = () => {
     setShowSubmitModal(false);
@@ -924,7 +1063,7 @@ export default function StudentMCQTestPage() {
     setVivaConnected(true);
     appendVivaMsg(
       "system",
-      "MCQ examination completed and qualification threshold met! AI Viva Voce is ready. Click 'Begin Interview' to start."
+      "MCQ examination completed and qualification threshold met! AI Viva Voice is ready. Click 'Begin Interview' to start."
     );
 
     // If unified socket is not open, establish fallback viva connection
@@ -1169,11 +1308,8 @@ export default function StudentMCQTestPage() {
       return;
     }
 
-    if (isRecordingSpeech && recognitionRef.current) {
-      try {
-        recognitionRef.current.stop();
-      } catch { }
-      setIsRecordingSpeech(false);
+    if (isRecordingSpeech || wantsRecordingRef.current) {
+      stopSpeechRecording();
     }
 
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
@@ -1552,7 +1688,7 @@ export default function StudentMCQTestPage() {
           />
           <StatTabCard
             icon={<Brain className="h-8 w-8 shrink-0 text-purple-600 dark:text-purple-400" />}
-            label="AI Viva Voce"
+            label="AI Viva Voice"
             subLabel="Oral Session"
             count={testDetails.have_viva ? "Included" : "None"}
             valueClassName="!text-[15px] sm:!text-[17px] !leading-6"
@@ -2214,7 +2350,7 @@ export default function StudentMCQTestPage() {
                     <div className="ui-subcard flex items-center gap-2 !border-purple-200 !bg-purple-50/70 p-3 text-xs text-purple-800">
                       <Sparkles className="h-4 w-4 shrink-0 text-purple-600" />
                       <span>
-                        This assessment includes an AI Viva Voce session. Upon submitting MCQs, your oral interview will commence.
+                        This assessment includes an AI Viva Voice session. Upon submitting MCQs, your oral interview will commence.
                       </span>
                     </div>
                   ) : (
@@ -2261,7 +2397,7 @@ export default function StudentMCQTestPage() {
   }
 
   // ─────────────────────────────────────────────────────────────────────────────
-  // RENDER: PHASE 4 — AI Conversational Viva Voce Session
+  // RENDER: PHASE 4 — AI Conversational Viva Voice Session
   // (Full Architecture & UX Aligned with sashanth17/McqEvaluvator InterviewScreen.jsx)
   // ─────────────────────────────────────────────────────────────────────────────
   if (phase === "viva_active" && testDetails) {
@@ -2270,17 +2406,17 @@ export default function StudentMCQTestPage() {
     return (
       <div className="space-y-4 pb-8 select-none">
         <Head>
-          <title>AI Viva Voce Session — {testDetails.title}</title>
+          <title>AI Viva Voice Session — {testDetails.title}</title>
         </Head>
 
         {/* Top Header Card - Standard PageHeader */}
         <PageHeader
           className="ui-hero-card-curve-bottom !mb-0"
           title={testDetails.title}
-          subtitle={`AI Viva Voce Session • ${testDetails.topics?.length ? (vivaTopic || testDetails.topics[0]) : "Oral Examination"}`}
+          subtitle={`AI Viva Voice Session • ${testDetails.topics?.length ? (vivaTopic || testDetails.topics[0]) : "Oral Examination"}`}
           icon={<Brain className="h-6 w-6 text-[#2E24F6]" />}
           records={testDetails.test_code || testDetails.secure_code}
-          record2="Viva Voce Active"
+          record2="Viva Voice Active"
           actionBtn1={
             vivaInterviewStarted
               ? {
@@ -2294,58 +2430,84 @@ export default function StudentMCQTestPage() {
 
         <div className="ui-card-bg space-y-4">
           {/* Viva Session Progress Strip Card */}
-          <div className="ui-card-compact flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-              <span className="ui-badge-purple !rounded-full !px-3 !py-1">
-                <Brain className="h-3.5 w-3.5" />
-                <span>Question {vivaStats.asked} of 5</span>
-              </span>
-              <span className="ui-badge-pill !py-1 !px-3">
-                <span>{testDetails.topics?.length ? `Topic: ${vivaTopic || testDetails.topics[0]}` : "Oral Session"}</span>
-              </span>
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping shrink-0" />
-            </div>
-
-            <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-              {/* Global Timer Badge */}
-              <div
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold border shadow-xs ${
-                  globalSecondsLeft < 120
-                    ? "bg-rose-50 text-rose-600 border-rose-200 animate-pulse"
-                    : "bg-[#EEF2FF] text-[#1D0EFF] border-[#DDE3FA]"
-                }`}
-              >
-                <Clock className="w-3.5 h-3.5 shrink-0" />
-                <span>Global: {formatGlobalTime(globalSecondsLeft)}</span>
+          <div className="rounded-2xl border border-[#eceffb] bg-white px-5 py-3.5 shadow-sm flex flex-wrap items-center justify-between gap-4 dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex flex-wrap items-center gap-6 sm:gap-8">
+              <div>
+                <span className="ui-muted-text block">Session progress</span>
+                <span className="section-ti block">
+                  Question {vivaStats.asked} of 5
+                </span>
               </div>
 
-              {/* Question Timer Badge */}
               <div
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold border shadow-xs ${
-                  questionSecondsLeft < 10
-                    ? "bg-amber-50 text-amber-700 border-amber-200 animate-pulse"
-                    : "bg-white text-slate-700 border-[#DDE3FA]"
-                }`}
+                className="flex items-center gap-1.5"
+                role="progressbar"
+                aria-label="Viva question progress"
+                aria-valuenow={vivaStats.asked}
+                aria-valuemin={0}
+                aria-valuemax={5}
               >
-                <Timer className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                <span>Q Timer: {formatQuestionTime(questionSecondsLeft)}</span>
+                {[1, 2, 3, 4, 5].map((step) => {
+                  const isCompleted = step < vivaStats.asked;
+                  const isCurrent = step === vivaStats.asked;
+                  return (
+                    <span
+                      key={step}
+                      className={`h-2 w-7 sm:w-8 rounded-full transition-colors ${isCompleted
+                          ? "bg-[#5563E6]"
+                          : isCurrent
+                            ? "bg-[#8B6CEB]"
+                            : "bg-[#E8ECF4] dark:bg-slate-700"
+                        }`}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 flex-wrap">
+              {/* Global Timer Pill */}
+              <div
+                className={`rounded-2xl px-6 py-2 text-xs font-semibold flex flex-col items-start  tabular-nums ${globalSecondsLeft < 120
+                    ? "bg-rose-50 text-rose-700 animate-pulse dark:bg-rose-950/40 dark:text-rose-300"
+                    : "bg-[#EEF2FF] text-[#1D2D8A] dark:bg-indigo-950/60 dark:text-indigo-200"
+                  }`}
+              >
+                <span className="text-[14px] font-medium ">Global timer </span>
+                <span className="font-mono font-bold text-[#1D2D8A] dark:text-indigo-100">
+                  {formatGlobalTime(globalSecondsLeft)}
+                </span>
+              </div>
+
+              {/* Question Timer Card */}
+              <div
+                className={`rounded-xl px-6 py-2 min-w-[124px] flex flex-col justify-center ${questionSecondsLeft < 10
+                    ? "bg-rose-50 border border-rose-200 animate-pulse dark:bg-rose-950/40 dark:border-rose-800"
+                    : "bg-[#FDF3E3] dark:bg-amber-950/40"
+                  }`}
+              >
+                <span className="text-[14px] font-medium text-[#8C6A32] dark:text-amber-300 leading-tight">
+                  Question timer
+                </span>
+                <span className="text-base font-bold font-mono text-[#7C5318] dark:text-amber-200 leading-tight mt-0.5 tabular-nums">
+                  {formatQuestionTime(questionSecondsLeft)}
+                </span>
               </div>
             </div>
           </div>
 
           {/* Main Content Area */}
-          <div className="w-full max-w-5xl mx-auto flex flex-col gap-4 relative">
-            {/* Welcome Card / Context Status Area — shown before interview starts */}
+          <div className="w-full flex flex-col gap-4 relative">
+            {/* Pre-Interview Context / Readiness Status */}
             {!vivaInterviewStarted && (
               <div>
-                {/* ── CASE 1: Hard unrecoverable context error ───────────────── */}
                 {vivaContextError && !vivaContextPreparing ? (
-                  <div className="ui-card !border-rose-200 !bg-rose-50/70 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
+                  <div className="ui-card border-rose-200 bg-rose-50/70 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white border border-rose-200 text-rose-600 shadow-xs">
                       <AlertTriangle className="h-5 w-5" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="section-ti-sec !text-rose-800">Context Preparation Error</h3>
+                      <h3 className="section-ti-sec text-rose-800">Context Preparation Error</h3>
                       <p className="mt-1 text-xs text-rose-700 leading-relaxed">{vivaContextError}</p>
                     </div>
                     <button
@@ -2356,20 +2518,19 @@ export default function StudentMCQTestPage() {
                         vivaContextRetryCountRef.current = 0;
                         handleStartVivaInterview();
                       }}
-                      className="ui-btn-primary w-full sm:w-auto !px-5 !py-2.5 cursor-pointer"
+                      className="ui-btn-primary w-full sm:w-auto cursor-pointer"
                     >
                       <RefreshCw className="h-3.5 w-3.5" />
                       <span>Retry</span>
                     </button>
                   </div>
                 ) : vivaContextPreparing ? (
-                  /* ── CASE 2: Context job is running on ai-worker — show spinner ── */
-                  <div className="ui-card !border-indigo-200/90 p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4">
+                  <div className="ui-card border-indigo-200/90 flex flex-col sm:flex-row items-center gap-4">
                     <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white border border-[#DDE3FA] shadow-xs">
                       <div className="h-6 w-6 rounded-full border-3 border-indigo-200 border-t-[#1D0EFF] animate-spin" />
                     </div>
                     <div className="flex-1 text-center sm:text-left min-w-0">
-                      <h3 className="section-ti-sec !text-[#1D0EFF] animate-pulse">Preparing Your Interview Context…</h3>
+                      <h3 className="section-ti-sec text-[#1D0EFF] animate-pulse">Preparing Your Interview Context…</h3>
                       <p className="ui-muted-text mt-1 leading-relaxed">
                         The AI is analysing your MCQ performance and building a personalised viva context.
                         This usually takes under a minute. Retrying automatically…
@@ -2386,7 +2547,6 @@ export default function StudentMCQTestPage() {
                     </div>
                   </div>
                 ) : (
-                  /* ── CASE 3: Ready — Informational status card ─────── */
                   <div className="ui-card flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
                     <div className="flex items-start sm:items-center gap-3 text-center sm:text-left">
                       <div className="hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white border border-[#DDE3FA] text-[#2E24F6] shadow-xs">
@@ -2395,15 +2555,15 @@ export default function StudentMCQTestPage() {
                       <div>
                         <div className="flex items-center justify-center sm:justify-start gap-2">
                           <Sparkles className="h-4 w-4 text-[#2E24F6] sm:hidden" />
-                          <h3 className="section-ti !text-sm sm:!text-base">AI Viva Voce Examiner Online</h3>
+                          <h3 className="section-ti">AI Viva Voice Examiner Online</h3>
                         </div>
                         <p className="ui-muted-text mt-0.5">
                           Audio and speech synthesis are connected. Click{" "}
-                          <strong className="text-[#1D0EFF]">Begin Oral Interview</strong> below to initiate the evaluation.
+                          <strong className="text-[#1D0EFF]">Begin Oral Interview</strong> to initiate the evaluation.
                         </p>
                       </div>
                     </div>
-                    <span className="ui-badge-success !px-3.5 !py-1.5 !text-xs shrink-0">
+                    <span className="ui-badge-success shrink-0">
                       <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                       <span>Examiner Ready</span>
                     </span>
@@ -2412,267 +2572,343 @@ export default function StudentMCQTestPage() {
               </div>
             )}
 
-            {/* ── InterviewerTile (Unified Neurobe Card Theme) ────────────────── */}
-            <div
-              className={`ui-card w-full min-h-[240px] sm:min-h-[300px] !bg-gradient-to-br !from-[#f4f6ff] !via-[#fafbff] !to-[#eef2ff] !border-[#dde3fa] relative overflow-hidden flex flex-col justify-end !p-5 sm:!p-8 transition-all duration-300 ${
-                isTransitioning ? "opacity-65 scale-[0.995]" : "opacity-100 scale-100"
-              }`}
-            >
-              {/* Abstract Animated Concentric Rings Avatar */}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center opacity-55 pointer-events-none scale-75 sm:scale-100">
-                <div
-                  className={`w-48 h-48 rounded-full border border-indigo-300/50 absolute ${isPlayingAudio ? "animate-ping" : ""}`}
-                  style={{ animationDuration: "3s" }}
-                />
-                <div
-                  className={`w-32 h-32 rounded-full border border-indigo-400/50 absolute ${isPlayingAudio ? "animate-ping" : ""}`}
-                  style={{ animationDuration: "2.5s", animationDelay: "0.5s" }}
-                />
-                <div
-                  className={`w-20 h-20 rounded-full border border-indigo-500/60 absolute ${isPlayingAudio ? "animate-ping" : ""}`}
-                  style={{ animationDuration: "2s", animationDelay: "1s" }}
-                />
-                <div
-                  className={`w-10 h-10 rounded-full bg-gradient-to-tr from-[#1D0EFF] to-[#6E33F9] shadow-[0_0_24px_rgba(46,36,246,0.35)] ${
-                    isPlayingAudio ? "shadow-[0_0_36px_rgba(46,36,246,0.6)] scale-110" : ""
-                  } transition-all duration-300`}
-                />
+            {/* ── Two-Column Viva Workspace: Left (AI Examiner) | Right (Your Response) ── */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+              {/* LEFT COLUMN: AI Examiner */}
+              <div
+                className={`rounded-2xl border border-[#eceffb] bg-white p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-5 transition-all duration-300 dark:border-slate-800 dark:bg-slate-900 ${isTransitioning ? "opacity-75" : "opacity-100"
+                  }`}
+              >
+                {/* Header */}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#6E33F9] shrink-0" />
+                    <h3 className="section-ti">AI Examiner</h3>
+                  </div>
+
+                  {!isTransitioning && currentQuestionText && (
+                    <button
+                      type="button"
+                      onClick={toggleAudio}
+                      className="ui-btn-icon"
+                      title={isPlayingAudio ? "Pause Audio" : "Play Question Audio"}
+                    >
+                      {isPlayingAudio ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
+                    </button>
+                  )}
+                </div>
+
+                {/* Center AI Orb Visual & Status */}
+                <div className="flex flex-col items-center justify-center py-2">
+                  <div className="relative flex items-center justify-center">
+                    {isPlayingAudio && (
+                      <>
+                        <span className="pointer-events-none absolute h-28 w-28 md:h-40 md:w-40 rounded-full border-2 border-indigo-400/50 animate-ai-wave" />
+                        <span className="pointer-events-none absolute h-24 w-24 md:h-36 md:w-36 rounded-full bg-indigo-400/15 animate-pulse" />
+                      </>
+                    )}
+                    <img
+                      src="/assets/images/neurobe-new/ai-speak.webp"
+                      alt="AI Examiner"
+                      className={`relative z-10 h-36 w-auto md:h-52 object-contain ${
+                        isPlayingAudio ? "animate-ai-speak" : "transition-transform duration-300"
+                      }`}
+                    />
+                  </div>
+                  <p className={`mt-2 text-sm font-semibold text-center ${isPlayingAudio || isTransitioning ? "text-[#6E33F9] animate-pulse" : "text-[#6E33F9]"
+                    }`}>
+                    {isTransitioning
+                      ? "Synthesizing next question..."
+                      : isPlayingAudio
+                        ? "AI is speaking..."
+                        : !vivaInterviewStarted
+                          ? "Examiner ready to begin"
+                          : "Awaiting your response..."}
+                  </p>
+                </div>
+
+                {/* Current Question Prompt Box */}
+                <div className="rounded-xl border border-indigo-300/90 bg-[#EEF2FF]/70 p-4 dark:border-indigo-700 dark:bg-indigo-950/30">
+                  {isTransitioning ? (
+                    <div className="flex items-center gap-3 py-4 justify-center">
+                      <div className="w-5 h-5 border-2 border-[#1D0EFF] border-t-transparent rounded-full animate-spin" />
+                      <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                        Synthesizing Next Follow-up Question...
+                      </span>
+                    </div>
+                  ) : (
+                    <>
+                      <span className="block text-[11px] font-bold uppercase tracking-wider text-[#6E33F9]">
+                        {vivaInterviewStarted ? "CURRENT QUESTION" : "EXAMINER PROMPT"}
+                      </span>
+                      <p className="mt-1.5 text-sm sm:text-[15px] font-medium text-[#0F172A] dark:text-slate-100 leading-relaxed break-words max-h-40 overflow-y-auto custom-scrollbar">
+                        {currentQuestionText ||
+                          "Welcome to your AI Viva Voice evaluation. Click below to begin your personalized oral assessment."}
+                      </p>
+
+                      {!vivaInterviewStarted ? (
+                        <div className="mt-4">
+                          <button
+                            type="button"
+                            disabled={!vivaConnected || vivaContextPreparing}
+                            onClick={handleStartVivaInterview}
+                            className="ui-btn-primary cursor-pointer"
+                          >
+                            <Play className="w-4 h-4 fill-white" />
+                            <span>Begin Oral Interview</span>
+                          </button>
+                        </div>
+                      ) : (
+                        currentQuestionText && (
+                          <div className="mt-3 flex flex-wrap items-center gap-4">
+                            <button
+                              type="button"
+                              onClick={replayAudio}
+                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5E52E5] hover:text-[#1D0EFF] transition-colors cursor-pointer"
+                            >
+                              <RotateCcw className="h-3.5 w-3.5" />
+                              <span>Replay question</span>
+                            </button>
+                          </div>
+                        )
+                      )}
+                    </>
+                  )}
+                </div>
               </div>
 
-              {/* Audio Controls Overlay */}
-              {!isTransitioning && currentQuestionText && (
-                <div className="ui-tab-bar-in absolute top-4 right-4 z-20 !p-1">
-                  <button
-                    type="button"
-                    onClick={toggleAudio}
-                    className="p-2 rounded-full hover:bg-[#EEF2FF] text-[#111044] hover:text-[#1D0EFF] transition-colors cursor-pointer"
-                    title={isPlayingAudio ? "Pause Audio" : "Play Question Audio"}
-                  >
-                    {isPlayingAudio ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
-                  </button>
-                  <div className="w-px h-4 bg-slate-200" />
-                  <button
-                    type="button"
-                    onClick={replayAudio}
-                    className="p-2 rounded-full hover:bg-[#EEF2FF] text-[#111044] hover:text-[#1D0EFF] transition-colors cursor-pointer"
-                    title="Replay Question Audio"
-                  >
-                    <RotateCcw className="w-4 h-4" />
-                  </button>
-                </div>
-              )}
+              {/* RIGHT COLUMN: Your Response */}
+              <div className="rounded-2xl border border-[#eceffb] bg-white p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4 dark:border-slate-800 dark:bg-slate-900">
+                <div className="space-y-4">
+                  {/* Header */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 shrink-0" />
+                      <h3 className="section-ti">Your Response</h3>
+                    </div>
 
-              {/* Question Text or Loader */}
-              <div className="relative z-10 max-w-3xl flex h-full">
-                {isTransitioning ? (
-                  <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-[#111044] py-8 sm:py-12">
-                    <div className="w-10 h-10 border-4 border-[#1D0EFF] border-t-transparent rounded-full animate-spin" />
-                    <span className="text-sm sm:text-base font-semibold text-slate-700 animate-pulse text-center">
-                      Synthesizing Next Follow-up Question...
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setIsMicOn(!isMicOn)}
+                        className={isMicOn ? "ui-btn-icon cursor-pointer" : "ui-btn-icon-danger cursor-pointer"}
+                        title={isMicOn ? "Microphone On" : "Microphone Muted"}
+                      >
+                        {isMicOn ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setShowHistoryDrawer(!showHistoryDrawer)}
+                        className={showHistoryDrawer ? "ui-btn-primary-sm cursor-pointer" : "ui-btn-icon cursor-pointer"}
+                        title="Toggle Q&A History"
+                      >
+                        <MessageSquare className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
-                ) : (
-                  <div className="mt-auto w-full max-h-full overflow-y-auto pr-2 custom-scrollbar">
-                    <span className="ui-badge-code !rounded-full mb-2.5">
-                      {vivaInterviewStarted ? "Current Question" : "Examiner Prompt"}
-                    </span>
-                    <h2 className="text-lg sm:text-2xl font-bold text-[#111044] leading-snug break-words">
-                      {currentQuestionText ||
-                        "Welcome to your AI Viva Voce evaluation. Click below to begin your personalized oral assessment."}
-                    </h2>
-                    {!vivaInterviewStarted && (
-                      <div className="mt-4 sm:mt-5">
-                        <button
-                          type="button"
-                          disabled={!vivaConnected || vivaContextPreparing}
-                          onClick={handleStartVivaInterview}
-                          className="ui-btn-primary !px-6 sm:!px-7 !py-3 text-xs sm:text-sm cursor-pointer"
-                        >
-                          <Play className="w-4 h-4 fill-white" />
-                          <span>Begin Oral Interview</span>
-                        </button>
+
+                  {/* Full-width Segmented Tab Switch: Speak Response | Type Response */}
+                  <div className="flex items-center gap-1 rounded-xl bg-[#F4F7FA] p-1 dark:bg-slate-800">
+                    <button
+                      type="button"
+                      onClick={() => setActiveResponseTab("speak")}
+                      className={`ui-tab-pill-2 flex-1 justify-center cursor-pointer ${activeResponseTab === "speak" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
+                        }`}
+                    >
+                      <span>Speak Response</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveResponseTab("type")}
+                      className={`ui-tab-pill-2 flex-1 justify-center cursor-pointer ${activeResponseTab === "type" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
+                        }`}
+                    >
+                      <span>Type Response</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Body: Speak Response vs Type Response */}
+                {activeResponseTab === "speak" ? (
+                  <>
+                    {/* Centered Mic Image Button */}
+                    <div className="flex flex-col items-center justify-center py-6">
+                      <button
+                        type="button"
+                        onClick={toggleSpeechRecording}
+                        className={`relative flex h-32 w-32 sm:h-44 sm:w-44 items-center justify-center rounded-full cursor-pointer focus:outline-none ${
+                          isRecordingSpeech
+                            ? "animate-mic-glow"
+                            : "transition-all duration-200 hover:scale-105 hover:shadow-[0_0_24px_rgba(99,102,241,0.28)] active:scale-95"
+                        }`}
+                        title={isRecordingSpeech ? "Tap to stop speaking" : "Tap to start speaking"}
+                      >
+                        {isRecordingSpeech && (
+                          <>
+                            <span className="pointer-events-none absolute inset-0 rounded-full border-2 border-indigo-400/70 bg-indigo-400/10 animate-mic-wave-1" />
+                            <span className="pointer-events-none absolute inset-0 rounded-full border-2 border-sky-400/60 bg-sky-400/5 animate-mic-wave-2" />
+                            <span className="pointer-events-none absolute inset-0 rounded-full border-2 border-purple-400/50 animate-mic-wave-3" />
+                          </>
+                        )}
+                        <img
+                          src="/assets/images/neurobe-new/mike-img.webp"
+                          alt="Tap to speak"
+                          className="relative z-10 h-full w-full rounded-full "
+                        />
+                      </button>
+
+                      {isRecordingSpeech ? (
+                        <div className="mt-4 flex items-center justify-center gap-2 text-center">
+                          <span className="inline-flex h-4 items-center gap-0.5" aria-hidden="true">
+                            {[0, 0.15, 0.3, 0.15, 0].map((delay, idx) => (
+                              <span
+                                key={idx}
+                                className="h-3.5 w-1 rounded-full bg-gradient-to-t from-[#1D0EFF] to-[#38BDF8] animate-mic-bar"
+                                style={{ animationDelay: `${delay}s` }}
+                              />
+                            ))}
+                          </span>
+                          <p className="text-xs font-semibold text-[#6E33F9]">
+                            Listening... Tap to stop speaking
+                          </p>
+                        </div>
+                      ) : (
+                        <p className="ui-muted-text mt-3 text-center">
+                          Tap to start speaking
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Live Transcription Box */}
+                    <div className="rounded-xl border border-[#DDE3FA]/70 bg-[#EEF2FF]/65 p-4 flex flex-col justify-between min-h-[112px] dark:border-slate-700 dark:bg-slate-800/70">
+                      <div>
+                        <div className="section-ti-sec">Live transcription</div>
+                        <div className="mt-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200 max-h-24 overflow-y-auto custom-scrollbar">
+                          {vivaInput ? (
+                            vivaInput
+                          ) : speechNotice ? (
+                            <span className="text-amber-700 dark:text-amber-300">{speechNotice}</span>
+                          ) : (
+                            <span className="text-slate-400">Your spoken answer will appear here...</span>
+                          )}
+                        </div>
                       </div>
-                    )}
+
+                      <div className="mt-3 flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                        {vivaInput ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              speechFinalRef.current = "";
+                              setVivaInput("");
+                            }}
+                            className="text-rose-500 hover:underline font-semibold cursor-pointer"
+                          >
+                            Clear
+                          </button>
+                        ) : (
+                          <span />
+                        )}
+                        <span className="font-mono text-[11px] text-slate-400">
+                          {vivaInput.length} characters
+                        </span>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex-1 flex flex-col justify-between gap-3">
+                    <textarea
+                      value={vivaInput}
+                      onChange={(e) => setVivaInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+                          handleSendVivaAnswer();
+                        }
+                      }}
+                      disabled={isSubmitting || !vivaInterviewStarted}
+                      placeholder="Type your structured answer to the question (Press Ctrl+Enter or click Submit Answer)..."
+                      className="ui-input mt-0 flex-1 min-h-[220px] custom-scrollbar resize-none"
+                    />
+                    <div className="flex items-center justify-between text-[11px] text-slate-400">
+                      <span>Tip: Press Ctrl+Enter to submit response</span>
+                      <div className="flex items-center gap-3">
+                        {vivaInput && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              speechFinalRef.current = "";
+                              setVivaInput("");
+                            }}
+                            className="text-rose-500 hover:underline font-semibold cursor-pointer"
+                          >
+                            Clear
+                          </button>
+                        )}
+                        <span className="font-mono">{vivaInput.length} characters</span>
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>
             </div>
 
-            {/* ── CallControls (Unified Neurobe Strip) ──────────────────────── */}
-            <div className="ui-card-compact flex flex-wrap items-center justify-between gap-3 w-full max-w-2xl mx-auto">
-              <div className="flex items-center gap-2.5">
-                <span className={vivaInterviewStarted ? "ui-badge-danger !px-3 !py-1" : "ui-badge-code !rounded-full !px-3 !py-1"}>
-                  <span className={`w-2 h-2 rounded-full ${vivaInterviewStarted ? "bg-rose-500 animate-pulse" : "bg-[#1D0EFF]"}`} />
-                  <span>{vivaInterviewStarted ? "LIVE VIVA" : "VIVA READY"}</span>
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2 sm:gap-2.5">
-                {!vivaInterviewStarted ? (
-                  <span className="ui-badge-pill !py-1 !px-3 font-mono">
-                    Awaiting Start
+            {/* ── Bottom Session Status & Submit Bar ──────────────────────── */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="flex items-center gap-2">
+                  <span className={`h-2 w-2 rounded-full ${vivaInterviewStarted ? "bg-emerald-500 animate-pulse" : "bg-indigo-500"}`} />
+                  <span className="ui-muted-text">
+                    {vivaInterviewStarted ? "Live viva session" : "Viva session ready"}
                   </span>
-                ) : (
+                </div>
+
+                {vivaInterviewStarted && (
                   <button
                     type="button"
                     disabled={concludingViva}
                     onClick={handleStopVivaInterview}
-                    className="ui-btn-secondary-sm !border-rose-200 !bg-rose-50 hover:!bg-rose-100 !text-rose-700 cursor-pointer"
+                    className="ui-btn-secondary-sm border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 cursor-pointer"
                     title="Conclude Viva Session and generate final report"
                   >
                     {concludingViva ? (
                       <>
                         <div className="w-3 h-3 border-2 border-rose-500 border-t-transparent rounded-full animate-spin" />
-                        <span className="!text-rose-700">Concluding...</span>
+                        <span>Concluding...</span>
                       </>
                     ) : (
                       <>
-                        <XCircle className="w-3.5 h-3.5 !text-rose-600" />
-                        <span className="!text-rose-700">Conclude</span>
+                        <XCircle className="w-3.5 h-3.5 text-rose-600" />
+                        <span>Conclude</span>
                       </>
                     )}
                   </button>
                 )}
-
-                <button
-                  type="button"
-                  onClick={() => setIsMicOn(!isMicOn)}
-                  className={isMicOn ? "ui-btn-icon !rounded-full !p-2.5 cursor-pointer" : "ui-btn-icon-danger !p-2.5 cursor-pointer"}
-                  title={isMicOn ? "Microphone On" : "Microphone Muted"}
-                >
-                  {isMicOn ? <Mic className="w-4 h-4 text-[#111044]" /> : <MicOff className="w-4 h-4" />}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setShowHistoryDrawer(!showHistoryDrawer)}
-                  className={showHistoryDrawer ? "ui-btn-primary-sm !rounded-full !p-2.5 cursor-pointer" : "ui-btn-icon !rounded-full !p-2.5 cursor-pointer"}
-                  title="Toggle Q&A History"
-                >
-                  <MessageSquare className={`w-4 h-4 ${showHistoryDrawer ? "text-white" : "text-[#111044]"}`} />
-                </button>
-              </div>
-            </div>
-
-            {/* ── ResponsePanel (Unified Neurobe Card + .ui-tab-bar-in) ─────────── */}
-            <div className="ui-card w-full max-w-3xl mx-auto !p-4 sm:!p-6">
-              {/* Tabs: Type vs Speak */}
-              <div className="ui-card-header !pb-3 mb-4">
-                <div className="ui-tab-bar-in !flex-nowrap">
-                  <button
-                    type="button"
-                    onClick={() => setActiveResponseTab("type")}
-                    className={`ui-tab-pill !px-3.5 !py-1.5 cursor-pointer ${
-                      activeResponseTab === "type" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
-                    }`}
-                  >
-                    <FileText className={`h-3.5 w-3.5 ${activeResponseTab === "type" ? "text-white" : "text-tabicon"}`} />
-                    <span>Type Response</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveResponseTab("speak")}
-                    className={`ui-tab-pill !px-3.5 !py-1.5 cursor-pointer ${
-                      activeResponseTab === "speak" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
-                    }`}
-                  >
-                    <Mic className={`h-3.5 w-3.5 ${activeResponseTab === "speak" ? "text-white" : "text-tabicon"}`} />
-                    <span>Speak Response</span>
-                  </button>
-                </div>
-
-                <span className="ui-badge-pill !py-1 !px-2.5 text-[11px] font-mono">
-                  {vivaInput.length} chars
-                </span>
               </div>
 
-              {/* Response Input Body */}
-              {activeResponseTab === "speak" ? (
-                <div className="ui-subcard flex flex-col items-center justify-center !p-5 sm:!p-6 space-y-3 sm:space-y-4">
-                  <button
-                    type="button"
-                    onClick={toggleSpeechRecording}
-                    className={`relative flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full transition-all cursor-pointer ${
-                      isRecordingSpeech
-                        ? "bg-rose-500 text-white shadow-lg shadow-rose-500/35 animate-pulse"
-                        : "bg-gradient-to-tr from-[#1D0EFF] to-[#6E33F9] hover:opacity-95 text-white shadow-lg shadow-indigo-500/25"
-                    }`}
-                  >
-                    <Mic className="h-6 w-6 sm:h-8 sm:w-8" />
-                    {isRecordingSpeech && (
-                      <div className="absolute inset-0 rounded-full border-2 border-rose-400 animate-ping" />
-                    )}
-                  </button>
-
-                  <p className="text-xs text-slate-600 font-medium text-center">
-                    {isRecordingSpeech
-                      ? "Listening... Speak your answer now. Click mic again to stop."
-                      : "Click the microphone to start speaking your answer."}
-                  </p>
-
-                  {vivaInput && (
-                    <div className="ui-subcard w-full !bg-[#f9faff] !p-3 sm:!p-4 text-xs text-slate-700 leading-relaxed text-left max-h-32 overflow-y-auto">
-                      {vivaInput}
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <textarea
-                  value={vivaInput}
-                  onChange={(e) => setVivaInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
-                      handleSendVivaAnswer();
-                    }
-                  }}
-                  disabled={isSubmitting || !vivaInterviewStarted}
-                  placeholder="Type your structured answer to the question above (Press Ctrl+Enter or click Send)..."
-                  className="ui-input !mt-0 min-h-[100px] sm:min-h-[120px] !border-[#DDE3FA] !bg-white !p-3.5 sm:!p-4 text-xs md:text-sm text-slate-800 placeholder-slate-400 custom-scrollbar resize-none"
-                />
-              )}
-
-              {/* Bottom Actions */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 mt-4">
-                <span className="ui-muted-text !text-[11px]">
-                  {activeResponseTab === "type" ? "Tip: Press Ctrl+Enter to submit response" : "Voice transcription active"}
-                </span>
-
-                <div className="flex items-center justify-end gap-2.5">
-                  {vivaInput && (
-                    <button
-                      type="button"
-                      onClick={() => setVivaInput("")}
-                      className="ui-btn-secondary-sm hover:!border-rose-300 hover:!bg-rose-50 hover:!text-rose-600 cursor-pointer"
-                    >
-                      <span>Clear</span>
-                    </button>
-                  )}
-
-                  <button
-                    type="button"
-                    disabled={!vivaInput.trim() || isSubmitting || !vivaInterviewStarted}
-                    onClick={() => handleSendVivaAnswer()}
-                    className="ui-btn-primary w-full sm:w-auto !px-5 sm:!px-6 !py-2.5 cursor-pointer"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                        <span>Evaluating...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>Submit Answer</span>
-                        <Send className="h-3.5 w-3.5" />
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
+              <button
+                type="button"
+                disabled={!vivaInput.trim() || isSubmitting || !vivaInterviewStarted}
+                onClick={() => handleSendVivaAnswer()}
+                className="ui-btn-primary cursor-pointer"
+              >
+                {isSubmitting ? (
+                  <>
+                    <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                    <span>Evaluating...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Submit Answer</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </>
+                )}
+              </button>
             </div>
 
             {/* Collapsible Transcript History Drawer */}
             {showHistoryDrawer && (
-              <div className="ui-card w-full max-w-3xl mx-auto !p-4 sm:!p-6 animate-fadeIn">
+              <div className="ui-card w-full animate-fadeIn">
                 <div className="ui-card-header !pb-3 mb-4">
                   <div className="flex items-center gap-2">
                     <span className="ui-icon-badge !h-7 !w-7">
@@ -2703,11 +2939,10 @@ export default function StudentMCQTestPage() {
                     return (
                       <div
                         key={msg.id}
-                        className={`ui-subcard !p-3.5 text-xs leading-relaxed ${
-                          isAi
+                        className={`ui-subcard !p-3.5 text-xs leading-relaxed ${isAi
                             ? "!bg-white text-slate-700"
                             : "!bg-[#EEF2FF]/70 !border-indigo-200/80 text-[#111044] ml-4 sm:ml-6"
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center justify-between mb-1 text-[10px] font-bold text-slate-500">
                           <span className={isAi ? "text-[#2E24F6]" : "text-indigo-700"}>
@@ -2719,9 +2954,8 @@ export default function StudentMCQTestPage() {
 
                         {msg.evaluation && typeof msg.evaluation.accuracy === "number" && (
                           <div
-                            className={`mt-2 ${
-                              msg.evaluation.accuracy >= 0.6 ? "ui-badge-success" : "ui-badge-warning"
-                            } !rounded-xl !px-2.5 !py-1.5 !text-[11px] flex w-full justify-start`}
+                            className={`mt-2 ${msg.evaluation.accuracy >= 0.6 ? "ui-badge-success" : "ui-badge-warning"
+                              } !rounded-xl !px-2.5 !py-1.5 !text-[11px] flex w-full justify-start`}
                           >
                             Accuracy: {Math.round(msg.evaluation.accuracy * 100)}% — {msg.evaluation.reasoning}
                           </div>
@@ -2808,7 +3042,7 @@ export default function StudentMCQTestPage() {
                 <div className="ui-subcard w-full !border-amber-200 !bg-amber-50/70 !p-4 text-xs text-amber-800 text-left flex items-start gap-3">
                   <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 mt-0.5" />
                   <div className="min-w-0 flex-1">
-                    <p className="font-bold">Viva Voce Requirement Notice</p>
+                    <p className="font-bold">Viva Voice Requirement Notice</p>
                     <p className="mt-0.5 text-amber-900/90 leading-relaxed text-[11px] sm:text-xs">
                       This test included an oral viva requiring a minimum score of {testDetails.viva_threshold ?? 50}%.
                       Your score ({scorePctCalc}%) did not meet this threshold, so the oral interview was not activated.
@@ -3028,7 +3262,7 @@ export default function StudentMCQTestPage() {
       <PageHeader
         className="ui-hero-card-curve-bottom !mb-0"
         title={testDetails?.title || "Assessment Report"}
-        subtitle={`Assessment & AI Viva Voce Report &bull; <span class="font-semibold text-slate-700">${studentEmail}</span>`}
+        subtitle={`Assessment & AI Viva Voice Report &bull; <span class="font-semibold text-slate-700">${studentEmail}</span>`}
         icon={<Award className="h-6 w-6 text-[#2E24F6]" />}
         records={testDetails?.test_code || testDetails?.secure_code || passcode || "N/A"}
         record2="Evaluated"
@@ -3058,8 +3292,8 @@ export default function StudentMCQTestPage() {
         />
         <StatTabCard
           icon={<Sparkles className="h-8 w-8 shrink-0 text-amber-500" />}
-          label="AI Viva Voce"
-          subLabel="Oral Viva Voce"
+          label="AI Viva Voice"
+          subLabel="Oral Viva Voice"
           count={
             vivaScoreVal !== undefined && vivaScoreVal !== null
               ? `${vivaScoreVal}%`
@@ -3093,7 +3327,7 @@ export default function StudentMCQTestPage() {
                 }`}
             >
               <Sparkles className={`${resultActiveTab === "viva" ? "text-white" : "text-amber-500"} h-3.5 w-3.5`} />
-              <span>AI Viva Voce Report</span>
+              <span>AI Viva Voice Report</span>
             </button>
             <button
               type="button"
