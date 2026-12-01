@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 interface ParsedOption {
@@ -52,11 +52,7 @@ export const StyledSelect: React.FC<StyledSelectProps> = ({
   children,
 }) => {
   const [open, setOpen] = useState(false);
-  const [coords, setCoords] = useState<{ top: number; left: number; minWidth: number }>({
-    top: 0,
-    left: 0,
-    minWidth: 160,
-  });
+  const [coords, setCoords] = useState<{ top: number; left: number; minWidth: number } | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -64,22 +60,33 @@ export const StyledSelect: React.FC<StyledSelectProps> = ({
   const stringValue = String(value ?? "");
   const selectedOption = options.find((o) => o.value === stringValue) || options[0];
 
-  const updatePosition = () => {
-    if (!triggerRef.current) return;
+  const computeCoords = () => {
+    if (!triggerRef.current) return null;
     const rect = triggerRef.current.getBoundingClientRect();
     const spaceBelow = window.innerHeight - rect.bottom;
     const estimatedMenuHeight = Math.min(options.length * 36 + 16, 260);
     const openUpward = spaceBelow < estimatedMenuHeight && rect.top > estimatedMenuHeight;
-    setCoords({
+    return {
       top: openUpward ? Math.max(8, rect.top - estimatedMenuHeight - 6) : rect.bottom + 6,
       left: Math.min(rect.left, Math.max(8, window.innerWidth - Math.max(rect.width, 220) - 12)),
       minWidth: Math.max(rect.width, 150),
-    });
+    };
   };
+
+  const updatePosition = () => {
+    const next = computeCoords();
+    if (next) setCoords(next);
+  };
+
+  const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+  useIsomorphicLayoutEffect(() => {
+    if (!open) return;
+    updatePosition();
+  }, [open, options.length]);
 
   useEffect(() => {
     if (!open) return;
-    updatePosition();
 
     const handleOutsideClick = (e: MouseEvent) => {
       const target = e.target as Node;
@@ -109,6 +116,18 @@ export const StyledSelect: React.FC<StyledSelectProps> = ({
       window.removeEventListener("scroll", handleScrollOrResize, true);
     };
   }, [open, options.length]);
+
+  const handleToggle = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    if (disabled) return;
+    if (open) {
+      setOpen(false);
+      return;
+    }
+    const next = computeCoords();
+    if (next) setCoords(next);
+    setOpen(true);
+  };
 
   const handleSelect = (opt: ParsedOption) => {
     if (opt.disabled) return;
@@ -150,10 +169,12 @@ export const StyledSelect: React.FC<StyledSelectProps> = ({
       </button>
 
       {open &&
+        coords &&
         typeof document !== "undefined" &&
         createPortal(
           <div
             ref={menuRef}
+            onMouseDown={(e) => e.stopPropagation()}
             style={{
               position: "fixed",
               top: coords.top,

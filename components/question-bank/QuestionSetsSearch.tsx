@@ -1,6 +1,6 @@
 import { Search } from "lucide-react";
 import { useState } from "react";
-import CustomSelect from "@/components/FormFields/CustomSelect.component";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 
 const UNIT_OPTIONS = [
   { value: "all", label: "All Units" },
@@ -35,39 +35,43 @@ const QuestionSetsSearch = ({
   placeholder = "Search Question Sets by name or topic...",
   showUnitSelect = true,
 }: QuestionSetsSearchProps) => {
-  const [unit, setUnit] = useState(UNIT_OPTIONS[0]);
+  const [unit, setUnit] = useState(UNIT_OPTIONS[0].value);
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border border-gray-200/80 dark:border-gray-700 bg-white dark:bg-gray-800 px-4 py-2.5 shadow-sm">
+    <div className="ui-card-compact flex flex-col sm:flex-row items-center justify-between gap-3">
       {/* Search Input + Optional Unit Select */}
-      <div className="flex flex-1 items-center gap-3 w-full">
-        <Search className="h-4 w-4 shrink-0 text-[#000]" />
-        <input
-          type="text"
-          placeholder={placeholder}
-          className="flex-1 bg-transparent text-sm text-[#000] dark:text-gray-200 placeholder:text-gray-400 outline-none"
-          onChange={(e) => onSearch?.(e.target.value)}
-        />
-        {showUnitSelect && (
-          <CustomSelect
-            options={UNIT_OPTIONS}
-            value={unit}
-            onChange={(val) => {
-              if (val) {
-                setUnit(val as typeof UNIT_OPTIONS[0]);
-                onUnitChange?.(val.value as string);
-              }
-            }}
-            isSearchable={false}
-            isClearable={false}
-            className="w-36 shrink-0"
+      <div className="flex flex-1 flex-wrap items-center gap-2.5 w-full">
+        <div className="ui-search-wrap flex-1 min-w-[220px]">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            placeholder={placeholder}
+            className="ui-search-input !h-9"
+            onChange={(e) => onSearch?.(e.target.value)}
           />
+        </div>
+        {showUnitSelect && (
+          <StyledSelect
+            value={unit}
+            onChange={(e) => {
+              const val = String(e.target.value || "all");
+              setUnit(val);
+              onUnitChange?.(val);
+            }}
+            className="ui-select cursor-pointer !h-9 !py-1.5 !pr-3.5 min-w-[130px]"
+          >
+            {UNIT_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </StyledSelect>
         )}
       </div>
 
-      {/* Right Side Tabs */}
+      {/* Right Side Tabs (.ui-tab-bar-in + .ui-tab-pill) */}
       {tabs && tabs.length > 0 && (
-        <div className="flex items-center gap-1.5 overflow-x-auto shrink-0 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100 dark:border-gray-700">
+        <div className="ui-tab-bar-in !flex-nowrap max-w-full overflow-x-auto scrollbar-thin shrink-0">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.key;
             return (
@@ -75,12 +79,11 @@ const QuestionSetsSearch = ({
                 key={tab.key}
                 type="button"
                 onClick={() => onTabChange?.(tab.key)}
-                className={`rounded-lg px-4 py-1 text-sm font-medium transition-all whitespace-nowrap ${isActive
-                    ? "bg-[#1c1a27] dark:bg-slate-700 text-white font-semibold shadow-sm"
-                    : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-transparent"
-                  }`}
+                className={`ui-tab-pill !px-3 !py-1.5 cursor-pointer ${
+                  isActive ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                }`}
               >
-                {tab.label}
+                <span>{tab.label}</span>
               </button>
             );
           })}

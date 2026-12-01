@@ -355,9 +355,9 @@ const QuestionDetailCard: React.FC<QuestionDetailCardProps> = ({
 
                     {/* Correct Label Badge */}
                     {opt.isCorrect && (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white shadow-xs shrink-0">
-                        <Check className="h-3 w-3 stroke-[3]" />
-                        <span>Correct</span>
+                      <span className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider !text-white shadow-xs shrink-0">
+                        <Check className="h-3 w-3 stroke-[3] !text-white" />
+                        <span className="!text-white">Correct</span>
                       </span>
                     )}
                   </div>

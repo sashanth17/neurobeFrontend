@@ -12,10 +12,13 @@ import {
   Download,
   Trophy,
   TrendingUp,
+  Search,
 } from "lucide-react";
 import { setPageTitle } from "@/store/themeConfigSlice";
 import PrivateRouter from "@/hook/privateRouter";
 import Models from "@/imports/models.import";
+import PageHeader from "@/components/common-components/PageHeader";
+import StatTabCard from "@/components/academic-setup/StatTabCard";
 
 interface StudentReport {
   student_email: string;
@@ -140,8 +143,8 @@ const MCQTestReport = () => {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="space-y-3 text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-indigo-500 border-t-transparent" />
-          <p className="text-sm text-gray-500 dark:text-gray-400">Loading assessment report…</p>
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-[#1D0EFF] border-t-transparent" />
+          <p className="ui-muted-text">Loading assessment report…</p>
         </div>
       </div>
     );
@@ -149,228 +152,277 @@ const MCQTestReport = () => {
 
   if (error || !report) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
-        <XCircle className="h-10 w-10 text-red-400" />
-        <p className="text-sm font-semibold text-gray-700 dark:text-gray-200">
-          {error || "Report not found"}
-        </p>
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="rounded-xl border border-gray-200 px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-50"
-        >
-          Go Back
-        </button>
+      <div className="flex min-h-[60vh] items-center justify-center p-4">
+        <div className="ui-card flex max-w-md flex-col items-center gap-3 p-8 text-center">
+          <XCircle className="h-10 w-10 text-rose-500" />
+          <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+            {error || "Report not found"}
+          </p>
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="ui-btn-secondary mt-1"
+          >
+            Go Back
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen space-y-6 pb-12">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gray-200 bg-white px-6 py-4 shadow-xs dark:border-gray-800 dark:bg-gray-900">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => router.back()}
-            className="rounded-full p-1.5 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <div>
-            <div className="flex items-center gap-2">
-              <FileBarChart className="h-5 w-5 text-indigo-500" />
-              <h1 className="text-lg font-bold text-gray-900 dark:text-white">
-                Assessment Report
-              </h1>
+    <div className="min-h-screen space-y-5 pb-12">
+      {/* Hero Header */}
+      <PageHeader
+        className="ui-hero-card-curve-bottom !mb-0"
+        title="Assessment Report"
+        subtitle={report.title || testTitle}
+        icon={<FileBarChart className="h-6 w-6 text-[#2E24F6]" />}
+        records={report.test_code}
+        actionBtn2={{
+          label: "Back",
+          icon: <ChevronLeft className="h-4 w-4" />,
+          onClick: () => router.back(),
+          outline: true,
+        }}
+        actionBtn1={{
+          label: "Export / Print",
+          icon: <Download className="h-4 w-4" />,
+          onClick: () => window.print(),
+        }}
+      />
+
+      {/* KPI Summary Grid */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <StatTabCard
+          colorTheme="indigo"
+          icon={<Users className="h-7 w-7 text-indigo-600 dark:text-indigo-400" />}
+          label="Total Students"
+          subLabel="Assigned Cohort"
+          count={report.total_students}
+        />
+        <StatTabCard
+          colorTheme="emerald"
+          icon={<CheckCircle className="h-7 w-7 text-emerald-600 dark:text-emerald-400" />}
+          label="Submitted"
+          subLabel="Completed Test"
+          count={report.submitted_count}
+        />
+        <StatTabCard
+          colorTheme="amber"
+          icon={<AlertTriangle className="h-7 w-7 text-amber-600 dark:text-amber-400" />}
+          label="Not Attended"
+          subLabel="Pending / Absent"
+          count={nonAttendingStudents.length}
+        />
+        <StatTabCard
+          colorTheme="purple"
+          icon={<BarChart2 className="h-7 w-7 text-purple-600 dark:text-purple-400" />}
+          label="Class Avg"
+          subLabel="Mean Percentage"
+          count={`${report.class_avg_pct.toFixed(1)}%`}
+        />
+        <StatTabCard
+          colorTheme="cyan"
+          icon={<Trophy className="h-7 w-7 text-cyan-600 dark:text-cyan-400" />}
+          label="Passed"
+          subLabel="Meets Threshold"
+          count={report.pass_count}
+        />
+        <StatTabCard
+          colorTheme="rose"
+          icon={<XCircle className="h-7 w-7 text-rose-600 dark:text-rose-400" />}
+          label="Failed"
+          subLabel="Below Threshold"
+          count={report.fail_count}
+        />
+        <StatTabCard
+          colorTheme="emerald"
+          icon={<TrendingUp className="h-7 w-7 text-emerald-600 dark:text-emerald-400" />}
+          label="Highest Score"
+          subLabel="Top Performance"
+          count={`${report.highest_score_pct.toFixed(1)}%`}
+        />
+        <StatTabCard
+          colorTheme="rose"
+          icon={<AlertTriangle className="h-7 w-7 text-rose-600 dark:text-rose-400" />}
+          label="Flagged"
+          subLabel="Integrity Alerts"
+          count={report.flagged_students}
+        />
+      </div>
+
+      {/* Results Container */}
+      <div className="ui-card-bg space-y-5">
+        {/* Per Student Table */}
+        <div className="ui-card space-y-4">
+          <div className="ui-card-header !mb-0 border-b border-[#DDE3FA] pb-4 dark:border-slate-800">
+            <div>
+              <h2 className="section-ti !text-sm sm:!text-base">
+                Student Results ({filteredStudents.length} attended)
+              </h2>
+              <p className="ui-muted-text !text-xs">
+                Sorted from highest to lowest percentage score
+              </p>
             </div>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
-              {report.title || testTitle}{" "}
-              <span className="font-mono text-indigo-500">· {report.test_code}</span>
-            </p>
+            <div className="ui-search-wrap w-full sm:w-72">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search by email…"
+                className="ui-search-input !h-9 !pl-10 !text-xs"
+              />
+            </div>
+          </div>
+
+          <div className="ui-subcard !p-0 overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="ui-table !mt-0 text-left">
+                <thead>
+                  <tr>
+                    <th className="w-12 text-center">#</th>
+                    <th>Student Email</th>
+                    <th className="text-center">Score</th>
+                    <th className="text-center">Correct</th>
+                    <th className="text-center">Wrong</th>
+                    <th className="text-center">Unanswered</th>
+                    <th className="text-center">Tab Switches</th>
+                    <th className="text-center">Time</th>
+                    <th className="text-center">Flagged</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredStudents.length === 0 ? (
+                    <tr>
+                      <td colSpan={9} className="py-10 text-center text-xs font-medium text-slate-400">
+                        No students have submitted this assessment yet.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredStudents
+                      .slice()
+                      .sort((a, b) => b.score_pct - a.score_pct)
+                      .map((s, idx) => (
+                        <tr
+                          key={s.student_email}
+                          className={s.flagged ? "!bg-rose-50/40 dark:!bg-rose-950/15" : ""}
+                        >
+                          <td className="text-center font-semibold text-slate-400">{idx + 1}</td>
+                          <td className="font-semibold text-slate-900 dark:text-white">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span>{s.student_email}</span>
+                              {s.auto_submitted && (
+                                <span className="ui-badge-warning">
+                                  Auto-Submitted
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                          <td className="text-center">
+                            <div className="flex flex-col items-center gap-1">
+                              <span className={`text-sm font-black ${scoreColor(s.score_pct)}`}>
+                                {s.score_pct.toFixed(1)}%
+                              </span>
+                              <ScoreBar pct={s.score_pct} />
+                            </div>
+                          </td>
+                          <td className="text-center font-bold text-emerald-600 dark:text-emerald-400">
+                            {s.correct}
+                          </td>
+                          <td className="text-center font-bold text-rose-500 dark:text-rose-400">
+                            {s.incorrect ?? Math.max(0, (report?.questions?.length || s.total_questions || 0) - s.correct - s.unanswered)}
+                          </td>
+                          <td className="text-center font-medium text-slate-500 dark:text-slate-400">
+                            {s.unanswered}
+                          </td>
+                          <td className="text-center">
+                            <span
+                              className={`font-bold ${
+                                s.tab_switch_count > 0
+                                  ? "text-amber-600 dark:text-amber-400"
+                                  : "text-slate-400"
+                              }`}
+                            >
+                              {s.tab_switch_count}
+                            </span>
+                          </td>
+                          <td className="text-center font-medium text-slate-500 dark:text-slate-400">
+                            {s.time_taken_seconds > 0
+                              ? `${Math.round(s.time_taken_seconds / 60)}m`
+                              : "—"}
+                          </td>
+                          <td className="text-center">
+                            {s.flagged ? (
+                              <span className="ui-badge-danger !inline-flex !items-center !gap-1 !rounded-full">
+                                <AlertTriangle className="h-3 w-3" />
+                                Flagged
+                              </span>
+                            ) : (
+                              <span className="text-slate-300 dark:text-slate-600">—</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="inline-flex items-center gap-2 rounded-xl border border-gray-200 px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-800"
-        >
-          <Download className="h-4 w-4" />
-          Export / Print
-        </button>
-      </div>
-
-      {/* KPI Summary Row */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-        {[
-          { label: "Total Students", value: report.total_students, icon: <Users className="h-4 w-4" />, cls: "text-indigo-600 dark:text-indigo-400 bg-indigo-50/70 dark:bg-indigo-950/30 border-indigo-200 dark:border-indigo-900/40" },
-          { label: "Submitted", value: report.submitted_count, icon: <CheckCircle className="h-4 w-4" />, cls: "text-emerald-600 dark:text-emerald-400 bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/40" },
-          { label: "Not Attended", value: nonAttendingStudents.length, icon: <AlertTriangle className="h-4 w-4" />, cls: "text-amber-600 dark:text-amber-400 bg-amber-50/70 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900/40" },
-          { label: "Class Avg", value: `${report.class_avg_pct.toFixed(1)}%`, icon: <BarChart2 className="h-4 w-4" />, cls: "text-purple-600 dark:text-purple-400 bg-purple-50/70 dark:bg-purple-950/30 border-purple-200 dark:border-purple-900/40" },
-          { label: "Passed", value: report.pass_count, icon: <Trophy className="h-4 w-4" />, cls: "text-teal-600 dark:text-teal-400 bg-teal-50/70 dark:bg-teal-950/30 border-teal-200 dark:border-teal-900/40" },
-          { label: "Failed", value: report.fail_count, icon: <XCircle className="h-4 w-4" />, cls: "text-rose-600 dark:text-rose-400 bg-rose-50/70 dark:bg-rose-950/30 border-rose-200 dark:border-rose-900/40" },
-          { label: "Highest Score", value: `${report.highest_score_pct.toFixed(1)}%`, icon: <TrendingUp className="h-4 w-4" />, cls: "text-emerald-600 dark:text-emerald-400 bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/40" },
-          { label: "Flagged", value: report.flagged_students, icon: <AlertTriangle className="h-4 w-4" />, cls: "text-rose-600 dark:text-rose-400 bg-rose-50/70 dark:bg-rose-950/30 border-rose-200 dark:border-rose-900/40" },
-        ].map((kpi, i) => (
-          <div key={i} className={`rounded-2xl border p-3 ${kpi.cls}`}>
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase tracking-wider opacity-90">{kpi.label}</span>
-              <span className="opacity-80">{kpi.icon}</span>
+        {/* Not Attended Students */}
+        {nonAttendingStudents.length > 0 && (
+          <div className="ui-card space-y-4 !border-amber-200 dark:!border-amber-900/40">
+            <div className="ui-card-header !mb-0 border-b border-amber-100 pb-4 dark:border-amber-900/30">
+              <div className="flex items-center gap-2.5">
+                <div className="ui-icon-badge !h-8 !w-8 rounded-lg bg-amber-100 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400">
+                  <AlertTriangle className="h-4 w-4" />
+                </div>
+                <div>
+                  <h2 className="section-ti !text-sm sm:!text-base">
+                    Did Not Attend ({nonAttendingStudents.length} students)
+                  </h2>
+                  <p className="ui-muted-text !text-xs">
+                    These students were enrolled but did not submit the assessment.
+                  </p>
+                </div>
+              </div>
             </div>
-            <p className="mt-1.5 text-xl font-black">{kpi.value}</p>
-          </div>
-        ))}
-      </div>
 
-      {/* Per Student Table */}
-      <div className="rounded-2xl border border-gray-200 bg-white shadow-xs dark:border-gray-800 dark:bg-gray-900">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-6 py-4 dark:border-gray-800">
-            <h2 className="text-sm font-bold text-gray-900 dark:text-white">
-              Student Results ({filteredStudents.length} attended)
-            </h2>
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by email…"
-              className="h-9 w-64 rounded-xl border border-gray-200 bg-gray-50 px-3 text-xs focus:border-indigo-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-            />
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="border-b border-gray-100 text-left text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:border-gray-800 dark:text-gray-400">
-                  <th className="px-6 py-3">#</th>
-                  <th className="px-4 py-3">Student Email</th>
-                  <th className="px-4 py-3 text-center">Score</th>
-                  <th className="px-4 py-3 text-center">Correct</th>
-                  <th className="px-4 py-3 text-center">Wrong</th>
-                  <th className="px-4 py-3 text-center">Unanswered</th>
-                  <th className="px-4 py-3 text-center">Tab Switches</th>
-                  <th className="px-4 py-3 text-center">Time</th>
-                  <th className="px-4 py-3 text-center">Flagged</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-                {filteredStudents.length === 0 ? (
-                  <tr>
-                    <td colSpan={9} className="px-6 py-8 text-center text-gray-400">
-                      No students have submitted this assessment yet.
-                    </td>
-                  </tr>
-                ) : (
-                  filteredStudents
-                    .slice()
-                    .sort((a, b) => b.score_pct - a.score_pct)
-                    .map((s, idx) => (
-                      <tr
-                        key={s.student_email}
-                        className={`hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-colors ${
-                          s.flagged ? "bg-red-50/30 dark:bg-red-950/10" : ""
-                        }`}
-                      >
-                        <td className="px-6 py-3 text-gray-400">{idx + 1}</td>
-                        <td className="px-4 py-3 font-medium text-gray-900 dark:text-white">
-                          {s.student_email}
-                          {s.auto_submitted && (
-                            <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
-                              Auto-Submitted
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-4 py-3 text-center">
-                          <div className="space-y-1">
-                            <span className={`font-black text-sm ${scoreColor(s.score_pct)}`}>
-                              {s.score_pct.toFixed(1)}%
-                            </span>
-                            <ScoreBar pct={s.score_pct} />
-                          </div>
-                        </td>
-                        <td className="px-4 py-3 text-center font-semibold text-emerald-600 dark:text-emerald-400">
-                          {s.correct}
-                        </td>
-                        <td className="px-4 py-3 text-center font-semibold text-red-500 dark:text-red-400">
-                          {s.incorrect ?? Math.max(0, (report?.questions?.length || s.total_questions || 0) - s.correct - s.unanswered)}
-                        </td>
-                        <td className="px-4 py-3 text-center text-gray-500">
-                          {s.unanswered}
-                        </td>
-                        <td className="px-4 py-3 text-center">
-                          <span
-                            className={`font-bold ${
-                              s.tab_switch_count > 0
-                                ? "text-amber-600 dark:text-amber-400"
-                                : "text-gray-400"
-                            }`}
-                          >
-                            {s.tab_switch_count}
+            <div className="ui-subcard !p-0 overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="ui-table !mt-0 text-left">
+                  <thead>
+                    <tr>
+                      <th className="w-12 text-center">#</th>
+                      <th>Student Email</th>
+                      <th className="w-40 text-center">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {nonAttendingStudents.map((s, idx) => (
+                      <tr key={s.student_email}>
+                        <td className="text-center font-semibold text-slate-400">{idx + 1}</td>
+                        <td className="font-semibold text-slate-700 dark:text-slate-300">{s.student_email}</td>
+                        <td className="text-center">
+                          <span className="ui-badge-warning !inline-flex !items-center !gap-1 !rounded-full">
+                            <AlertTriangle className="h-3 w-3" />
+                            Not Attended
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-center text-gray-500">
-                          {s.time_taken_seconds > 0
-                            ? `${Math.round(s.time_taken_seconds / 60)}m`
-                            : "—"}
-                        </td>
-                        <td className="px-4 py-3 text-center">
-                          {s.flagged ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-700 dark:bg-red-950/40 dark:text-red-400">
-                              <AlertTriangle className="h-2.5 w-2.5" />
-                              Flagged
-                            </span>
-                          ) : (
-                            <span className="text-gray-300 dark:text-gray-600">—</span>
-                          )}
-                        </td>
                       </tr>
-                    ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-      {/* Not Attended Students */}
-      {nonAttendingStudents.length > 0 && (
-        <div className="rounded-2xl border border-orange-200 bg-white shadow-xs dark:border-orange-900/40 dark:bg-gray-900">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-orange-100 px-6 py-4 dark:border-orange-900/30">
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-orange-500" />
-              <h2 className="text-sm font-bold text-gray-900 dark:text-white">
-                Did Not Attend ({nonAttendingStudents.length} students)
-              </h2>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
-            <span className="text-xs text-gray-500 dark:text-gray-400">These students were enrolled but did not submit the assessment.</span>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="border-b border-gray-100 text-left text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:border-gray-800 dark:text-gray-400">
-                  <th className="px-6 py-3">#</th>
-                  <th className="px-4 py-3">Student Email</th>
-                  <th className="px-4 py-3 text-center">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-                {nonAttendingStudents.map((s, idx) => (
-                  <tr key={s.student_email} className="hover:bg-orange-50/30 dark:hover:bg-orange-950/10 transition-colors">
-                    <td className="px-6 py-3 text-gray-400">{idx + 1}</td>
-                    <td className="px-4 py-3 font-medium text-gray-700 dark:text-gray-300">{s.student_email}</td>
-                    <td className="px-4 py-3 text-center">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-2.5 py-0.5 text-[10px] font-bold text-orange-700 dark:bg-orange-950/40 dark:text-orange-300">
-                        <AlertTriangle className="h-2.5 w-2.5" />
-                        Not Attended
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
-    );
-  };
+  );
+};
 
 export default PrivateRouter(MCQTestReport);

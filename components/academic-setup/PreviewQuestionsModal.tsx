@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { X, Check, HelpCircle } from "lucide-react";
+import { X, Check, HelpCircle, BookOpen, Sparkles } from "lucide-react";
 
 interface OptionItem {
   key?: string;
@@ -57,54 +57,60 @@ export const PreviewQuestionsModal: React.FC<PreviewQuestionsModalProps> = ({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 animate-fadeIn">
+    <div className="ui-modal-backdrop animate-fadeIn">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
+        className="absolute inset-0"
         onClick={onClose}
       />
 
       {/* Modal Dialog Box */}
-      <div className="relative w-full max-w-3xl max-h-[88vh] flex flex-col rounded-3xl bg-white shadow-2xl dark:bg-gray-900 border border-gray-100 dark:border-gray-800 animate-slideUp">
+      <div className="relative w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden rounded-2xl border border-[#DDE3FA] bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 animate-slideUp">
         {/* Header */}
-        <div className="flex items-start justify-between border-b border-gray-100 px-6 py-4 dark:border-gray-800 shrink-0">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="rounded-md bg-purple-100 px-2.5 py-0.5 font-mono text-xs font-bold text-purple-700 dark:bg-purple-900/40 dark:text-purple-300">
-                {testCode || "MCQ TEST"}
-              </span>
-              {questionSetName && (
-                <span className="rounded-md bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">
-                  Set: {questionSetName}
-                </span>
-              )}
+        <div className="ui-modal-header !mb-0 !gap-4 shrink-0 border-b border-[#DDE3FA] bg-[#f9faff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <div className="ui-icon-badge !h-10 !w-10 shrink-0 rounded-xl bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-950/50 dark:text-indigo-400">
+              <BookOpen className="h-5 w-5" />
             </div>
-            <h3 className="mt-1 text-lg font-bold text-gray-900 dark:text-white">
-              {testTitle || "Preview Test Questions"}
-            </h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
-              {unitLabel ? `${unitLabel} • ` : ""}{questions.length} Questions in this assessment
-            </p>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="section-ti !text-base truncate">
+                  {testTitle || "Preview Test Questions"}
+                </h3>
+                <span className="ui-table-code">
+                  {testCode || "MCQ TEST"}
+                </span>
+                {questionSetName && (
+                  <span className="ui-badge-code !rounded-full">
+                    Set: {questionSetName}
+                  </span>
+                )}
+              </div>
+              <p className="ui-muted-text !text-xs truncate">
+                {unitLabel ? `${unitLabel} • ` : ""}{questions.length} Questions in this assessment
+              </p>
+            </div>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800 dark:hover:text-gray-200 transition-colors"
+            aria-label="Close modal"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#EEF2FF] hover:text-[#2E24F6] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:hover:text-slate-200 cursor-pointer"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Scrollable Questions Body */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto bg-[#F8F9FD] p-6 space-y-4 dark:bg-slate-950/50">
           {questions.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 text-center">
-              <HelpCircle className="h-10 w-10 text-gray-300 dark:text-gray-600" />
-              <p className="mt-3 text-sm font-semibold text-gray-700 dark:text-gray-300">
+            <div className="ui-empty-state">
+              <HelpCircle className="h-10 w-10 text-slate-300 dark:text-slate-600" />
+              <p className="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-300">
                 No questions assigned to this test yet.
               </p>
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="ui-muted-text mt-1 !text-xs">
                 Select a Question Set or configure question pool in test settings.
               </p>
             </div>
@@ -120,29 +126,37 @@ export const PreviewQuestionsModal: React.FC<PreviewQuestionsModalProps> = ({
               return (
                 <div
                   key={q.id || idx}
-                  className="rounded-2xl border border-gray-200/80 bg-gray-50/50 p-4 dark:border-gray-800 dark:bg-gray-800/40 space-y-3"
+                  className="ui-card !p-4 space-y-3"
                 >
                   {/* Top badges */}
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DDE3FA]/70 pb-2.5 dark:border-slate-800">
                     <div className="flex items-center gap-2">
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-purple-600 text-xs font-bold text-white">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-slate-900 text-xs font-black text-white dark:bg-slate-100 dark:text-slate-900">
                         {qNum}
                       </span>
                       {q.question_code && (
-                        <span className="font-mono text-xs font-semibold text-gray-500">
+                        <span className="ui-table-code">
                           {q.question_code}
                         </span>
                       )}
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="rounded-md bg-purple-100 px-2 py-0.5 text-[11px] font-bold text-purple-700 dark:bg-purple-900/30 dark:text-purple-300">
+                      <span className="ui-badge-code !rounded-full !bg-purple-50 !text-purple-700 !border-purple-200 dark:!bg-purple-950/40 dark:!text-purple-300">
                         {qLevel}
                       </span>
-                      <span className="rounded-md bg-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:bg-slate-700 dark:text-slate-300 capitalize">
+                      <span
+                        className={`!rounded-full capitalize ${
+                          qDiff.toLowerCase() === "easy"
+                            ? "ui-badge-success"
+                            : qDiff.toLowerCase() === "hard"
+                            ? "ui-badge-danger"
+                            : "ui-badge-warning"
+                        }`}
+                      >
                         {qDiff}
                       </span>
-                      <span className="rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+                      <span className="ui-badge-neutral !rounded-full">
                         {qMarks} Marks
                       </span>
                     </div>
@@ -151,17 +165,17 @@ export const PreviewQuestionsModal: React.FC<PreviewQuestionsModalProps> = ({
                   {/* Question Text */}
                   {qText.includes("<") ? (
                     <div
-                      className="rich-text-content block text-sm font-semibold text-gray-900 dark:text-white leading-relaxed"
+                      className="rich-text-content block text-sm font-bold text-slate-900 dark:text-white leading-relaxed"
                       dangerouslySetInnerHTML={{ __html: qText }}
                     />
                   ) : (
-                    <p className="text-sm font-semibold text-gray-900 dark:text-white leading-relaxed">
+                    <p className="text-sm font-bold text-slate-900 dark:text-white leading-relaxed">
                       {qText}
                     </p>
                   )}
 
                   {/* Options */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                     {qOptions.map((opt, oIdx) => {
                       const optKey = opt.key || opt.option_key || String.fromCharCode(65 + oIdx);
                       const optText = opt.text || opt.option_text || String(opt);
@@ -170,17 +184,17 @@ export const PreviewQuestionsModal: React.FC<PreviewQuestionsModalProps> = ({
                       return (
                         <div
                           key={oIdx}
-                          className={`flex items-start gap-2.5 rounded-xl border p-2.5 text-xs transition-colors ${
+                          className={`flex items-start gap-2.5 rounded-xl border p-3 text-xs transition-colors ${
                             isCorrect
-                              ? "border-emerald-300 bg-emerald-50 text-emerald-900 font-medium dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-200"
-                              : "border-gray-200 bg-white text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                              ? "border-2 border-emerald-500 bg-gradient-to-r from-emerald-50 to-teal-50/50 text-emerald-950 font-semibold dark:border-emerald-500 dark:bg-emerald-950/40 dark:text-emerald-200"
+                              : "border-[#DDE3FA] bg-[#f9faff] text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
                           }`}
                         >
                           <span
-                            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-bold text-[11px] ${
+                            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg font-bold text-[11px] ${
                               isCorrect
-                                ? "bg-emerald-600 text-white"
-                                : "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400"
+                                ? "bg-emerald-600 !text-white"
+                                : "border border-[#DDE3FA] bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-700 dark:text-slate-300"
                             }`}
                           >
                             {optKey}
@@ -194,7 +208,10 @@ export const PreviewQuestionsModal: React.FC<PreviewQuestionsModalProps> = ({
                             <span className="flex-1 min-w-0 pt-0.5">{optText}</span>
                           )}
                           {isCorrect && (
-                            <Check className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                            <span className="!inline-flex !items-center !gap-1 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold !text-white shrink-0">
+                              <Check className="h-3 w-3 stroke-[3] !text-white" />
+                              <span className="!text-white">Correct</span>
+                            </span>
                           )}
                         </div>
                       );
@@ -203,9 +220,12 @@ export const PreviewQuestionsModal: React.FC<PreviewQuestionsModalProps> = ({
 
                   {/* Explanation if present */}
                   {q.explanation && (
-                    <div className="mt-2 rounded-xl bg-purple-50/60 p-3 text-xs text-purple-900 dark:bg-purple-950/30 dark:text-purple-200 border border-purple-100 dark:border-purple-900/50">
-                      <span className="font-bold">Explanation: </span>
-                      <span>{q.explanation}</span>
+                    <div className="ui-subcard mt-2 flex items-start gap-2 !border-[#DDE3FA] !bg-[#EEF2FF]/60 !p-3 text-xs text-slate-800 dark:!border-indigo-900/50 dark:!bg-indigo-950/25 dark:text-indigo-200">
+                      <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#2E24F6] mt-0.5" />
+                      <div>
+                        <span className="font-bold text-[#2E24F6] dark:text-indigo-300">Explanation: </span>
+                        <span>{q.explanation}</span>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -215,14 +235,14 @@ export const PreviewQuestionsModal: React.FC<PreviewQuestionsModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-gray-100 px-6 py-3.5 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50 shrink-0">
-          <span className="text-xs text-gray-500 dark:text-gray-400">
+        <div className="ui-modal-footer !mt-0 !justify-between shrink-0 bg-[#f9faff] px-6 py-4 dark:bg-slate-900">
+          <span className="ui-badge-code !rounded-full !px-3 !py-1 !text-xs !font-bold">
             Total {questions.length} questions in this set
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl bg-gray-900 px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-gray-800 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white transition-all"
+            className="ui-btn-primary"
           >
             Close Preview
           </button>

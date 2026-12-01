@@ -340,30 +340,65 @@ export const AuthorManualQuestionModal: React.FC<AuthorManualQuestionModalProps>
     <ModalShell
       title="Author Question Manually"
       subtitle={`${courseCode} — ${courseTitle}`}
-      icon={<PenTool className="h-4 w-4 text-purple-600" />}
+      icon={<PenTool className="h-4 w-4 text-[#2E24F6]" />}
       open={open}
       onClose={onClose}
       code={generatedCode}
       maxWidth="max-w-4xl"
+      footer={
+        <>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isSaving}
+            className="ui-btn-secondary cursor-pointer"
+          >
+            <span>Cancel</span>
+          </button>
+          <button
+            type="submit"
+            form="author-manual-question-form"
+            disabled={isSaving}
+            className="ui-btn-primary cursor-pointer"
+          >
+            {isSaving ? (
+              <>
+                <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                <span>Saving Question...</span>
+              </>
+            ) : (
+              <>
+                <Check className="h-4 w-4" />
+                <span>Save Question</span>
+              </>
+            )}
+          </button>
+        </>
+      }
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form id="author-manual-question-form" onSubmit={handleSubmit} className="space-y-4">
         {/* Banner */}
-        <div className="flex items-center gap-2 rounded-xl border border-purple-200 bg-purple-50/70 px-3.5 py-2.5 text-xs text-purple-900 dark:border-purple-800 dark:bg-purple-950/30 dark:text-purple-200">
-          <Sparkles className="h-4 w-4 shrink-0 text-purple-600 dark:text-purple-400" />
+        <div className="ui-subcard flex items-center gap-2.5 !border-indigo-200/80 !bg-[#EEF2FF]/65 !px-4 !py-3 text-xs font-medium text-[#111044] dark:!border-indigo-900/50 dark:!bg-indigo-950/30 dark:text-indigo-200">
+          <Sparkles className="h-4 w-4 shrink-0 text-[#2E24F6] dark:text-indigo-400" />
           <span>
-            Define custom question text, answer options, and align with syllabus units, Bloom's level, and Course Outcomes.
+            Define custom question text, answer options, and align with syllabus units, Bloom&apos;s level, and Course Outcomes.
           </span>
         </div>
 
         {/* Section 1: Academic Alignment (Unit, Topic, Subtopic) */}
-        <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-900/40 space-y-3">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
-            <BookOpen className="h-3.5 w-3.5 text-indigo-600" />
-            <span>Academic Alignment</span>
+        <div className="ui-card space-y-3.5">
+          <div className="ui-card-header !pb-2.5">
+            <div className="flex items-center gap-2">
+              <span className="ui-icon-badge !h-7 !w-7 rounded-lg bg-[#D9DDFF] text-[#2E24F6]">
+                <BookOpen className="h-3.5 w-3.5" />
+              </span>
+              <span className="section-ti-sec uppercase tracking-wider !text-xs">Academic Alignment</span>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <CustomSelect
+              variant="ui"
               title="Unit"
               options={unitOptions}
               value={form.unit}
@@ -373,6 +408,7 @@ export const AuthorManualQuestionModal: React.FC<AuthorManualQuestionModalProps>
               required
             />
             <CustomSelect
+              variant="ui"
               title="Topic"
               options={topicOptions}
               value={form.topic}
@@ -384,14 +420,16 @@ export const AuthorManualQuestionModal: React.FC<AuthorManualQuestionModalProps>
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <TextInput
+              variant="ui"
               title="Custom Topic (Optional Override)"
               placeholder="Or type custom topic name..."
               value={form.customTopic}
               onChange={(e) => set("customTopic", e.target.value)}
             />
             <TextInput
+              variant="ui"
               title="Subtopic (Optional)"
               placeholder="e.g. Subnet Masking Design"
               value={form.subtopic}
@@ -401,51 +439,70 @@ export const AuthorManualQuestionModal: React.FC<AuthorManualQuestionModalProps>
         </div>
 
         {/* Section 2: Metadata (CO, Knowledge, Marks, Difficulty, Status) */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-          <CustomSelect
-            title="Course Outcome"
-            options={activeCoOptions}
-            value={form.co}
-            onChange={(v) => set("co", v)}
-            isSearchable={false}
-            isClearable={false}
-          />
-          <CustomSelect
-            title="Knowledge Level"
-            options={KNOWLEDGE_OPTIONS}
-            value={form.knowledge}
-            onChange={(v) => set("knowledge", v)}
-            isSearchable={false}
-            isClearable={false}
-          />
-          <CustomSelect
-            title="Difficulty"
-            options={DIFFICULTY_OPTIONS}
-            value={form.difficulty}
-            onChange={(v) => set("difficulty", v)}
-            isSearchable={false}
-            isClearable={false}
-          />
-          <CustomSelect
-            title="Marks"
-            options={MARKS_OPTIONS}
-            value={form.marks}
-            onChange={(v) => set("marks", v)}
-            isSearchable={false}
-            isClearable={false}
-          />
-          <CustomSelect
-            title="Initial Status"
-            options={STATUS_OPTIONS}
-            value={form.status}
-            onChange={(v) => set("status", v)}
-            isSearchable={false}
-            isClearable={false}
-          />
+        <div className="ui-card space-y-3.5">
+          <div className="ui-card-header !pb-2.5">
+            <div className="flex items-center gap-2">
+              <span className="ui-icon-badge !h-7 !w-7 rounded-lg bg-[#D9DDFF] text-[#2E24F6]">
+                <Target className="h-3.5 w-3.5" />
+              </span>
+              <span className="section-ti-sec uppercase tracking-wider !text-xs">Assessment Metadata</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <CustomSelect
+              variant="ui"
+              title="Course Outcome"
+              options={activeCoOptions}
+              value={form.co}
+              onChange={(v) => set("co", v)}
+              isSearchable={false}
+              isClearable={false}
+            />
+            <CustomSelect
+              variant="ui"
+              title="Knowledge Level"
+              options={KNOWLEDGE_OPTIONS}
+              value={form.knowledge}
+              onChange={(v) => set("knowledge", v)}
+              isSearchable={false}
+              isClearable={false}
+            />
+            <CustomSelect
+              variant="ui"
+              title="Difficulty"
+              options={DIFFICULTY_OPTIONS}
+              value={form.difficulty}
+              onChange={(v) => set("difficulty", v)}
+              isSearchable={false}
+              isClearable={false}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <CustomSelect
+              variant="ui"
+              title="Marks"
+              options={MARKS_OPTIONS}
+              value={form.marks}
+              onChange={(v) => set("marks", v)}
+              isSearchable={false}
+              isClearable={false}
+            />
+            <CustomSelect
+              variant="ui"
+              title="Initial Status"
+              options={STATUS_OPTIONS}
+              value={form.status}
+              onChange={(v) => set("status", v)}
+              isSearchable={false}
+              isClearable={false}
+            />
+          </div>
         </div>
 
         {/* Section 3: Question Statement */}
-        <div>
+        <div className="ui-card">
           <CKEditorField
             title="Question Statement"
             placeholder="Type your question statement here..."
@@ -465,13 +522,18 @@ export const AuthorManualQuestionModal: React.FC<AuthorManualQuestionModalProps>
         </div>
 
         {/* Section 4: Options and Correct Option Selection */}
-        <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-900/40">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
-              Answer Options & Correct Key *
-            </span>
-            <span className="text-[11px] text-slate-500">
-              Click the radio badge next to an option to designate it as the correct answer.
+        <div className="ui-card space-y-3.5">
+          <div className="ui-card-header !pb-2.5">
+            <div className="flex items-center gap-2">
+              <span className="ui-icon-badge !h-7 !w-7 rounded-lg bg-[#D9DDFF] text-[#2E24F6]">
+                <Check className="h-3.5 w-3.5" />
+              </span>
+              <span className="section-ti-sec uppercase tracking-wider !text-xs">
+                Answer Options &amp; Correct Key *
+              </span>
+            </div>
+            <span className="ui-muted-text">
+              Click Mark Correct on an option to designate the answer key.
             </span>
           </div>
 
@@ -486,19 +548,25 @@ export const AuthorManualQuestionModal: React.FC<AuthorManualQuestionModalProps>
               return (
                 <div
                   key={key}
-                  className={`relative rounded-xl border p-3 transition-all ${
+                  className={`ui-subcard relative !p-3.5 transition-all ${
                     isSelected
-                      ? "border-emerald-500 bg-emerald-50/40 ring-1 ring-emerald-500/30 dark:bg-emerald-950/20"
-                      : "border-slate-200 bg-white hover:border-slate-300 dark:border-slate-700 dark:bg-slate-800"
+                      ? "!border-2 !border-emerald-500 !bg-emerald-50/40 ring-1 ring-emerald-500/20 dark:!bg-emerald-950/20"
+                      : "hover:!border-indigo-300"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1.5 mb-2.5">
                     {/* Left: Option Identifier Badge */}
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-md bg-slate-900 text-[11px] font-bold text-white shadow-2xs dark:bg-slate-100 dark:text-slate-900">
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span
+                        className={`flex h-6 w-6 items-center justify-center rounded-lg font-mono text-[11px] font-bold shadow-2xs ${
+                          isSelected
+                            ? "bg-emerald-600 text-white"
+                            : "bg-[#D9DDFF] text-[#2E24F6]"
+                        }`}
+                      >
                         {key}
                       </span>
-                      <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                      <span className="text-xs font-bold text-[#111044] dark:text-slate-200">
                         Option {key}
                       </span>
                     </div>
@@ -506,10 +574,10 @@ export const AuthorManualQuestionModal: React.FC<AuthorManualQuestionModalProps>
                     {/* Right: Quick Toolbar + Correct Answer Selector */}
                     <div className="flex items-center gap-1.5 shrink-0">
                       {/* Compact Option Quick Actions (Image, Math, Preview) */}
-                      <div className="flex items-center rounded-md border border-slate-200 bg-slate-50/90 p-0.5 dark:border-slate-700 dark:bg-slate-800/90 shadow-2xs">
+                      <div className="flex items-center rounded-lg border border-[#DDE3FA] bg-[#f9faff] p-0.5 dark:border-slate-700 dark:bg-slate-800/90 shadow-2xs">
                         {/* Direct Option Image Attachment */}
                         <label
-                          className="flex h-6 w-6 items-center justify-center rounded text-slate-500 hover:bg-white hover:text-purple-600 hover:shadow-2xs dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-purple-300 transition cursor-pointer active:scale-95"
+                          className="flex h-6 w-6 items-center justify-center rounded text-slate-500 hover:bg-white hover:text-[#2E24F6] hover:shadow-2xs dark:text-slate-400 dark:hover:bg-slate-700 transition cursor-pointer active:scale-95"
                           title={`Attach image or diagram to Option ${key}`}
                         >
                           <ImageIcon className="h-3.5 w-3.5" />
@@ -537,7 +605,7 @@ export const AuthorManualQuestionModal: React.FC<AuthorManualQuestionModalProps>
                         <button
                           type="button"
                           onClick={() => handleOpenFormula(setter as any, `Option ${key}`)}
-                          className="flex h-6 w-6 items-center justify-center rounded text-slate-500 hover:bg-white hover:text-indigo-600 hover:shadow-2xs dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-indigo-300 transition cursor-pointer active:scale-95"
+                          className="flex h-6 w-6 items-center justify-center rounded text-slate-500 hover:bg-white hover:text-[#2E24F6] hover:shadow-2xs dark:text-slate-400 dark:hover:bg-slate-700 transition cursor-pointer active:scale-95"
                           title={`Insert LaTeX math formula into Option ${key}`}
                         >
                           <Sigma className="h-3.5 w-3.5" />
@@ -549,8 +617,8 @@ export const AuthorManualQuestionModal: React.FC<AuthorManualQuestionModalProps>
                           onClick={() => toggleOptionPreview(key)}
                           className={`flex h-6 w-6 items-center justify-center rounded transition cursor-pointer active:scale-95 ${
                             optionPreviews[key]
-                              ? "bg-purple-600 text-white shadow-2xs font-bold"
-                              : "text-slate-500 hover:bg-white hover:text-purple-600 hover:shadow-2xs dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-purple-300"
+                              ? "bg-[#1D0EFF] text-white shadow-2xs font-bold"
+                              : "text-slate-500 hover:bg-white hover:text-[#2E24F6] hover:shadow-2xs dark:text-slate-400 dark:hover:bg-slate-700"
                           }`}
                           title={
                             optionPreviews[key]
@@ -570,17 +638,17 @@ export const AuthorManualQuestionModal: React.FC<AuthorManualQuestionModalProps>
                       <button
                         type="button"
                         onClick={() => set("correctAnswer", key)}
-                        className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition-all cursor-pointer shadow-2xs ${
+                        className={`cursor-pointer ${
                           isSelected
-                            ? "bg-emerald-600 text-white font-bold ring-1 ring-emerald-500/50"
-                            : "border border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:bg-emerald-50/60 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-emerald-950/30"
+                            ? "ui-btn-success-sm !py-1 !px-2.5"
+                            : "ui-btn-secondary-sm !py-1 !px-2.5"
                         }`}
                         title={isSelected ? `Option ${key} is the designated correct answer` : `Mark Option ${key} as correct`}
                       >
                         {isSelected ? (
                           <>
-                            <Check className="h-3 w-3 stroke-[2.5]" />
-                            <span>Correct</span>
+                            <Check className="h-3 w-3 stroke-[2.5] !text-white" />
+                            <span className="!text-white">Correct</span>
                           </>
                         ) : (
                           <span>Mark Correct</span>
@@ -602,10 +670,10 @@ export const AuthorManualQuestionModal: React.FC<AuthorManualQuestionModalProps>
 
                   {/* Live Rendered Preview for this Option */}
                   {optionPreviews[key] && (
-                    <div className="mt-2 rounded-xl border border-purple-200 bg-gradient-to-r from-purple-50/90 via-indigo-50/50 to-white p-2.5 text-xs text-slate-900 shadow-2xs dark:border-purple-900/60 dark:bg-slate-900 dark:text-slate-100">
-                      <div className="flex items-center justify-between mb-1 text-[10px] font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300">
+                    <div className="ui-subcard mt-2 !border-indigo-200/80 !bg-[#EEF2FF]/60 !p-2.5 text-xs text-[#111044] dark:!border-indigo-900/60 dark:!bg-slate-900 dark:text-slate-100">
+                      <div className="flex items-center justify-between mb-1 text-[10px] font-bold uppercase tracking-wider text-[#2E24F6] dark:text-indigo-300">
                         <span className="flex items-center gap-1 font-bold">
-                          <Sigma className="h-3 w-3 text-purple-600" />
+                          <Sigma className="h-3 w-3" />
                           <span>Option {key} Live Rendered Preview:</span>
                         </span>
                         <button
@@ -630,9 +698,9 @@ export const AuthorManualQuestionModal: React.FC<AuthorManualQuestionModalProps>
                   )}
 
                   {val && val.includes("<img") && (
-                    <div className="mt-2 flex items-center justify-between gap-1 rounded-md border border-purple-200/60 bg-purple-50/60 px-2 py-1 text-[11px] text-purple-700 dark:border-purple-800/40 dark:bg-purple-950/30 dark:text-purple-300">
+                    <div className="mt-2 flex items-center justify-between gap-1 rounded-lg border border-indigo-200/70 bg-[#EEF2FF]/60 px-2.5 py-1 text-[11px] text-[#2E24F6] dark:border-indigo-800/40 dark:bg-indigo-950/30 dark:text-indigo-300">
                       <span className="flex items-center gap-1.5 font-medium truncate">
-                        <ImageIcon className="h-3 w-3 shrink-0 text-purple-600 dark:text-purple-400" />
+                        <ImageIcon className="h-3 w-3 shrink-0" />
                         <span className="truncate">Image Attached</span>
                       </span>
                       <button
@@ -654,37 +722,6 @@ export const AuthorManualQuestionModal: React.FC<AuthorManualQuestionModalProps>
               );
             })}
           </div>
-        </div>
-
-        {/* Footer Actions */}
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isSaving}
-            className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 transition"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={isSaving}
-            className={`inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 px-6 py-2.5 text-xs font-bold text-white shadow-md shadow-purple-500/20 transition hover:from-purple-700 hover:to-indigo-700 active:scale-98 ${
-              isSaving ? "opacity-60 cursor-not-allowed" : ""
-            }`}
-          >
-            {isSaving ? (
-              <>
-                <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                <span>Saving Question...</span>
-              </>
-            ) : (
-              <>
-                <Check className="h-4 w-4" />
-                <span>Save Question</span>
-              </>
-            )}
-          </button>
         </div>
       </form>
 

@@ -352,14 +352,14 @@ const CourseOfferingModal = ({ open, onClose, initialData, onSuccess, defaultCou
             {/* Resolved Course (Locked when opened from a specific course) */}
             {defaultCourseId ? (
               <div>
-                <label className="text-sm font-semibold text-[#000] dark:text-white mb-1.5 block">
+                <label className="ui-label mb-1.5 block">
                   Course <span className="text-red-500">*</span>
                 </label>
-                <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-gray-100/90 px-3.5 py-2.5 text-sm font-medium text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
-                  <span className="font-semibold">
+                <div className="ui-subcard flex items-center justify-between !px-3.5 !py-2.5 text-sm font-medium text-slate-800 dark:text-gray-200">
+                  <span className="font-semibold truncate">
                     {state.course?.label || defaultCourseName || `Course #${defaultCourseId}`}
                   </span>
-                  <span className="text-[11px] font-bold text-purple-700 bg-purple-100 border border-purple-300 px-2.5 py-0.5 rounded-lg dark:bg-purple-950/60 dark:text-purple-300">
+                  <span className="ui-badge-purple shrink-0">
                     Fixed to Course
                   </span>
                 </div>
@@ -377,54 +377,54 @@ const CourseOfferingModal = ({ open, onClose, initialData, onSuccess, defaultCou
             )}
 
             {/* Visibility and Archive Settings */}
-            <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-4 space-y-3 dark:border-gray-700 dark:bg-gray-800/50">
-              <div className="flex items-center justify-between">
+            <div className="ui-card !p-4 space-y-3">
+              <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-sm font-semibold text-[#000] dark:text-white">Student Visibility</p>
-                  <p className="text-xs text-pri">Allow enrolled students to view course materials in their dashboard</p>
+                  <p className="text-sm font-semibold text-[#111044] dark:text-white">Student Visibility</p>
+                  <p className="ui-muted-text">Allow enrolled students to view course materials in their dashboard</p>
                 </div>
-                <label className="relative inline-flex items-center cursor-pointer">
+                <label className="relative inline-flex items-center cursor-pointer shrink-0">
                   <input
                     type="checkbox"
                     checked={state.term_visibility}
                     onChange={(e) => setState({ term_visibility: e.target.checked })}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-color2"></div>
+                  <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#1D0EFF]"></div>
                 </label>
               </div>
 
-              <div className="border-t border-gray-200 dark:border-gray-700 pt-3 flex items-center justify-between">
+              <div className="border-t border-slate-200/80 dark:border-gray-700 pt-3 flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-sm font-semibold text-[#000] dark:text-white">Archive Offering</p>
-                  <p className="text-xs text-pri">Hide from active dashboard and place in Archived section</p>
+                  <p className="text-sm font-semibold text-[#111044] dark:text-white">Archive Offering</p>
+                  <p className="ui-muted-text">Hide from active dashboard and place in Archived section</p>
                 </div>
-                <label className="relative inline-flex items-center cursor-pointer">
+                <label className="relative inline-flex items-center cursor-pointer shrink-0">
                   <input
                     type="checkbox"
                     checked={state.is_archived}
                     onChange={(e) => setState({ is_archived: e.target.checked })}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-600"></div>
+                  <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-600"></div>
                 </label>
               </div>
             </div>
           </div>
 
-          <div className="mt-6 flex justify-end gap-3">
+          <div className="ui-modal-footer">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="rounded-lg border border-gray-200 px-5 py-2 text-sm text-[#000] hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="ui-btn-secondary cursor-pointer"
             >
-              Cancel
+              <span>Cancel</span>
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="bg-color2 flex items-center justify-center gap-2 rounded-lg px-6 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+              className="ui-btn-primary cursor-pointer"
             >
               {isSubmitting ? (
                 <>

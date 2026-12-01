@@ -28,7 +28,7 @@ import {
 } from "@/utils/function.utils";
 import PrivateRouter from "@/hook/privateRouter";
 import useDebounce from "@/hook/useDebounce";
-import CourseBanner from "@/components/academic-setup/CourseBanner";
+import PageHeader from "@/components/common-components/PageHeader";
 import Models from "@/imports/models.import";
 import { EditQuestionModal } from "@/components/question-bank/EditQuestionModal";
 import ViewQuestionModal from "@/components/question-bank/ViewQuestionModal";
@@ -166,7 +166,7 @@ const MCQGenerationIndexPage = () => {
         state.selectedCourse?.role_type === "coordinator" ||
         state.selectedCourse?.role === "Course Coordinator"
       );
-     
+
       fetchTopicHierarchyUnits(courseId);
       fetchQuestions(courseKey);
       fetchTests(courseId);
@@ -300,7 +300,7 @@ const MCQGenerationIndexPage = () => {
         if (typeof window !== "undefined") {
           localStorage.removeItem(`neurobe_manual_questions_${courseKey}`);
         }
-      } catch {}
+      } catch { }
 
       const res: any = await Models.mcq.history_questions({ course_id: courseKey }).catch((err) => {
         console.error("fetchQuestions error:", err);
@@ -674,7 +674,7 @@ const MCQGenerationIndexPage = () => {
         if (typeof window !== "undefined") {
           localStorage.removeItem(`neurobe_manual_questions_${courseKey}`);
         }
-      } catch {}
+      } catch { }
 
       // 3. Re-fetch fresh question pool from backend database
       await fetchQuestions(courseKey);
@@ -841,34 +841,42 @@ const MCQGenerationIndexPage = () => {
         />
       ) : (
         /* VIEW 2: MCQ WORKSPACE */
-        <div className="space-y-3">
-          {/* Course Banner */}
-          <CourseBanner
-            courseCode={state.selectedCourse.code || state.selectedCourse.course_code || "CS309"}
-            courseTitle={state.selectedCourse.title || state.selectedCourse.course_title || "Course"}
-            description="Comprehensive MCQ Studio — Generate questions from topic hierarchy, create question banks, and schedule & monitor student assessments."
-            programme={state.selectedCourse.programme || "B.Tech CSE"}
-            batch={state.selectedCourse.batch || "2024–2028"}
-            academicYear={`${state.selectedCourse.semester || "Semester 5"}`}
-            students={`${state.selectedCourse.students_count || 45} Students`}
-            selectedCourse={state.selectedCourse.code}
-            courseOptions={state.courses.map((c) => ({
-              value: String(c.code || c.id),
-              label: `${c.code} — ${c.title}`,
-            }))}
-            onCourseChange={(val) => {
-              const target = typeof val === "object" ? val?.value : val;
-              const found = state.courses.find(
-                (c) => String(c.code) === String(target) || String(c.id) === String(target)
-              );
-              if (found) setState({ selectedCourse: found });
+        <div className="space-y-4">
+          {/* Course Hero Header */}
+          <PageHeader
+            className="ui-hero-card-curve-bottom !mb-0"
+            title={state.selectedCourse.title || state.selectedCourse.course_title || "Course"}
+            subtitle="Comprehensive MCQ Studio — Generate questions from topic hierarchy, create question banks, and schedule & monitor student assessments."
+            records={state.selectedCourse.code || state.selectedCourse.course_code || "CS309"}
+            record3={`${state.selectedCourse.students_count || 45} Students`}
+            program={[
+              {
+                title: "Programme",
+                value: state.selectedCourse.programme || "B.Tech CSE",
+                color: "#1D0EFF",
+              },
+              {
+                title: "Batch",
+                value: state.selectedCourse.batch || "2024–2028",
+                color: "#0F172A",
+              },
+              {
+                title: "Term",
+                value: `${state.selectedCourse.semester || "Semester 5"}`,
+                color: "#0F172A",
+              },
+            ]}
+            actionBtn1={{
+              label: "Back to My Courses",
+              icon: <ArrowLeft className="h-4 w-4" />,
+              onClick: handleBackToCourses,
+              outline: true,
             }}
-            onBack={handleBackToCourses}
           />
 
           {/* Compact Workspace Tabs */}
-          <div className="flex flex-wrap items-center justify-between border-b border-slate-200/80 pb-1.5 dark:border-slate-800">
-            <div className="flex items-center gap-1.5">
+          <div className="ui-card !p-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="ui-tab-bar-in flex-wrap">
               {[
                 {
                   id: "generator",
@@ -901,21 +909,17 @@ const MCQGenerationIndexPage = () => {
                         { shallow: true }
                       );
                     }}
-                    className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                      isActive
-                        ? "bg-indigo-600 text-white shadow-xs"
-                        : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
-                    }`}
+                    className={`ui-tab-pill flex items-center gap-1.5 ${isActive ? "ui-tab-pill-active" : "ui-tab-pill-inactive"
+                      }`}
                   >
                     <IconComp className="h-3.5 w-3.5" />
                     <span>{tab.label}</span>
                     {tab.badge !== null && (
                       <span
-                        className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
-                          isActive
-                            ? "bg-white/20 text-white"
-                            : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                        }`}
+                        className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${isActive
+                          ? "bg-white/20 text-white"
+                          : "bg-[#EEF2FF] text-[#2E24F6] dark:bg-indigo-950/60 dark:text-indigo-300"
+                          }`}
                       >
                         {tab.badge}
                       </span>
@@ -944,7 +948,7 @@ const MCQGenerationIndexPage = () => {
               TAB 2: GENERATED QUESTIONS & REVIEW POOL
               ══════════════════════════════════════════════════════════════ */}
           {state.activeTab === "questions" && (
-            <div className="space-y-3">
+            <div className="ui-card-bg space-y-4">
               {/* Filter Pills Banner */}
               <MCQStatsBanner
                 questions={currentQuestions}
@@ -953,7 +957,7 @@ const MCQGenerationIndexPage = () => {
               />
 
               {/* Questions Pool */}
-              <div className="rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+              <div className="ui-card">
                 <QuestionReviewPool
                   currentQuestions={currentQuestions}
                   displayedQuestions={displayedQuestions}
