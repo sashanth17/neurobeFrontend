@@ -1639,31 +1639,65 @@ export const EnrollStudentsModal = ({
     <ModalShell
       title="Enroll Students"
       subtitle={`Select existing students to add to ${courseCode} — ${courseTitle}.`}
-      icon={<Users className="h-3.5 w-3.5" />}
+      icon={<Users className="h-4 w-4 text-[#2E24F6]" />}
       open={open}
       onClose={onClose}
+      footer={
+        <div className="flex w-full items-center justify-between gap-3">
+          <div className="text-xs font-bold text-[#2E24F6] dark:text-indigo-400">
+            {count > 0 ? (
+              <span className="ui-badge-code !rounded-full">
+                {count} student{count > 1 ? "s" : ""} selected
+              </span>
+            ) : (
+              <span className="ui-muted-text !text-xs">Select at least 1 student</span>
+            )}
+          </div>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onClose}
+              className="ui-btn-secondary"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={count === 0}
+              onClick={handleEnroll}
+              className="ui-btn-primary disabled:opacity-45 disabled:cursor-not-allowed"
+            >
+              <Check className="h-4 w-4" />
+              <span>Enroll {count > 0 ? `${count} Student${count > 1 ? "s" : ""}` : "Student"}</span>
+            </button>
+          </div>
+        </div>
+      }
     >
       {/* Search */}
-      <div className="relative mb-4">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#000]" />
+      <div className="ui-search-wrap mb-4">
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <input
           type="text"
           placeholder="Search students..."
           value={state.search}
           onChange={(e) => setState({ search: e.target.value })}
-          className="w-full rounded-lg border border-gray-200 py-2 pl-9 pr-4 text-sm outline-none focus:border-color2 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+          className="ui-search-input !h-10 !pl-10"
         />
       </div>
 
       {/* List label */}
-      <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[#000]">
+      <p className="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
         Available Students ({filtered.length})
       </p>
 
       {/* Student list */}
-      <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+      <div className="max-h-72 space-y-2.5 overflow-y-auto pr-1">
         {filtered.length === 0 ? (
-          <p className="py-6 text-center text-sm text-[#000]">No students found.</p>
+          <div className="ui-empty-state !py-8">
+            <Users className="mb-2 h-8 w-8 text-slate-300 dark:text-slate-600" />
+            <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">No students found.</p>
+          </div>
         ) : (
           filtered.map((student) => {
             const isSelected = state.selectedIds.has(student.id);
@@ -1672,32 +1706,36 @@ export const EnrollStudentsModal = ({
                 key={student.id}
                 type="button"
                 onClick={() => toggle(student.id)}
-                className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition-all ${isSelected
-                  ? "border-color2 bg-color2-l"
-                  : "border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800"
-                  }`}
+                className={`ui-subcard flex w-full items-center gap-3 !p-3.5 text-left transition-all cursor-pointer ${
+                  isSelected
+                    ? "!border-2 !border-[#1D0EFF] !bg-[#EEF2FF]/50 shadow-xs dark:!border-indigo-500 dark:!bg-indigo-950/30"
+                    : "hover:!border-[#8472FF]/50"
+                }`}
               >
                 {/* checkbox */}
                 <span
-                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border-2 transition-all ${isSelected ? "border-color2 bg-color2" : "border-gray-300"
-                    }`}
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-all ${
+                    isSelected
+                      ? "border-[#1D0EFF] bg-[#1D0EFF] text-white"
+                      : "border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-800"
+                  }`}
                 >
-                  {isSelected && <Check className="h-2.5 w-2.5 text-white" />}
+                  {isSelected && <Check className="h-3 w-3 stroke-[3] text-white" />}
                 </span>
 
                 {/* info */}
                 <div className="min-w-0 flex-1">
-                  <p className={`text-sm font-semibold ${isSelected ? "text-color2" : "text-[#000] dark:text-white"}`}>
+                  <p className={`text-xs sm:text-sm font-bold ${isSelected ? "text-[#2E24F6] dark:text-indigo-300" : "text-slate-900 dark:text-white"}`}>
                     {student.regNo} — {student.name}
                   </p>
-                  <p className="text-xs text-[#000]">
+                  <p className="ui-muted-text !text-xs">
                     {student.programme} • Batch {student.batch}
                   </p>
-                  <p className="text-xs text-[#000]">{student.email}</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">{student.email}</p>
                 </div>
 
                 {isSelected && (
-                  <span className="shrink-0 rounded-full bg-color2-l px-2.5 py-0.5 text-xs font-semibold text-color2">
+                  <span className="ui-badge-code shrink-0 !rounded-full">
                     Selected
                   </span>
                 )}
@@ -1705,33 +1743,6 @@ export const EnrollStudentsModal = ({
             );
           })
         )}
-      </div>
-
-      {/* Footer */}
-      <div className="mt-5 flex items-center justify-between border-t border-gray-100 pt-4">
-        <p className="text-sm font-semibold text-color2">
-          {count > 0 ? `${count} student${count > 1 ? "s" : ""} selected` : ""}
-        </p>
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-gray-200 px-5 py-2 text-sm text-[#000] hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            disabled={count === 0}
-            onClick={handleEnroll}
-            className={`rounded-lg px-5 py-2 text-sm font-semibold text-white transition-all ${count === 0
-              ? "cursor-not-allowed bg-color2/40"
-              : "bg-color2 hover:opacity-90"
-              }`}
-          >
-            Enroll {count > 0 ? `${count} Student${count > 1 ? "s" : ""}` : "Student"}
-          </button>
-        </div>
       </div>
     </ModalShell>
   );

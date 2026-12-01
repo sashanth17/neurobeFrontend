@@ -1965,14 +1965,14 @@ export default function ExtractedViewTab({ ciaTestId, instanceId, onGoToExtracti
                       type="button"
                       onClick={handleUnlockStudent}
                       disabled={isUnlocking}
-                      className="inline-flex items-center gap-2 rounded-full bg-amber-600 hover:bg-amber-700 px-5 py-2 text-xs font-bold !text-white shadow-xs transition active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                      className="ui-btn-warning cursor-pointer"
                     >
                       {isUnlocking ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin !text-white" />
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
                       ) : (
-                        <Unlock className="h-3.5 w-3.5 !text-white" />
+                        <Unlock className="h-3.5 w-3.5" />
                       )}
-                      <span className="!text-white font-semibold">Unlock to Edit Marks</span>
+                      <span>{isUnlocking ? "Unlocking..." : "Unlock to Edit Marks"}</span>
                     </button>
                   ) : (
                     <>

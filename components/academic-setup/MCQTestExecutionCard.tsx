@@ -432,10 +432,10 @@ const MCQTestExecutionCard: React.FC<MCQTestExecutionCardProps> = ({
             <button
               type="button"
               onClick={() => onCancelTest(test)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 active:scale-[0.99] transition-all dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950/30"
+              className="ui-btn-danger-sm cursor-pointer"
             >
               <XCircle className="h-3.5 w-3.5" />
-              Cancel Test
+              <span>Cancel Test</span>
             </button>
           )}
 
@@ -445,26 +445,26 @@ const MCQTestExecutionCard: React.FC<MCQTestExecutionCardProps> = ({
               <button
                 type="button"
                 onClick={() => setConfirmDelete(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50/60 px-3 py-1.5 text-xs md:text-sm font-semibold text-red-600 hover:bg-red-100 hover:border-red-300 active:scale-[0.99] transition-all dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-400 dark:hover:bg-red-950/70 cursor-pointer"
+                className="ui-btn-danger-sm cursor-pointer"
                 title="Delete Assessment"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>Delete</span>
               </button>
             ) : (
-              <div className="inline-flex items-center gap-1.5 rounded-xl border border-red-300 bg-red-50 px-2 py-1 dark:border-red-800 dark:bg-red-950/60">
-                <span className="text-[11px] text-red-700 dark:text-red-300 font-bold">Delete test?</span>
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-rose-300 bg-rose-50 px-2.5 py-1 dark:border-rose-800 dark:bg-rose-950/60">
+                <span className="text-[11px] text-rose-700 dark:text-rose-300 font-bold">Delete test?</span>
                 <button
                   type="button"
                   onClick={() => { onDeleteTest(test); setConfirmDelete(false); }}
-                  className="text-[11px] font-bold text-white bg-red-600 rounded-lg px-2.5 py-0.5 hover:bg-red-700 transition-colors shadow-xs cursor-pointer"
+                  className="text-[11px] font-bold !text-white bg-rose-600 rounded-full px-2.5 py-0.5 hover:bg-rose-700 transition-colors shadow-xs cursor-pointer"
                 >
                   Yes, Delete
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(false)}
-                  className="text-[11px] font-semibold text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white px-1.5 py-0.5 cursor-pointer"
+                  className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-800 dark:hover:text-white px-1.5 py-0.5 cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -476,10 +476,10 @@ const MCQTestExecutionCard: React.FC<MCQTestExecutionCardProps> = ({
           <button
             type="button"
             onClick={() => onPreviewQuestions && onPreviewQuestions(test)}
-            className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-1.5 text-xs md:text-sm font-semibold text-[#000] shadow-2xs hover:bg-gray-50 hover:border-gray-300 active:scale-[0.99] transition-all dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+            className="ui-btn-secondary-sm cursor-pointer"
           >
-            <Eye className="h-4 w-4 text-pri" />
-            Preview Questions
+            <Eye className="h-3.5 w-3.5 text-[#2E24F6]" />
+            <span>Preview Questions</span>
           </button>
         </div>
       </div>

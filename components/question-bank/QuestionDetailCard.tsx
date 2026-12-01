@@ -452,10 +452,11 @@ const QuestionDetailCard: React.FC<QuestionDetailCardProps> = ({
                   <button
                     type="button"
                     onClick={onDelete}
-                    className="flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300 transition active:scale-98"
+                    className="ui-btn-icon-danger cursor-pointer"
+                    title="Delete Question"
+                    aria-label="Delete Question"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    <span>Delete</span>
+                    <Trash2 className="h-4 w-4 text-rose-600" />
                   </button>
                 )}
               </div>

@@ -914,8 +914,8 @@ export default function ResultPageTab({
             {/* Modal Body: Split 2-Panel Layout */}
             <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden bg-gray-100 dark:bg-gray-900">
               
-              {/* ── Left Pane: Answer Sheet Image Viewer (8 cols) ───────────── */}
-              <div className="lg:col-span-8 flex flex-col border-b lg:border-b-0 lg:border-r border-gray-200 dark:border-gray-750 h-full overflow-hidden">
+              {/* ── Left Pane: Answer Sheet Image Viewer (7 cols) ───────────── */}
+              <div className="lg:col-span-7 flex flex-col border-b lg:border-b-0 lg:border-r border-[#DDE3FA] dark:border-slate-800 h-full overflow-hidden">
                 
                 {/* Image Toolbar */}
                 <div className="px-4 py-2.5 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between gap-3 text-xs">
@@ -1030,8 +1030,8 @@ export default function ResultPageTab({
                 </div>
               </div>
 
-              {/* ── Right Pane: Marks Breakdown & In-Place Editing (4 cols) ────── */}
-              <div className="lg:col-span-4 flex flex-col bg-white dark:bg-gray-850 h-full overflow-hidden">
+              {/* ── Right Pane: Marks Breakdown & In-Place Editing (5 cols) ────── */}
+              <div className="lg:col-span-5 flex flex-col bg-white dark:bg-slate-900 h-full overflow-hidden">
                 
                 {/* Pane Title / Editing Header */}
                 {isEditingStudent ? (
@@ -1243,63 +1243,64 @@ export default function ResultPageTab({
                 </div>
 
                 {/* Modal Footer with Actions */}
-                <div className="ui-modal-footer !mt-0 !justify-between shrink-0 bg-[#f9faff] px-4 py-3 dark:bg-slate-900 gap-2">
+                <div className="ui-modal-footer !mt-0 !flex-wrap !items-center !justify-between shrink-0 bg-[#f9faff] px-4 py-3.5 dark:bg-slate-900 gap-2">
                   {isEditingStudent ? (
                     <>
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveFromFinalResults(viewingStudent)}
-                          disabled={isUnlocking || isSavingMarks}
-                          className="ui-btn-danger !py-1.5 !px-3 !text-xs disabled:opacity-50"
-                        >
-                          <Unlock className="w-3.5 h-3.5" />
-                          <span>Remove from Final</span>
-                        </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveFromFinalResults(viewingStudent)}
+                        disabled={isUnlocking || isSavingMarks}
+                        className="ui-btn-danger-sm cursor-pointer whitespace-nowrap disabled:opacity-50"
+                      >
+                        <Unlock className="w-3.5 h-3.5" />
+                        <span>Remove from Final</span>
+                      </button>
+
+                      <div className="ml-auto flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => setIsEditingStudent(false)}
                           disabled={isSavingMarks}
-                          className="ui-btn-secondary-sm"
+                          className="ui-btn-secondary-sm cursor-pointer whitespace-nowrap"
                         >
                           Cancel
                         </button>
-                      </div>
 
-                      <button
-                        type="button"
-                        onClick={handleSaveEditedMarks}
-                        disabled={isSavingMarks}
-                        className="ui-btn-success disabled:opacity-50"
-                      >
-                        {isSavingMarks ? (
-                          <>
-                            <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
-                            <span>Saving...</span>
-                          </>
-                        ) : (
-                          <>
-                            <CheckCircle2 className="w-3.5 h-3.5 text-white" />
-                            <span>Save &amp; Re-Lock</span>
-                          </>
-                        )}
-                      </button>
+                        <button
+                          type="button"
+                          onClick={handleSaveEditedMarks}
+                          disabled={isSavingMarks}
+                          className="ui-btn-success-sm !px-3.5 !py-1.5 cursor-pointer whitespace-nowrap disabled:opacity-50"
+                        >
+                          {isSavingMarks ? (
+                            <>
+                              <Loader2 className="w-3.5 h-3.5 animate-spin !text-white" />
+                              <span className="!text-white">Saving...</span>
+                            </>
+                          ) : (
+                            <>
+                              <CheckCircle2 className="w-3.5 h-3.5 !text-white" />
+                              <span className="!text-white">Save &amp; Re-Lock</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
                     </>
                   ) : (
                     <>
                       <button
                         type="button"
                         onClick={() => setIsEditingStudent(true)}
-                        className="ui-btn-secondary-sm !border-amber-300 !bg-amber-50 !text-amber-800 hover:!bg-amber-100"
+                        className="ui-btn-warning-sm cursor-pointer whitespace-nowrap"
                       >
-                        <Unlock className="w-3.5 h-3.5 text-amber-700" />
+                        <Unlock className="w-3.5 h-3.5" />
                         <span>Unlock This Student</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={handleCloseSheetViewer}
-                        className="ui-btn-primary"
+                        className="ui-btn-primary ml-auto cursor-pointer whitespace-nowrap"
                       >
                         Close
                       </button>
@@ -1317,72 +1318,97 @@ export default function ResultPageTab({
 
       {/* ── 6. Unlock Confirmation Dialog ─────────────────────────────────────── */}
       {studentToUnlock && (
-        <div className="ui-modal-backdrop !z-[120]">
+        <div className="ui-modal-backdrop !z-[120] animate-in fade-in duration-150">
           <div className="absolute inset-0" onClick={() => !isUnlocking && setStudentToUnlock(null)} />
-          <div className="relative ui-card !max-w-md w-full !p-6 space-y-4 shadow-2xl animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-start gap-3">
-              <div className="ui-icon-badge !h-10 !w-10 rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400 shrink-0">
-                <Unlock className="w-5 h-5" />
-              </div>
-              <div>
-                <h4 className="section-ti !text-base">
-                  Unlock Student Marks?
-                </h4>
-                <p className="ui-muted-text !text-xs mt-1 leading-relaxed">
-                  Are you sure you want to unlock{' '}
-                  <strong className="font-bold text-slate-900 dark:text-white">
-                    {studentToUnlock.student_name || studentToUnlock.register_number}
-                  </strong>
-                  ?
-                </p>
-                <div className="ui-subcard mt-3 !bg-[#f9faff] !p-3 text-[11px] text-slate-600 dark:!bg-slate-800/60 dark:text-slate-300 space-y-1">
-                  <p>• Removes this record from the verified results list immediately.</p>
-                  <p>• Unlocks question inputs in Extracted View for mark corrections.</p>
-                  <p>• Can be re-verified and republished at any time.</p>
+          <div className="relative ui-card !max-w-lg w-full !p-0 overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-150">
+            <div className="ui-modal-header !mb-0 border-b border-[#DDE3FA] bg-[#f9faff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+              <div className="flex items-center gap-3">
+                <div className="ui-icon-badge !h-10 !w-10 rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400 shrink-0">
+                  <Unlock className="w-5 h-5" />
                 </div>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="section-ti !text-base">
+                      Unlock Student Marks?
+                    </h4>
+                    <span className="ui-table-code">
+                      {studentToUnlock.register_number}
+                    </span>
+                  </div>
+                  <p className="ui-muted-text !text-xs">
+                    {studentToUnlock.student_name || "Choose how you want to modify verified marks"}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => !isUnlocking && setStudentToUnlock(null)}
+                aria-label="Close modal"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#EEF2FF] hover:text-[#2E24F6] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="bg-white p-6 space-y-3 dark:bg-slate-900">
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Are you sure you want to unlock{" "}
+                <strong className="font-bold text-slate-900 dark:text-white">
+                  {studentToUnlock.student_name || studentToUnlock.register_number}
+                </strong>
+                ?
+              </p>
+
+              <div className="ui-subcard !border-amber-200/80 !bg-amber-50/50 !p-4 text-xs text-slate-700 dark:!border-amber-900/40 dark:!bg-amber-950/20 dark:text-slate-300 space-y-1.5">
+                <p>• Removes this record from the verified results list immediately.</p>
+                <p>• Unlocks question inputs in Extracted View for mark corrections.</p>
+                <p>• Can be re-verified and republished at any time.</p>
               </div>
             </div>
 
-            <div className="ui-modal-footer !mt-2 !flex-wrap">
+            <div className="ui-modal-footer !mt-0 !justify-between bg-[#f9faff] px-6 py-4 dark:bg-slate-900">
               <button
                 type="button"
                 onClick={() => setStudentToUnlock(null)}
                 disabled={isUnlocking}
-                className="ui-btn-secondary"
+                className="ui-btn-secondary cursor-pointer"
               >
                 Cancel
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const target = studentToUnlock;
-                  setStudentToUnlock(null);
-                  handleOpenSheetViewer(target, true);
-                }}
-                disabled={isUnlocking}
-                className="ui-btn-primary"
-              >
-                <Eye className="w-3.5 h-3.5" />
-                <span>Edit Marks in Place</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleRemoveFromFinalResults(studentToUnlock)}
-                disabled={isUnlocking}
-                className="inline-flex items-center gap-1.5 rounded-full bg-amber-600 hover:bg-amber-700 px-4 py-2 text-xs font-bold !text-white transition shadow-xs disabled:opacity-50 cursor-pointer"
-              >
-                {isUnlocking ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin !text-white" />
-                    <span className="!text-white">Unlocking...</span>
-                  </>
-                ) : (
-                  <>
-                    <Unlock className="w-3.5 h-3.5 !text-white" />
-                    <span className="!text-white">Remove from Final</span>
-                  </>
-                )}
-              </button>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleRemoveFromFinalResults(studentToUnlock)}
+                  disabled={isUnlocking}
+                  className="ui-btn-warning cursor-pointer whitespace-nowrap"
+                >
+                  {isUnlocking ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Unlocking...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Unlock className="w-3.5 h-3.5" />
+                      <span>Remove from Final</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = studentToUnlock;
+                    setStudentToUnlock(null);
+                    handleOpenSheetViewer(target, true);
+                  }}
+                  disabled={isUnlocking}
+                  className="ui-btn-primary cursor-pointer whitespace-nowrap"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>Edit Marks in Place</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>

@@ -23,6 +23,9 @@ import { Success, Failure } from "@/utils/function.utils";
 import PrivateRouter from "@/hook/privateRouter";
 import { useLiveMonitor, StudentStat } from "@/hooks/useLiveMonitor";
 import Models from "@/imports/models.import";
+import PageHeader from "@/components/common-components/PageHeader";
+import StatTabCard from "@/components/academic-setup/StatTabCard";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 
 // ──────────────────────────────────────────────────────────────────────────────
 
@@ -225,195 +228,180 @@ const MCQLiveMonitor = () => {
   };
 
   return (
-    <div className="min-h-screen space-y-6 pb-12">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gray-200 bg-white px-6 py-4 shadow-xs dark:border-gray-800 dark:bg-gray-900">
-        <div className="flex flex-wrap items-center gap-4">
-          <button
-            type="button"
-            onClick={() => router.back()}
-            className="rounded-full p-1.5 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <div>
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-2">
-                <Activity className={`h-5 w-5 ${isCurrentLive ? "text-emerald-500 animate-pulse" : "text-amber-500"}`} />
-                <h1 className="text-lg font-bold text-gray-900 dark:text-white">
-                  Live Monitor
-                </h1>
-              </div>
-
-              {/* Status Badge: Live vs Upcoming */}
-              {testId && (
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
-                    isCurrentLive
-                      ? "border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
-                      : "border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
-                  }`}
-                >
-                  <span
-                    className={`h-2 w-2 rounded-full ${
-                      isCurrentLive ? "bg-emerald-500 animate-ping" : "bg-amber-400"
-                    }`}
-                  />
-                  {isCurrentLive ? "• Live Assessment" : "⏳ Upcoming Assessment"}
-                </span>
+    <div className="min-h-screen space-y-5 pb-12">
+      {/* Hero Header */}
+      <PageHeader
+        className="ui-hero-card-curve-bottom !mb-0"
+        title="Live Monitor"
+        subtitle={
+          currentTestObj?.title ||
+          testTitle ||
+          "Monitor active assessments, attendance, and proctoring telemetry in real time"
+        }
+        icon={<Activity className="h-6 w-6 text-[#2E24F6]" />}
+        record3={testId && isCurrentLive ? "• Live Assessment" : undefined}
+        draft={testId && !isCurrentLive ? "⏳ Upcoming Assessment" : undefined}
+        rightContent={
+          <div className="flex flex-wrap items-center gap-2">
+            {/* WS Connection Badge */}
+            <span
+              className={
+                isConnected
+                  ? "ui-badge-success !rounded-full !px-3 !py-1.5"
+                  : "ui-badge-neutral !inline-flex !items-center !gap-1.5 !rounded-full !px-3 !py-1.5"
+              }
+            >
+              {isConnected ? (
+                <Wifi className="h-3.5 w-3.5" />
+              ) : (
+                <WifiOff className="h-3.5 w-3.5" />
               )}
-            </div>
+              <span>{isConnected ? "WS Connected" : "Reconnecting…"}</span>
+            </span>
 
-            {/* Test Selector Dropdown */}
-            {availableTests.length > 0 ? (
-              <div className="mt-2 flex flex-wrap items-center gap-2">
-                <select
-                  value={testId || ""}
-                  onChange={(e) => {
-                    const chosen = availableTests.find((t) => (t.test_id || t.id) === e.target.value);
-                    if (chosen) {
-                      router.replace(
-                        {
-                          pathname: router.pathname,
-                          query: {
-                            ...router.query,
-                            test_id: chosen.test_id || chosen.id,
-                            test_title: chosen.title,
-                            course_id: chosen.course_id || router.query.course_id,
-                          },
-                        },
-                        undefined,
-                        { shallow: true }
-                      );
-                    }
-                  }}
-                  className="rounded-xl border border-gray-300 bg-white py-1 px-3 text-xs font-bold text-gray-800 shadow-xs focus:border-emerald-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
-                >
-                  {availableTests.map((t) => {
-                    const tid = t.test_id || t.id;
-                    const isL = (() => {
-                      if ((t.status || "").toLowerCase() === "live") return true;
-                      if (t.test_window_start && t.test_window_end) {
-                        const ws = new Date(t.test_window_start).getTime();
-                        const we = new Date(t.test_window_end).getTime();
-                        return currentServerTime >= ws && currentServerTime <= we;
-                      }
-                      return false;
-                    })();
-                    return (
-                      <option key={tid} value={tid}>
-                        {isL ? "🟢 [LIVE] " : "⏳ [UPCOMING] "} {t.title} ({t.duration_minutes || 30}m)
-                      </option>
-                    );
-                  })}
-                </select>
+            <button
+              type="button"
+              onClick={() => router.back()}
+              className="ui-btn-secondary-sm"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" />
+              <span>Back</span>
+            </button>
 
-                {currentTestObj?.test_window_start && (
-                  <span className="text-[11px] text-gray-500 dark:text-gray-400 font-mono">
-                    Window: {new Date(currentTestObj.test_window_start).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} – {new Date(currentTestObj.test_window_end).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                  </span>
-                )}
-              </div>
-            ) : testTitle ? (
-              <p className="text-xs text-gray-500 dark:text-gray-400">{testTitle}</p>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          {/* WS Connection Badge */}
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
-              isConnected
-                ? "border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
-                : "border-gray-300 bg-gray-50 text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
-            }`}
-          >
-            {isConnected ? (
-              <Wifi className="h-3.5 w-3.5" />
-            ) : (
-              <WifiOff className="h-3.5 w-3.5" />
+            {testId && (
+              <button
+                type="button"
+                onClick={() => router.push(`/neurobe/ins-mcq-report?test_id=${testId}`)}
+                className="ui-btn-secondary-sm"
+              >
+                <BarChart2 className="h-3.5 w-3.5 text-[#2E24F6]" />
+                <span>Report</span>
+              </button>
             )}
-            {isConnected ? "WS Connected" : "Reconnecting…"}
-          </span>
 
-          {testId && (
+            {/* Snapshot refresh */}
             <button
               type="button"
-              onClick={() => router.push(`/neurobe/ins-mcq-report?test_id=${testId}`)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-bold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition-colors"
+              onClick={requestSnapshot}
+              title="Request fresh snapshot"
+              className="ui-btn-icon !rounded-full !p-2 cursor-pointer"
             >
-              <BarChart2 className="h-3.5 w-3.5 text-indigo-500" />
-              Report
+              <RefreshCw className="h-4 w-4" />
             </button>
-          )}
 
-          {/* Snapshot refresh */}
-          <button
-            type="button"
-            onClick={requestSnapshot}
-            title="Request fresh snapshot"
-            className="rounded-xl border border-gray-200 p-2 text-gray-500 hover:bg-gray-50 hover:text-gray-900 dark:border-gray-700 dark:hover:bg-gray-800 dark:hover:text-white transition-colors"
-          >
-            <RefreshCw className="h-4 w-4" />
-          </button>
-
-          {/* End Test Button */}
-          {!confirmEnd ? (
-            <button
-              type="button"
-              onClick={() => setConfirmEnd(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white hover:bg-red-700 active:scale-[0.98] transition-all shadow-sm"
-            >
-              <XCircle className="h-4 w-4" />
-              End Test
-            </button>
-          ) : (
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-red-600">Confirm end?</span>
+            {/* End Test Button */}
+            {!confirmEnd ? (
               <button
                 type="button"
-                onClick={handleEndTest}
-                className="rounded-xl bg-red-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-red-700"
+                onClick={() => setConfirmEnd(true)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 hover:bg-rose-700 px-4 py-1.5 text-xs font-bold !text-white shadow-xs transition active:scale-[0.98] cursor-pointer"
               >
-                Yes, End Now
+                <XCircle className="h-4 w-4 !text-white" />
+                <span className="!text-white">End Test</span>
               </button>
-              <button
-                type="button"
-                onClick={() => setConfirmEnd(false)}
-                className="text-xs font-semibold text-gray-500 hover:text-gray-700"
-              >
-                Cancel
-              </button>
-            </div>
+            ) : (
+              <div className="flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-3 py-1 dark:border-rose-900/50 dark:bg-rose-950/40">
+                <span className="text-xs font-bold text-rose-700 dark:text-rose-300">Confirm end?</span>
+                <button
+                  type="button"
+                  onClick={handleEndTest}
+                  className="rounded-full bg-rose-600 hover:bg-rose-700 px-3 py-1 text-xs font-bold !text-white cursor-pointer"
+                >
+                  Yes, End
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmEnd(false)}
+                  className="text-xs font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300 cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
+          </div>
+        }
+      />
+
+      {/* Assessment Selector Toolbar */}
+      {availableTests.length > 0 && (
+        <div className="ui-card-compact flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
+            <span className="ui-label uppercase whitespace-nowrap">Assessment:</span>
+            <StyledSelect
+              value={testId || ""}
+              onChange={(e) => {
+                const chosen = availableTests.find((t) => (t.test_id || t.id) === e.target.value);
+                if (chosen) {
+                  router.replace(
+                    {
+                      pathname: router.pathname,
+                      query: {
+                        ...router.query,
+                        test_id: chosen.test_id || chosen.id,
+                        test_title: chosen.title,
+                        course_id: chosen.course_id || router.query.course_id,
+                      },
+                    },
+                    undefined,
+                    { shallow: true }
+                  );
+                }
+              }}
+              className="ui-select cursor-pointer !h-9 !py-1.5 !pr-3.5 min-w-[260px] max-w-[460px]"
+            >
+              {availableTests.map((t) => {
+                const tid = t.test_id || t.id;
+                const isL = (() => {
+                  if ((t.status || "").toLowerCase() === "live") return true;
+                  if (t.test_window_start && t.test_window_end) {
+                    const ws = new Date(t.test_window_start).getTime();
+                    const we = new Date(t.test_window_end).getTime();
+                    return currentServerTime >= ws && currentServerTime <= we;
+                  }
+                  return false;
+                })();
+                return (
+                  <option key={tid} value={tid}>
+                    {isL ? "🟢 [LIVE] " : "⏳ [UPCOMING] "} {t.title} ({t.duration_minutes || 30}m)
+                  </option>
+                );
+              })}
+            </StyledSelect>
+          </div>
+
+          {currentTestObj?.test_window_start && (
+            <span className="ui-badge-neutral !inline-flex !items-center !gap-1.5 !rounded-full font-mono text-[11px]">
+              <Clock className="h-3 w-3 text-[#2E24F6]" />
+              Window: {new Date(currentTestObj.test_window_start).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} – {new Date(currentTestObj.test_window_end).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+            </span>
           )}
         </div>
-      </div>
+      )}
 
       {/* Empty State when no assessments exist */}
       {!testId && availableTests.length === 0 && !loadingTests && (
-        <div className="rounded-3xl border border-dashed border-gray-300 bg-white p-12 text-center dark:border-gray-800 dark:bg-gray-900">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400">
-            <Activity className="h-7 w-7" />
+        <div className="ui-empty-state">
+          <div className="ui-icon-badge mb-3 !h-12 !w-12 rounded-2xl bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-950/50 dark:text-indigo-400">
+            <Activity className="h-6 w-6" />
           </div>
-          <h2 className="mt-4 text-base font-bold text-gray-900 dark:text-white">
+          <h2 className="section-ti !text-base">
             No Active Assessments Found
           </h2>
-          <p className="mt-2 text-xs text-gray-500 max-w-md mx-auto dark:text-gray-400">
+          <p className="ui-muted-text mt-1.5 max-w-md mx-auto !text-xs">
             There are currently no scheduled or ongoing assessments to monitor. You can schedule new tests from the MCQ Test Execution dashboard.
           </p>
-          <div className="mt-6 flex justify-center gap-3">
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
             <button
               type="button"
               onClick={() => router.push("/neurobe/ins-mcq-test-execution")}
-              className="rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-indigo-500 transition shadow-sm cursor-pointer"
+              className="ui-btn-primary"
             >
               Go to MCQ Test Execution →
             </button>
             <button
               type="button"
               onClick={() => router.push("/neurobe/my-assigned-courses")}
-              className="rounded-xl border border-gray-200 bg-white px-5 py-2.5 text-xs font-bold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 transition cursor-pointer"
+              className="ui-btn-secondary"
             >
               Faculty Dashboard
             </button>
@@ -422,266 +410,275 @@ const MCQLiveMonitor = () => {
       )}
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5">
-        {[
-          {
-            label: "Total Enrolled",
-            value: displayKpis.totalEnrolled,
-            icon: <Users className="h-5 w-5" />,
-            color: "text-indigo-600 bg-indigo-50 border-indigo-200 dark:bg-indigo-950/40 dark:border-indigo-900",
-          },
-          {
-            label: "Connected Live",
-            value: displayKpis.connected,
-            icon: <Wifi className="h-5 w-5" />,
-            color: "text-emerald-600 bg-emerald-50 border-emerald-200 dark:bg-emerald-950/40 dark:border-emerald-900",
-          },
-          {
-            label: "Submitted",
-            value: displayKpis.submitted,
-            icon: <CheckCircle className="h-5 w-5" />,
-            color: "text-purple-600 bg-purple-50 border-purple-200 dark:bg-purple-950/40 dark:border-purple-900",
-          },
-          {
-            label: "Completion",
-            value: `${Math.round(displayKpis.completionPct)}%`,
-            icon: <Zap className="h-5 w-5" />,
-            color: "text-amber-600 bg-amber-50 border-amber-200 dark:bg-amber-950/40 dark:border-amber-900",
-          },
-          {
-            label: "Flagged",
-            value: flaggedCount,
-            icon: <AlertTriangle className="h-5 w-5" />,
-            color: "text-red-600 bg-red-50 border-red-200 dark:bg-red-950/40 dark:border-red-900",
-          },
-        ].map((kpi, i) => (
-          <div
-            key={i}
-            className={`rounded-2xl border p-4 ${kpi.color} transition-all`}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider opacity-80">{kpi.label}</span>
-              <span className="opacity-70">{kpi.icon}</span>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <StatTabCard
+          colorTheme="indigo"
+          icon={<Users className="h-7 w-7 text-indigo-600 dark:text-indigo-400" />}
+          label="Total Enrolled"
+          subLabel="Registered Cohort"
+          count={displayKpis.totalEnrolled}
+        />
+        <StatTabCard
+          colorTheme="emerald"
+          icon={<Wifi className="h-7 w-7 text-emerald-600 dark:text-emerald-400" />}
+          label="Connected Live"
+          subLabel="Active Sessions"
+          count={displayKpis.connected}
+        />
+        <StatTabCard
+          colorTheme="purple"
+          icon={<CheckCircle className="h-7 w-7 text-purple-600 dark:text-purple-400" />}
+          label="Submitted"
+          subLabel="Completed Tests"
+          count={displayKpis.submitted}
+        />
+        <StatTabCard
+          colorTheme="amber"
+          icon={<Zap className="h-7 w-7 text-amber-600 dark:text-amber-400" />}
+          label="Completion"
+          subLabel="Submission Rate"
+          count={`${Math.round(displayKpis.completionPct)}%`}
+        />
+        <StatTabCard
+          colorTheme="rose"
+          icon={<AlertTriangle className="h-7 w-7 text-rose-600 dark:text-rose-400" />}
+          label="Flagged"
+          subLabel="Integrity Alerts"
+          count={flaggedCount}
+        />
+      </div>
+
+      {/* Main Content Wrapper */}
+      <div className="ui-card-bg space-y-5">
+        {/* Student List */}
+        <div className="ui-card space-y-4">
+          <div className="ui-card-header !mb-0 border-b border-[#DDE3FA] pb-3.5 dark:border-slate-800">
+            <div className="flex items-center gap-2.5">
+              <div className="ui-icon-badge !h-8 !w-8 rounded-lg bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-950/50 dark:text-indigo-400">
+                <Shield className="h-4 w-4" />
+              </div>
+              <div>
+                <h2 className="section-ti !text-sm sm:!text-base">
+                  Student Monitoring Table
+                </h2>
+                <p className="ui-muted-text !text-xs">
+                  Real-time candidate status, answered progress, and integrity telemetry
+                </p>
+              </div>
             </div>
-            <p className="mt-2 text-2xl font-black">{kpi.value}</p>
+            <span className="ui-badge-code !rounded-full">
+              {mergedStudents.length} students
+            </span>
           </div>
-        ))}
-      </div>
 
-      {/* Student List */}
-      <div className="rounded-2xl border border-gray-200 bg-white shadow-xs dark:border-gray-800 dark:bg-gray-900">
-        <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4 dark:border-gray-800">
-          <h2 className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
-            <Shield className="h-4 w-4 text-indigo-500" />
-            Student Monitoring Table
-          </h2>
-          <span className="text-xs text-gray-500 dark:text-gray-400">
-            {mergedStudents.length} students
-          </span>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="border-b border-gray-100 text-left text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:border-gray-800 dark:text-gray-400">
-                <th className="px-6 py-3">Student Email</th>
-                <th className="px-4 py-3 text-center">Status</th>
-                <th className="px-4 py-3 text-center">Answered</th>
-                <th className="px-4 py-3 text-center">Tab Switches</th>
-                <th className="px-4 py-3 text-center">Flagged</th>
-                <th className="px-4 py-3 text-center">Score</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-              {loadingInitial && mergedStudents.length === 0 ? (
-                Array.from({ length: 5 }).map((_, i) => (
-                  <tr key={i}>
-                    {Array.from({ length: 6 }).map((_, j) => (
-                      <td key={j} className="px-6 py-3">
-                        <div className="h-4 w-24 animate-pulse rounded bg-gray-100 dark:bg-gray-800" />
+          <div className="ui-subcard !p-0 overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="ui-table !mt-0 text-left">
+                <thead>
+                  <tr>
+                    <th className="whitespace-nowrap">Student Email</th>
+                    <th className="whitespace-nowrap text-center">Status</th>
+                    <th className="whitespace-nowrap text-center">Answered</th>
+                    <th className="whitespace-nowrap text-center">Tab Switches</th>
+                    <th className="whitespace-nowrap text-center">Flagged</th>
+                    <th className="whitespace-nowrap text-center">Score</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {loadingInitial && mergedStudents.length === 0 ? (
+                    Array.from({ length: 5 }).map((_, i) => (
+                      <tr key={i}>
+                        {Array.from({ length: 6 }).map((_, j) => (
+                          <td key={j} className="py-3">
+                            <div className="h-4 w-24 animate-pulse rounded bg-slate-100 dark:bg-slate-800" />
+                          </td>
+                        ))}
+                      </tr>
+                    ))
+                  ) : mergedStudents.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="py-10 text-center text-xs font-medium text-slate-400">
+                        No students connected yet. Waiting for students to join…
                       </td>
-                    ))}
-                  </tr>
-                ))
-              ) : mergedStudents.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-6 py-8 text-center text-gray-400 dark:text-gray-600">
-                    No students connected yet. Waiting for students to join…
-                  </td>
-                </tr>
-              ) : (
-                mergedStudents.map((s) => (
-                  <tr
-                    key={s.student_email}
-                    className={`transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/50 ${
-                      s.flagged ? "bg-red-50/40 dark:bg-red-950/10" : ""
-                    }`}
-                  >
-                    <td className="px-6 py-3 font-medium text-gray-900 dark:text-white">
-                      {s.student_email}
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      <span className="inline-flex items-center gap-1.5">
-                        <span
-                          className={`h-2 w-2 rounded-full ${statusColor[s.status] || "bg-gray-300"}`}
-                        />
-                        <span className="font-semibold text-gray-700 dark:text-gray-300">
-                          {statusLabel[s.status] || s.status}
-                        </span>
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-center font-semibold text-gray-700 dark:text-gray-300">
-                      {s.answered}
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      <span
-                        className={`font-bold ${
-                          s.tab_switch_count > 0
-                            ? "text-amber-600 dark:text-amber-400"
-                            : "text-gray-500 dark:text-gray-400"
-                        }`}
+                    </tr>
+                  ) : (
+                    mergedStudents.map((s) => (
+                      <tr
+                        key={s.student_email}
+                        className={s.flagged ? "!bg-rose-50/40 dark:!bg-rose-950/15" : ""}
                       >
-                        {s.tab_switch_count}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      {s.flagged ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-bold text-red-700 dark:bg-red-950/40 dark:text-red-400">
-                          <AlertTriangle className="h-3 w-3" />
-                          Flagged
-                        </span>
-                      ) : (
-                        <span className="text-gray-400 dark:text-gray-600">—</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      {s.score_pct > 0 ? (
-                        <span
-                          className={`font-bold ${
-                            s.score_pct >= 75
-                              ? "text-emerald-600"
-                              : s.score_pct >= 40
-                              ? "text-amber-600"
-                              : "text-red-600"
-                          }`}
-                        >
-                          {s.score_pct.toFixed(1)}%
-                        </span>
-                      ) : (
-                        <span className="text-gray-400 dark:text-gray-600">—</span>
-                      )}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Parsed Live Event Feed (Replaces Raw JSON) */}
-      <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs dark:border-gray-800 dark:bg-gray-900 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-3 dark:border-gray-800">
-          <div className="flex items-center gap-2">
-            <Activity className="h-4 w-4 text-emerald-500 animate-pulse" />
-            <h3 className="text-sm font-bold text-gray-900 dark:text-white">
-              Live Event Log Feed ({eventHistory.length} events logged)
-            </h3>
-          </div>
-
-          <div className="flex gap-1 rounded-xl border border-gray-200 bg-gray-50 p-1 dark:border-gray-700 dark:bg-gray-800">
-            {(["all", "warnings", "submissions"] as const).map((f) => (
-              <button
-                key={f}
-                type="button"
-                onClick={() => setEventFilter(f)}
-                className={`rounded-lg px-3 py-1 text-[11px] font-bold capitalize transition-all ${
-                  eventFilter === f
-                    ? "bg-indigo-600 text-white shadow-xs"
-                    : "text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
-                }`}
-              >
-                {f === "all" ? "All Activity" : f === "warnings" ? "Security Alerts" : "Submissions"}
-              </button>
-            ))}
+                        <td className="font-semibold text-slate-900 dark:text-white">
+                          {s.student_email}
+                        </td>
+                        <td className="text-center">
+                          <span className="inline-flex items-center gap-1.5">
+                            <span
+                              className={`h-2 w-2 rounded-full ${statusColor[s.status] || "bg-slate-300"}`}
+                            />
+                            <span className="font-semibold text-slate-700 dark:text-slate-300">
+                              {statusLabel[s.status] || s.status}
+                            </span>
+                          </span>
+                        </td>
+                        <td className="text-center font-bold text-slate-700 dark:text-slate-300">
+                          {s.answered}
+                        </td>
+                        <td className="text-center">
+                          <span
+                            className={`font-bold ${s.tab_switch_count > 0
+                              ? "text-amber-600 dark:text-amber-400"
+                              : "text-slate-400"
+                              }`}
+                          >
+                            {s.tab_switch_count}
+                          </span>
+                        </td>
+                        <td className="text-center">
+                          {s.flagged ? (
+                            <span className="ui-badge-danger !inline-flex !items-center !gap-1 !rounded-full">
+                              <AlertTriangle className="h-3 w-3" />
+                              Flagged
+                            </span>
+                          ) : (
+                            <span className="text-slate-300 dark:text-slate-600">—</span>
+                          )}
+                        </td>
+                        <td className="text-center">
+                          {s.score_pct > 0 ? (
+                            <span
+                              className={`font-black ${s.score_pct >= 75
+                                ? "text-emerald-600"
+                                : s.score_pct >= 40
+                                  ? "text-amber-600"
+                                  : "text-rose-600"
+                                }`}
+                            >
+                              {s.score_pct.toFixed(1)}%
+                            </span>
+                          ) : (
+                            <span className="text-slate-300 dark:text-slate-600">—</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
 
-        {eventHistory.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-gray-200 p-8 text-center text-xs text-gray-400 dark:border-gray-800">
-            Waiting for real-time events (student joins, tab switches, submissions)...
+        {/* Parsed Live Event Feed */}
+        <div className="ui-card space-y-4">
+          <div className="ui-card-header !mb-0 border-b border-[#DDE3FA] pb-3.5 dark:border-slate-800">
+            <div className="flex items-center gap-2.5">
+              <div className="ui-icon-badge !h-8 !w-8 rounded-lg bg-emerald-100 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400">
+                <Activity className="h-4 w-4 animate-pulse" />
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="section-ti !text-sm sm:!text-base">
+                  Live Event Log Feed
+                </h3>
+                <span className="ui-badge-neutral !rounded-full">
+                  {eventHistory.length} events logged
+                </span>
+              </div>
+            </div>
+
+            <div className="ui-tab-bar-in !p-1">
+              {(["all", "warnings", "submissions"] as const).map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setEventFilter(f)}
+                  className={`ui-tab-pill !px-3 !py-1 !text-xs ${eventFilter === f ? "ui-tab-pill-active" : "ui-tab-pill-inactive"
+                    }`}
+                >
+                  {f === "all" ? "All Activity" : f === "warnings" ? "Security Alerts" : "Submissions"}
+                </button>
+              ))}
+            </div>
           </div>
-        ) : (
-          <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
-            {eventHistory
-              .filter((evt) => {
-                const type = (evt.type || evt.event || "").toUpperCase();
-                if (eventFilter === "warnings") {
-                  return type.includes("TAB") || type.includes("FLAG") || type.includes("ALERT");
-                }
-                if (eventFilter === "submissions") {
-                  return type.includes("SUBMIT");
-                }
-                return true;
-              })
-              .map((evt) => {
-                const type = (evt.type || evt.event || "EVENT").toUpperCase();
-                const isTabSwitch = type.includes("TAB_SWITCH") || type.includes("FLAG");
-                const isSubmit = type.includes("SUBMIT");
-                const isJoin = type.includes("JOIN") || type.includes("CONNECT");
-                const isLeave = type.includes("LEFT") || type.includes("DISCONNECT");
 
-                let badgeColor = "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300 border-gray-300";
-                let icon = <Activity className="h-3.5 w-3.5 text-gray-500" />;
-                let label = type;
+          {eventHistory.length === 0 ? (
+            <div className="ui-empty-state">
+              <Activity className="mb-2 h-7 w-7 text-slate-300 dark:text-slate-600" />
+              <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                Waiting for real-time events (student joins, tab switches, submissions)...
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+              {eventHistory
+                .filter((evt) => {
+                  const type = (evt.type || evt.event || "").toUpperCase();
+                  if (eventFilter === "warnings") {
+                    return type.includes("TAB") || type.includes("FLAG") || type.includes("ALERT");
+                  }
+                  if (eventFilter === "submissions") {
+                    return type.includes("SUBMIT");
+                  }
+                  return true;
+                })
+                .map((evt) => {
+                  const type = (evt.type || evt.event || "EVENT").toUpperCase();
+                  const isTabSwitch = type.includes("TAB_SWITCH") || type.includes("FLAG");
+                  const isSubmit = type.includes("SUBMIT");
+                  const isJoin = type.includes("JOIN") || type.includes("CONNECT");
+                  const isLeave = type.includes("LEFT") || type.includes("DISCONNECT");
 
-                if (isTabSwitch) {
-                  badgeColor = "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800";
-                  icon = <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />;
-                  label = `Tab Switch Warning (${evt.switch_count || evt.tab_switch_count || 1})`;
-                } else if (isSubmit) {
-                  badgeColor = "bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800";
-                  icon = <CheckCircle className="h-3.5 w-3.5 text-emerald-600" />;
-                  label = type.includes("FORCE") ? "Auto-Submitted" : "Assessment Submitted";
-                } else if (isJoin) {
-                  badgeColor = "bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800";
-                  icon = <Wifi className="h-3.5 w-3.5 text-blue-600" />;
-                  label = "Student Joined";
-                } else if (isLeave) {
-                  badgeColor = "bg-gray-100 text-gray-600 border-gray-300 dark:bg-gray-800 dark:text-gray-400";
-                  icon = <WifiOff className="h-3.5 w-3.5 text-gray-400" />;
-                  label = "Student Disconnected";
-                }
+                  let badgeClass = "ui-badge-neutral";
+                  let icon = <Activity className="h-3 w-3 text-slate-500" />;
+                  let label = type;
 
-                return (
-                  <div
-                    key={evt._id || Math.random()}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-100 bg-gray-50/60 p-3 text-xs dark:border-gray-800 dark:bg-gray-800/40 hover:border-gray-200 transition-colors"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${badgeColor}`}>
-                        {icon}
-                        {label}
-                      </span>
-                      <span className="font-semibold text-gray-900 dark:text-white">
-                        {evt.student_email || evt.email || "Candidate"}
-                      </span>
+                  if (isTabSwitch) {
+                    badgeClass = "ui-badge-warning";
+                    icon = <AlertTriangle className="h-3 w-3 text-amber-600" />;
+                    label = `Tab Switch Warning (${evt.switch_count || evt.tab_switch_count || 1})`;
+                  } else if (isSubmit) {
+                    badgeClass = "ui-badge-success";
+                    icon = <CheckCircle className="h-3 w-3 text-emerald-600" />;
+                    label = type.includes("FORCE") ? "Auto-Submitted" : "Assessment Submitted";
+                  } else if (isJoin) {
+                    badgeClass = "ui-badge-info";
+                    icon = <Wifi className="h-3 w-3 text-blue-600" />;
+                    label = "Student Joined";
+                  } else if (isLeave) {
+                    badgeClass = "ui-badge-neutral";
+                    icon = <WifiOff className="h-3 w-3 text-slate-400" />;
+                    label = "Student Disconnected";
+                  }
+
+                  return (
+                    <div
+                      key={evt._id || Math.random()}
+                      className="ui-subcard flex flex-wrap items-center justify-between gap-3 !p-3 text-xs hover:!border-[#8472FF]/50 transition-colors"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className={`${badgeClass} !inline-flex !items-center !gap-1.5 !rounded-full`}>
+                          {icon}
+                          <span>{label}</span>
+                        </span>
+                        <span className="font-semibold text-slate-900 dark:text-white">
+                          {evt.student_email || evt.email || "Candidate"}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                        {evt.viva_score !== undefined && (
+                          <span className="font-bold text-[#2E24F6]">Viva Score: {evt.viva_score}%</span>
+                        )}
+                        {evt.answers_count !== undefined && (
+                          <span>Answered: {evt.answers_count} Qs</span>
+                        )}
+                        <span>{evt._receivedAt || "Just now"}</span>
+                      </div>
                     </div>
-
-                    <div className="flex items-center gap-3 text-[11px] text-gray-500 dark:text-gray-400 font-mono">
-                      {evt.viva_score !== undefined && (
-                        <span className="font-bold text-indigo-500">Viva Score: {evt.viva_score}%</span>
-                      )}
-                      {evt.answers_count !== undefined && (
-                        <span>Answered: {evt.answers_count} Qs</span>
-                      )}
-                      <span>{evt._receivedAt || "Just now"}</span>
-                    </div>
-                  </div>
-                );
-              })}
-          </div>
-        )}
+                  );
+                })}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
