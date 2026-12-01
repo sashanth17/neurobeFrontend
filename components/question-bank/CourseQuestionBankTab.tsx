@@ -436,38 +436,36 @@ export const CourseQuestionBankTab: React.FC<CourseQuestionBankTabProps> = ({
   }, [selectedSet, questions]);
 
   return (
-    <div className="space-y-6">
-      {/* Sub-navigation bar inside Course Question Bank tab */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-        <div>
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400">
-              <Layers className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
-                Course Question Sets & Question Bank
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Manage curriculum question sets for CIA papers, quizzes, and final exams.
-              </p>
-            </div>
+    <div className="space-y-4">
+      {/* Sub-navigation bar inside Course Question Bank tab (ui-card-compact) */}
+      <div className="ui-card-compact flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="ui-icon-badge !h-10 !w-10 rounded-xl bg-[#D9DDFF] text-[#2E24F6] shrink-0">
+            <Layers className="h-5 w-5" />
+          </div>
+          <div>
+            <h2 className="section-ti">
+              Course Question Sets &amp; Question Bank
+            </h2>
+            <p className="section-mini-cap">
+              Manage curriculum question sets for CIA papers, quizzes, and final exams.
+            </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           {/* View Toggles */}
-          <div className="flex rounded-2xl border border-slate-200 bg-slate-100/60 p-1 text-xs dark:border-slate-700 dark:bg-slate-800">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => {
                 setActiveSubView("sets");
                 setSelectedSet(null);
               }}
-              className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-bold transition-all ${
+              className={`ui-tab-pill-2 cursor-pointer ${
                 activeSubView === "sets" || activeSubView === "detail"
-                  ? "bg-white text-indigo-600 shadow-xs dark:bg-slate-700 dark:text-white"
-                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                  ? "ui-tab-pill-2-active"
+                  : "ui-tab-pill-2-idle"
               }`}
             >
               <Layers className="h-3.5 w-3.5" />
@@ -477,10 +475,10 @@ export const CourseQuestionBankTab: React.FC<CourseQuestionBankTabProps> = ({
             <button
               type="button"
               onClick={() => setActiveSubView("all-questions")}
-              className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-bold transition-all ${
+              className={`ui-tab-pill-2 cursor-pointer ${
                 activeSubView === "all-questions"
-                  ? "bg-white text-indigo-600 shadow-xs dark:bg-slate-700 dark:text-white"
-                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                  ? "ui-tab-pill-2-active"
+                  : "ui-tab-pill-2-idle"
               }`}
             >
               <BookOpen className="h-3.5 w-3.5" />
@@ -496,7 +494,7 @@ export const CourseQuestionBankTab: React.FC<CourseQuestionBankTabProps> = ({
                 onClick={() => setOwnershipFilter("me")}
                 className={`rounded-lg px-3 py-1.5 transition cursor-pointer ${
                   ownershipFilter === "me"
-                    ? "bg-white text-indigo-600 shadow-xs dark:bg-slate-700 dark:text-white"
+                    ? "bg-white text-[#1D0EFF] shadow-xs dark:bg-slate-700 dark:text-white"
                     : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                 }`}
               >
@@ -507,7 +505,7 @@ export const CourseQuestionBankTab: React.FC<CourseQuestionBankTabProps> = ({
                 onClick={() => setOwnershipFilter("others")}
                 className={`rounded-lg px-3 py-1.5 transition cursor-pointer ${
                   ownershipFilter === "others"
-                    ? "bg-white text-indigo-600 shadow-xs dark:bg-slate-700 dark:text-white"
+                    ? "bg-white text-[#1D0EFF] shadow-xs dark:bg-slate-700 dark:text-white"
                     : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                 }`}
               >
@@ -520,9 +518,9 @@ export const CourseQuestionBankTab: React.FC<CourseQuestionBankTabProps> = ({
           <button
             type="button"
             onClick={() => router.push(courseKey ? `/neurobe/mcq-generation?course_id=${courseKey}` : "/neurobe/mcq-generation")}
-            className="flex items-center gap-1.5 rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-xs font-bold text-indigo-700 shadow-xs hover:bg-indigo-100 transition active:scale-98 dark:bg-indigo-950/40 dark:border-indigo-800 dark:text-indigo-300 cursor-pointer"
+            className="ui-btn-secondary cursor-pointer"
           >
-            <Sparkles className="h-4 w-4 text-indigo-600" />
+            <Sparkles className="h-4 w-4" />
             <span>Generate MCQs</span>
           </button>
 
@@ -530,7 +528,7 @@ export const CourseQuestionBankTab: React.FC<CourseQuestionBankTabProps> = ({
           <button
             type="button"
             onClick={() => setIsAuthorModalOpen(true)}
-            className="flex items-center gap-1.5 rounded-2xl border border-purple-200 bg-white px-3.5 py-2.5 text-xs font-bold text-purple-700 shadow-sm hover:bg-purple-50 dark:border-purple-800 dark:bg-gray-800 dark:text-purple-300 transition active:scale-98"
+            className="ui-btn-secondary cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>Author Manually</span>
@@ -540,7 +538,7 @@ export const CourseQuestionBankTab: React.FC<CourseQuestionBankTabProps> = ({
           <button
             type="button"
             onClick={() => setIsCreateSetModalOpen(true)}
-            className="flex items-center gap-1.5 rounded-2xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-md hover:bg-indigo-700 transition active:scale-98"
+            className="ui-btn-primary cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>Create Question Set</span>

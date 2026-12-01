@@ -122,8 +122,9 @@ const StudentDashboard = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCourseFilter, setSelectedCourseFilter] = useState<string>('ALL');
 
-  // Modal State
+  // Modal & Active Card State
   const [selectedTest, setSelectedTest] = useState<ScheduledTest | null>(null);
+  const [activeCardId, setActiveCardId] = useState<string | number | null>(null);
   const [completionReport, setCompletionReport] = useState<{
     title: string;
     answered: string;
@@ -449,7 +450,7 @@ const StudentDashboard = () => {
       </div>
 
       {/* ── Unified Compact Control Bar ────────────────────────────────────── */}
-      <div className="flex flex-col gap-2 rounded-xl border border-slate-200/90 bg-white p-2 shadow-xs dark:border-slate-800 dark:bg-slate-900 lg:flex-row lg:items-center lg:justify-between">
+      <div className="ui-card-compact flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
         {/* Left: Filter Pills */}
         <div className="flex items-center gap-1 overflow-x-auto pb-1 lg:pb-0">
           <button
@@ -634,14 +635,34 @@ const StudentDashboard = () => {
 
       {/* ── Content View: Tests Grid ───────────────────────────────────────── */}
       {activeTab === 'tests' && (
-        <>
+        <div className="ui-card space-y-4">
+          <div className="ui-card-header">
+            <div className="flex items-center gap-2.5">
+              <div className="ui-icon-badge">
+                <FileText className="h-4 w-4" />
+              </div>
+              <div>
+                <h3 className="section-ti">
+                  Scheduled Assessments &amp; Question Papers
+                </h3>
+                <p className="section-mini-cap">
+                  View live, upcoming, and completed continuous assessments or join active online exams.
+                </p>
+              </div>
+            </div>
+
+            <span className="ui-badge-code">
+              {filteredTests.length} {filteredTests.length === 1 ? 'Test' : 'Tests'}
+            </span>
+          </div>
+
           {loading && scheduledTests.length === 0 ? (
-            <div className="flex h-48 flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white dark:border-slate-800 dark:bg-slate-900">
+            <div className="ui-empty-state">
               <RefreshCw className="h-6 w-6 animate-spin text-indigo-500" />
               <span className="mt-2 text-xs font-medium text-slate-500">Loading your assessments...</span>
             </div>
           ) : filteredTests.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
+            <div className="ui-empty-state">
               <AlertCircle className="h-8 w-8 text-slate-400" />
               <h3 className="mt-2 text-sm font-bold text-slate-800 dark:text-slate-200">
                 No assessments found
@@ -655,95 +676,94 @@ const StudentDashboard = () => {
                 <button
                   type="button"
                   onClick={clearAllFilters}
-                  className="mt-3 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700"
+                  className="ui-btn-primary-sm mt-3"
                 >
-                  Clear Filters
+                  <span>Clear Filters</span>
                 </button>
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
               {filteredTests.map((test) => {
                 const isLive = test.status === 'Live';
                 const isUpcoming = test.status === 'Upcoming';
                 const isCompleted = test.status === 'Completed';
                 const isCancelled = test.status === 'Cancelled';
+                const isSelected = activeCardId === test.id || selectedTest?.id === test.id;
 
                 return (
                   <div
                     key={test.id}
-                    className={`group flex flex-col justify-between rounded-xl border bg-white p-3.5 shadow-2xs transition-all hover:shadow-xs dark:bg-slate-900 ${
-                      isLive
-                        ? 'border-emerald-500/80 ring-1 ring-emerald-500/30'
-                        : 'border-slate-200/90 dark:border-slate-800'
+                    onClick={() => {
+                      setActiveCardId(test.id);
+                      setSelectedTest(test);
+                    }}
+                    className={`ui-subcard group flex flex-col justify-between cursor-pointer transition-all duration-200 hover:border-indigo-300 hover:shadow-md hover:ring-2 hover:ring-indigo-500/15 ${
+                      isSelected
+                        ? '!border-indigo-400 ring-2 ring-indigo-500/25 shadow-md'
+                        : isLive
+                        ? '!border-emerald-400 ring-1 ring-emerald-500/25'
+                        : ''
                     }`}
                   >
-                    <div>
-                      {/* Top Row: Course Code + Status Pill */}
-                      <div className="flex items-center justify-between gap-1.5">
-                        <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                          {test.course_code || 'COURSE'}
-                        </span>
+                    <div className="space-y-2.5">
+                      {/* Top Row: Status Pill + Code/Marks Badge (Matching Blueprint Card Style) */}
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5">
+                          {isLive && (
+                            <span className="ui-badge-success uppercase">
+                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                              Live Now
+                            </span>
+                          )}
+                          {isUpcoming && (
+                            <span className="ui-badge-purple uppercase">
+                              Upcoming
+                            </span>
+                          )}
+                          {isCompleted && (
+                            <span className="ui-badge-info uppercase">
+                              Completed
+                            </span>
+                          )}
+                          {isCancelled && (
+                            <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300">
+                              Cancelled
+                            </span>
+                          )}
+                        </div>
 
-                        {isLive && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-600/20 dark:bg-emerald-950/60 dark:text-emerald-300">
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                            Live Now
+                        <div className="flex items-center gap-1.5">
+                          <span className="ui-badge-code">
+                            {test.course_code || 'COURSE'}
                           </span>
-                        )}
-                        {isUpcoming && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
-                            <Calendar className="h-2.5 w-2.5" />
-                            Upcoming
+                          <span className="ui-badge-code">
+                            {test.total_marks} Marks
                           </span>
-                        )}
-                        {isCompleted && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 px-2 py-0.5 text-[10px] font-bold text-purple-700 dark:bg-purple-950/60 dark:text-purple-300">
-                            <CheckCircle2 className="h-2.5 w-2.5" />
-                            Completed
-                          </span>
-                        )}
-                        {isCancelled && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
-                            Cancelled
-                          </span>
-                        )}
+                        </div>
                       </div>
 
                       {/* Title & Course Name */}
-                      <div className="mt-2">
-                        <h3 className="line-clamp-1 text-sm font-bold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
+                      <div>
+                        <h4 className="card-ti font-bold text-slate-900 line-clamp-1 group-hover:text-[#1D0EFF] dark:text-white dark:group-hover:text-indigo-400">
                           {test.title}
-                        </h3>
-                        <p className="mt-0.5 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
+                        </h4>
+                        <p className="ui-body-text mt-0.5 line-clamp-1 !text-xs text-slate-600 dark:text-slate-400">
                           {test.course_name}
                         </p>
                       </div>
 
-                      {/* Type and Meta tags */}
-                      <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
-                        <span className="rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                          {test.test_type}
-                        </span>
-                        <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                          <Clock className="h-3 w-3 text-slate-400" />
-                          {test.duration_minutes}m
-                        </span>
-                        <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                          <Award className="h-3 w-3 text-slate-400" />
-                          {test.total_marks} Marks
-                        </span>
+                      {/* Meta & Schedule Row */}
+                      <div className="ui-muted-text flex flex-wrap items-center gap-2 pt-0.5">
+                        <span className="font-semibold text-slate-700 dark:text-slate-300">{test.test_type}</span>
+                        <span>•</span>
+                        <span>{test.duration_minutes}m</span>
+                        <span>•</span>
+                        <span>{test.test_date || 'TBA'}</span>
                       </div>
 
-                      {/* Timing schedule strip */}
-                      <div className="mt-2.5 rounded-lg bg-slate-50 p-2 text-[11px] text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">
+                      <div className="rounded-lg bg-slate-50/90 px-2.5 py-2 text-[11px] text-slate-600 border border-slate-100 dark:bg-slate-800/60 dark:border-slate-700/60 dark:text-slate-300">
                         <div className="flex items-center justify-between">
-                          <span className="text-slate-400 dark:text-slate-500">Date:</span>
-                          <span className="font-semibold text-slate-800 dark:text-slate-200">
-                            {test.test_date || 'TBA'}
-                          </span>
-                        </div>
-                        <div className="mt-1 flex items-center justify-between">
                           <span className="text-slate-400 dark:text-slate-500">Window:</span>
                           <span className="font-semibold text-slate-800 dark:text-slate-200">
                             {test.start_time || 'TBA'} - {test.end_time || 'TBA'}
@@ -753,7 +773,7 @@ const StudentDashboard = () => {
 
                       {/* Topics pills if present */}
                       {test.topics && test.topics.length > 0 && (
-                        <div className="mt-2 flex flex-wrap items-center gap-1">
+                        <div className="flex flex-wrap items-center gap-1">
                           {test.topics.slice(0, 2).map((topic, idx) => (
                             <span
                               key={idx}
@@ -771,12 +791,16 @@ const StudentDashboard = () => {
                       )}
                     </div>
 
-                    {/* Bottom Action Footer */}
-                    <div className="mt-3.5 flex items-center gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                    {/* Bottom Action Footer (Matching Blueprint Card Footer) */}
+                    <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-200/80 pt-3 dark:border-slate-700/80">
                       <button
                         type="button"
-                        onClick={() => setSelectedTest(test)}
-                        className="ui-btn-secondary-sm flex-1"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveCardId(test.id);
+                          setSelectedTest(test);
+                        }}
+                        className="ui-btn-secondary-sm"
                       >
                         <Eye className="h-3.5 w-3.5" />
                         <span>Details</span>
@@ -785,8 +809,12 @@ const StudentDashboard = () => {
                       {isLive && (
                         <button
                           type="button"
-                          onClick={() => handleStartTest(test)}
-                          className="ui-btn-primary-sm flex-1 !bg-emerald-600 hover:!bg-emerald-700 font-bold"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveCardId(test.id);
+                            handleStartTest(test);
+                          }}
+                          className="ui-btn-primary-sm !bg-emerald-600 hover:!bg-emerald-700"
                         >
                           <Zap className="h-3.5 w-3.5" />
                           <span>Start Test</span>
@@ -796,22 +824,30 @@ const StudentDashboard = () => {
                       {isUpcoming && test.source === 'online_mcq' && (
                         <button
                           type="button"
-                          onClick={() => handleStartTest(test)}
-                          className="ui-btn-primary-sm flex-1"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveCardId(test.id);
+                            handleStartTest(test);
+                          }}
+                          className="ui-btn-primary-sm"
                         >
                           <span>Join Screen</span>
-                          <ArrowRight className="h-3 w-3" />
+                          <ArrowRight className="h-3.5 w-3.5" />
                         </button>
                       )}
 
                       {isCompleted && (
                         <button
                           type="button"
-                          onClick={() => handleViewReport(test)}
-                          className="ui-btn-primary-sm flex-1"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveCardId(test.id);
+                            handleViewReport(test);
+                          }}
+                          className="ui-btn-primary-sm"
                         >
                           <span>View Result</span>
-                          <ArrowRight className="h-3 w-3" />
+                          <ArrowRight className="h-3.5 w-3.5" />
                         </button>
                       )}
                     </div>
@@ -820,14 +856,34 @@ const StudentDashboard = () => {
               })}
             </div>
           )}
-        </>
+        </div>
       )}
 
       {/* ── Content View: Courses Grid ──────────────────────────────────────── */}
       {activeTab === 'courses' && (
-        <>
+        <div className="ui-card space-y-4">
+          <div className="ui-card-header">
+            <div className="flex items-center gap-2.5">
+              <div className="ui-icon-badge">
+                <BookOpen className="h-4 w-4" />
+              </div>
+              <div>
+                <h3 className="section-ti">
+                  Enrolled Courses
+                </h3>
+                <p className="section-mini-cap">
+                  Courses registered for your current semester and batch.
+                </p>
+              </div>
+            </div>
+
+            <span className="ui-badge-code">
+              {filteredCourses.length} {filteredCourses.length === 1 ? 'Course' : 'Courses'}
+            </span>
+          </div>
+
           {filteredCourses.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
+            <div className="ui-empty-state">
               <BookOpen className="h-8 w-8 text-slate-400" />
               <h3 className="mt-2 text-sm font-bold text-slate-800 dark:text-slate-200">
                 No courses found
@@ -839,64 +895,72 @@ const StudentDashboard = () => {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredCourses.map((c) => (
-                <div
-                  key={c.course_id}
-                  className="flex flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-2xs transition-all hover:shadow-xs dark:border-slate-800 dark:bg-slate-900"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-[11px] font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
-                        {c.course_code}
-                      </span>
-                      {c.credits !== undefined && (
-                        <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                          {c.credits} Credits
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+              {filteredCourses.map((c) => {
+                const isCourseSelected = activeCardId === `course_${c.course_id}`;
+                return (
+                  <div
+                    key={c.course_id}
+                    onClick={() => setActiveCardId(`course_${c.course_id}`)}
+                    className={`ui-subcard group flex flex-col justify-between cursor-pointer transition-all duration-200 hover:border-indigo-300 hover:shadow-md hover:ring-2 hover:ring-indigo-500/15 ${
+                      isCourseSelected ? '!border-indigo-400 ring-2 ring-indigo-500/25 shadow-md' : ''
+                    }`}
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="ui-badge-code">
+                          {c.course_code}
                         </span>
+                        {c.credits !== undefined && (
+                          <span className="ui-badge-purple uppercase">
+                            {c.credits} Credits
+                          </span>
+                        )}
+                      </div>
+
+                      <h4 className="card-ti font-bold text-slate-900 line-clamp-2 group-hover:text-[#1D0EFF] dark:text-white">
+                        {c.course_name}
+                      </h4>
+
+                      {c.instance_name && (
+                        <p className="ui-body-text !text-xs text-slate-600 dark:text-slate-400">
+                          Instance: <span className="font-semibold text-slate-800 dark:text-slate-200">{c.instance_name}</span>
+                        </p>
                       )}
+
+                      <div className="ui-muted-text flex items-center justify-between pt-0.5">
+                        {c.semester && <span>Semester {c.semester}</span>}
+                        {c.enrollment_status && (
+                          <span className="ui-badge-success">
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                            {c.enrollment_status}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
-                    <h3 className="mt-2 line-clamp-2 text-sm font-bold text-slate-900 dark:text-white">
-                      {c.course_name}
-                    </h3>
-
-                    {c.instance_name && (
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                        Instance: <span className="font-medium text-slate-700 dark:text-slate-300">{c.instance_name}</span>
-                      </p>
-                    )}
-
-                    <div className="mt-3 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                      {c.semester && <span>Semester {c.semester}</span>}
-                      {c.enrollment_status && (
-                        <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                          {c.enrollment_status}
-                        </span>
-                      )}
+                    <div className="mt-4 flex items-center justify-end border-t border-slate-200/80 pt-3 dark:border-slate-700/80">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedCourseFilter(String(c.course_id));
+                          setActiveTab('tests');
+                          setStatusFilter('ALL');
+                        }}
+                        className="ui-btn-primary-sm w-full"
+                      >
+                        <Layers className="h-3.5 w-3.5" />
+                        <span>View Course Tests</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                   </div>
-
-                  <div className="mt-3.5 border-t border-slate-100 pt-2.5 dark:border-slate-800">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedCourseFilter(String(c.course_id));
-                        setActiveTab('tests');
-                        setStatusFilter('ALL');
-                      }}
-                      className="ui-btn-secondary-sm w-full"
-                    >
-                      <Layers className="h-3 w-3" />
-                      <span>View Course Tests</span>
-                    </button>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
-        </>
+        </div>
       )}
 
       {/* ── Test Details Modal ──────────────────────────────────────────────── */}

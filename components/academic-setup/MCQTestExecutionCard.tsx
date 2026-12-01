@@ -154,9 +154,9 @@ const MCQTestExecutionCard: React.FC<MCQTestExecutionCardProps> = ({
   };
 
   const getCardBorderClass = () => {
-    if (isCurrentLive) return "border-emerald-400 dark:border-emerald-700 shadow-md ring-1 ring-emerald-500/20";
-    if (isCancelled(test.status)) return "border-red-200 dark:border-red-900 opacity-70";
-    return "border-gray-200 dark:border-gray-700";
+    if (isCurrentLive) return "!border-emerald-400 dark:!border-emerald-700 shadow-md ring-1 ring-emerald-500/20";
+    if (isCancelled(test.status)) return "!border-rose-200 dark:!border-rose-900 opacity-75";
+    return "";
   };
 
   const renderStatusBadge = () => {
@@ -199,15 +199,15 @@ const MCQTestExecutionCard: React.FC<MCQTestExecutionCardProps> = ({
 
   return (
     <div
-      className={`rounded-2xl border bg-white p-5 shadow-xs transition-all duration-200 hover:shadow-md dark:bg-gray-800 space-y-4 ${getCardBorderClass()}`}
+      className={`ui-subcard !p-5 transition-all duration-200 hover:border-indigo-300 hover:shadow-md space-y-4 ${getCardBorderClass()}`}
     >
       {/* 1. Header Top Row */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="rounded-lg bg-gray-100 px-2.5 py-1 text-xs font-bold text-[#000] dark:bg-gray-700 dark:text-gray-300">
+          <span className="ui-badge-code">
             {test.testCode}
           </span>
-          <h3 className="text-base md:text-lg font-bold text-[#000] dark:text-white">
+          <h3 className="text-base md:text-lg font-bold text-slate-900 dark:text-white">
             {test.title}
           </h3>
           {renderStatusBadge()}
@@ -399,9 +399,9 @@ const MCQTestExecutionCard: React.FC<MCQTestExecutionCardProps> = ({
               <button
                 type="button"
                 onClick={() => onEditSettings && onEditSettings(test)}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#6D28D9] px-4 py-1.5 text-xs md:text-sm font-semibold text-white shadow-xs hover:bg-[#5B21B6] active:scale-[0.99] transition-all dark:bg-purple-600 dark:hover:bg-purple-700 cursor-pointer"
+                className="ui-btn-primary-sm cursor-pointer"
               >
-                Edit Schedule
+                <span>Edit Schedule</span>
               </button>
             </>
           ) : null}
@@ -410,9 +410,9 @@ const MCQTestExecutionCard: React.FC<MCQTestExecutionCardProps> = ({
             <button
               type="button"
               onClick={() => onConfigureTest && onConfigureTest(test)}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#6D28D9] px-4 py-1.5 text-xs md:text-sm font-semibold text-white shadow-xs hover:bg-[#5B21B6] active:scale-[0.99] transition-all dark:bg-purple-600 dark:hover:bg-purple-700"
+              className="ui-btn-primary-sm cursor-pointer"
             >
-              Configure Test
+              <span>Configure Test</span>
             </button>
           )}
 
@@ -420,10 +420,10 @@ const MCQTestExecutionCard: React.FC<MCQTestExecutionCardProps> = ({
             <button
               type="button"
               onClick={() => onViewReport && onViewReport(test)}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#13112E] px-4 py-1.5 text-xs md:text-sm font-semibold text-white shadow-xs hover:bg-[#1E1B4B] active:scale-[0.99] transition-all dark:bg-gray-700 dark:hover:bg-gray-600"
+              className="ui-btn-primary-sm cursor-pointer"
             >
-              <FileBarChart className="h-4 w-4" />
-              View Report →
+              <FileBarChart className="h-3.5 w-3.5" />
+              <span>View Report →</span>
             </button>
           )}
 
