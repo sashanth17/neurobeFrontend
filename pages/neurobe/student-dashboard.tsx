@@ -6,6 +6,7 @@ import PrivateRouter from '@/hook/privateRouter';
 import Models from '@/imports/models.import';
 import PageHeader from '@/components/common-components/PageHeader';
 import StatTabCard from '@/components/academic-setup/StatTabCard';
+import StyledSelect from '@/components/academic-admin/StyledSelect';
 
 // Icons
 import {
@@ -122,8 +123,9 @@ const StudentDashboard = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCourseFilter, setSelectedCourseFilter] = useState<string>('ALL');
 
-  // Modal State
+  // Modal & Active Card State
   const [selectedTest, setSelectedTest] = useState<ScheduledTest | null>(null);
+  const [activeCardId, setActiveCardId] = useState<string | number | null>(null);
   const [completionReport, setCompletionReport] = useState<{
     title: string;
     answered: string;
@@ -362,9 +364,10 @@ const StudentDashboard = () => {
   };
 
   return (
-    <div className="min-h-screen space-y-4 pb-8">
+    <div className="min-h-screen space-y-5 pb-8">
       {/* ── Header: Standard PageHeader ────────────────────────────────────── */}
       <PageHeader
+        className="ui-hero-card-curve-bottom !mb-0"
         title={student?.full_name || student?.first_name || 'Student Dashboard'}
         subtitle={
           student?.email
@@ -448,502 +451,467 @@ const StudentDashboard = () => {
         />
       </div>
 
-      {/* ── Unified Compact Control Bar ────────────────────────────────────── */}
-      <div className="flex flex-col gap-2 rounded-xl border border-slate-200/90 bg-white p-2 shadow-xs dark:border-slate-800 dark:bg-slate-900 lg:flex-row lg:items-center lg:justify-between">
-        {/* Left: Filter Pills */}
-        <div className="flex items-center gap-1 overflow-x-auto pb-1 lg:pb-0">
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('tests');
-              setStatusFilter('ALL');
-            }}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
-              activeTab === 'tests' && statusFilter === 'ALL'
-                ? 'btn-bg text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
-            }`}
-          >
-            <FileText className="h-3.5 w-3.5" />
-            <span>All Tests</span>
-            <span
-              className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
-                activeTab === 'tests' && statusFilter === 'ALL'
-                  ? 'bg-white/20 text-white'
-                  : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
-              }`}
-            >
-              {dynamicStats.total_tests}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('tests');
-              setStatusFilter('LIVE');
-            }}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
-              activeTab === 'tests' && statusFilter === 'LIVE'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
-            }`}
-          >
-            <Zap className="h-3.5 w-3.5" />
-            <span>Live Now</span>
-            <span
-              className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
-                activeTab === 'tests' && statusFilter === 'LIVE'
-                  ? 'bg-white/20 text-white'
-                  : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-              }`}
-            >
-              {dynamicStats.live_tests}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('tests');
-              setStatusFilter('UPCOMING');
-            }}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
-              activeTab === 'tests' && statusFilter === 'UPCOMING'
-                ? 'btn-bg text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
-            }`}
-          >
-            <Calendar className="h-3.5 w-3.5" />
-            <span>Upcoming</span>
-            <span
-              className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
-                activeTab === 'tests' && statusFilter === 'UPCOMING'
-                  ? 'bg-white/20 text-white'
-                  : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-              }`}
-            >
-              {dynamicStats.upcoming_tests}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('tests');
-              setStatusFilter('COMPLETED');
-            }}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
-              activeTab === 'tests' && statusFilter === 'COMPLETED'
-                ? 'btn-bg text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
-            }`}
-          >
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            <span>Completed</span>
-            <span
-              className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
-                activeTab === 'tests' && statusFilter === 'COMPLETED'
-                  ? 'bg-white/20 text-white'
-                  : 'bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300'
-              }`}
-            >
-              {dynamicStats.completed_tests}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('courses');
-            }}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
-              activeTab === 'courses'
-                ? 'btn-bg text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
-            }`}
-          >
-            <BookOpen className="h-3.5 w-3.5" />
-            <span>Courses</span>
-            <span
-              className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
-                activeTab === 'courses'
-                  ? 'bg-white/20 text-white'
-                  : 'bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300'
-              }`}
-            >
-              {dynamicStats.enrolled_courses_count}
-            </span>
-          </button>
-        </div>
-
-        {/* Right: Course Filter & Search */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          {activeTab === 'tests' && (
-            <div className="flex items-center gap-1">
-              <Filter className="h-3.5 w-3.5 text-slate-400" />
-              <select
-                aria-label="Filter by course"
-                value={selectedCourseFilter}
-                onChange={(e) => setSelectedCourseFilter(e.target.value)}
-                className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs font-medium text-slate-700 shadow-2xs focus:border-indigo-500 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-              >
-                <option value="ALL">All Courses ({enrolledCourses.length})</option>
-                {enrolledCourses.map((c) => (
-                  <option key={c.course_id} value={String(c.course_id)}>
-                    {c.course_code} - {c.course_name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          {/* Search Box */}
-          <div className="relative flex-1 sm:w-56 sm:flex-initial">
-            <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={activeTab === 'tests' ? 'Search tests, topics...' : 'Search courses...'}
-              className="h-8 w-full rounded-lg border border-slate-200 bg-white pl-8 pr-7 text-xs text-slate-800 placeholder-slate-400 shadow-2xs focus:border-indigo-500 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            )}
+      {/* ── Main Content Shell ─────────────────────────────────────────────── */}
+      <div className="ui-card-bg space-y-4">
+        {/* ── Unified Compact Control Bar ──────────────────────────────────── */}
+        <div className="ui-card-compact flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+          {/* Left: Tabs (.ui-tab-bar-in + .ui-tab-pill) */}
+          <div className="ui-tab-bar-in !flex-nowrap max-w-full shrink-0 overflow-x-auto scrollbar-thin">
+            {[
+              {
+                key: 'ALL',
+                label: 'All Tests',
+                count: dynamicStats.total_tests,
+                icon: FileText,
+                isActive: activeTab === 'tests' && statusFilter === 'ALL',
+                onClick: () => {
+                  setActiveTab('tests');
+                  setStatusFilter('ALL');
+                },
+              },
+              {
+                key: 'LIVE',
+                label: 'Live Now',
+                count: dynamicStats.live_tests,
+                icon: Zap,
+                isActive: activeTab === 'tests' && statusFilter === 'LIVE',
+                onClick: () => {
+                  setActiveTab('tests');
+                  setStatusFilter('LIVE');
+                },
+              },
+              {
+                key: 'UPCOMING',
+                label: 'Upcoming',
+                count: dynamicStats.upcoming_tests,
+                icon: Calendar,
+                isActive: activeTab === 'tests' && statusFilter === 'UPCOMING',
+                onClick: () => {
+                  setActiveTab('tests');
+                  setStatusFilter('UPCOMING');
+                },
+              },
+              {
+                key: 'COMPLETED',
+                label: 'Completed',
+                count: dynamicStats.completed_tests,
+                icon: CheckCircle2,
+                isActive: activeTab === 'tests' && statusFilter === 'COMPLETED',
+                onClick: () => {
+                  setActiveTab('tests');
+                  setStatusFilter('COMPLETED');
+                },
+              },
+              {
+                key: 'COURSES',
+                label: 'Courses',
+                count: dynamicStats.enrolled_courses_count,
+                icon: BookOpen,
+                isActive: activeTab === 'courses',
+                onClick: () => {
+                  setActiveTab('courses');
+                },
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={item.onClick}
+                  className={`ui-tab-pill !px-2.5 !py-1.5 ${item.isActive ? 'ui-tab-pill-active' : 'ui-tab-pill-idle'
+                    }`}
+                >
+                  <Icon
+                    className={`${item.isActive ? 'text-white' : 'text-tabicon'} h-3.5 w-3.5 shrink-0`}
+                  />
+                  <span>{item.label}</span>
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${item.isActive
+                      ? 'bg-white/20 !text-white'
+                      : 'bg-[#E8EBFE] !text-[#281EFC] dark:bg-indigo-950/60 dark:!text-indigo-300'
+                      }`}
+                  >
+                    {item.count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={clearAllFilters}
-              className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
-            >
-              <X className="h-3 w-3" />
-              <span>Reset</span>
-            </button>
-          )}
-        </div>
-      </div>
+          {/* Right: Course Filter & Search */}
+          <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap shrink-0">
+            {activeTab === 'tests' && (
+              <div className="flex items-center gap-1.5 shrink-0">
+                <Filter className="h-3.5 w-3.5 shrink-0 text-tabicon" />
+                <StyledSelect
+                  value={selectedCourseFilter}
+                  onChange={(e) => setSelectedCourseFilter(e.target.value)}
+                  className="ui-select cursor-pointer !h-9 !py-1.5 !pr-3.5 min-w-[140px] max-w-[175px]"
+                >
+                  <option value="ALL">All Courses ({enrolledCourses.length})</option>
+                  {enrolledCourses.map((c) => (
+                    <option key={c.course_id} value={String(c.course_id)}>
+                      {c.course_code} - {c.course_name}
+                    </option>
+                  ))}
+                </StyledSelect>
+              </div>
+            )}
 
-      {/* ── Content View: Tests Grid ───────────────────────────────────────── */}
-      {activeTab === 'tests' && (
-        <>
-          {loading && scheduledTests.length === 0 ? (
-            <div className="flex h-48 flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white dark:border-slate-800 dark:bg-slate-900">
-              <RefreshCw className="h-6 w-6 animate-spin text-indigo-500" />
-              <span className="mt-2 text-xs font-medium text-slate-500">Loading your assessments...</span>
-            </div>
-          ) : filteredTests.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
-              <AlertCircle className="h-8 w-8 text-slate-400" />
-              <h3 className="mt-2 text-sm font-bold text-slate-800 dark:text-slate-200">
-                No assessments found
-              </h3>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 max-w-sm">
-                {hasActiveFilters
-                  ? 'No tests match your current filter and search criteria. Try resetting filters.'
-                  : 'You do not have any scheduled continuous assessments or MCQ exams right now.'}
-              </p>
-              {hasActiveFilters && (
+            {/* Search Box */}
+            <div className="ui-search-wrap min-w-[180px] flex-1 sm:w-52 sm:flex-initial">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={activeTab === 'tests' ? 'Search tests, topics...' : 'Search courses...'}
+                className="ui-search-input !h-9"
+              />
+              {searchQuery && (
                 <button
                   type="button"
-                  onClick={clearAllFilters}
-                  className="mt-3 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                 >
-                  Clear Filters
+                  ✕
                 </button>
               )}
             </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredTests.map((test) => {
-                const isLive = test.status === 'Live';
-                const isUpcoming = test.status === 'Upcoming';
-                const isCompleted = test.status === 'Completed';
-                const isCancelled = test.status === 'Cancelled';
 
-                return (
-                  <div
-                    key={test.id}
-                    className={`group flex flex-col justify-between rounded-xl border bg-white p-3.5 shadow-2xs transition-all hover:shadow-xs dark:bg-slate-900 ${
-                      isLive
-                        ? 'border-emerald-500/80 ring-1 ring-emerald-500/30'
-                        : 'border-slate-200/90 dark:border-slate-800'
-                    }`}
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={clearAllFilters}
+                className="ui-btn-secondary-sm !h-9 !px-3"
+              >
+                <X className="h-3.5 w-3.5" />
+                <span>Reset</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* ── Content View: Tests Grid ──────────────────────────────────────── */}
+        {activeTab === 'tests' && (
+          <>
+            {loading && scheduledTests.length === 0 ? (
+              <div className="ui-card flex h-48 flex-col items-center justify-center text-center">
+                <RefreshCw className="h-6 w-6 animate-spin text-color2" />
+                <p className="section-ti-sec mt-2.5">Loading your assessments...</p>
+                <p className="ui-muted-text mt-1">Fetching latest scheduled exams and quizzes</p>
+              </div>
+            ) : filteredTests.length === 0 ? (
+              <div className="ui-empty-state">
+                <AlertCircle className="h-8 w-8 text-slate-400" />
+                <h3 className="section-ti mt-2.5">No assessments found</h3>
+                <p className="section-mini-cap mt-1 max-w-sm">
+                  {hasActiveFilters
+                    ? 'No tests match your current filter and search criteria. Try resetting filters.'
+                    : 'You do not have any scheduled continuous assessments or MCQ exams right now.'}
+                </p>
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={clearAllFilters}
+                    className="ui-btn-primary-sm mt-3 !px-3.5 !py-1.5"
                   >
-                    <div>
-                      {/* Top Row: Course Code + Status Pill */}
-                      <div className="flex items-center justify-between gap-1.5">
-                        <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                          {test.course_code || 'COURSE'}
-                        </span>
+                    <span>Clear Filters</span>
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {filteredTests.map((test) => {
+                  const isLive = test.status === 'Live';
+                  const isUpcoming = test.status === 'Upcoming';
+                  const isCompleted = test.status === 'Completed';
+                  const isCancelled = test.status === 'Cancelled';
 
-                        {isLive && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-600/20 dark:bg-emerald-950/60 dark:text-emerald-300">
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                            Live Now
+                  return (
+                    <div
+                      key={test.id}
+                      className={`ui-card group flex flex-col justify-between transition-all hover:shadow-md ${isLive
+                        ? '!border-emerald-400 !ring-2 !ring-emerald-400/30'
+                        : ''
+                        }`}
+                    >
+                      <div>
+                        {/* Top Row: Course Code + Status Pill */}
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="ui-badge-code">
+                            {test.course_code || 'COURSE'}
                           </span>
-                        )}
-                        {isUpcoming && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
-                            <Calendar className="h-2.5 w-2.5" />
-                            Upcoming
-                          </span>
-                        )}
-                        {isCompleted && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 px-2 py-0.5 text-[10px] font-bold text-purple-700 dark:bg-purple-950/60 dark:text-purple-300">
-                            <CheckCircle2 className="h-2.5 w-2.5" />
-                            Completed
-                          </span>
-                        )}
-                        {isCancelled && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
-                            Cancelled
-                          </span>
-                        )}
-                      </div>
 
-                      {/* Title & Course Name */}
-                      <div className="mt-2">
-                        <h3 className="line-clamp-1 text-sm font-bold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
-                          {test.title}
-                        </h3>
-                        <p className="mt-0.5 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
-                          {test.course_name}
-                        </p>
-                      </div>
-
-                      {/* Type and Meta tags */}
-                      <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
-                        <span className="rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                          {test.test_type}
-                        </span>
-                        <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                          <Clock className="h-3 w-3 text-slate-400" />
-                          {test.duration_minutes}m
-                        </span>
-                        <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                          <Award className="h-3 w-3 text-slate-400" />
-                          {test.total_marks} Marks
-                        </span>
-                      </div>
-
-                      {/* Timing schedule strip */}
-                      <div className="mt-2.5 rounded-lg bg-slate-50 p-2 text-[11px] text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-400 dark:text-slate-500">Date:</span>
-                          <span className="font-semibold text-slate-800 dark:text-slate-200">
-                            {test.test_date || 'TBA'}
-                          </span>
-                        </div>
-                        <div className="mt-1 flex items-center justify-between">
-                          <span className="text-slate-400 dark:text-slate-500">Window:</span>
-                          <span className="font-semibold text-slate-800 dark:text-slate-200">
-                            {test.start_time || 'TBA'} - {test.end_time || 'TBA'}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Topics pills if present */}
-                      {test.topics && test.topics.length > 0 && (
-                        <div className="mt-2 flex flex-wrap items-center gap-1">
-                          {test.topics.slice(0, 2).map((topic, idx) => (
-                            <span
-                              key={idx}
-                              className="inline-block max-w-[130px] truncate rounded-sm bg-indigo-50 px-1.5 py-0.5 text-[10px] font-medium text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300"
-                            >
-                              #{topic}
+                          {isLive && (
+                            <span className="ui-badge-success">
+                              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500"></span>
+                              Live Now
                             </span>
-                          ))}
-                          {test.topics.length > 2 && (
-                            <span className="text-[10px] text-slate-400">
-                              +{test.topics.length - 2} more
+                          )}
+                          {isUpcoming && (
+                            <span className="ui-badge-info">
+                              <Calendar className="h-3 w-3" />
+                              Upcoming
+                            </span>
+                          )}
+                          {isCompleted && (
+                            <span className="ui-badge-purple">
+                              <CheckCircle2 className="h-3 w-3" />
+                              Completed
+                            </span>
+                          )}
+                          {isCancelled && (
+                            <span className="ui-badge-danger">
+                              Cancelled
                             </span>
                           )}
                         </div>
-                      )}
+
+                        {/* Title & Course Name */}
+                        <div className="mt-3">
+                          <h3 className="section-ti line-clamp-1 group-hover:text-[#2E24F6] dark:group-hover:text-indigo-400">
+                            {test.title}
+                          </h3>
+                          <p className="ui-muted-text mt-0.5 line-clamp-1">
+                            {test.course_name}
+                          </p>
+                        </div>
+
+                        {/* Type and Meta tags */}
+                        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                          <span className="ui-badge-pill !px-2.5 !py-0.5 !text-[11px]">
+                            {test.test_type}
+                          </span>
+                          <span className="ui-badge-pill !px-2.5 !py-0.5 !text-[11px]">
+                            <Clock className="h-3 w-3 text-tabicon" />
+                            {test.duration_minutes}m
+                          </span>
+                          <span className="ui-badge-pill !px-2.5 !py-0.5 !text-[11px]">
+                            <Award className="h-3 w-3 text-tabicon" />
+                            {test.total_marks} Marks
+                          </span>
+                        </div>
+
+                        {/* Timing schedule strip */}
+                        <div className="ui-subcard mt-3 space-y-1.5 text-xs">
+                          <div className="flex items-center justify-between">
+                            <span className="ui-muted-text">Date:</span>
+                            <span className="ui-body-text !text-xs !font-semibold">
+                              {test.test_date || 'TBA'}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="ui-muted-text">Window:</span>
+                            <span className="ui-body-text !text-xs !font-semibold">
+                              {test.start_time || 'TBA'} - {test.end_time || 'TBA'}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Topics pills if present */}
+                        {test.topics && test.topics.length > 0 && (
+                          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                            {test.topics.slice(0, 2).map((topic, idx) => (
+                              <span
+                                key={idx}
+                                className="ui-badge-code max-w-[140px] truncate !px-2 !py-0.5 !text-[10px]"
+                              >
+                                #{topic}
+                              </span>
+                            ))}
+                            {test.topics.length > 2 && (
+                              <span className="ui-muted-text !text-[10px]">
+                                +{test.topics.length - 2} more
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Bottom Action Footer */}
+                      <div className="mt-4 flex items-center gap-2 border-t border-slate-200/70 pt-3 dark:border-slate-800">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedTest(test)}
+                          className="ui-btn-secondary-sm flex-1 !py-1.5"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          <span>Details</span>
+                        </button>
+
+                        {isLive && (
+                          <button
+                            type="button"
+                            onClick={() => handleStartTest(test)}
+                            className="ui-btn-success-sm flex-1 !py-1.5 font-bold"
+                          >
+                            <Zap className="h-3.5 w-3.5" />
+                            <span>Start Test</span>
+                          </button>
+                        )}
+
+                        {isUpcoming && test.source === 'online_mcq' && (
+                          <button
+                            type="button"
+                            onClick={() => handleStartTest(test)}
+                            className="ui-btn-primary-sm flex-1 !py-1.5"
+                          >
+                            <span>Join Screen</span>
+                            <ArrowRight className="h-3 w-3" />
+                          </button>
+                        )}
+
+                        {isCompleted && (
+                          <button
+                            type="button"
+                            onClick={() => handleViewReport(test)}
+                            className="ui-btn-primary-sm flex-1 !py-1.5"
+                          >
+                            <span>View Result</span>
+                            <ArrowRight className="h-3 w-3" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </>
+        )}
+
+        {/* ── Content View: Courses Grid ────────────────────────────────────── */}
+        {activeTab === 'courses' && (
+          <>
+            {filteredCourses.length === 0 ? (
+              <div className="ui-empty-state">
+                <BookOpen className="h-8 w-8 text-slate-400" />
+                <h3 className="section-ti mt-2.5">No courses found</h3>
+                <p className="section-mini-cap mt-1">
+                  {searchQuery
+                    ? 'No enrolled courses match your search query.'
+                    : 'You are not enrolled in any active courses.'}
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {filteredCourses.map((c) => (
+                  <div
+                    key={c.course_id}
+                    className="ui-card flex flex-col justify-between transition-all hover:shadow-md"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="ui-badge-code">
+                          {c.course_code}
+                        </span>
+                        {c.credits !== undefined && (
+                          <span className="ui-badge-info">
+                            {c.credits} Credits
+                          </span>
+                        )}
+                      </div>
+
+                      <h3 className="section-ti mt-3 line-clamp-2">
+                        {c.course_name}
+                      </h3>
+
+                      <div className="ui-subcard mt-3 space-y-1.5 text-xs">
+                        {c.instance_name && (
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="ui-muted-text">Instance:</span>
+                            <span className="ui-body-text truncate !text-xs !font-semibold">
+                              {c.instance_name}
+                            </span>
+                          </div>
+                        )}
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="ui-muted-text">Semester:</span>
+                          <span className="ui-body-text !text-xs !font-semibold">
+                            {c.semester ? `Semester ${c.semester}` : 'Current'}
+                          </span>
+                        </div>
+                        {c.enrollment_status && (
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="ui-muted-text">Status:</span>
+                            <span className="ui-badge-success">
+                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                              {c.enrollment_status}
+                            </span>
+                          </div>
+                        )}
+                      </div>
                     </div>
 
-                    {/* Bottom Action Footer */}
-                    <div className="mt-3.5 flex items-center gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                    <div className="mt-4 border-t border-slate-200/70 pt-3 dark:border-slate-800">
                       <button
                         type="button"
-                        onClick={() => setSelectedTest(test)}
-                        className="ui-btn-secondary-sm flex-1"
+                        onClick={() => {
+                          setSelectedCourseFilter(String(c.course_id));
+                          setActiveTab('tests');
+                          setStatusFilter('ALL');
+                        }}
+                        className="ui-btn-secondary-sm w-full !py-1.5"
                       >
-                        <Eye className="h-3.5 w-3.5" />
-                        <span>Details</span>
+                        <Layers className="h-3.5 w-3.5" />
+                        <span>View Course Tests</span>
                       </button>
-
-                      {isLive && (
-                        <button
-                          type="button"
-                          onClick={() => handleStartTest(test)}
-                          className="ui-btn-primary-sm flex-1 !bg-emerald-600 hover:!bg-emerald-700 font-bold"
-                        >
-                          <Zap className="h-3.5 w-3.5" />
-                          <span>Start Test</span>
-                        </button>
-                      )}
-
-                      {isUpcoming && test.source === 'online_mcq' && (
-                        <button
-                          type="button"
-                          onClick={() => handleStartTest(test)}
-                          className="ui-btn-primary-sm flex-1"
-                        >
-                          <span>Join Screen</span>
-                          <ArrowRight className="h-3 w-3" />
-                        </button>
-                      )}
-
-                      {isCompleted && (
-                        <button
-                          type="button"
-                          onClick={() => handleViewReport(test)}
-                          className="ui-btn-primary-sm flex-1"
-                        >
-                          <span>View Result</span>
-                          <ArrowRight className="h-3 w-3" />
-                        </button>
-                      )}
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          )}
-        </>
-      )}
-
-      {/* ── Content View: Courses Grid ──────────────────────────────────────── */}
-      {activeTab === 'courses' && (
-        <>
-          {filteredCourses.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
-              <BookOpen className="h-8 w-8 text-slate-400" />
-              <h3 className="mt-2 text-sm font-bold text-slate-800 dark:text-slate-200">
-                No courses found
-              </h3>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                {searchQuery
-                  ? 'No enrolled courses match your search query.'
-                  : 'You are not enrolled in any active courses.'}
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredCourses.map((c) => (
-                <div
-                  key={c.course_id}
-                  className="flex flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-2xs transition-all hover:shadow-xs dark:border-slate-800 dark:bg-slate-900"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-[11px] font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
-                        {c.course_code}
-                      </span>
-                      {c.credits !== undefined && (
-                        <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                          {c.credits} Credits
-                        </span>
-                      )}
-                    </div>
-
-                    <h3 className="mt-2 line-clamp-2 text-sm font-bold text-slate-900 dark:text-white">
-                      {c.course_name}
-                    </h3>
-
-                    {c.instance_name && (
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                        Instance: <span className="font-medium text-slate-700 dark:text-slate-300">{c.instance_name}</span>
-                      </p>
-                    )}
-
-                    <div className="mt-3 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                      {c.semester && <span>Semester {c.semester}</span>}
-                      {c.enrollment_status && (
-                        <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                          {c.enrollment_status}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="mt-3.5 border-t border-slate-100 pt-2.5 dark:border-slate-800">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedCourseFilter(String(c.course_id));
-                        setActiveTab('tests');
-                        setStatusFilter('ALL');
-                      }}
-                      className="ui-btn-secondary-sm w-full"
-                    >
-                      <Layers className="h-3 w-3" />
-                      <span>View Course Tests</span>
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </>
-      )}
+                ))}
+              </div>
+            )}
+          </>
+        )}
+      </div>
 
       {/* ── Test Details Modal ──────────────────────────────────────────────── */}
       {selectedTest && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-start justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
-              <div>
-                <span className="inline-block rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-xs font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+        <div className="ui-modal-backdrop">
+          <div className="ui-modal-lg overflow-hidden !p-0 border border-[#DDE3FA] dark:border-slate-800">
+            <div className="ui-modal-header">
+              <div className="min-w-0 pr-3">
+                <span className="ui-badge-code">
                   {selectedTest.course_code}
                 </span>
-                <h3 className="mt-1 text-base font-bold text-slate-900 dark:text-white">
+                <h3 className="section-ti mt-1.5 !text-base">
                   {selectedTest.title}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedTest(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-500 shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="mt-3 space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+            <div className="space-y-3.5 px-6 py-5 text-xs">
+              <div className="ui-subcard grid grid-cols-2 gap-3 p-3.5">
                 <div>
-                  <span className="text-slate-400">Course</span>
-                  <p className="font-semibold text-slate-800 dark:text-slate-200">
+                  <span className="ui-muted-text">Course</span>
+                  <p className="ui-body-text mt-0.5 !text-xs !font-semibold">
                     {selectedTest.course_name}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-400">Test Type</span>
-                  <p className="font-semibold text-slate-800 dark:text-slate-200">
+                  <span className="ui-muted-text">Test Type</span>
+                  <p className="ui-body-text mt-0.5 !text-xs !font-semibold">
                     {selectedTest.test_type}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-400">Date & Window</span>
-                  <p className="font-semibold text-slate-800 dark:text-slate-200">
+                  <span className="ui-muted-text">Date &amp; Window</span>
+                  <p className="ui-body-text mt-0.5 !text-xs !font-semibold">
                     {selectedTest.test_date || 'TBA'} ({selectedTest.start_time || 'TBA'} - {selectedTest.end_time || 'TBA'})
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-400">Duration & Marks</span>
-                  <p className="font-semibold text-slate-800 dark:text-slate-200">
+                  <span className="ui-muted-text">Duration &amp; Marks</span>
+                  <p className="ui-body-text mt-0.5 !text-xs !font-semibold">
                     {selectedTest.duration_minutes} Mins • {selectedTest.total_marks} Marks
                   </p>
                 </div>
@@ -951,8 +919,8 @@ const StudentDashboard = () => {
 
               {selectedTest.description && (
                 <div>
-                  <span className="font-semibold text-slate-700 dark:text-slate-300">Instructions:</span>
-                  <p className="mt-1 rounded-lg border border-slate-200 bg-white p-2.5 text-slate-600 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-300">
+                  <span className="ui-label">Instructions:</span>
+                  <p className="ui-subcard ui-body-text mt-1.5 !text-xs">
                     {selectedTest.description}
                   </p>
                 </div>
@@ -960,42 +928,39 @@ const StudentDashboard = () => {
 
               {selectedTest.topics && selectedTest.topics.length > 0 && (
                 <div>
-                  <span className="font-semibold text-slate-700 dark:text-slate-300">Syllabus / Topics:</span>
-                  <div className="mt-1 flex flex-wrap gap-1">
+                  <span className="ui-label">Syllabus / Topics:</span>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {selectedTest.topics.map((t, idx) => (
-                      <span
-                        key={idx}
-                        className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                      >
+                      <span key={idx} className="ui-badge-code">
                         {t}
                       </span>
                     ))}
                   </div>
                 </div>
               )}
-            </div>
 
-            <div className="mt-4 flex items-center justify-end gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
-              <button
-                type="button"
-                onClick={() => setSelectedTest(null)}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-              >
-                Close
-              </button>
-              {selectedTest.status === 'Live' && (
+              <div className="ui-modal-footer">
                 <button
                   type="button"
-                  onClick={() => {
-                    const testToStart = selectedTest;
-                    setSelectedTest(null);
-                    handleStartTest(testToStart);
-                  }}
-                  className="rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-700"
+                  onClick={() => setSelectedTest(null)}
+                  className="ui-btn-secondary-sm !px-4 !py-1.5"
                 >
-                  Start Assessment Now
+                  <span>Close</span>
                 </button>
-              )}
+                {selectedTest.status === 'Live' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const testToStart = selectedTest;
+                      setSelectedTest(null);
+                      handleStartTest(testToStart);
+                    }}
+                    className="ui-btn-success-sm !px-4 !py-1.5 font-bold"
+                  >
+                    <span>Start Assessment Now</span>
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -1003,47 +968,46 @@ const StudentDashboard = () => {
 
       {/* ── Completion Report Modal ─────────────────────────────────────────── */}
       {completionReport && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-emerald-200 bg-white p-5 shadow-2xl dark:border-emerald-950/60 dark:bg-slate-900">
+        <div className="ui-modal-backdrop">
+          <div className="ui-modal border border-emerald-200 dark:border-emerald-950/60">
             <div className="flex flex-col items-center text-center">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-950/80 dark:text-emerald-400">
                 <CheckCircle2 className="h-7 w-7" />
               </div>
-              <span className="mt-2.5 inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+              <span className="ui-badge-success mt-2.5">
                 Assessment Submitted
               </span>
-              <h3 className="mt-1 text-base font-bold text-slate-900 dark:text-white">
+              <h3 className="section-ti mt-2 !text-base">
                 {completionReport.title}
               </h3>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              <p className="ui-muted-text mt-0.5">
                 Your test submission has been recorded successfully.
               </p>
             </div>
 
             {/* Score Grid */}
-            <div className="mt-4 grid grid-cols-2 gap-2 text-center text-xs">
-              <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 p-2.5 dark:border-emerald-900/40 dark:bg-emerald-950/30">
+            <div className="mt-4 grid grid-cols-2 gap-2.5 text-center text-xs">
+              <div className="stat-card stat-card-emerald !min-h-0 !flex-col !gap-1 !p-3">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                   Correct
                 </span>
-                <p className="mt-0.5 text-lg font-black text-emerald-700 dark:text-emerald-300">
+                <p className="text-lg font-black text-emerald-700 dark:text-emerald-300">
                   {completionReport.correct}{' '}
                   <span className="text-xs font-medium text-emerald-600/70">/ {completionReport.total}</span>
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-800 dark:bg-slate-800/60">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="ui-subcard">
+                <span className="ui-muted-text text-[10px] font-bold uppercase tracking-wider">
                   Score %
                 </span>
                 <p
-                  className={`mt-0.5 text-lg font-black ${
-                    Number(completionReport.total) > 0
-                      ? Math.round((Number(completionReport.correct) / Number(completionReport.total)) * 100) >= 40
-                        ? 'text-emerald-600 dark:text-emerald-400'
-                        : 'text-rose-600 dark:text-rose-400'
-                      : 'text-slate-500'
-                  }`}
+                  className={`mt-0.5 text-lg font-black ${Number(completionReport.total) > 0
+                    ? Math.round((Number(completionReport.correct) / Number(completionReport.total)) * 100) >= 40
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : 'text-rose-600 dark:text-rose-400'
+                    : 'text-slate-500'
+                    }`}
                 >
                   {Number(completionReport.total) > 0
                     ? `${Math.round((Number(completionReport.correct) / Number(completionReport.total)) * 100)}%`
@@ -1051,33 +1015,32 @@ const StudentDashboard = () => {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-800 dark:bg-slate-800/60">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="ui-subcard">
+                <span className="ui-muted-text text-[10px] font-bold uppercase tracking-wider">
                   Time Taken
                 </span>
-                <p className="mt-0.5 text-sm font-bold text-slate-800 dark:text-slate-200">
+                <p className="ui-body-text mt-0.5 !text-sm !font-bold">
                   {completionReport.time}
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-800 dark:bg-slate-800/60">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="ui-subcard">
+                <span className="ui-muted-text text-[10px] font-bold uppercase tracking-wider">
                   Tab Switches
                 </span>
                 <p
-                  className={`mt-0.5 text-lg font-black ${
-                    Number(completionReport.switches) === 0
-                      ? 'text-emerald-600 dark:text-emerald-400'
-                      : 'text-amber-600 dark:text-amber-400'
-                  }`}
+                  className={`mt-0.5 text-lg font-black ${Number(completionReport.switches) === 0
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-amber-600 dark:text-amber-400'
+                    }`}
                 >
                   {completionReport.switches}
                 </p>
               </div>
             </div>
 
-            <div className="mt-3 flex items-start gap-2 rounded-lg bg-indigo-50 p-2.5 text-[11px] text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300">
-              <Eye className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <div className="ui-subcard mt-3 flex items-start gap-2 !border-indigo-200/80 !bg-[#EEF2FF]/60 p-2.5 text-[11px] text-[#111044] dark:!border-indigo-900/50 dark:!bg-indigo-950/30 dark:text-indigo-200">
+              <Eye className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2E24F6] dark:text-indigo-400" />
               <span>
                 Detailed question-level results will be available once the test window closes.
               </span>
@@ -1086,9 +1049,9 @@ const StudentDashboard = () => {
             <button
               type="button"
               onClick={() => setCompletionReport(null)}
-              className="mt-4 w-full rounded-xl bg-emerald-600 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700"
+              className="ui-btn-success mt-4 w-full justify-center"
             >
-              Back to Dashboard
+              <span>Back to Dashboard</span>
             </button>
           </div>
         </div>

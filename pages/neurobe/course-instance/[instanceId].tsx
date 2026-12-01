@@ -3,7 +3,8 @@ import { useDispatch } from "react-redux";
 import { useRouter } from "next/router";
 import { setPageTitle } from "@/store/themeConfigSlice";
 import PrivateRouter from "@/hook/privateRouter";
-import { ArrowLeft, Loader2, BookOpen, CheckCircle2, Lock } from "lucide-react";
+import { ArrowLeft, Loader2, BookOpen, CheckCircle2, Lock, GraduationCap, ChevronDown } from "lucide-react";
+import PageHeader from "@/components/common-components/PageHeader";
 import ExtractionTab from "@/components/mark-extraction/ExtractionTab";
 import ExtractedViewTab from "@/components/mark-extraction/ExtractedViewTab";
 import ResultPageTab from "@/components/mark-extraction/ResultPageTab";
@@ -124,10 +125,10 @@ function InstanceDashboardPage() {
 
   const getStatusBadgeClass = (status: string) => {
     switch (status) {
-      case "COMPLETED": return "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400";
-      case "PROCESSING": return "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400";
-      case "FAILED": return "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400";
-      default: return "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400";
+      case "COMPLETED": return "ui-badge-success";
+      case "PROCESSING": return "ui-badge-info";
+      case "FAILED": return "inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300";
+      default: return "ui-badge-code";
     }
   };
 
@@ -136,106 +137,111 @@ function InstanceDashboardPage() {
 
   return (
     <div
-      className={`flex flex-col bg-gray-50 dark:bg-gray-900 ${
-        activeTab === "co-po-attainment" || activeTab === "dashboard"
-          ? "min-h-full"
+      className={`flex flex-col space-y-4 ${
+        activeTab === "co-po-attainment" || activeTab === "dashboard" || activeTab === "question-sets" || activeTab === "mcq-test-execution"
+          ? "min-h-full pb-8"
           : "h-[calc(100vh-80px)] overflow-hidden"
       }`}
     >
+      {/* ── Standard PageHeader ────────────────────────────────────────────── */}
+      <div className="flex-shrink-0">
+        <PageHeader
+          title={
+            instanceDetail?.course_title ||
+            instanceDetail?.course_name ||
+            "Classroom Dashboard"
+          }
+          subtitle={`Classroom Intelligence &amp; Evaluation &bull; Section: <span class="font-semibold text-slate-700 dark:text-slate-200">${
+            instanceDetail?.instance_name || `Classroom #${instanceId}`
+          }</span>${
+            instanceDetail?.created_by_name
+              ? ` &bull; Faculty: <span class="font-semibold text-slate-700 dark:text-slate-200">${instanceDetail.created_by_name}</span>`
+              : ""
+          }`}
+          icon={<GraduationCap className="h-6 w-6 text-[#2E24F6]" />}
+          records={
+            instanceDetail?.course_code || (courseId ? `Course #${courseId}` : undefined)
+          }
+          record2={
+            instanceDetail?.semester ? `Sem ${instanceDetail.semester}` : undefined
+          }
+          record3={instanceDetail?.department_name || undefined}
+          actionBtn2={{
+            label: "Back",
+            icon: <ArrowLeft className="h-4 w-4" />,
+            onClick: () => router.push(`/neurobe/course-offering`),
+            outline: true,
+          }}
+          actionBtn1={{
+            label: "Update Syllabus Status",
+            icon: isCreator ? (
+              <CheckCircle2 className="h-4 w-4" />
+            ) : (
+              <Lock className="h-4 w-4" />
+            ),
+            onClick: () => setIsSyllabusModalOpen(true),
+          }}
+        />
 
-      {/* ── Header ──────────────────────────────────────────────────────────── */}
-      <div className="flex-shrink-0 px-6 pt-6 pb-4 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-1">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => router.push(`/neurobe/course-offering`)}
-              className="p-2 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition"
-            >
-              <ArrowLeft className="h-4 w-4 text-gray-500 dark:text-gray-400" />
-            </button>
-            <div>
-              <p className="text-xs text-gray-400 dark:text-gray-500">
-                Mark Extraction / Course {courseId} / Classroom {instanceId}
-              </p>
-              <h1 className="text-xl font-bold text-gray-900 dark:text-white leading-tight">
-                Classroom Dashboard
-              </h1>
-            </div>
-          </div>
-
-          {/* Top Button: Update Syllabus Completion Status */}
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setIsSyllabusModalOpen(true)}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition shadow-sm ${
-                isCreator
-                  ? "bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white shadow-violet-500/20 active:scale-95"
-                  : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 border border-gray-200 dark:border-gray-600"
-              }`}
-              title={
-                !isCreator
-                  ? `Only ${instanceDetail?.created_by_name || "the creator"} can update syllabus completion`
-                  : "Update Topic Completion"
-              }
-            >
-              {isCreator ? (
-                <CheckCircle2 className="w-4 h-4 text-emerald-300" />
-              ) : (
-                <Lock className="w-3.5 h-3.5 text-amber-500" />
-              )}
-              Update Syllabus Completion Status
-            </button>
-          </div>
-        </div>
-
-        {/* CIA Test Selector + Tab Row */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-4">
+        {/* ── Tabs & Assessment Selector Control Card (ui-card-compact) ──── */}
+        <div className="ui-card-compact flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
           {/* Tabs */}
-          <div className="flex gap-1 bg-gray-100 dark:bg-gray-900 p-1 rounded-xl w-fit">
+          <div className="flex flex-wrap items-center gap-1.5">
             {TABS.map((tab) => (
               <button
                 key={tab.id}
+                type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-5 py-2 rounded-lg text-sm font-medium transition-all ${activeTab === tab.id
-                  ? "bg-white dark:bg-gray-700 text-violet-700 dark:text-violet-400 shadow-sm"
-                  : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
-                  }`}
+                className={`ui-tab-pill-2 cursor-pointer ${
+                  activeTab === tab.id ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
+                }`}
               >
-                {tab.label}
+                <span>{tab.label}</span>
               </button>
             ))}
           </div>
 
           {/* Assessment selector — hidden for CIA-independent tabs */}
           {!isCiaIndependent && (
-            <div className="flex items-center gap-2">
-              <label className="text-sm font-medium text-gray-600 dark:text-gray-400 whitespace-nowrap">
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="section-mini-cap whitespace-nowrap font-semibold">
                 Assessment:
               </label>
               {loadingTests ? (
-                <Loader2 className="h-4 w-4 animate-spin text-violet-500" />
+                <Loader2 className="h-4 w-4 animate-spin text-[#1D0EFF]" />
               ) : (
-                <select
-                  className="text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500"
-                  value={selectedCiaTest?.cia_test_id ?? ""}
-                  onChange={handleCiaTestChange}
-                >
-                  {ciaTests.map((t) => (
-                    <option key={t.cia_test_id} value={t.cia_test_id}>
-                      {t.test_name}
-                      {!t.has_template ? " (No Template)" : ""}
-                      {t.job_status ? ` — ${t.job_status === "COMPLETED" ? "✓ Extracted" : t.job_status === "PROCESSING" ? "⟳ Processing" : "Pending"}` : ""}
-                    </option>
-                  ))}
-                </select>
+                <div className="relative inline-flex items-center">
+                  <select
+                    className="ui-select cursor-pointer appearance-none !pr-9"
+                    value={selectedCiaTest?.cia_test_id ?? ""}
+                    onChange={handleCiaTestChange}
+                  >
+                    {ciaTests.map((t) => (
+                      <option key={t.cia_test_id} value={t.cia_test_id}>
+                        {t.test_name}
+                        {!t.has_template ? " (No Template)" : ""}
+                        {t.job_status
+                          ? ` — ${
+                              t.job_status === "COMPLETED"
+                                ? "✓ Extracted"
+                                : t.job_status === "PROCESSING"
+                                ? "⟳ Processing"
+                                : "Pending"
+                            }`
+                          : ""}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4 text-[#2563EB] dark:text-indigo-400" />
+                </div>
               )}
               {selectedCiaTest && !selectedCiaTest.has_template && (
-                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border border-amber-200 dark:border-amber-800/60">
+                <span className="ui-badge-warning">
                   No Template Assigned
                 </span>
               )}
               {selectedCiaTest?.job_status && (
-                <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${getStatusBadgeClass(selectedCiaTest.job_status)}`}>
+                <span className={getStatusBadgeClass(selectedCiaTest.job_status)}>
                   {selectedCiaTest.job_status}
                 </span>
               )}
@@ -246,13 +252,11 @@ function InstanceDashboardPage() {
 
       {/* ── Tab Content ──────────────────────────────────────────────────────── */}
       <div
-        className={`p-6 ${
-          activeTab === "co-po-attainment" || activeTab === "dashboard" || activeTab === "question-sets"
-            ? "flex-1 min-h-0 overflow-y-auto"
-            : activeTab === "mcq-test-execution"
-            ? "flex-1 min-h-0 overflow-y-auto"
-            : "flex-1 overflow-hidden"
-        }`}
+        className={
+          activeTab === "co-po-attainment" || activeTab === "dashboard" || activeTab === "question-sets" || activeTab === "mcq-test-execution"
+            ? "flex-1 min-h-0"
+            : "flex-1 min-h-0 overflow-hidden"
+        }
       >
         {/* Classroom Dashboard — primary intelligence view */}
         {activeTab === "dashboard" && (
@@ -298,7 +302,7 @@ function InstanceDashboardPage() {
 
         {/* Assignment Upload — renders independently, no CIA test needed */}
         {activeTab === "assignment-upload" && (
-          <div className="h-full bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden flex flex-col">
+          <div className="ui-card h-full !p-0 overflow-hidden flex flex-col">
             <AssignmentUploadTab
               instanceId={instanceId as string}
               courseId={courseId as string}
@@ -309,18 +313,18 @@ function InstanceDashboardPage() {
         {/* CIA-dependent tabs */}
         {!isCiaIndependent && (
           loadingTests ? (
-            <div className="flex flex-col items-center justify-center h-full text-gray-500">
-              <Loader2 className="h-8 w-8 animate-spin mb-3 text-violet-500" />
-              <p className="text-sm">Loading CIA tests...</p>
+            <div className="ui-empty-state h-full">
+              <Loader2 className="h-8 w-8 animate-spin mb-3 text-[#1D0EFF]" />
+              <p className="text-sm font-medium text-slate-600">Loading CIA tests...</p>
             </div>
           ) : !selectedCiaTest ? (
-            <div className="flex flex-col items-center justify-center h-full text-gray-500">
-              <BookOpen className="h-12 w-12 mb-4 text-gray-300 dark:text-gray-600" />
-              <p className="font-medium">No CIA Tests found</p>
-              <p className="text-sm mt-1">This Classroom has no configured CIA tests yet</p>
+            <div className="ui-empty-state h-full">
+              <BookOpen className="h-12 w-12 mb-4 text-slate-300 dark:text-slate-600" />
+              <p className="section-ti">No CIA Tests found</p>
+              <p className="section-mini-cap mt-1">This Classroom has no configured CIA tests yet</p>
             </div>
           ) : (
-            <div className="h-full bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden flex flex-col">
+            <div className="ui-card h-full !p-0 overflow-hidden flex flex-col">
               {activeTab === "extraction" && (
                 <ExtractionTab
                   key={`extraction-${selectedCiaTest.cia_test_id}`}

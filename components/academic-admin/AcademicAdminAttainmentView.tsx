@@ -113,11 +113,11 @@ export const AcademicAdminAttainmentView: React.FC<
   const deptAverageAttainment =
     attainmentData && attainmentData.courses && attainmentData.courses.length > 0
       ? (
-          attainmentData.courses.reduce(
-            (acc, c) => acc + c.average_copo_attainment_pct,
-            0
-          ) / attainmentData.courses.length
-        ).toFixed(1)
+        attainmentData.courses.reduce(
+          (acc, c) => acc + c.average_copo_attainment_pct,
+          0
+        ) / attainmentData.courses.length
+      ).toFixed(1)
       : "0.0";
 
   // Filtered and sorted courses for comparison cards
@@ -492,9 +492,8 @@ export const AcademicAdminAttainmentView: React.FC<
                 <div className="inline-flex items-center gap-1 flex-wrap rounded-full border border-[#eceffb] bg-white p-0.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
                   <button
                     onClick={() => setStatusFilter("all")}
-                    className={`ui-tab-pill !py-1 !px-2.5 ${
-                      statusFilter === "all" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
-                    }`}
+                    className={`ui-tab-pill !py-1 !px-2.5 ${statusFilter === "all" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                      }`}
                     style={
                       statusFilter === "all"
                         ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
@@ -505,9 +504,8 @@ export const AcademicAdminAttainmentView: React.FC<
                   </button>
                   <button
                     onClick={() => setStatusFilter("met")}
-                    className={`ui-tab-pill !py-1 !px-2.5 ${
-                      statusFilter === "met" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
-                    }`}
+                    className={`ui-tab-pill !py-1 !px-2.5 ${statusFilter === "met" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                      }`}
                     style={
                       statusFilter === "met"
                         ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
@@ -518,9 +516,8 @@ export const AcademicAdminAttainmentView: React.FC<
                   </button>
                   <button
                     onClick={() => setStatusFilter("focus")}
-                    className={`ui-tab-pill !py-1 !px-2.5 ${
-                      statusFilter === "focus" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
-                    }`}
+                    className={`ui-tab-pill !py-1 !px-2.5 ${statusFilter === "focus" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                      }`}
                     style={
                       statusFilter === "focus"
                         ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
@@ -535,9 +532,8 @@ export const AcademicAdminAttainmentView: React.FC<
                 <div className="inline-flex items-center gap-1 flex-wrap rounded-full border border-[#eceffb] bg-white p-0.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
                   <button
                     onClick={() => setOutcomeScope("both")}
-                    className={`ui-tab-pill !py-1 !px-2.5 ${
-                      outcomeScope === "both" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
-                    }`}
+                    className={`ui-tab-pill !py-1 !px-2.5 ${outcomeScope === "both" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                      }`}
                     style={
                       outcomeScope === "both"
                         ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
@@ -548,9 +544,8 @@ export const AcademicAdminAttainmentView: React.FC<
                   </button>
                   <button
                     onClick={() => setOutcomeScope("po")}
-                    className={`ui-tab-pill !py-1 !px-2.5 ${
-                      outcomeScope === "po" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
-                    }`}
+                    className={`ui-tab-pill !py-1 !px-2.5 ${outcomeScope === "po" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                      }`}
                     style={
                       outcomeScope === "po"
                         ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
@@ -561,9 +556,8 @@ export const AcademicAdminAttainmentView: React.FC<
                   </button>
                   <button
                     onClick={() => setOutcomeScope("pso")}
-                    className={`ui-tab-pill !py-1 !px-2.5 ${
-                      outcomeScope === "pso" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
-                    }`}
+                    className={`ui-tab-pill !py-1 !px-2.5 ${outcomeScope === "pso" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                      }`}
                     style={
                       outcomeScope === "pso"
                         ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
@@ -597,9 +591,8 @@ export const AcademicAdminAttainmentView: React.FC<
                   <button
                     onClick={() => setViewMode("cards")}
                     title="Comparison Cards View"
-                    className={`ui-tab-pill !p-1.5 ${
-                      viewMode === "cards" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
-                    }`}
+                    className={`ui-tab-pill !p-1.5 ${viewMode === "cards" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                      }`}
                     style={
                       viewMode === "cards"
                         ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
@@ -618,9 +611,8 @@ export const AcademicAdminAttainmentView: React.FC<
                   <button
                     onClick={() => setViewMode("table")}
                     title="Tabular View"
-                    className={`ui-tab-pill !p-1.5 ${
-                      viewMode === "table" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
-                    }`}
+                    className={`ui-tab-pill !p-1.5 ${viewMode === "table" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                      }`}
                     style={
                       viewMode === "table"
                         ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
@@ -759,13 +751,12 @@ export const AcademicAdminAttainmentView: React.FC<
                             {/* Progress bar with target tick line at 60% */}
                             <div className="relative w-full h-2.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden mt-2">
                               <div
-                                className={`h-full rounded-full transition-all duration-500 ${
-                                  isMet
-                                    ? "bg-[#76F6A6]"
-                                    : isMod
+                                className={`h-full rounded-full transition-all duration-500 ${isMet
+                                  ? "bg-[#76F6A6]"
+                                  : isMod
                                     ? "bg-[#FEBFAE]"
                                     : "bg-[#FFBDFA]"
-                                }`}
+                                  }`}
                                 style={{ width: `${Math.min(course.average_copo_attainment_pct, 100)}%` }}
                               />
                               <div
@@ -801,13 +792,12 @@ export const AcademicAdminAttainmentView: React.FC<
                                     return (
                                       <div
                                         key={poKey}
-                                        className={`px-1.5 py-1 rounded text-center border text-[10px] font-bold transition-transform hover:scale-105 ${
-                                          poMet
-                                            ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/80"
-                                            : poMod
+                                        className={`px-1.5 py-1 rounded text-center border text-[10px] font-bold transition-transform hover:scale-105 ${poMet
+                                          ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/80"
+                                          : poMod
                                             ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800/80"
                                             : "bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 border-gray-200 dark:border-gray-700"
-                                        }`}
+                                          }`}
                                         title={`${poKey}: ${numVal.toFixed(2)} / 3.0`}
                                       >
                                         <span className="block text-[9px] text-gray-400 font-medium">{poKey}</span>
@@ -839,13 +829,12 @@ export const AcademicAdminAttainmentView: React.FC<
                                   return (
                                     <div
                                       key={psoKey}
-                                      className={`p-2 rounded-xl border text-center transition-all hover:scale-[1.02] shadow-xs ${
-                                        psoMet
-                                          ? "bg-gradient-to-b from-purple-50/70 to-purple-100/40 dark:from-purple-950/30 dark:to-purple-900/20 border-purple-200 dark:border-purple-800/80 text-purple-900 dark:text-purple-200"
-                                          : psoMod
+                                      className={`p-2 rounded-xl border text-center transition-all hover:scale-[1.02] shadow-xs ${psoMet
+                                        ? "bg-gradient-to-b from-purple-50/70 to-purple-100/40 dark:from-purple-950/30 dark:to-purple-900/20 border-purple-200 dark:border-purple-800/80 text-purple-900 dark:text-purple-200"
+                                        : psoMod
                                           ? "bg-amber-50/70 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200"
                                           : "bg-gray-50 dark:bg-gray-800/60 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300"
-                                      }`}
+                                        }`}
                                     >
                                       <div className="flex items-center justify-between text-[10px] font-bold">
                                         <span className="text-purple-700 dark:text-purple-400 font-black">{psoKey}</span>
@@ -860,13 +849,12 @@ export const AcademicAdminAttainmentView: React.FC<
                                       {/* Mini Progress Bar for each PSO */}
                                       <div className="w-full h-1 bg-purple-200/50 dark:bg-purple-950 rounded-full overflow-hidden mt-1.5">
                                         <div
-                                          className={`h-full rounded-full ${
-                                            psoMet
-                                              ? "bg-[#714AFF]"
-                                              : psoMod
+                                          className={`h-full rounded-full ${psoMet
+                                            ? "bg-[#714AFF]"
+                                            : psoMod
                                               ? "bg-[#FEBFAE]"
                                               : "bg-[#FFBDFA]"
-                                          }`}
+                                            }`}
                                           style={{ width: `${Math.min(pct, 100)}%` }}
                                         />
                                       </div>
@@ -950,8 +938,8 @@ export const AcademicAdminAttainmentView: React.FC<
                 </div>
               </div>
 
-              <div className="overflow-x-auto rounded-xl border border-[#eceffb] bg-white dark:border-slate-800 dark:bg-slate-900/50">
-                <table className="w-full text-left text-[13px] border-collapse [&_tbody_tr]:border-b [&_tbody_tr]:border-[#eceffb] dark:[&_tbody_tr]:border-slate-800 [&_tbody_tr]:bg-[#f9faff] [&_tbody_tr:hover]:bg-[#EEF2FF]/60 dark:[&_tbody_tr]:bg-slate-900/40 dark:[&_tbody_tr:hover]:bg-indigo-950/20">
+              <div className="overflow-x-auto rounded-xl  dark:border-slate-800 dark:bg-slate-900/50">
+                <table className="ui-table w-full text-left text-[13px] border-collapse [&_tbody_tr]:border-b [&_tbody_tr]:border-[#eceffb] dark:[&_tbody_tr]:border-slate-800 [&_tbody_tr]:bg-[#f9faff] [&_tbody_tr:hover]:bg-[#EEF2FF]/60 dark:[&_tbody_tr]:bg-slate-900/40 dark:[&_tbody_tr:hover]:bg-indigo-950/20">
                   <thead>
                     <tr className="border-b border-indigo-200/80 bg-[#EEF2FF] dark:border-slate-700 dark:bg-slate-800/60">
                       <th className="!py-4 px-4 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">Course Code</th>

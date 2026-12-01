@@ -340,10 +340,11 @@ const StudentReportPage = () => {
   // Loading state
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="space-y-3 text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-indigo-500 border-t-transparent" />
-          <p className="text-sm text-gray-500 dark:text-gray-400">Loading student assessment report…</p>
+      <div className="flex min-h-[60vh] items-center justify-center p-6">
+        <div className="ui-card flex w-full max-w-sm flex-col items-center justify-center py-10 text-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#2E24F6] border-t-transparent" />
+          <p className="section-ti-sec mt-3">Loading student assessment report…</p>
+          <p className="ui-muted-text mt-1">Fetching evaluation summary and breakdown</p>
         </div>
       </div>
     );
@@ -353,19 +354,19 @@ const StudentReportPage = () => {
   if (error || !reportData) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 p-6">
-        <div className="w-full max-w-md rounded-2xl border border-rose-200 bg-white p-8 text-center space-y-4 shadow-sm dark:border-rose-900/40 dark:bg-gray-900">
-          <div className="flex h-12 w-12 mx-auto items-center justify-center rounded-2xl bg-rose-50 text-rose-500 border border-rose-200 dark:bg-rose-950/40 dark:border-rose-800">
+        <div className="ui-card w-full max-w-md space-y-4 !border-rose-200 p-8 text-center dark:!border-rose-900/40">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-rose-200 bg-rose-50 text-rose-500 dark:border-rose-800 dark:bg-rose-950/40">
             <AlertTriangle className="h-6 w-6" />
           </div>
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white">Unable to Load Report</h2>
-          <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
+          <h2 className="section-ti !text-lg">Unable to Load Report</h2>
+          <p className="ui-muted-text leading-relaxed">
             {error || "Could not retrieve examination details. The assessment may not exist or access is restricted."}
           </p>
           <div className="flex items-center justify-center gap-3 pt-2">
             <button
               type="button"
               onClick={fetchReport}
-              className="flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-xs font-bold text-white transition-all cursor-pointer shadow-sm"
+              className="ui-btn-primary"
             >
               <RefreshCw className="h-4 w-4" />
               <span>Retry</span>
@@ -373,7 +374,7 @@ const StudentReportPage = () => {
             <button
               type="button"
               onClick={() => router.push("/neurobe/student-dashboard")}
-              className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 px-4 py-2 text-xs font-bold text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition-all cursor-pointer"
+              className="ui-btn-secondary"
             >
               <ChevronLeft className="h-4 w-4" />
               <span>Dashboard</span>
@@ -406,6 +407,7 @@ const StudentReportPage = () => {
       <div className="space-y-4">
         {/* ── Top Header Card - Standard PageHeader ────────────────────── */}
         <PageHeader
+          className="ui-hero-card-curve-bottom !mb-0"
           title={valOrDash(reportData.title)}
           subtitle={`Student Evaluation Report &bull; Candidate: <span class="font-semibold text-slate-700 dark:text-slate-200">${valOrDash(reportData.student_email)}</span>${reportData.test_window_start ? ` &bull; Window: <span class="font-mono text-slate-700 dark:text-slate-200">${formatDateTime(reportData.test_window_start)}</span>` : ''}`}
           icon={<Award className="h-6 w-6 text-[#2E24F6]" />}
@@ -434,32 +436,30 @@ const StudentReportPage = () => {
 
         {/* ── System / API Message Banner ─────────────────────────────────── */}
         {reportData.message && (
-          <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-3 text-xs text-indigo-950 dark:border-indigo-900/40 dark:bg-indigo-950/20 dark:text-indigo-200 flex items-start gap-2.5">
-            <Info className="h-3.5 w-3.5 shrink-0 text-indigo-600 dark:text-indigo-400 mt-0.5" />
+          <div className="ui-subcard flex items-start gap-2.5 !border-indigo-200/80 !bg-[#EEF2FF]/60 p-3 text-xs text-[#111044] dark:!border-indigo-900/40 dark:!bg-indigo-950/20 dark:text-indigo-200">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#2E24F6] dark:text-indigo-400" />
             <p className="leading-relaxed">{reportData.message}</p>
           </div>
         )}
 
         {/* ── Evaluation Summary Banner (if provided) ─────────────────────── */}
         {reportData.evaluation_summary && (
-          <div className="rounded-xl border border-purple-200 bg-purple-50/50 p-3 text-xs text-purple-950 dark:border-purple-900/40 dark:bg-purple-950/20 dark:text-purple-200 flex items-start gap-2.5">
-            <Brain className="h-3.5 w-3.5 shrink-0 text-purple-600 dark:text-purple-400 mt-0.5" />
+          <div className="ui-subcard flex items-start gap-2.5 !border-purple-200 !bg-purple-50/50 p-3.5 text-xs text-purple-950 dark:!border-purple-900/40 dark:!bg-purple-950/20 dark:text-purple-200">
+            <Brain className="mt-0.5 h-4 w-4 shrink-0 text-purple-600 dark:text-purple-400" />
             <div>
-              <p className="font-bold text-[10px] uppercase tracking-wider text-purple-700 dark:text-purple-300">
-                Evaluation Summary
-              </p>
-              <p className="mt-0.5 leading-relaxed">{reportData.evaluation_summary}</p>
+              <span className="ui-badge-purple">Evaluation Summary</span>
+              <p className="ui-body-text mt-1.5 !text-xs leading-relaxed">{reportData.evaluation_summary}</p>
             </div>
           </div>
         )}
 
         {/* ── Viva Ineligibility Notice (if viva configured but threshold not met) ─ */}
         {reportData.have_viva && !reportData.viva_eligible && (
-          <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-200 flex items-start gap-2.5">
-            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+          <div className="ui-subcard flex items-start gap-2.5 !border-amber-200 !bg-amber-50/80 p-3.5 text-xs text-amber-900 dark:!border-amber-900/50 dark:!bg-amber-950/20 dark:text-amber-200">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
             <div>
-              <p className="font-bold text-xs">Viva Voce Round Notice</p>
-              <p className="mt-0.5 text-amber-800 dark:text-amber-300/90 leading-relaxed text-[11px]">
+              <p className="text-xs font-bold">Viva Voce Round Notice</p>
+              <p className="mt-0.5 text-[11px] leading-relaxed text-amber-800 dark:text-amber-300/90">
                 This assessment was configured with an AI Viva Voce session requiring a minimum MCQ score of{" "}
                 <strong>{valOrDash(reportData.viva_threshold)}%</strong>. Your evaluated MCQ score was{" "}
                 <strong>{scorePct !== undefined && scorePct !== null ? `${scorePct}%` : "—"}</strong>. Evaluation is based on your MCQ responses alone.
@@ -499,6 +499,11 @@ const StudentReportPage = () => {
                   ? `${reportData.viva_score}%`
                   : (parsedVivaReport?.assessment_summary?.overall_understanding?.replace(/_/g, " ") || (reportData.viva_eligible ? "Evaluated" : "N/A"))
               }
+              valueClassName={
+                reportData.viva_score === null || reportData.viva_score === undefined
+                  ? "!text-[15px] sm:!text-[17px] !leading-6 capitalize"
+                  : undefined
+              }
               colorTheme="amber"
             />
           ) : (
@@ -516,292 +521,285 @@ const StudentReportPage = () => {
             icon={<Target className="h-8 w-8 shrink-0 text-purple-600 dark:text-purple-400" />}
             label="Assessment Status"
             subLabel={isPassed !== undefined ? (isPassed ? "Completed & Passed" : "Requires Attention") : "Evaluation Completed"}
-            count={isPassed !== undefined ? (isPassed ? "PASSED" : "NEEDS REVIEW") : "EVALUATED"}
+            count={isPassed !== undefined ? (isPassed ? "Passed" : "Needs Review") : "Evaluated"}
+            valueClassName="!text-[15px] sm:!text-[17px] !leading-6"
             colorTheme="purple"
           />
         </div>
 
-        {/* ── Mode Toggle: Shown if Viva is Enabled ──────────────────────── */}
-        {hasVivaTab && (
-          <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200 dark:bg-slate-800 dark:border-slate-700 w-fit">
-            <button
-              type="button"
-              onClick={() => setActiveTab("mcq")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                activeTab === "mcq"
-                  ? "btn-bg text-white shadow-2xs"
-                  : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-              }`}
-            >
-              <BookOpen className="h-3.5 w-3.5" />
-              <span>MCQ Assessment</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("viva")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                activeTab === "viva"
-                  ? "btn-bg text-white shadow-2xs"
-                  : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-              }`}
-            >
-              <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-              <span>AI Viva Voce Report</span>
-            </button>
-          </div>
-        )}
+        <div className="ui-card-bg space-y-4">
+          {/* ── Mode Toggle: Shown if Viva is Enabled ────────────────────── */}
+          {hasVivaTab && (
+            <div className="ui-tab-bar-in">
+              <button
+                type="button"
+                onClick={() => setActiveTab("mcq")}
+                className={`ui-tab-pill !px-3.5 !py-1.5 ${
+                  activeTab === "mcq" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                }`}
+              >
+                <BookOpen className={`${activeTab === "mcq" ? "text-white" : "text-tabicon"} h-3.5 w-3.5`} />
+                <span>MCQ Assessment</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("viva")}
+                className={`ui-tab-pill !px-3.5 !py-1.5 ${
+                  activeTab === "viva" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                }`}
+              >
+                <Sparkles className={`${activeTab === "viva" ? "text-white" : "text-amber-500"} h-3.5 w-3.5`} />
+                <span>AI Viva Voce Report</span>
+              </button>
+            </div>
+          )}
 
-        {/* ═══════════════════════════════════════════════════════════════════ */}
-        {/* VIEW 1: MCQ Results View                                           */}
-        {/* ═══════════════════════════════════════════════════════════════════ */}
-        {activeTab === "mcq" && (
-          <div className="space-y-3">
-            {/* Detailed Question Review Section */}
-            <div className="rounded-xl border border-slate-200/90 bg-white p-3.5 sm:p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 space-y-3.5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3 dark:border-slate-800">
-                <div>
-                  <h2 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <span>Question-by-Question Breakdown</span>
-                    {can_view_detailed_answers ? (
-                      <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.2 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300">
-                        Answer Key Unlocked
-                      </span>
-                    ) : (
-                      <span className="rounded-full bg-amber-50 border border-amber-200 px-2 py-0.2 text-[10px] font-bold text-amber-700 dark:bg-amber-950/40 dark:border-amber-800 dark:text-amber-300 flex items-center gap-1">
-                        <Lock className="h-3 w-3" /> Locked
-                      </span>
-                    )}
-                  </h2>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                    Inspect questions, submitted responses, and official rationale.
-                  </p>
+          {/* ═════════════════════════════════════════════════════════════════ */}
+          {/* VIEW 1: MCQ Results View                                         */}
+          {/* ═════════════════════════════════════════════════════════════════ */}
+          {activeTab === "mcq" && (
+            <div className="space-y-4">
+              {/* Detailed Question Review Section */}
+              <div className="ui-card space-y-4">
+                <div className="ui-card-header flex-col items-start gap-3 sm:flex-row sm:items-center">
+                  <div className="flex items-center gap-2.5">
+                    <div className="ui-icon-badge">
+                      <FileText />
+                    </div>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="section-ti">Question-by-Question Breakdown</h2>
+                        {can_view_detailed_answers ? (
+                          <span className="ui-badge-success">Answer Key Unlocked</span>
+                        ) : (
+                          <span className="ui-badge-warning">
+                            <Lock className="h-3 w-3" /> Locked
+                          </span>
+                        )}
+                      </div>
+                      <p className="ui-muted-text mt-0.5">
+                        Inspect questions, submitted responses, and official rationale.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Filter Pills (Enabled only when detailed answers are unlocked) */}
+                  {can_view_detailed_answers && (
+                    <div className="ui-tab-bar-in max-w-full flex-nowrap overflow-x-auto scrollbar-thin">
+                      <button
+                        type="button"
+                        onClick={() => setQuestionFilter("all")}
+                        className={`ui-tab-pill !px-3 !py-1 ${
+                          questionFilter === "all" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                        }`}
+                      >
+                        <span>All ({reportData.questions?.length || 0})</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setQuestionFilter("incorrect")}
+                        className={`ui-tab-pill !px-3 !py-1 ${
+                          questionFilter === "incorrect" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                        }`}
+                      >
+                        <span>Incorrect ({incorrectCount})</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setQuestionFilter("correct")}
+                        className={`ui-tab-pill !px-3 !py-1 ${
+                          questionFilter === "correct" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                        }`}
+                      >
+                        <span>Correct ({correctCount})</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setQuestionFilter("unanswered")}
+                        className={`ui-tab-pill !px-3 !py-1 ${
+                          questionFilter === "unanswered" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                        }`}
+                      >
+                        <span>Unanswered ({unansweredCount})</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
 
-                {/* Filter Pills (Enabled only when detailed answers are unlocked) */}
+                {/* Case A: Window is Still Open (Answers Locked) */}
+                {!can_view_detailed_answers && (
+                  <div className="ui-subcard flex flex-col items-center space-y-3 py-8 text-center">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-950/60 dark:text-indigo-300">
+                      <Lock className="h-5 w-5" />
+                    </div>
+                    <div className="mx-auto max-w-md space-y-1.5">
+                      <h3 className="section-ti">Detailed Answer Key Confidential</h3>
+                      <p className="section-mini-cap leading-relaxed">
+                        To preserve examination integrity, individual correct answers, choice comparisons, and question
+                        explanations will unlock automatically after the scheduled test window closes.
+                      </p>
+                      <div className="pt-1">
+                        <span className="ui-badge-code font-mono">
+                          Unlocks on: {formatDateTime(reportData.test_window_end)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Case B: Window is Closed (Detailed Answers Unlocked) */}
                 {can_view_detailed_answers && (
-                  <div className="flex items-center gap-1 bg-slate-50 p-0.5 rounded-lg border border-slate-200 dark:bg-slate-800 dark:border-slate-700">
-                    <button
-                      type="button"
-                      onClick={() => setQuestionFilter("all")}
-                      className={`px-2.5 py-1 rounded-md text-xs font-semibold transition cursor-pointer ${
-                        questionFilter === "all"
-                          ? "bg-white text-indigo-600 shadow-2xs dark:bg-slate-900 dark:text-indigo-400 font-bold"
-                          : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                      }`}
-                    >
-                      All ({reportData.questions?.length || 0})
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setQuestionFilter("incorrect")}
-                      className={`px-2.5 py-1 rounded-md text-xs font-semibold transition cursor-pointer ${
-                        questionFilter === "incorrect"
-                          ? "bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800 font-bold"
-                          : "text-slate-600 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400"
-                      }`}
-                    >
-                      Incorrect ({incorrectCount})
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setQuestionFilter("correct")}
-                      className={`px-2.5 py-1 rounded-md text-xs font-semibold transition cursor-pointer ${
-                        questionFilter === "correct"
-                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800 font-bold"
-                          : "text-slate-600 hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400"
-                      }`}
-                    >
-                      Correct ({correctCount})
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setQuestionFilter("unanswered")}
-                      className={`px-2.5 py-1 rounded-md text-xs font-semibold transition cursor-pointer ${
-                        questionFilter === "unanswered"
-                          ? "bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800 font-bold"
-                          : "text-slate-600 hover:text-amber-600 dark:text-slate-400 dark:hover:text-amber-400"
-                      }`}
-                    >
-                      Unanswered ({unansweredCount})
-                    </button>
+                  <div className="space-y-3">
+                    {filteredQuestions.length === 0 ? (
+                      <div className="ui-empty-state !py-8">
+                        <p className="ui-muted-text">No questions match the selected filter.</p>
+                      </div>
+                    ) : (
+                      filteredQuestions.map((q, idx) => {
+                        const isUnanswered =
+                          q.selected_option === null ||
+                          q.selected_option === undefined ||
+                          String(q.selected_option).trim() === "";
+                        return (
+                          <div
+                            key={q.question_id || idx}
+                            className={`ui-subcard space-y-3 p-4 transition-all ${
+                              q.is_correct
+                                ? "!border-emerald-200 dark:!border-emerald-900/50"
+                                : isUnanswered
+                                ? "!border-slate-200 dark:!border-slate-800"
+                                : "!border-rose-200 dark:!border-rose-900/50"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-3">
+                              <div className="flex items-center gap-2">
+                                <span className="ui-badge-code font-mono">
+                                  Q{q.question_index ?? idx + 1}
+                                </span>
+                                <span
+                                  className={
+                                    q.is_correct
+                                      ? "ui-badge-success"
+                                      : isUnanswered
+                                      ? "ui-badge-info"
+                                      : "ui-badge-danger"
+                                  }
+                                >
+                                  {q.is_correct ? "Correct" : isUnanswered ? "Unanswered" : "Incorrect"}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="ui-body-text rich-text-content katex-rendered !font-semibold leading-relaxed">
+                              <div
+                                dangerouslySetInnerHTML={{
+                                  __html: renderMathInHtml(q.question_string || "—"),
+                                }}
+                              />
+                            </div>
+
+                            {/* Options Grid */}
+                            <div className="space-y-2 pt-1">
+                              {(q.options || []).map((optText, oIdx) => {
+                                const isSelected =
+                                  String(q.selected_option || "").trim().toLowerCase() ===
+                                  String(optText).trim().toLowerCase();
+                                const isCorrectOpt =
+                                  String(q.correct_option || "").trim().toLowerCase() ===
+                                  String(optText).trim().toLowerCase();
+
+                                let optBorder =
+                                  "border-[#DFE6F2] bg-[#FAFCFF] text-[#0F172A] dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-200";
+                                if (isCorrectOpt) {
+                                  optBorder =
+                                    "border-emerald-400 bg-emerald-50/70 text-emerald-900 font-semibold dark:border-emerald-500/60 dark:bg-emerald-950/40 dark:text-emerald-200";
+                                } else if (isSelected && !isCorrectOpt) {
+                                  optBorder =
+                                    "border-rose-400 bg-rose-50/70 text-rose-900 dark:border-rose-500/60 dark:bg-rose-950/40 dark:text-rose-200";
+                                }
+
+                                return (
+                                  <div
+                                    key={oIdx}
+                                    className={`flex items-center justify-between rounded-xl border p-3 text-xs ${optBorder}`}
+                                  >
+                                    <span className="flex min-w-0 flex-1 items-center gap-2.5">
+                                      <span className="shrink-0 font-mono text-slate-400 dark:text-slate-500">
+                                        {String.fromCharCode(65 + oIdx)}.
+                                      </span>
+                                      <span
+                                        className="rich-text-content katex-rendered min-w-0 flex-1"
+                                        dangerouslySetInnerHTML={{
+                                          __html: renderMathInHtml(optText || "—"),
+                                        }}
+                                      />
+                                    </span>
+
+                                    <div className="ml-2 flex shrink-0 items-center gap-2">
+                                      {isCorrectOpt && (
+                                        <span className="ui-badge-success">
+                                          <Check className="h-3 w-3" /> Correct Answer
+                                        </span>
+                                      )}
+                                      {isSelected && !isCorrectOpt && (
+                                        <span className="ui-badge-danger">
+                                          <X className="h-3 w-3" /> Your Selection
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+
+                            {/* Explanation Box */}
+                            <div className="rounded-xl border border-indigo-200/80 bg-[#EEF2FF]/70 p-3.5 text-xs leading-relaxed text-[#111044] dark:border-indigo-900/40 dark:bg-indigo-950/20 dark:text-indigo-200">
+                              <strong className="ui-label mb-1 block !text-[10px] uppercase tracking-wider !text-[#2E24F6] dark:!text-indigo-400">
+                                Rationale &amp; Explanation:
+                              </strong>
+                              <div
+                                className="ui-body-text rich-text-content katex-rendered !text-xs"
+                                dangerouslySetInnerHTML={{
+                                  __html: renderMathInHtml(q.explanation || "—"),
+                                }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
                   </div>
                 )}
               </div>
-
-              {/* Case A: Window is Still Open (Answers Locked) */}
-              {!can_view_detailed_answers && (
-                <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-6 text-center space-y-3 dark:border-indigo-900/40 dark:bg-indigo-950/20">
-                  <div className="flex h-10 w-10 mx-auto items-center justify-center rounded-xl bg-indigo-100 text-indigo-600 dark:bg-indigo-900/50 dark:text-indigo-400">
-                    <Lock className="h-5 w-5" />
-                  </div>
-                  <div className="max-w-md mx-auto space-y-1.5">
-                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-                      Detailed Answer Key Confidential
-                    </h3>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                      To preserve examination integrity, individual correct answers, choice comparisons, and question
-                      explanations will unlock automatically after the scheduled test window closes.
-                    </p>
-                    <div className="rounded-lg bg-white border border-indigo-100 px-3 py-1 mt-2 inline-block font-mono text-[11px] font-semibold text-indigo-700 dark:bg-slate-800 dark:border-slate-700 dark:text-indigo-300 shadow-2xs">
-                      Unlocks on: {formatDateTime(reportData.test_window_end)}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Case B: Window is Closed (Detailed Answers Unlocked) */}
-              {can_view_detailed_answers && (
-                <div className="space-y-3">
-                  {filteredQuestions.length === 0 ? (
-                    <div className="rounded-xl border border-slate-100 bg-slate-50 p-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400">
-                      No questions match the selected filter.
-                    </div>
-                  ) : (
-                    filteredQuestions.map((q, idx) => {
-                      const isUnanswered =
-                        q.selected_option === null ||
-                        q.selected_option === undefined ||
-                        String(q.selected_option).trim() === "";
-                      return (
-                        <div
-                          key={q.question_id || idx}
-                          className={`rounded-xl border p-3.5 space-y-3 transition-all ${
-                            q.is_correct
-                              ? "border-emerald-200 bg-emerald-50/20 dark:border-emerald-900/40 dark:bg-emerald-950/10"
-                              : isUnanswered
-                              ? "border-slate-200 bg-slate-50/40 dark:border-slate-800 dark:bg-slate-900/30"
-                              : "border-rose-200 bg-rose-50/20 dark:border-rose-900/40 dark:bg-rose-950/10"
-                          }`}
-                        >
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="flex items-center gap-2">
-                              <span className="flex h-5 w-5 items-center justify-center rounded-md bg-slate-200 dark:bg-slate-800 font-mono text-[11px] font-bold text-slate-700 dark:text-slate-300">
-                                {q.question_index ?? idx + 1}
-                              </span>
-                              <span
-                                className={`rounded-full px-2 py-0.2 text-[10px] font-bold uppercase tracking-wider border ${
-                                  q.is_correct
-                                    ? "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800"
-                                    : isUnanswered
-                                    ? "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
-                                    : "bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800"
-                                }`}
-                              >
-                                {q.is_correct ? "Correct" : isUnanswered ? "Unanswered" : "Incorrect"}
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="text-sm font-semibold text-gray-900 dark:text-white leading-relaxed rich-text-content katex-rendered">
-                            <div
-                              dangerouslySetInnerHTML={{
-                                __html: renderMathInHtml(q.question_string || "—"),
-                              }}
-                            />
-                          </div>
-
-                          {/* Options Grid */}
-                          <div className="space-y-2 pt-1">
-                            {(q.options || []).map((optText, oIdx) => {
-                              const isSelected =
-                                String(q.selected_option || "").trim().toLowerCase() ===
-                                String(optText).trim().toLowerCase();
-                              const isCorrectOpt =
-                                String(q.correct_option || "").trim().toLowerCase() ===
-                                String(optText).trim().toLowerCase();
-
-                              let optBorder =
-                                "border-gray-200 bg-white text-gray-700 dark:border-gray-800 dark:bg-gray-800/60 dark:text-gray-300";
-                              if (isCorrectOpt) {
-                                optBorder =
-                                  "border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/40 dark:border-emerald-500/60 dark:text-emerald-200 font-semibold";
-                              } else if (isSelected && !isCorrectOpt) {
-                                optBorder =
-                                  "border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-950/40 dark:border-rose-500/60 dark:text-rose-200";
-                              }
-
-                              return (
-                                <div
-                                  key={oIdx}
-                                  className={`flex items-center justify-between rounded-xl border p-3 text-xs ${optBorder}`}
-                                >
-                                  <span className="flex items-center gap-2.5 flex-1 min-w-0">
-                                    <span className="font-mono text-gray-400 dark:text-gray-500 shrink-0">
-                                      {String.fromCharCode(65 + oIdx)}.
-                                    </span>
-                                    <span
-                                      className="rich-text-content katex-rendered flex-1 min-w-0"
-                                      dangerouslySetInnerHTML={{
-                                        __html: renderMathInHtml(optText || "—"),
-                                      }}
-                                    />
-                                  </span>
-
-                                  <div className="flex items-center gap-2 shrink-0 ml-2">
-                                    {isCorrectOpt && (
-                                      <span className="rounded-lg bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-bold dark:bg-emerald-900/60 dark:text-emerald-300 flex items-center gap-1">
-                                        <Check className="h-3 w-3" /> Correct Answer
-                                      </span>
-                                    )}
-                                    {isSelected && !isCorrectOpt && (
-                                      <span className="rounded-lg bg-rose-100 text-rose-800 px-2 py-0.5 text-[10px] font-bold dark:bg-rose-900/60 dark:text-rose-300 flex items-center gap-1">
-                                        <X className="h-3 w-3" /> Your Selection
-                                      </span>
-                                    )}
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-
-                          {/* Explanation Box */}
-                          <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3.5 text-xs text-indigo-900 dark:border-indigo-900/40 dark:bg-indigo-950/20 dark:text-indigo-200 leading-relaxed">
-                            <strong className="text-indigo-700 dark:text-indigo-400 font-bold uppercase tracking-wider text-[10px] block mb-1">
-                              Rationale & Explanation:
-                            </strong>
-                            <div
-                              className="rich-text-content katex-rendered text-slate-800 dark:text-slate-200"
-                              dangerouslySetInnerHTML={{
-                                __html: renderMathInHtml(q.explanation || "—"),
-                              }}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-              )}
             </div>
-          </div>
-        )}
+          )}
 
-        {/* ═══════════════════════════════════════════════════════════════════ */}
-        {/* VIEW 2: AI Viva Voce Report View                                   */}
-        {/* ═══════════════════════════════════════════════════════════════════ */}
-        {activeTab === "viva" && hasVivaTab && (
-          <div className="flex-1 flex flex-col w-full">
-            <VivaResultComponent
-              report={{
-                ...(parsedVivaReport || (typeof reportData?.viva_report === "object" ? reportData?.viva_report : {})),
-                session_metrics: {
-                  ...(parsedVivaReport?.session_metrics || {}),
-                  viva_score: reportData?.viva_score ?? parsedVivaReport?.session_metrics?.viva_score,
-                },
-              }}
-              testDetails={{
-                title: reportData?.title,
-                secure_code: reportData?.test_code,
-                test_id: reportData?.test_id,
-              }}
-              studentEmail={studentEmail}
-              dialogueMessages={parsedVivaReport?.dialogue_history}
-              loading={loading}
-              onBackToDashboard={() => router.push("/neurobe/student-dashboard")}
-            />
-          </div>
-        )}
-
+          {/* ═════════════════════════════════════════════════════════════════ */}
+          {/* VIEW 2: AI Viva Voce Report View                                 */}
+          {/* ═════════════════════════════════════════════════════════════════ */}
+          {activeTab === "viva" && hasVivaTab && (
+            <div className="flex w-full flex-1 flex-col">
+              <VivaResultComponent
+                report={{
+                  ...(parsedVivaReport || (typeof reportData?.viva_report === "object" ? reportData?.viva_report : {})),
+                  session_metrics: {
+                    ...(parsedVivaReport?.session_metrics || {}),
+                    viva_score: reportData?.viva_score ?? parsedVivaReport?.session_metrics?.viva_score,
+                  },
+                }}
+                testDetails={{
+                  title: reportData?.title,
+                  secure_code: reportData?.test_code,
+                  test_id: reportData?.test_id,
+                }}
+                studentEmail={studentEmail}
+                dialogueMessages={parsedVivaReport?.dialogue_history}
+                loading={loading}
+                onBackToDashboard={() => router.push("/neurobe/student-dashboard")}
+              />
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -425,7 +425,7 @@ export default function CourseCoordinatorDashboard({
               Department of {dashboardData?.department_name} • {dashboardData?.programme_name}
             </p>
           </div> */}
-          <div className="stat-card stat-card-indigo">
+          <div className="stat-card stat-card-indigo !py-6">
             <div className="ui-icon-badge shrink-0">
               <Grid3X3 />
             </div>

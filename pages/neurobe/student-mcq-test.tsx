@@ -1326,6 +1326,7 @@ export default function StudentMCQTestPage() {
 
         {/* Standard PageHeader */}
         <PageHeader
+          className="ui-hero-card-curve-bottom !mb-0"
           title="Secure Test Portal"
           subtitle="Enter your unique access passcode to join the proctored examination"
           icon={<Lock className="h-6 w-6 text-[#2E24F6]" />}
@@ -1338,15 +1339,15 @@ export default function StudentMCQTestPage() {
           }}
         />
 
-        <div className="flex items-center justify-center py-6">
-          <div className="w-full max-w-md space-y-4 sm:space-y-5 rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-7 shadow-xl">
+        <div className="ui-card-bg flex items-center justify-center py-8 sm:py-10">
+          <div className="ui-card w-full max-w-md space-y-4 sm:space-y-5 !p-6 sm:!p-7">
             {/* Header */}
             <div className="text-center space-y-2">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#1D0EFF] to-[#6E33F9] text-white shadow-lg shadow-indigo-500/25">
                 <Lock className="h-7 w-7" />
               </div>
-              <h1 className="text-xl font-bold tracking-tight text-slate-900">Secure Test Portal</h1>
-              <p className="text-xs text-slate-500">
+              <h1 className="section-ti !text-xl">Secure Test Portal</h1>
+              <p className="ui-muted-text">
                 Enter the unique access passcode issued by your course instructor to join the examination.
               </p>
             </div>
@@ -1354,7 +1355,7 @@ export default function StudentMCQTestPage() {
             {/* Form */}
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+                <label className="ui-label block uppercase tracking-wider mb-1.5">
                   Passcode / Secure Key
                 </label>
                 <input
@@ -1363,12 +1364,12 @@ export default function StudentMCQTestPage() {
                   onChange={(e) => setPasscode(e.target.value.toUpperCase())}
                   onKeyDown={(e) => e.key === "Enter" && handleVerifyCode()}
                   placeholder="e.g. CS-5HZ or MCQ-XXXX"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-center font-mono text-base font-bold tracking-widest text-[#1D0EFF] placeholder-slate-400 outline-none focus:border-[#1D0EFF] focus:bg-white focus:ring-4 focus:ring-indigo-100 uppercase transition-all"
+                  className="ui-input !mt-0 !rounded-xl !border-[#DDE3FA] !bg-white px-4 py-3 text-center font-mono !text-base font-bold tracking-widest !text-[#1D0EFF] placeholder-slate-400 focus:!border-[#1D0EFF] focus:ring-4 focus:ring-indigo-100 uppercase transition-all"
                   autoFocus
                 />
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 sm:p-3 text-xs text-slate-600 flex items-center gap-2.5">
+              <div className="ui-subcard flex items-center gap-2.5 !px-3 !py-2.5 text-xs text-slate-600">
                 <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
                 <span className="truncate">
                   Attending as: <strong className="text-slate-800">{studentEmail}</strong>
@@ -1379,7 +1380,7 @@ export default function StudentMCQTestPage() {
                 type="button"
                 disabled={verifying || !passcode.trim()}
                 onClick={() => handleVerifyCode()}
-                className="ui-btn-primary w-full py-3 text-xs sm:text-sm font-semibold rounded-xl flex items-center justify-center gap-2 shadow-md shadow-indigo-500/20 disabled:opacity-50 transition-all cursor-pointer"
+                className="ui-btn-primary w-full !py-3 text-xs sm:text-sm cursor-pointer"
               >
                 {verifying ? (
                   <>
@@ -1399,9 +1400,10 @@ export default function StudentMCQTestPage() {
               <button
                 type="button"
                 onClick={() => router.push("/neurobe/student-dashboard")}
-                className="text-xs text-slate-500 hover:text-[#1D0EFF] transition-colors font-medium cursor-pointer"
+                className="ui-btn-secondary-sm w-full !py-2 cursor-pointer"
               >
-                ← Return to Student Dashboard
+                <ChevronLeft className="h-3.5 w-3.5" />
+                <span>Return to Student Dashboard</span>
               </button>
             </div>
           </div>
@@ -1427,6 +1429,7 @@ export default function StudentMCQTestPage() {
 
         {/* Standard PageHeader */}
         <PageHeader
+          className="ui-hero-card-curve-bottom !mb-0"
           title={testDetails?.title || "Assessment Scheduled"}
           subtitle={`${testDetails?.unit_name || "Academic Assessment"} • Starts in: ${timeFormatted}`}
           icon={<Clock className="h-6 w-6 text-[#2E24F6]" />}
@@ -1440,20 +1443,20 @@ export default function StudentMCQTestPage() {
           }}
         />
 
-        <div className="flex items-center justify-center py-6">
-          <div className="w-full max-w-md space-y-4 sm:space-y-5 rounded-2xl border border-amber-200 bg-white p-5 sm:p-7 shadow-xl text-center">
+        <div className="ui-card-bg flex items-center justify-center py-8 sm:py-10">
+          <div className="ui-card w-full max-w-md space-y-4 sm:space-y-5 !border-amber-200 !p-6 sm:!p-7 text-center">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 shadow-sm">
               <Clock className="h-7 w-7 animate-pulse" />
             </div>
 
             <div className="space-y-1.5">
-              <h1 className="text-lg font-bold text-slate-900">Assessment Opening Soon</h1>
-              <p className="text-xs text-slate-500 leading-relaxed">
+              <h1 className="section-ti !text-lg">Assessment Opening Soon</h1>
+              <p className="ui-muted-text leading-relaxed">
                 {preWindowMsg || "The scheduled window for this assessment has not started yet. Please wait until the start time."}
               </p>
             </div>
 
-            <div className="rounded-xl border border-amber-100 bg-amber-50/60 p-4 space-y-1">
+            <div className="ui-subcard !border-amber-200/80 !bg-amber-50/40 p-4 space-y-1">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Test Window Starts In</span>
               <p className="text-2xl sm:text-3xl font-black font-mono text-amber-600 tracking-wider">
                 {timeFormatted}
@@ -1465,7 +1468,7 @@ export default function StudentMCQTestPage() {
                 type="button"
                 disabled={verifying || preWindowSeconds > 0}
                 onClick={() => handleVerifyCode()}
-                className="ui-btn-primary w-full py-3 text-xs sm:text-sm font-semibold rounded-xl flex items-center justify-center gap-2 shadow-md shadow-indigo-500/20 disabled:opacity-50 transition-all cursor-pointer"
+                className="ui-btn-primary w-full !py-3 text-xs sm:text-sm cursor-pointer"
               >
                 {preWindowSeconds > 0 ? (
                   <span>Auto-opening when timer reaches zero...</span>
@@ -1480,9 +1483,10 @@ export default function StudentMCQTestPage() {
                   setPhase("enter_code");
                   setPreWindowSeconds(0);
                 }}
-                className="text-xs text-slate-500 hover:text-[#1D0EFF] transition-colors font-medium cursor-pointer"
+                className="ui-btn-secondary-sm w-full !py-2 cursor-pointer"
               >
-                ← Back to Code Entry
+                <ChevronLeft className="h-3.5 w-3.5" />
+                <span>Back to Code Entry</span>
               </button>
             </div>
           </div>
@@ -1503,6 +1507,7 @@ export default function StudentMCQTestPage() {
 
         {/* Top Header Card - Standard PageHeader */}
         <PageHeader
+          className="ui-hero-card-curve-bottom !mb-0"
           title={testDetails.title}
           subtitle={`${testDetails.unit_name || "Academic Assessment"} • Duration: ${testDetails.duration_minutes} Mins`}
           icon={<ShieldAlert className="h-6 w-6 text-[#2E24F6]" />}
@@ -1512,16 +1517,18 @@ export default function StudentMCQTestPage() {
             label: "Dashboard",
             icon: <ChevronLeft className="h-4 w-4" />,
             onClick: () => router.push("/neurobe/student-dashboard"),
+            outline: true,
           }}
         />
 
         {/* Test Meta Cards - Standard Horizontal Pastel StatTabCards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <StatTabCard
             icon={<Timer className="h-8 w-8 shrink-0 text-indigo-600 dark:text-indigo-400" />}
             label="Duration"
             subLabel="Allotted Time"
             count={`${testDetails.duration_minutes} Mins`}
+            valueClassName="!text-[15px] sm:!text-[17px] !leading-6"
             colorTheme="indigo"
             active={false}
           />
@@ -1530,6 +1537,7 @@ export default function StudentMCQTestPage() {
             label="Tab Limit"
             subLabel="Security Violations"
             count={`${testDetails.max_tab_switches || 3} Max`}
+            valueClassName="!text-[15px] sm:!text-[17px] !leading-6"
             colorTheme="amber"
             active={false}
           />
@@ -1538,6 +1546,7 @@ export default function StudentMCQTestPage() {
             label="Questions"
             subLabel="Question Pool"
             count="Randomized"
+            valueClassName="!text-[15px] sm:!text-[17px] !leading-6"
             colorTheme="emerald"
             active={false}
           />
@@ -1546,56 +1555,59 @@ export default function StudentMCQTestPage() {
             label="AI Viva Voce"
             subLabel="Oral Session"
             count={testDetails.have_viva ? "Included" : "None"}
+            valueClassName="!text-[15px] sm:!text-[17px] !leading-6"
             colorTheme="purple"
             active={false}
           />
         </div>
 
         {/* Strict Proctoring Rules Card */}
-        <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm space-y-6 dark:border-slate-800 dark:bg-slate-900">
-          <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-5 space-y-3 dark:border-amber-900/50 dark:bg-amber-950/20">
-            <div className="flex items-center gap-2.5 text-amber-800 dark:text-amber-300 font-bold text-sm">
-              <ShieldAlert className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
-              <span>Strict Proctoring Rules & Automated Integrity System</span>
-            </div>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300 list-disc list-inside">
-              <li>
-                <strong className="text-slate-900 dark:text-white">Tab Switching / App Blur:</strong> Navigating away from this tab or switching applications is strictly recorded.
-              </li>
-              <li>
-                <strong className="text-slate-900 dark:text-white">Automatic Force-Submission:</strong> Exceeding{" "}
-                <span className="text-amber-800 dark:text-amber-300 font-bold">{testDetails.max_tab_switches || 3} tab switches</span> locks
-                your test and submits it immediately.
-              </li>
-              <li>
-                <strong className="text-slate-900 dark:text-white">Copy-Paste Disabled:</strong> Right-clicking, copying questions, and pasting are disabled.
-              </li>
-              {testDetails.have_viva && (
+        <div className="ui-card-bg">
+          <div className="ui-card space-y-5">
+            <div className="ui-subcard !border-amber-200 !bg-amber-50/70 p-4 sm:p-5 space-y-3 dark:!border-amber-900/50 dark:!bg-amber-950/20">
+              <div className="flex items-center gap-2.5 text-amber-800 dark:text-amber-300 font-bold text-sm">
+                <ShieldAlert className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
+                <span>Strict Proctoring Rules & Automated Integrity System</span>
+              </div>
+              <ul className="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300 list-disc list-inside">
                 <li>
-                  <strong className="text-slate-900 dark:text-white">Interactive AI Viva:</strong> Upon submitting your MCQ test, an interactive conversational
-                  viva evaluation will begin immediately.
+                  <strong className="text-slate-900 dark:text-white">Tab Switching / App Blur:</strong> Navigating away from this tab or switching applications is strictly recorded.
                 </li>
-              )}
-            </ul>
-          </div>
+                <li>
+                  <strong className="text-slate-900 dark:text-white">Automatic Force-Submission:</strong> Exceeding{" "}
+                  <span className="text-amber-800 dark:text-amber-300 font-bold">{testDetails.max_tab_switches || 3} tab switches</span> locks
+                  your test and submits it immediately.
+                </li>
+                <li>
+                  <strong className="text-slate-900 dark:text-white">Copy-Paste Disabled:</strong> Right-clicking, copying questions, and pasting are disabled.
+                </li>
+                {testDetails.have_viva && (
+                  <li>
+                    <strong className="text-slate-900 dark:text-white">Interactive AI Viva:</strong> Upon submitting your MCQ test, an interactive conversational
+                    viva evaluation will begin immediately.
+                  </li>
+                )}
+              </ul>
+            </div>
 
-          {/* Actions */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-            <button
-              type="button"
-              onClick={() => setPhase("enter_code")}
-              className="ui-btn-secondary w-full sm:w-auto px-6 py-2.5 text-xs font-semibold rounded-xl text-center cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={handleStartExam}
-              className="ui-btn-primary w-full sm:w-auto px-8 py-3 text-sm font-semibold rounded-xl flex items-center justify-center gap-2 shadow-md shadow-indigo-500/20 cursor-pointer"
-            >
-              <span>Begin Assessment</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
+            {/* Actions */}
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => setPhase("enter_code")}
+                className="ui-btn-secondary w-full sm:w-auto !px-6 !py-2.5 cursor-pointer"
+              >
+                <span>Cancel</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleStartExam}
+                className="ui-btn-primary w-full sm:w-auto !px-8 !py-3 text-sm cursor-pointer"
+              >
+                <span>Begin Assessment</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -1616,106 +1628,140 @@ export default function StudentMCQTestPage() {
     const isSaving = answerStatus[currentQId] === "saving";
     const isFlagged = flaggedQuestions.has(currentQIndex);
 
-    const renderQuestionPalette = (isMobileModal: boolean = false) => (
-      <div className={`rounded-2xl border border-slate-200/90 bg-white p-4 flex flex-col justify-between shadow-xs ${isMobileModal ? "" : "flex-1"}`}>
-        <div>
-          <div className="flex items-center justify-between mb-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">Question Palette</h4>
-            <span className="font-mono text-xs text-[#1D0EFF] font-bold">
-              {Math.round((answeredCount / Math.max(totalQuestions, 1)) * 100)}%
+    const renderQuestionPalette = (isMobileModal: boolean = false) => {
+      const visiblePaletteItems = questions
+        .map((q, idx) => ({ q, idx }))
+        .filter(({ q, idx }) => {
+          const qId = q.question_id || String(idx);
+          const isAnswered = Boolean(answers[qId]);
+          const isFlg = flaggedQuestions.has(idx);
+          if (mcqPaletteFilter === "answered") return isAnswered;
+          if (mcqPaletteFilter === "flagged") return isFlg;
+          return true;
+        });
+
+      return (
+        <div className={`ui-card flex flex-col justify-between ${isMobileModal ? "!border-0 !bg-transparent !p-0 !shadow-none" : "w-full"}`}>
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <span className="ui-icon-badge !h-7 !w-7 rounded-lg bg-indigo-50 text-[#2E24F6]">
+                  <Target className="h-3.5 w-3.5" />
+                </span>
+                <h4 className="section-ti-sec uppercase tracking-wider !text-xs">Question Palette</h4>
+              </div>
+              <span className="ui-badge-code font-mono">
+                {Math.round((answeredCount / Math.max(totalQuestions, 1)) * 100)}%
+              </span>
+            </div>
+
+            {/* Filters (.ui-tab-bar-in + .ui-tab-pill) */}
+            <div className="ui-tab-bar-in !w-full !flex-nowrap justify-between mb-3">
+              {[
+                { key: "all" as const, label: "All", count: totalQuestions },
+                { key: "answered" as const, label: "Done", count: answeredCount },
+                { key: "flagged" as const, label: "Flagged", count: flaggedQuestions.size },
+              ].map((tab) => {
+                const active = mcqPaletteFilter === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setMcqPaletteFilter(tab.key)}
+                    className={`ui-tab-pill flex-1 justify-center !px-2 !py-1.5 !text-[11px] cursor-pointer ${active ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                      }`}
+                  >
+                    <span>{tab.label}</span>
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${active
+                        ? "bg-white/20 !text-white"
+                        : "bg-[#E8EBFE] !text-[#281EFC] dark:bg-indigo-950/60 dark:!text-indigo-300"
+                        }`}
+                    >
+                      {tab.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Questions Grid */}
+            <div className="ui-subcard !p-3">
+              {visiblePaletteItems.length === 0 ? (
+                <div className="py-6 text-center text-xs font-medium text-slate-500">
+                  {mcqPaletteFilter === "answered"
+                    ? "No questions answered yet."
+                    : "No questions flagged for review."}
+                </div>
+              ) : (
+                <div className={`grid ${isMobileModal ? "grid-cols-5 sm:grid-cols-6" : "grid-cols-5"} gap-2 max-h-64 overflow-y-auto p-1 custom-scrollbar`}>
+                  {visiblePaletteItems.map(({ q, idx }) => {
+                    const qId = q.question_id || String(idx);
+                    const isAnswered = Boolean(answers[qId]);
+                    const isCurrent = idx === currentQIndex;
+                    const isFlg = flaggedQuestions.has(idx);
+
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => {
+                          setCurrentQIndex(idx);
+                          if (isMobileModal) setMobilePaletteOpen(false);
+                        }}
+                        className={`h-9 w-full rounded-xl text-xs font-bold transition-all cursor-pointer relative ${isCurrent
+                          ? "ring-2 ring-[#1D0EFF]/40 ring-offset-1 bg-[#1D0EFF] text-white shadow-sm"
+                          : isFlg
+                            ? "bg-amber-50 border border-amber-300 text-amber-800 hover:bg-amber-100"
+                            : isAnswered
+                              ? "bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100"
+                              : "bg-[#f9faff] border border-[#DDE3FA] text-slate-700 hover:bg-indigo-50/70 hover:border-indigo-300"
+                          }`}
+                      >
+                        {idx + 1}
+                        {isFlg && <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-amber-500 ring-2 ring-white" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Legend */}
+            <div className="ui-subcard mt-3 !p-3 space-y-2 text-[11px] font-medium text-slate-600">
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-2">
+                  <span className="h-3 w-3 rounded-md bg-emerald-100 border border-emerald-400" />
+                  <span>Answered</span>
+                </span>
+                <span className="font-mono font-bold text-slate-800">{answeredCount}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-2">
+                  <span className="h-3 w-3 rounded-md bg-amber-100 border border-amber-400" />
+                  <span>Flagged for Review</span>
+                </span>
+                <span className="font-mono font-bold text-slate-800">{flaggedQuestions.size}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-2">
+                  <span className="h-3 w-3 rounded-md bg-[#f9faff] border border-[#DDE3FA]" />
+                  <span>Unanswered</span>
+                </span>
+                <span className="font-mono font-bold text-slate-800">{totalQuestions - answeredCount}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-3 flex items-center gap-2 rounded-xl border border-[#E0E6F4] bg-white/90 px-3 py-2 text-[11px] text-slate-500">
+            <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-[#2E24F6]" />
+            <span>
+              <strong className="text-slate-700">Proctor Integrity:</strong> Actions streamed live.
             </span>
           </div>
-
-          {/* Filters */}
-          <div className="flex items-center gap-1 mb-3 text-[11px] font-semibold border-b border-slate-100 pb-2">
-            <button
-              type="button"
-              onClick={() => setMcqPaletteFilter("all")}
-              className={`rounded-lg px-2.5 py-1 transition-colors ${
-                mcqPaletteFilter === "all" ? "bg-[#1D0EFF] text-white shadow-xs font-bold" : "text-slate-600 hover:bg-slate-100"
-              }`}
-            >
-              All ({totalQuestions})
-            </button>
-            <button
-              type="button"
-              onClick={() => setMcqPaletteFilter("answered")}
-              className={`rounded-lg px-2.5 py-1 transition-colors ${
-                mcqPaletteFilter === "answered"
-                  ? "bg-emerald-600 text-white shadow-xs font-bold"
-                  : "text-slate-600 hover:bg-emerald-50"
-              }`}
-            >
-              Done ({answeredCount})
-            </button>
-            <button
-              type="button"
-              onClick={() => setMcqPaletteFilter("flagged")}
-              className={`rounded-lg px-2.5 py-1 transition-colors ${
-                mcqPaletteFilter === "flagged"
-                  ? "bg-amber-500 text-white shadow-xs font-bold"
-                  : "text-slate-600 hover:bg-amber-50"
-              }`}
-            >
-              Flagged ({flaggedQuestions.size})
-            </button>
-          </div>
-
-          {/* Questions Grid */}
-          <div className={`grid ${isMobileModal ? "grid-cols-5 sm:grid-cols-6" : "grid-cols-5"} gap-2 max-h-64 overflow-y-auto pr-1 custom-scrollbar`}>
-            {questions.map((q, idx) => {
-              const qId = q.question_id || String(idx);
-              const isAnswered = Boolean(answers[qId]);
-              const isCurrent = idx === currentQIndex;
-              const isFlg = flaggedQuestions.has(idx);
-
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => {
-                    setCurrentQIndex(idx);
-                    if (isMobileModal) setMobilePaletteOpen(false);
-                  }}
-                  className={`h-9 w-9 rounded-xl text-xs font-bold transition-all cursor-pointer relative ${
-                    isCurrent
-                      ? "ring-2 ring-indigo-500 ring-offset-2 bg-[#1D0EFF] text-white shadow-md shadow-indigo-500/25"
-                      : isFlg
-                        ? "bg-amber-50 border border-amber-300 text-amber-800 hover:bg-amber-100"
-                        : isAnswered
-                          ? "bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100"
-                          : "bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100 hover:border-slate-300"
-                  }`}
-                >
-                  {idx + 1}
-                  {isFlg && <span className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-amber-500 ring-1 ring-white" />}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Legend */}
-          <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 text-[11px] text-slate-600">
-            <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-md bg-emerald-100 border border-emerald-400" />
-              <span>Answered ({answeredCount})</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-md bg-amber-100 border border-amber-400" />
-              <span>Flagged for Review ({flaggedQuestions.size})</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-md bg-slate-100 border border-slate-300" />
-              <span>Unanswered ({totalQuestions - answeredCount})</span>
-            </div>
-          </div>
         </div>
-
-        <div className="border-t border-slate-100 pt-3 mt-4 text-[11px] text-slate-500">
-          <span className="font-semibold text-slate-700">Proctor Integrity:</span> All actions are streamed to the supervisor.
-        </div>
-      </div>
-    );
+      );
+    };
 
     return (
       <div className="space-y-4 pb-8 select-none">
@@ -1725,258 +1771,254 @@ export default function StudentMCQTestPage() {
 
         {/* Top Header Card - Standard PageHeader */}
         <PageHeader
+          className="ui-hero-card-curve-bottom !mb-0"
           title={testDetails.title}
           subtitle={`${testDetails.unit_name || "Academic Assessment"} • Duration: ${testDetails.duration_minutes} Mins • Total Questions: ${totalQuestions}`}
           icon={<Brain className="h-6 w-6 text-[#2E24F6]" />}
           records={testDetails.test_code || testDetails.secure_code}
           record2="Live Assessment"
           actionBtn1={{
-            label: "Finish & Submit →",
+            label: "Finish & Submit",
             icon: <ArrowRight className="h-4 w-4" />,
             onClick: () => handleFinishMcq(false),
           }}
         />
 
-        {/* Live Proctoring Status Strip Card */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-xs">
-          <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-            <span className="flex items-center gap-1.5 rounded-xl bg-indigo-50 border border-indigo-200 px-3 py-1.5 text-xs font-bold text-[#1D0EFF]">
-              <Target className="h-3.5 w-3.5" />
-              <span>Question {currentQIndex + 1} of {totalQuestions}</span>
-            </span>
-            <span className="text-xs font-semibold text-slate-500">
-              {answeredCount} of {totalQuestions} Answered
-            </span>
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping shrink-0" />
-          </div>
-
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            {/* Tab switch tracker */}
-            <div className="flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
-              <span>
-                <span className="hidden sm:inline">Switches: </span>{tabSwitchCount}/{testDetails.max_tab_switches || 3}
+        <div className="ui-card-bg space-y-4">
+          {/* Live Proctoring Status Strip Card */}
+          <div className="ui-card-compact flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+              <span className="ui-badge-code !rounded-full !px-3 !py-1">
+                <Target className="h-3.5 w-3.5 mr-1" />
+                <span>Question {currentQIndex + 1} of {totalQuestions}</span>
               </span>
+              <span className="ui-badge-pill !py-1 !px-3">
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                <span>{answeredCount} of {totalQuestions} Answered</span>
+              </span>
+              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping shrink-0" />
             </div>
 
-            {/* Live Timer */}
-            <div
-              className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-mono font-bold border shadow-xs ${
-                secondsRemaining < 300
-                  ? "bg-red-50 text-red-600 border-red-200 animate-pulse"
+            <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+              {/* Tab switch tracker */}
+              <div className="ui-badge-warning !rounded-xl !px-3 !py-1.5 !text-xs">
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                <span>
+                  <span className="hidden sm:inline">Switches: </span>{tabSwitchCount}/{testDetails.max_tab_switches || 3}
+                </span>
+              </div>
+
+              {/* Live Timer */}
+              <div
+                className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-mono font-bold border shadow-xs ${secondsRemaining < 300
+                  ? "bg-rose-50 text-rose-600 border-rose-200 animate-pulse"
                   : secondsRemaining < 600
                     ? "bg-amber-50 text-amber-700 border-amber-200"
-                    : "bg-indigo-50 text-[#1D0EFF] border-indigo-200"
-              }`}
-            >
-              <Clock className="h-3.5 w-3.5 shrink-0" />
-              <span>{formatTime(secondsRemaining)}</span>
-            </div>
-
-            {/* WS Connectivity Badge */}
-            <span
-              className={`flex items-center gap-1 text-xs font-semibold ${
-                wsConnected ? "text-emerald-600" : "text-red-500"
-              }`}
-            >
-              {wsConnected ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
-              <span className="hidden md:inline">{wsConnected ? "Live" : "Offline"}</span>
-            </span>
-
-            {/* Mobile Palette Button */}
-            <button
-              type="button"
-              onClick={() => setMobilePaletteOpen(true)}
-              className="lg:hidden p-1.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
-              title="Question Palette"
-            >
-              <Target className="h-4 w-4 text-[#1D0EFF]" />
-            </button>
-          </div>
-        </div>
-
-        {/* Main Split Pane */}
-        <div className="flex flex-col lg:flex-row w-full gap-4 items-start">
-          {/* Left: Question Box */}
-          <main className="flex-1 w-full">
-            {totalQuestions === 0 ? (
-              <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200/90 bg-white p-12 space-y-3 shadow-xs">
-                <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-500 border-t-transparent" />
-                <p className="text-xs text-slate-500">Loading questions from proctoring session...</p>
+                    : "bg-[#EEF2FF] text-[#1D0EFF] border-[#DDE3FA]"
+                  }`}
+              >
+                <Clock className="h-3.5 w-3.5 shrink-0" />
+                <span>{formatTime(secondsRemaining)}</span>
               </div>
-            ) : (
-              <div className="w-full bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-8 shadow-xs flex flex-col justify-between min-h-[460px]">
-                <div>
-                  {/* Question Top Header */}
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-3 sm:pb-4 mb-4 sm:mb-6 gap-2">
-                    <div className="flex items-center gap-2 sm:gap-3">
-                      <button
-                        type="button"
-                        onClick={() => setMobilePaletteOpen(true)}
-                        className="lg:hidden flex items-center gap-1.5 rounded-xl bg-indigo-50 border border-indigo-200 px-2.5 py-1 font-bold text-xs text-[#1D0EFF] hover:bg-indigo-100 transition-colors cursor-pointer"
-                        title="Open Question Palette"
-                      >
-                        <Target className="h-3 w-3" />
-                        <span>Q {currentQIndex + 1}/{totalQuestions}</span>
-                      </button>
-                      <span className="hidden lg:inline-flex rounded-xl bg-indigo-50 border border-indigo-200 px-3 py-1 font-bold text-xs text-[#1D0EFF]">
-                        Question {currentQIndex + 1} of {totalQuestions}
-                      </span>
-                      {isSaving && <span className="text-[11px] text-amber-600 font-medium">Saving...</span>}
-                      {isSaved && <span className="text-[11px] text-emerald-600 font-semibold">✓ Saved</span>}
-                    </div>
 
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => toggleFlagQuestion(currentQIndex)}
-                        className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold border transition-all cursor-pointer ${
-                          isFlagged
-                            ? "bg-amber-50 border-amber-300 text-amber-800"
-                            : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
-                        }`}
-                      >
-                        <Flag className="h-3.5 w-3.5 text-amber-600" />
-                        <span>{isFlagged ? "Flagged" : "Flag for Review"}</span>
-                      </button>
+              {/* WS Connectivity Badge */}
+              <span className={wsConnected ? "ui-badge-success !px-2.5 !py-1" : "ui-badge-danger !px-2.5 !py-1"}>
+                {wsConnected ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
+                <span className="hidden md:inline">{wsConnected ? "Live" : "Offline"}</span>
+              </span>
 
-                      {selectedOption && (
+              {/* Mobile Palette Button */}
+              <button
+                type="button"
+                onClick={() => setMobilePaletteOpen(true)}
+                className="lg:hidden ui-btn-secondary-sm !p-2 cursor-pointer"
+                title="Question Palette"
+              >
+                <Target className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Main Split Pane */}
+          <div className="flex flex-col lg:flex-row w-full gap-4 items-start">
+            {/* Left: Question Box */}
+            <main className="flex-1 w-full min-w-0">
+              {totalQuestions === 0 ? (
+                <div className="ui-card flex flex-col items-center justify-center p-12 space-y-3">
+                  <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#1D0EFF] border-t-transparent" />
+                  <p className="ui-muted-text">Loading questions from proctoring session...</p>
+                </div>
+              ) : (
+                <div className="ui-card w-full !p-5 sm:!p-6 flex flex-col justify-between min-h-[460px]">
+                  <div>
+                    {/* Question Top Header */}
+                    <div className="ui-card-header !pb-3.5 mb-4 sm:mb-5">
+                      <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
                         <button
                           type="button"
-                          onClick={() => handleClearOption(currentQId)}
-                          className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-red-600 hover:border-red-200 transition-colors cursor-pointer"
+                          onClick={() => setMobilePaletteOpen(true)}
+                          className="lg:hidden ui-badge-code !rounded-full !px-3 !py-1 cursor-pointer"
+                          title="Open Question Palette"
                         >
-                          Clear
+                          <Target className="h-3 w-3 mr-1" />
+                          <span>Q {currentQIndex + 1}/{totalQuestions}</span>
                         </button>
-                      )}
+                        <span className="hidden lg:inline-flex ui-badge-code !rounded-full !px-3 !py-1">
+                          Question {currentQIndex + 1} of {totalQuestions}
+                        </span>
+                        {isSaving && <span className="ui-badge-warning">Saving...</span>}
+                        {isSaved && <span className="ui-badge-success">✓ Saved</span>}
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => toggleFlagQuestion(currentQIndex)}
+                          className={`cursor-pointer ${isFlagged
+                            ? "ui-badge-warning !rounded-xl !px-3 !py-1.5 !text-xs shadow-xs"
+                            : "ui-btn-secondary-sm"
+                            }`}
+                        >
+                          <Flag className="h-3.5 w-3.5 !text-amber-600" />
+                          <span>{isFlagged ? "Flagged" : "Flag for Review"}</span>
+                        </button>
+
+                        {selectedOption && (
+                          <button
+                            type="button"
+                            onClick={() => handleClearOption(currentQId)}
+                            className="ui-btn-secondary-sm hover:!border-rose-300 hover:!bg-rose-50 hover:!text-rose-600 cursor-pointer"
+                          >
+                            <span>Clear</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Question Statement Card */}
+                    <div className="ui-subcard !p-4 sm:!p-5 mb-4 sm:mb-5">
+                      <div className="text-base sm:text-lg font-semibold text-[#111044] dark:text-white leading-relaxed break-words rich-text-content katex-rendered">
+                        <div
+                          dangerouslySetInnerHTML={{
+                            __html: renderMathInHtml(currentQ?.question_string || "Question statement..."),
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Options List */}
+                    <div className="space-y-2.5 mb-5">
+                      {(currentQ?.options || []).map((opt, oIdx) => {
+                        const optionLetter = String.fromCharCode(65 + oIdx);
+                        const isSelected = selectedOption === opt;
+
+                        return (
+                          <div
+                            key={oIdx}
+                            onClick={() => handleSelectOption(currentQId, opt)}
+                            className={`ui-subcard group flex items-center justify-between !p-3.5 sm:!p-4 transition-all duration-150 cursor-pointer ${isSelected
+                              ? "!border-2 !border-[#1D0EFF] !bg-[#EEF2FF]/80 shadow-sm"
+                              : "hover:!border-indigo-300 hover:!bg-[#f9faff]"
+                              }`}
+                          >
+                            <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0 mr-2">
+                              <span
+                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-bold transition-all ${isSelected
+                                  ? "bg-[#1D0EFF] text-white shadow-xs"
+                                  : "bg-[#f4f6ff] border border-[#DDE3FA] text-[#111044] group-hover:border-indigo-300"
+                                  }`}
+                              >
+                                {optionLetter}
+                              </span>
+                              <div
+                                className={`text-xs sm:text-sm md:text-[15px] leading-relaxed break-words flex-1 min-w-0 rich-text-content katex-rendered ${isSelected ? "font-semibold text-[#111044]" : "text-slate-700"
+                                  }`}
+                                dangerouslySetInnerHTML={{
+                                  __html: renderMathInHtml(opt || ""),
+                                }}
+                              />
+                            </div>
+
+                            <div
+                              className={`h-5 w-5 shrink-0 rounded-full border flex items-center justify-center transition-all ${isSelected
+                                ? "border-[#1D0EFF] bg-[#1D0EFF] text-white"
+                                : "border-slate-300 bg-white group-hover:border-indigo-400"
+                                }`}
+                            >
+                              {isSelected && <Check className="h-3 w-3" />}
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
 
-                  {/* Question Statement */}
-                  <div className="text-base sm:text-lg md:text-xl font-semibold text-slate-900 leading-relaxed mb-6 sm:mb-8 break-words rich-text-content katex-rendered">
-                    <div
-                      dangerouslySetInnerHTML={{
-                        __html: renderMathInHtml(currentQ?.question_string || "Question statement..."),
-                      }}
-                    />
-                  </div>
-
-                  {/* Options List */}
-                  <div className="space-y-3 mb-6 sm:mb-8">
-                    {(currentQ?.options || []).map((opt, oIdx) => {
-                      const optionLetter = String.fromCharCode(65 + oIdx);
-                      const isSelected = selectedOption === opt;
-
-                      return (
-                        <div
-                          key={oIdx}
-                          onClick={() => handleSelectOption(currentQId, opt)}
-                          className={`group flex items-center justify-between rounded-xl sm:rounded-2xl border p-3.5 sm:p-4 transition-all duration-150 cursor-pointer ${
-                            isSelected
-                              ? "border-2 border-[#1D0EFF] bg-indigo-50/70 shadow-sm"
-                              : "border-slate-200/90 bg-slate-50/60 hover:bg-white hover:border-indigo-300 hover:shadow-xs"
-                          }`}
-                        >
-                          <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0 mr-2">
-                            <span
-                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-bold transition-all ${
-                                isSelected
-                                  ? "bg-[#1D0EFF] text-white shadow-xs"
-                                  : "bg-white border border-slate-200 text-slate-700 group-hover:border-slate-300"
-                              }`}
-                            >
-                              {optionLetter}
-                            </span>
-                            <div
-                              className={`text-xs sm:text-sm md:text-base leading-relaxed break-words flex-1 min-w-0 rich-text-content katex-rendered ${
-                                isSelected ? "font-semibold text-slate-900" : "text-slate-700"
-                              }`}
-                              dangerouslySetInnerHTML={{
-                                __html: renderMathInHtml(opt || ""),
-                              }}
-                            />
-                          </div>
-
-                          <div
-                            className={`h-5 w-5 shrink-0 rounded-full border flex items-center justify-center transition-all ${
-                              isSelected
-                                ? "border-[#1D0EFF] bg-[#1D0EFF] text-white"
-                                : "border-slate-300 bg-white"
-                            }`}
-                          >
-                            {isSelected && <Check className="h-3 w-3" />}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Bottom Question Navigation Controls */}
-                <div className="border-t border-slate-100 pt-4 sm:pt-6 mt-6 flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    disabled={currentQIndex === 0}
-                    onClick={() => setCurrentQIndex((prev) => Math.max(0, prev - 1))}
-                    className="ui-btn-secondary px-4 sm:px-5 py-2 sm:py-2.5 text-xs font-semibold rounded-xl flex items-center gap-1.5 disabled:opacity-40 cursor-pointer"
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                    <span>Previous</span>
-                  </button>
-
-                  <div className="text-xs text-slate-500 font-mono text-center">
-                    <span className="hidden sm:inline">{answeredCount} of {totalQuestions} answered</span>
-                    <span className="sm:hidden">{answeredCount}/{totalQuestions}</span>
-                  </div>
-
-                  {currentQIndex < totalQuestions - 1 ? (
+                  {/* Bottom Question Navigation Controls */}
+                  <div className="border-t border-slate-200/70 pt-4 mt-4 flex items-center justify-between gap-2">
                     <button
                       type="button"
-                      onClick={() => setCurrentQIndex((prev) => Math.min(totalQuestions - 1, prev + 1))}
-                      className="ui-btn-primary px-5 sm:px-6 py-2 sm:py-2.5 text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow-sm cursor-pointer"
+                      disabled={currentQIndex === 0}
+                      onClick={() => setCurrentQIndex((prev) => Math.max(0, prev - 1))}
+                      className="ui-btn-secondary !px-4 sm:!px-5 !py-2 sm:!py-2.5 cursor-pointer"
                     >
-                      <span>Next</span>
-                      <ChevronRight className="h-4 w-4" />
+                      <ChevronLeft className="h-4 w-4" />
+                      <span>Previous</span>
                     </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleFinishMcq(false)}
-                      className="ui-btn-primary px-5 sm:px-6 py-2 sm:py-2.5 text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow-sm cursor-pointer"
-                    >
-                      <span>Submit</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </button>
-                  )}
-                </div>
-              </div>
-            )}
-          </main>
 
-          {/* Right: Question Palette on lg: screens */}
-          <aside className="hidden lg:flex w-80 xl:w-96 flex-col shrink-0">
-            {renderQuestionPalette(false)}
-          </aside>
+                    <div className="ui-badge-pill !py-1 !px-3 font-mono">
+                      <span className="hidden sm:inline">{answeredCount} of {totalQuestions} answered</span>
+                      <span className="sm:hidden">{answeredCount}/{totalQuestions}</span>
+                    </div>
+
+                    {currentQIndex < totalQuestions - 1 ? (
+                      <button
+                        type="button"
+                        onClick={() => setCurrentQIndex((prev) => Math.min(totalQuestions - 1, prev + 1))}
+                        className="ui-btn-primary !px-5 sm:!px-6 !py-2 sm:!py-2.5 cursor-pointer"
+                      >
+                        <span>Next</span>
+                        <ChevronRight className="h-4 w-4" />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleFinishMcq(false)}
+                        className="ui-btn-primary !px-5 sm:!px-6 !py-2 sm:!py-2.5 cursor-pointer"
+                      >
+                        <span>Submit</span>
+                        <ArrowRight className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+            </main>
+
+            {/* Right: Question Palette on lg: screens */}
+            <aside className="hidden lg:flex w-80 xl:w-96 flex-col shrink-0">
+              {renderQuestionPalette(false)}
+            </aside>
+          </div>
         </div>
 
         {/* Mobile Question Palette Drawer Modal (< lg screens) */}
         {mobilePaletteOpen && (
-          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4 animate-fadeIn lg:hidden">
-            <div className="w-full sm:max-w-md max-h-[85vh] rounded-t-3xl sm:rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl flex flex-col overflow-hidden text-slate-800">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-0 sm:p-4 animate-fadeIn lg:hidden">
+            <div className="w-full sm:max-w-md max-h-[85vh] rounded-t-2xl sm:rounded-2xl bg-white shadow-2xl flex flex-col overflow-hidden text-slate-800">
+              <div className="ui-modal-header">
                 <div className="flex items-center gap-2">
                   <Target className="h-4 w-4 text-[#1D0EFF]" />
-                  <h3 className="text-sm font-bold text-slate-900">Question Palette</h3>
+                  <h3 className="section-ti !text-sm">Question Palette</h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setMobilePaletteOpen(false)}
-                  className="p-1.5 rounded-xl border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition-colors cursor-pointer"
+                  className="ui-btn-icon !p-1.5 !rounded-full cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              <div className="overflow-y-auto custom-scrollbar flex-1">
+              <div className="overflow-y-auto custom-scrollbar flex-1 p-4 bg-[#f9faff]">
                 {renderQuestionPalette(true)}
               </div>
             </div>
@@ -1985,216 +2027,230 @@ export default function StudentMCQTestPage() {
 
         {/* Proctor Warning Modal */}
         {warningModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-xs animate-fadeIn">
-            <div className="w-full max-w-md rounded-2xl sm:rounded-3xl border border-red-200 bg-white p-6 shadow-2xl text-center space-y-4 text-slate-800">
-              <div className="mx-auto flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-2xl bg-red-50 border border-red-200 text-red-600">
-                <AlertTriangle className="h-6 w-6 sm:h-7 sm:w-7" />
+          <div className="ui-modal-backdrop animate-fadeIn">
+            <div className="ui-modal !p-0 overflow-hidden text-center">
+              <div className="ui-modal-header !justify-center">
+                <div className="flex items-center gap-2 text-rose-600">
+                  <AlertTriangle className="h-5 w-5" />
+                  <h3 className="section-ti !text-base !text-rose-700">Proctor Alert!</h3>
+                </div>
               </div>
-              <h3 className="text-base sm:text-lg font-bold text-slate-900">Proctor Alert!</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">{warningMessage}</p>
-              <button
-                type="button"
-                onClick={() => setWarningModalOpen(false)}
-                className="ui-btn-primary w-full py-3 text-xs font-semibold rounded-xl sm:rounded-2xl cursor-pointer"
-              >
-                I Understand & Return to Exam
-              </button>
+              <div className="p-6 space-y-4">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 border border-rose-200 text-rose-600">
+                  <AlertTriangle className="h-6 w-6" />
+                </div>
+                <p className="ui-body-text !text-xs text-slate-600 leading-relaxed">{warningMessage}</p>
+                <button
+                  type="button"
+                  onClick={() => setWarningModalOpen(false)}
+                  className="ui-btn-primary w-full !py-2.5 cursor-pointer"
+                >
+                  <span>I Understand & Return to Exam</span>
+                </button>
+              </div>
             </div>
           </div>
         )}
 
         {/* Test Submission Summary & Confirmation Modal */}
         {showSubmitModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-xs animate-fadeIn overflow-y-auto">
+          <div className="ui-modal-backdrop animate-fadeIn overflow-y-auto">
             {submissionSuccess ? (
-              <div className="w-full max-w-md rounded-2xl sm:rounded-3xl border border-emerald-200 bg-white p-5 sm:p-8 shadow-2xl text-center space-y-4 sm:space-y-5 my-auto text-slate-800">
-                <div className="flex h-14 w-14 sm:h-16 sm:w-16 mx-auto items-center justify-center rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 shadow-md">
-                  <CheckCircle2 className="h-8 w-8 sm:h-10 sm:w-10 animate-bounce" />
+              <div className="ui-modal !p-0 overflow-hidden text-center my-auto">
+                <div className="ui-modal-header !justify-center">
+                  <h3 className="section-ti !text-base">Assessment Submitted Successfully!</h3>
                 </div>
-                <div>
-                  <h3 className="text-lg sm:text-xl font-bold text-slate-900">Assessment Submitted Successfully!</h3>
-                  <p className="text-xs text-slate-600 mt-2 leading-relaxed">
+                <div className="p-5 sm:p-6 space-y-4">
+                  <div className="flex h-14 w-14 mx-auto items-center justify-center rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 shadow-sm">
+                    <CheckCircle2 className="h-8 w-8 animate-bounce" />
+                  </div>
+                  <p className="ui-muted-text leading-relaxed">
                     All your responses have been recorded and evaluated. Below is your performance summary:
                   </p>
-                </div>
 
-                {/* Score & Correct Answer Stats Box */}
-                <div className="grid grid-cols-2 gap-2.5 sm:gap-3 rounded-2xl bg-slate-50 p-3.5 sm:p-4 border border-slate-200 text-left text-xs">
-                  <div>
-                    <span className="block text-[10px] uppercase font-semibold text-slate-500 mb-0.5">Correct Answers</span>
-                    <span className="font-mono text-base font-bold text-emerald-600">
-                      {correctCount} <span className="text-slate-400 font-normal">/ {questions.length}</span>
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] uppercase font-semibold text-slate-500 mb-0.5">Questions Answered</span>
-                    <span className="font-mono text-base font-bold text-slate-800">
-                      {Object.keys(answers).length} <span className="text-slate-400 font-normal">/ {questions.length}</span>
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] uppercase font-semibold text-slate-500 mb-0.5">Time Elapsed</span>
-                    <span className="font-mono text-xs sm:text-sm font-bold text-slate-800">
-                      {Math.floor(Math.max(0, (testDetails?.duration_minutes || 30) * 60 - secondsRemaining) / 60)}m {Math.max(0, (testDetails?.duration_minutes || 30) * 60 - secondsRemaining) % 60}s
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] uppercase font-semibold text-slate-500 mb-0.5">Score Percentage</span>
-                    <span className="font-mono text-xs sm:text-sm font-bold text-[#1D0EFF]">
-                      {questions.length > 0 ? Math.round((correctCount / questions.length) * 100) : 0}%
-                    </span>
-                  </div>
-                </div>
-
-                {testDetails?.have_viva && studentReviewData?.viva_eligible === false && (
-                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 text-left flex items-start gap-2.5">
-                    <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" />
-                    <div>
-                      <span className="font-bold">Viva Round Locked</span>
-                      <p className="mt-0.5 text-amber-700 text-[11px] leading-relaxed">
-                        MCQ score ({questions.length > 0 ? Math.round((correctCount / questions.length) * 100) : 0}%) did not meet the passing threshold ({testDetails.viva_threshold ?? 50}%) for viva interview.
-                      </p>
+                  {/* Score & Correct Answer Stats Box */}
+                  <div className="ui-card !p-3.5 grid grid-cols-2 gap-2.5 text-left text-xs">
+                    <div className="ui-subcard !p-2.5">
+                      <span className="block text-[10px] uppercase font-semibold text-slate-500 mb-0.5">Correct Answers</span>
+                      <span className="font-mono text-base font-bold text-emerald-600">
+                        {correctCount} <span className="text-slate-400 font-normal">/ {questions.length}</span>
+                      </span>
+                    </div>
+                    <div className="ui-subcard !p-2.5">
+                      <span className="block text-[10px] uppercase font-semibold text-slate-500 mb-0.5">Questions Answered</span>
+                      <span className="font-mono text-base font-bold text-slate-800">
+                        {Object.keys(answers).length} <span className="text-slate-400 font-normal">/ {questions.length}</span>
+                      </span>
+                    </div>
+                    <div className="ui-subcard !p-2.5">
+                      <span className="block text-[10px] uppercase font-semibold text-slate-500 mb-0.5">Time Elapsed</span>
+                      <span className="font-mono text-xs sm:text-sm font-bold text-slate-800">
+                        {Math.floor(Math.max(0, (testDetails?.duration_minutes || 30) * 60 - secondsRemaining) / 60)}m {Math.max(0, (testDetails?.duration_minutes || 30) * 60 - secondsRemaining) % 60}s
+                      </span>
+                    </div>
+                    <div className="ui-subcard !p-2.5">
+                      <span className="block text-[10px] uppercase font-semibold text-slate-500 mb-0.5">Score Percentage</span>
+                      <span className="font-mono text-xs sm:text-sm font-bold text-[#1D0EFF]">
+                        {questions.length > 0 ? Math.round((correctCount / questions.length) * 100) : 0}%
+                      </span>
                     </div>
                   </div>
-                )}
 
-                <div className="space-y-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => router.push(`/neurobe/student-report?test_id=${testDetails?.test_id}&student_email=${encodeURIComponent(studentEmail)}`)}
-                    className="ui-btn-primary w-full py-3 text-xs font-semibold rounded-xl sm:rounded-2xl flex items-center justify-center gap-2 shadow-md shadow-indigo-500/20 cursor-pointer"
-                  >
-                    <BookOpen className="h-4 w-4" />
-                    <span>View Detailed Student Report →</span>
-                  </button>
+                  {testDetails?.have_viva && studentReviewData?.viva_eligible === false && (
+                    <div className="ui-subcard !border-amber-200 !bg-amber-50/80 p-3 text-xs text-amber-800 text-left flex items-start gap-2.5">
+                      <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" />
+                      <div>
+                        <span className="font-bold">Viva Round Locked</span>
+                        <p className="mt-0.5 text-amber-700 text-[11px] leading-relaxed">
+                          MCQ score ({questions.length > 0 ? Math.round((correctCount / questions.length) * 100) : 0}%) did not meet the passing threshold ({testDetails.viva_threshold ?? 50}%) for viva interview.
+                        </p>
+                      </div>
+                    </div>
+                  )}
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const timeTakenSec = Math.max(0, (testDetails?.duration_minutes || 30) * 60 - secondsRemaining);
-                      const mins = Math.floor(timeTakenSec / 60);
-                      const secs = timeTakenSec % 60;
-                      const timeFormatted = `${mins}m ${secs}s`;
-                      const clientAnsweredCount = Object.keys(answers).length;
-                      const totalCount = questions.length;
-                      const authorativeCorrect =
-                        studentReviewData?.score_summary?.correct_count ??
-                        studentReviewData?.score_summary?.correct ??
-                        correctCount;
-                      const authorativeUnanswered =
-                        studentReviewData?.score_summary?.unanswered_count;
-                      const answeredCount = authorativeUnanswered !== undefined
-                        ? Math.max(0, totalCount - authorativeUnanswered)
-                        : clientAnsweredCount;
-                      router.replace({
-                        pathname: "/neurobe/student-dashboard",
-                        query: {
-                          submitted: "true",
-                          title: testDetails?.title || "Assessment",
-                          answered: String(answeredCount),
-                          correct: String(authorativeCorrect),
-                          total: String(totalCount),
-                          time: timeFormatted,
-                          switches: String(tabSwitchCount),
-                        },
-                      }).catch(() => {
-                        window.location.href = `/neurobe/student-dashboard?submitted=true&title=${encodeURIComponent(testDetails?.title || "Assessment")}&answered=${answeredCount}&correct=${authorativeCorrect}&total=${totalCount}&time=${encodeURIComponent(timeFormatted)}&switches=${tabSwitchCount}`;
-                      });
-                    }}
-                    className="ui-btn-secondary w-full py-2.5 text-xs font-semibold rounded-xl sm:rounded-2xl transition-all cursor-pointer"
-                  >
-                    Return to Dashboard
-                  </button>
+                  <div className="space-y-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => router.push(`/neurobe/student-report?test_id=${testDetails?.test_id}&student_email=${encodeURIComponent(studentEmail)}`)}
+                      className="ui-btn-primary w-full !py-2.5 cursor-pointer"
+                    >
+                      <BookOpen className="h-4 w-4" />
+                      <span>View Detailed Student Report</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const timeTakenSec = Math.max(0, (testDetails?.duration_minutes || 30) * 60 - secondsRemaining);
+                        const mins = Math.floor(timeTakenSec / 60);
+                        const secs = timeTakenSec % 60;
+                        const timeFormatted = `${mins}m ${secs}s`;
+                        const clientAnsweredCount = Object.keys(answers).length;
+                        const totalCount = questions.length;
+                        const authorativeCorrect =
+                          studentReviewData?.score_summary?.correct_count ??
+                          studentReviewData?.score_summary?.correct ??
+                          correctCount;
+                        const authorativeUnanswered =
+                          studentReviewData?.score_summary?.unanswered_count;
+                        const answeredCount = authorativeUnanswered !== undefined
+                          ? Math.max(0, totalCount - authorativeUnanswered)
+                          : clientAnsweredCount;
+                        router.replace({
+                          pathname: "/neurobe/student-dashboard",
+                          query: {
+                            submitted: "true",
+                            title: testDetails?.title || "Assessment",
+                            answered: String(answeredCount),
+                            correct: String(authorativeCorrect),
+                            total: String(totalCount),
+                            time: timeFormatted,
+                            switches: String(tabSwitchCount),
+                          },
+                        }).catch(() => {
+                          window.location.href = `/neurobe/student-dashboard?submitted=true&title=${encodeURIComponent(testDetails?.title || "Assessment")}&answered=${answeredCount}&correct=${authorativeCorrect}&total=${totalCount}&time=${encodeURIComponent(timeFormatted)}&switches=${tabSwitchCount}`;
+                        });
+                      }}
+                      className="ui-btn-secondary w-full !py-2.5 cursor-pointer"
+                    >
+                      <span>Return to Dashboard</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             ) : (
-              <div className="w-full max-w-lg rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-2xl text-left space-y-4 sm:space-y-6 my-auto text-slate-800">
-                <div className="flex items-center gap-3 sm:gap-4">
-                  <div className="flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-[#1D0EFF] border border-indigo-200">
-                    <CheckCircle2 className="h-5 w-5 sm:h-6 sm:w-6" />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="text-lg sm:text-xl font-bold text-slate-900">Submit Assessment?</h3>
-                    <p className="text-xs text-slate-500 mt-0.5 truncate">{testDetails.title}</p>
-                  </div>
-                </div>
-
-                {/* Stats Breakdown Grid */}
-                <div className="grid grid-cols-2 gap-2.5 sm:gap-3 rounded-2xl bg-slate-50 p-3.5 sm:p-4 border border-slate-200 text-xs">
-                  <div>
-                    <span className="block text-[10px] uppercase font-semibold text-slate-500 mb-0.5">Questions Answered</span>
-                    <span className="font-mono text-base font-bold text-emerald-600">
-                      {answeredCount} <span className="text-slate-400 font-normal">/ {totalQuestions}</span>
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] uppercase font-semibold text-slate-500 mb-0.5">Unanswered</span>
-                    <span className={`font-mono text-base font-bold ${totalQuestions - answeredCount > 0 ? "text-amber-600" : "text-slate-400"}`}>
-                      {totalQuestions - answeredCount}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] uppercase font-semibold text-slate-500 mb-0.5">Time Elapsed</span>
-                    <span className="font-mono text-xs sm:text-sm font-bold text-slate-800">
-                      {formatTime((testDetails.duration_minutes || 30) * 60 - secondsRemaining)}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] uppercase font-semibold text-slate-500 mb-0.5">Tab Switches</span>
-                    <span className="font-mono text-xs sm:text-sm font-bold text-slate-800">
-                      {tabSwitchCount} / {testDetails.max_tab_switches || 3}
-                    </span>
+              <div className="ui-modal-lg !p-0 overflow-hidden text-left my-auto">
+                <div className="ui-modal-header">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-[#1D0EFF] border border-indigo-200">
+                      <CheckCircle2 className="h-5 w-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="section-ti !text-base">Submit Assessment?</h3>
+                      <p className="ui-muted-text truncate">{testDetails.title}</p>
+                    </div>
                   </div>
                 </div>
 
-                {totalQuestions - answeredCount > 0 && (
-                  <div className="flex items-center gap-2 rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800">
-                    <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
-                    <span>
-                      You have {totalQuestions - answeredCount} unanswered question{totalQuestions - answeredCount > 1 ? "s" : ""}. You can return to review them before finalizing.
-                    </span>
+                <div className="p-5 sm:p-6 space-y-4">
+                  {/* Stats Breakdown Grid */}
+                  <div className="ui-card !p-3.5 grid grid-cols-2 gap-2.5 text-xs">
+                    <div className="ui-subcard !p-2.5">
+                      <span className="block text-[10px] uppercase font-semibold text-slate-500 mb-0.5">Questions Answered</span>
+                      <span className="font-mono text-base font-bold text-emerald-600">
+                        {answeredCount} <span className="text-slate-400 font-normal">/ {totalQuestions}</span>
+                      </span>
+                    </div>
+                    <div className="ui-subcard !p-2.5">
+                      <span className="block text-[10px] uppercase font-semibold text-slate-500 mb-0.5">Unanswered</span>
+                      <span className={`font-mono text-base font-bold ${totalQuestions - answeredCount > 0 ? "text-amber-600" : "text-slate-400"}`}>
+                        {totalQuestions - answeredCount}
+                      </span>
+                    </div>
+                    <div className="ui-subcard !p-2.5">
+                      <span className="block text-[10px] uppercase font-semibold text-slate-500 mb-0.5">Time Elapsed</span>
+                      <span className="font-mono text-xs sm:text-sm font-bold text-slate-800">
+                        {formatTime((testDetails.duration_minutes || 30) * 60 - secondsRemaining)}
+                      </span>
+                    </div>
+                    <div className="ui-subcard !p-2.5">
+                      <span className="block text-[10px] uppercase font-semibold text-slate-500 mb-0.5">Tab Switches</span>
+                      <span className="font-mono text-xs sm:text-sm font-bold text-slate-800">
+                        {tabSwitchCount} / {testDetails.max_tab_switches || 3}
+                      </span>
+                    </div>
                   </div>
-                )}
 
-                {testDetails.have_viva ? (
-                  <div className="flex items-center gap-2 rounded-xl bg-purple-50 border border-purple-200 p-3 text-xs text-purple-800">
-                    <Sparkles className="h-4 w-4 shrink-0 text-purple-600" />
-                    <span>
-                      This assessment includes an AI Viva Voce session. Upon submitting MCQs, your oral interview will commence.
-                    </span>
+                  {totalQuestions - answeredCount > 0 && (
+                    <div className="ui-subcard flex items-center gap-2 !border-amber-200 !bg-amber-50/80 p-3 text-xs text-amber-800">
+                      <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+                      <span>
+                        You have {totalQuestions - answeredCount} unanswered question{totalQuestions - answeredCount > 1 ? "s" : ""}. You can return to review them before finalizing.
+                      </span>
+                    </div>
+                  )}
+
+                  {testDetails.have_viva ? (
+                    <div className="ui-subcard flex items-center gap-2 !border-purple-200 !bg-purple-50/70 p-3 text-xs text-purple-800">
+                      <Sparkles className="h-4 w-4 shrink-0 text-purple-600" />
+                      <span>
+                        This assessment includes an AI Viva Voce session. Upon submitting MCQs, your oral interview will commence.
+                      </span>
+                    </div>
+                  ) : (
+                    <p className="ui-muted-text leading-relaxed">
+                      Upon confirmation, your assessment responses will be submitted to the examination server and the test will be marked as Completed.
+                    </p>
+                  )}
+
+                  <div className="ui-modal-footer !mt-2 !flex-col-reverse sm:!flex-row">
+                    <button
+                      type="button"
+                      disabled={submittingAssessment}
+                      onClick={() => setShowSubmitModal(false)}
+                      className="ui-btn-secondary w-full sm:w-auto cursor-pointer"
+                    >
+                      <span>Review Answers</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={submittingAssessment}
+                      onClick={confirmAndSubmitTest}
+                      className="ui-btn-primary w-full sm:w-auto cursor-pointer"
+                    >
+                      {submittingAssessment ? (
+                        <>
+                          <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                          <span>Submitting...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>{testDetails.have_viva ? "Submit & Start Viva" : "Confirm & Submit Assessment"}</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </>
+                      )}
+                    </button>
                   </div>
-                ) : (
-                  <p className="text-xs text-slate-500 leading-relaxed">
-                    Upon confirmation, your assessment responses will be submitted to the examination server and the test will be marked as Completed.
-                  </p>
-                )}
-
-                <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 pt-2">
-                  <button
-                    type="button"
-                    disabled={submittingAssessment}
-                    onClick={() => setShowSubmitModal(false)}
-                    className="ui-btn-secondary w-full sm:w-auto px-5 py-2.5 text-xs font-semibold rounded-xl disabled:opacity-40 transition-colors cursor-pointer text-center"
-                  >
-                    Review Answers
-                  </button>
-                  <button
-                    type="button"
-                    disabled={submittingAssessment}
-                    onClick={confirmAndSubmitTest}
-                    className="ui-btn-primary w-full sm:w-auto px-6 py-2.5 text-xs font-semibold rounded-xl flex items-center justify-center gap-2 shadow-md shadow-indigo-500/20 disabled:opacity-50 cursor-pointer"
-                  >
-                    {submittingAssessment ? (
-                      <>
-                        <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                        <span>Submitting...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>{testDetails.have_viva ? "Submit & Start Viva →" : "Confirm & Submit Assessment"}</span>
-                      </>
-                    )}
-                  </button>
                 </div>
               </div>
             )}
@@ -2219,6 +2275,7 @@ export default function StudentMCQTestPage() {
 
         {/* Top Header Card - Standard PageHeader */}
         <PageHeader
+          className="ui-hero-card-curve-bottom !mb-0"
           title={testDetails.title}
           subtitle={`AI Viva Voce Session • ${testDetails.topics?.length ? (vivaTopic || testDetails.topics[0]) : "Oral Examination"}`}
           icon={<Brain className="h-6 w-6 text-[#2E24F6]" />}
@@ -2227,457 +2284,467 @@ export default function StudentMCQTestPage() {
           actionBtn1={
             vivaInterviewStarted
               ? {
-                  label: concludingViva ? "Concluding..." : "End & View Report",
-                  icon: <ArrowRight className="h-4 w-4" />,
-                  onClick: handleStopVivaInterview,
-                }
+                label: concludingViva ? "Concluding..." : "End & View Report",
+                icon: <ArrowRight className="h-4 w-4" />,
+                onClick: handleStopVivaInterview,
+              }
               : undefined
           }
         />
 
-        {/* Viva Session Progress Strip Card */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-xs">
-          <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-            <span className="flex items-center gap-1.5 rounded-xl bg-purple-50 border border-purple-200 px-3 py-1.5 text-xs font-bold text-purple-700">
-              <Brain className="h-3.5 w-3.5" />
-              <span>Question {vivaStats.asked} of 5</span>
-            </span>
-            <span className="text-xs font-semibold text-slate-500">
-              {testDetails.topics?.length ? `Topic: ${vivaTopic || testDetails.topics[0]}` : "Oral Session"}
-            </span>
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping shrink-0" />
+        <div className="ui-card-bg space-y-4">
+          {/* Viva Session Progress Strip Card */}
+          <div className="ui-card-compact flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+              <span className="ui-badge-purple !rounded-full !px-3 !py-1">
+                <Brain className="h-3.5 w-3.5" />
+                <span>Question {vivaStats.asked} of 5</span>
+              </span>
+              <span className="ui-badge-pill !py-1 !px-3">
+                <span>{testDetails.topics?.length ? `Topic: ${vivaTopic || testDetails.topics[0]}` : "Oral Session"}</span>
+              </span>
+              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping shrink-0" />
+            </div>
+
+            <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+              {/* Global Timer Badge */}
+              <div
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold border shadow-xs ${
+                  globalSecondsLeft < 120
+                    ? "bg-rose-50 text-rose-600 border-rose-200 animate-pulse"
+                    : "bg-[#EEF2FF] text-[#1D0EFF] border-[#DDE3FA]"
+                }`}
+              >
+                <Clock className="w-3.5 h-3.5 shrink-0" />
+                <span>Global: {formatGlobalTime(globalSecondsLeft)}</span>
+              </div>
+
+              {/* Question Timer Badge */}
+              <div
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold border shadow-xs ${
+                  questionSecondsLeft < 10
+                    ? "bg-amber-50 text-amber-700 border-amber-200 animate-pulse"
+                    : "bg-white text-slate-700 border-[#DDE3FA]"
+                }`}
+              >
+                <Timer className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                <span>Q Timer: {formatQuestionTime(questionSecondsLeft)}</span>
+              </div>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            {/* Global Timer Badge */}
+          {/* Main Content Area */}
+          <div className="w-full max-w-5xl mx-auto flex flex-col gap-4 relative">
+            {/* Welcome Card / Context Status Area — shown before interview starts */}
+            {!vivaInterviewStarted && (
+              <div>
+                {/* ── CASE 1: Hard unrecoverable context error ───────────────── */}
+                {vivaContextError && !vivaContextPreparing ? (
+                  <div className="ui-card !border-rose-200 !bg-rose-50/70 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white border border-rose-200 text-rose-600 shadow-xs">
+                      <AlertTriangle className="h-5 w-5" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="section-ti-sec !text-rose-800">Context Preparation Error</h3>
+                      <p className="mt-1 text-xs text-rose-700 leading-relaxed">{vivaContextError}</p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={!vivaConnected}
+                      onClick={() => {
+                        setVivaContextError(null);
+                        vivaContextRetryCountRef.current = 0;
+                        handleStartVivaInterview();
+                      }}
+                      className="ui-btn-primary w-full sm:w-auto !px-5 !py-2.5 cursor-pointer"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" />
+                      <span>Retry</span>
+                    </button>
+                  </div>
+                ) : vivaContextPreparing ? (
+                  /* ── CASE 2: Context job is running on ai-worker — show spinner ── */
+                  <div className="ui-card !border-indigo-200/90 p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4">
+                    <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white border border-[#DDE3FA] shadow-xs">
+                      <div className="h-6 w-6 rounded-full border-3 border-indigo-200 border-t-[#1D0EFF] animate-spin" />
+                    </div>
+                    <div className="flex-1 text-center sm:text-left min-w-0">
+                      <h3 className="section-ti-sec !text-[#1D0EFF] animate-pulse">Preparing Your Interview Context…</h3>
+                      <p className="ui-muted-text mt-1 leading-relaxed">
+                        The AI is analysing your MCQ performance and building a personalised viva context.
+                        This usually takes under a minute. Retrying automatically…
+                      </p>
+                      <div className="mt-2.5 w-full max-w-xs mx-auto sm:mx-0 bg-[#E8EBFE] rounded-full h-1.5 overflow-hidden">
+                        <div
+                          className="h-full bg-gradient-to-r from-[#1D0EFF] to-[#6E33F9] rounded-full transition-all"
+                          style={{ width: `${Math.min(100, (vivaContextRetryCountRef.current / 8) * 100)}%` }}
+                        />
+                      </div>
+                      <p className="mt-1 text-[10px] text-slate-500 font-mono">
+                        Attempt {vivaContextRetryCountRef.current} of 8 — do not refresh
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  /* ── CASE 3: Ready — Informational status card ─────── */
+                  <div className="ui-card flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
+                    <div className="flex items-start sm:items-center gap-3 text-center sm:text-left">
+                      <div className="hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white border border-[#DDE3FA] text-[#2E24F6] shadow-xs">
+                        <Sparkles className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <div className="flex items-center justify-center sm:justify-start gap-2">
+                          <Sparkles className="h-4 w-4 text-[#2E24F6] sm:hidden" />
+                          <h3 className="section-ti !text-sm sm:!text-base">AI Viva Voce Examiner Online</h3>
+                        </div>
+                        <p className="ui-muted-text mt-0.5">
+                          Audio and speech synthesis are connected. Click{" "}
+                          <strong className="text-[#1D0EFF]">Begin Oral Interview</strong> below to initiate the evaluation.
+                        </p>
+                      </div>
+                    </div>
+                    <span className="ui-badge-success !px-3.5 !py-1.5 !text-xs shrink-0">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                      <span>Examiner Ready</span>
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* ── InterviewerTile (Unified Neurobe Card Theme) ────────────────── */}
             <div
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold border shadow-xs ${
-                globalSecondsLeft < 120
-                  ? "bg-red-50 text-red-600 border-red-200 animate-pulse"
-                  : "bg-indigo-50 text-[#1D0EFF] border-indigo-200"
+              className={`ui-card w-full min-h-[240px] sm:min-h-[300px] !bg-gradient-to-br !from-[#f4f6ff] !via-[#fafbff] !to-[#eef2ff] !border-[#dde3fa] relative overflow-hidden flex flex-col justify-end !p-5 sm:!p-8 transition-all duration-300 ${
+                isTransitioning ? "opacity-65 scale-[0.995]" : "opacity-100 scale-100"
               }`}
             >
-              <Clock className="w-3.5 h-3.5 text-[#1D0EFF] shrink-0" />
-              <span>Global: {formatGlobalTime(globalSecondsLeft)}</span>
-            </div>
-
-            {/* Question Timer Badge */}
-            <div
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold border shadow-xs ${
-                questionSecondsLeft < 10
-                  ? "bg-amber-50 text-amber-700 border-amber-200 animate-pulse"
-                  : "bg-slate-50 text-slate-700 border-slate-200"
-              }`}
-            >
-              <Timer className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-              <span>Q Timer: {formatQuestionTime(questionSecondsLeft)}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Main Content Area */}
-        <div className="w-full max-w-5xl mx-auto flex flex-col relative">
-          {/* Welcome Card / Context Status Area — shown before interview starts */}
-          {!vivaInterviewStarted && (
-            <div className="mb-4 sm:mb-6">
-              {/* ── CASE 1: Hard unrecoverable context error ───────────────── */}
-              {vivaContextError && !vivaContextPreparing ? (
-                <div className="rounded-2xl sm:rounded-3xl border border-rose-500/40 bg-gradient-to-r from-rose-950/50 to-red-950/40 p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 shadow-xl">
-                  <div className="flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-500/20 border border-rose-500/40">
-                    <span className="text-xl sm:text-2xl">⚠️</span>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="text-xs sm:text-sm font-bold text-rose-300">Context Preparation Error</h3>
-                    <p className="mt-1 text-xs text-rose-400/80 leading-relaxed">{vivaContextError}</p>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={!vivaConnected}
-                    onClick={() => {
-                      setVivaContextError(null);
-                      vivaContextRetryCountRef.current = 0;
-                      handleStartVivaInterview();
-                    }}
-                    className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl sm:rounded-2xl bg-rose-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-rose-500 disabled:opacity-40 transition-all cursor-pointer shrink-0"
-                  >
-                    <span>Retry</span>
-                  </button>
-                </div>
-              ) : vivaContextPreparing ? (
-                /* ── CASE 2: Context job is running on ai-worker — show spinner ── */
-                <div className="rounded-2xl sm:rounded-3xl border border-indigo-500/30 bg-gradient-to-r from-indigo-950/60 to-purple-950/50 p-4 sm:p-6 flex flex-col sm:flex-row items-center gap-4 sm:gap-5 shadow-xl">
-                  <div className="relative flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center">
-                    <div className="absolute inset-0 rounded-full border-4 border-indigo-500/20" />
-                    <div className="absolute inset-0 rounded-full border-4 border-t-indigo-400 border-r-transparent border-b-transparent border-l-transparent animate-spin" />
-                    <span className="text-base sm:text-lg">🧠</span>
-                  </div>
-                  <div className="flex-1 text-center sm:text-left min-w-0">
-                    <h3 className="text-xs sm:text-sm font-bold text-indigo-300 animate-pulse">Preparing Your Interview Context…</h3>
-                    <p className="mt-1 text-xs text-slate-400 leading-relaxed">
-                      The AI is analysing your MCQ performance and building a personalised viva context.
-                      This usually takes under a minute. Retrying automatically…
-                    </p>
-                    <div className="mt-2 w-full max-w-xs mx-auto sm:mx-0 bg-slate-800 rounded-full h-1 overflow-hidden">
-                      <div className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full animate-pulse" style={{ width: `${Math.min(100, (vivaContextRetryCountRef.current / 8) * 100)}%` }} />
-                    </div>
-                    <p className="mt-1 text-[10px] text-slate-500 font-mono">
-                      Attempt {vivaContextRetryCountRef.current} of 8 — do not refresh
-                    </p>
-                  </div>
-                </div>
-              ) : (
-                /* ── CASE 3: Ready — Informational status card ─────── */
-                <div className="rounded-2xl sm:rounded-3xl border border-indigo-500/30 bg-gradient-to-r from-indigo-950/40 to-purple-950/40 p-4 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 shadow-xl">
-                  <div className="text-center sm:text-left">
-                    <div className="flex items-center justify-center sm:justify-start gap-2">
-                      <Sparkles className="h-4 w-4 sm:h-5 sm:w-5 text-indigo-400" />
-                      <h3 className="text-sm sm:text-base font-bold text-white">AI Viva Voce Examiner Online</h3>
-                    </div>
-                    <p className="mt-1 text-xs text-slate-400">
-                      Audio and speech synthesis are connected. Click <strong className="text-indigo-300">Begin Oral Interview</strong> below to initiate the evaluation.
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl sm:rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold shrink-0">
-                    <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                    <span>Examiner Ready</span>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* ── InterviewerTile (Aligned with InterviewerTile.jsx) ────────────────── */}
-          <div
-            className={`w-full min-h-[220px] sm:min-h-[320px] md:min-h-[380px] bg-[#111625] rounded-2xl sm:rounded-3xl border border-slate-800 relative overflow-hidden flex flex-col justify-end p-4 sm:p-8 transition-all duration-500 shadow-2xl ${isTransitioning ? "opacity-60 scale-[0.99]" : "opacity-100 scale-100"
-              }`}
-          >
-            {/* Abstract Animated Concentric Rings Avatar */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center opacity-40 pointer-events-none scale-75 sm:scale-100">
-              <div
-                className={`w-48 h-48 rounded-full border border-indigo-500/20 absolute ${isPlayingAudio ? "animate-ping" : ""
-                  }`}
-                style={{ animationDuration: "3s" }}
-              />
-              <div
-                className={`w-32 h-32 rounded-full border border-indigo-500/40 absolute ${isPlayingAudio ? "animate-ping" : ""
-                  }`}
-                style={{ animationDuration: "2.5s", animationDelay: "0.5s" }}
-              />
-              <div
-                className={`w-20 h-20 rounded-full border border-indigo-500/60 absolute ${isPlayingAudio ? "animate-ping" : ""
-                  }`}
-                style={{ animationDuration: "2s", animationDelay: "1s" }}
-              />
-              <div
-                className={`w-10 h-10 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 shadow-[0_0_20px_rgba(99,102,241,0.6)] ${isPlayingAudio ? "shadow-[0_0_40px_rgba(99,102,241,0.9)] scale-110" : ""
+              {/* Abstract Animated Concentric Rings Avatar */}
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center opacity-55 pointer-events-none scale-75 sm:scale-100">
+                <div
+                  className={`w-48 h-48 rounded-full border border-indigo-300/50 absolute ${isPlayingAudio ? "animate-ping" : ""}`}
+                  style={{ animationDuration: "3s" }}
+                />
+                <div
+                  className={`w-32 h-32 rounded-full border border-indigo-400/50 absolute ${isPlayingAudio ? "animate-ping" : ""}`}
+                  style={{ animationDuration: "2.5s", animationDelay: "0.5s" }}
+                />
+                <div
+                  className={`w-20 h-20 rounded-full border border-indigo-500/60 absolute ${isPlayingAudio ? "animate-ping" : ""}`}
+                  style={{ animationDuration: "2s", animationDelay: "1s" }}
+                />
+                <div
+                  className={`w-10 h-10 rounded-full bg-gradient-to-tr from-[#1D0EFF] to-[#6E33F9] shadow-[0_0_24px_rgba(46,36,246,0.35)] ${
+                    isPlayingAudio ? "shadow-[0_0_36px_rgba(46,36,246,0.6)] scale-110" : ""
                   } transition-all duration-300`}
-              />
-            </div>
-
-            {/* Audio Controls Overlay */}
-            {!isTransitioning && currentQuestionText && (
-              <div className="absolute top-3 right-3 sm:top-5 sm:right-5 z-20 flex items-center gap-1.5 sm:gap-2 bg-[#0B0F19]/80 backdrop-blur-md p-1 sm:p-1.5 rounded-full border border-slate-800 shadow-lg">
-                <button
-                  type="button"
-                  onClick={toggleAudio}
-                  className="p-1.5 sm:p-2 rounded-full hover:bg-slate-800 text-slate-300 hover:text-indigo-400 transition-colors cursor-pointer"
-                  title={isPlayingAudio ? "Pause Audio" : "Play Question Audio"}
-                >
-                  {isPlayingAudio ? <Pause className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 ml-0.5" />}
-                </button>
-                <div className="w-px h-3.5 sm:h-4 bg-slate-800" />
-                <button
-                  type="button"
-                  onClick={replayAudio}
-                  className="p-1.5 sm:p-2 rounded-full hover:bg-slate-800 text-slate-300 hover:text-indigo-400 transition-colors cursor-pointer"
-                  title="Replay Question Audio"
-                >
-                  <RotateCcw className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                </button>
-              </div>
-            )}
-
-            {/* Question Text or Loader */}
-            <div className="relative z-10 max-w-3xl flex h-full">
-              {isTransitioning ? (
-                <div className="w-full h-full flex flex-col items-center justify-center gap-3 sm:gap-4 text-slate-100 py-8 sm:py-12">
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-                  <span className="text-sm sm:text-base font-medium opacity-80 animate-pulse text-center">
-                    Synthesizing Next Follow-up Question...
-                  </span>
-                </div>
-              ) : (
-                <div className="mt-auto w-full max-h-full overflow-y-auto pr-2 custom-scrollbar">
-                  <h2 className="font-serif text-lg sm:text-2xl md:text-3xl text-slate-100 leading-snug drop-shadow-md break-words">
-                    {currentQuestionText ||
-                      "Welcome to your AI Viva Voce evaluation. Click below to begin your personalized oral assessment."}
-                  </h2>
-                  {!vivaInterviewStarted && (
-                    <div className="mt-4 sm:mt-6">
-                      <button
-                        type="button"
-                        disabled={!vivaConnected || vivaContextPreparing}
-                        onClick={handleStartVivaInterview}
-                        className="inline-flex items-center gap-2.5 sm:gap-3 px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 disabled:opacity-40 text-white text-xs sm:text-base font-bold shadow-xl shadow-indigo-600/30 active:scale-[0.98] transition-all cursor-pointer"
-                      >
-                        <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-white" />
-                        <span>Begin Oral Interview</span>
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* ── CallControls (Aligned with CallControls.jsx) ──────────────────────── */}
-          <div className="flex items-center justify-between w-full max-w-xl px-4 sm:px-6 py-2.5 sm:py-3.5 bg-[#111625] backdrop-blur-md rounded-xl sm:rounded-2xl border border-slate-800 mx-auto mt-4 sm:mt-5 shadow-xl">
-            <div className="flex items-center gap-2 sm:gap-2.5">
-              <div className={`w-2.5 h-2.5 rounded-full ${vivaInterviewStarted ? "bg-red-500 animate-pulse" : "bg-indigo-400"}`} />
-              <span className="font-mono text-[11px] sm:text-xs font-bold tracking-wider text-slate-300">
-                {vivaInterviewStarted ? "LIVE VIVA" : "VIVA READY"}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2 sm:gap-3">
-              {!vivaInterviewStarted ? (
-                <span className="text-[11px] sm:text-xs font-mono text-slate-400 bg-slate-800/60 border border-slate-700/50 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl">
-                  Awaiting Start
-                </span>
-              ) : (
-                <button
-                  type="button"
-                  disabled={concludingViva}
-                  onClick={handleStopVivaInterview}
-                  className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-red-600/20 hover:bg-red-600/30 border border-red-500/40 text-red-300 text-[11px] sm:text-xs font-bold transition-all cursor-pointer disabled:opacity-50"
-                  title="Conclude Viva Session and generate final report"
-                >
-                  {concludingViva ? (
-                    <>
-                      <div className="w-3 h-3 border-2 border-red-400 border-t-transparent rounded-full animate-spin" />
-                      <span>Concluding...</span>
-                    </>
-                  ) : (
-                    <>
-                      <XCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      <span>Conclude</span>
-                    </>
-                  )}
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setIsMicOn(!isMicOn)}
-                className={`p-2.5 sm:p-3 rounded-full transition-all focus:outline-none cursor-pointer ${isMicOn
-                  ? "bg-slate-800 text-slate-100 hover:bg-slate-700"
-                  : "bg-red-500/20 text-red-400 hover:bg-red-500/30"
-                  }`}
-                title={isMicOn ? "Microphone On" : "Microphone Muted"}
-              >
-                {isMicOn ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowHistoryDrawer(!showHistoryDrawer)}
-                className={`p-2.5 sm:p-3 rounded-full transition-all focus:outline-none cursor-pointer ${showHistoryDrawer
-                  ? "bg-indigo-600 text-white"
-                  : "bg-slate-800 text-slate-300 hover:bg-slate-700"
-                  }`}
-                title="Toggle Q&A History"
-              >
-                <MessageSquare className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-
-          {/* ── ResponsePanel (Aligned with ResponsePanel.jsx) ───────────────────── */}
-          <div className="w-full max-w-3xl mx-auto mt-4 sm:mt-6 bg-[#111625] rounded-2xl sm:rounded-3xl border border-slate-800 p-4 sm:p-6 shadow-2xl">
-            {/* Tabs: Type vs Speak */}
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <button
-                  type="button"
-                  onClick={() => setActiveResponseTab("type")}
-                  className={`rounded-xl px-3 sm:px-4 py-1.5 text-xs font-bold transition-all cursor-pointer ${activeResponseTab === "type"
-                    ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
-                    : "text-slate-400 hover:text-slate-200"
-                    }`}
-                >
-                  Type Response
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveResponseTab("speak")}
-                  className={`rounded-xl px-3 sm:px-4 py-1.5 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${activeResponseTab === "speak"
-                    ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
-                    : "text-slate-400 hover:text-slate-200"
-                    }`}
-                >
-                  <Mic className="h-3.5 w-3.5" />
-                  <span>Speak Response</span>
-                </button>
+                />
               </div>
 
-              <span className="text-[10px] sm:text-[11px] text-slate-500 font-mono">
-                {vivaInput.length} chars
-              </span>
-            </div>
+              {/* Audio Controls Overlay */}
+              {!isTransitioning && currentQuestionText && (
+                <div className="ui-tab-bar-in absolute top-4 right-4 z-20 !p-1">
+                  <button
+                    type="button"
+                    onClick={toggleAudio}
+                    className="p-2 rounded-full hover:bg-[#EEF2FF] text-[#111044] hover:text-[#1D0EFF] transition-colors cursor-pointer"
+                    title={isPlayingAudio ? "Pause Audio" : "Play Question Audio"}
+                  >
+                    {isPlayingAudio ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
+                  </button>
+                  <div className="w-px h-4 bg-slate-200" />
+                  <button
+                    type="button"
+                    onClick={replayAudio}
+                    className="p-2 rounded-full hover:bg-[#EEF2FF] text-[#111044] hover:text-[#1D0EFF] transition-colors cursor-pointer"
+                    title="Replay Question Audio"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
 
-            {/* Response Input Body */}
-            {activeResponseTab === "speak" ? (
-              <div className="flex flex-col items-center justify-center p-4 sm:p-6 space-y-3 sm:space-y-4 rounded-xl sm:rounded-2xl bg-[#0B0F19] border border-slate-800/80">
-                <button
-                  type="button"
-                  onClick={toggleSpeechRecording}
-                  className={`relative flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full transition-all cursor-pointer ${isRecordingSpeech
-                    ? "bg-red-500 text-white shadow-[0_0_30px_rgba(239,68,68,0.6)] animate-pulse"
-                    : "bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/30"
-                    }`}
-                >
-                  <Mic className="h-6 w-6 sm:h-8 sm:w-8" />
-                  {isRecordingSpeech && (
-                    <div className="absolute inset-0 rounded-full border-2 border-red-400 animate-ping" />
-                  )}
-                </button>
-
-                <p className="text-xs text-slate-300 font-medium text-center">
-                  {isRecordingSpeech
-                    ? "Listening... Speak your answer now. Click mic again to stop."
-                    : "Click the microphone to start speaking your answer."}
-                </p>
-
-                {vivaInput && (
-                  <div className="w-full rounded-xl bg-[#111625] p-3 sm:p-4 border border-slate-800 text-xs text-slate-200 leading-relaxed text-left max-h-32 overflow-y-auto">
-                    {vivaInput}
+              {/* Question Text or Loader */}
+              <div className="relative z-10 max-w-3xl flex h-full">
+                {isTransitioning ? (
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-[#111044] py-8 sm:py-12">
+                    <div className="w-10 h-10 border-4 border-[#1D0EFF] border-t-transparent rounded-full animate-spin" />
+                    <span className="text-sm sm:text-base font-semibold text-slate-700 animate-pulse text-center">
+                      Synthesizing Next Follow-up Question...
+                    </span>
+                  </div>
+                ) : (
+                  <div className="mt-auto w-full max-h-full overflow-y-auto pr-2 custom-scrollbar">
+                    <span className="ui-badge-code !rounded-full mb-2.5">
+                      {vivaInterviewStarted ? "Current Question" : "Examiner Prompt"}
+                    </span>
+                    <h2 className="text-lg sm:text-2xl font-bold text-[#111044] leading-snug break-words">
+                      {currentQuestionText ||
+                        "Welcome to your AI Viva Voce evaluation. Click below to begin your personalized oral assessment."}
+                    </h2>
+                    {!vivaInterviewStarted && (
+                      <div className="mt-4 sm:mt-5">
+                        <button
+                          type="button"
+                          disabled={!vivaConnected || vivaContextPreparing}
+                          onClick={handleStartVivaInterview}
+                          className="ui-btn-primary !px-6 sm:!px-7 !py-3 text-xs sm:text-sm cursor-pointer"
+                        >
+                          <Play className="w-4 h-4 fill-white" />
+                          <span>Begin Oral Interview</span>
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
-            ) : (
-              <textarea
-                value={vivaInput}
-                onChange={(e) => setVivaInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
-                    handleSendVivaAnswer();
-                  }
-                }}
-                disabled={isSubmitting || !vivaInterviewStarted}
-                placeholder="Type your structured answer to the question above (Press Ctrl+Enter or click Send)..."
-                className="w-full min-h-[90px] sm:min-h-[110px] rounded-xl sm:rounded-2xl border border-slate-800 bg-[#0B0F19] p-3 sm:p-4 text-xs md:text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-indigo-500 transition-all custom-scrollbar resize-none"
-              />
-            )}
+            </div>
 
-            {/* Bottom Actions */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 mt-4">
-              <span className="text-[10px] sm:text-[11px] text-slate-400">
-                {activeResponseTab === "type" ? "Tip: Press Ctrl+Enter to submit response" : "Voice transcription active"}
-              </span>
+            {/* ── CallControls (Unified Neurobe Strip) ──────────────────────── */}
+            <div className="ui-card-compact flex flex-wrap items-center justify-between gap-3 w-full max-w-2xl mx-auto">
+              <div className="flex items-center gap-2.5">
+                <span className={vivaInterviewStarted ? "ui-badge-danger !px-3 !py-1" : "ui-badge-code !rounded-full !px-3 !py-1"}>
+                  <span className={`w-2 h-2 rounded-full ${vivaInterviewStarted ? "bg-rose-500 animate-pulse" : "bg-[#1D0EFF]"}`} />
+                  <span>{vivaInterviewStarted ? "LIVE VIVA" : "VIVA READY"}</span>
+                </span>
+              </div>
 
-              <div className="flex items-center justify-end gap-2.5 sm:gap-3">
-                {vivaInput && (
+              <div className="flex items-center gap-2 sm:gap-2.5">
+                {!vivaInterviewStarted ? (
+                  <span className="ui-badge-pill !py-1 !px-3 font-mono">
+                    Awaiting Start
+                  </span>
+                ) : (
                   <button
                     type="button"
-                    onClick={() => setVivaInput("")}
-                    className="text-xs text-slate-400 hover:text-red-400 transition-colors cursor-pointer px-2 py-1"
+                    disabled={concludingViva}
+                    onClick={handleStopVivaInterview}
+                    className="ui-btn-secondary-sm !border-rose-200 !bg-rose-50 hover:!bg-rose-100 !text-rose-700 cursor-pointer"
+                    title="Conclude Viva Session and generate final report"
                   >
-                    Clear
+                    {concludingViva ? (
+                      <>
+                        <div className="w-3 h-3 border-2 border-rose-500 border-t-transparent rounded-full animate-spin" />
+                        <span className="!text-rose-700">Concluding...</span>
+                      </>
+                    ) : (
+                      <>
+                        <XCircle className="w-3.5 h-3.5 !text-rose-600" />
+                        <span className="!text-rose-700">Conclude</span>
+                      </>
+                    )}
                   </button>
                 )}
 
                 <button
                   type="button"
-                  disabled={!vivaInput.trim() || isSubmitting || !vivaInterviewStarted}
-                  onClick={() => handleSendVivaAnswer()}
-                  className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl sm:rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 px-5 sm:px-6 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:opacity-95 active:scale-[0.99] disabled:opacity-40 transition-all cursor-pointer"
+                  onClick={() => setIsMicOn(!isMicOn)}
+                  className={isMicOn ? "ui-btn-icon !rounded-full !p-2.5 cursor-pointer" : "ui-btn-icon-danger !p-2.5 cursor-pointer"}
+                  title={isMicOn ? "Microphone On" : "Microphone Muted"}
                 >
-                  {isSubmitting ? (
-                    <>
-                      <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                      <span>Evaluating...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Submit Answer</span>
-                      <Send className="h-3.5 w-3.5" />
-                    </>
-                  )}
+                  {isMicOn ? <Mic className="w-4 h-4 text-[#111044]" /> : <MicOff className="w-4 h-4" />}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowHistoryDrawer(!showHistoryDrawer)}
+                  className={showHistoryDrawer ? "ui-btn-primary-sm !rounded-full !p-2.5 cursor-pointer" : "ui-btn-icon !rounded-full !p-2.5 cursor-pointer"}
+                  title="Toggle Q&A History"
+                >
+                  <MessageSquare className={`w-4 h-4 ${showHistoryDrawer ? "text-white" : "text-[#111044]"}`} />
                 </button>
               </div>
             </div>
-          </div>
 
-          {/* Collapsible Transcript History Drawer */}
-          {showHistoryDrawer && (
-            <div className="w-full max-w-3xl mx-auto mt-4 sm:mt-6 rounded-2xl sm:rounded-3xl border border-slate-800 bg-[#111625] p-4 sm:p-6 shadow-2xl animate-fadeIn">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
-                <div className="flex items-center gap-2">
-                  <Brain className="h-4 w-4 text-purple-400" />
-                  <h4 className="text-xs sm:text-sm font-bold text-white">Interview Transcript & Live Evaluations</h4>
+            {/* ── ResponsePanel (Unified Neurobe Card + .ui-tab-bar-in) ─────────── */}
+            <div className="ui-card w-full max-w-3xl mx-auto !p-4 sm:!p-6">
+              {/* Tabs: Type vs Speak */}
+              <div className="ui-card-header !pb-3 mb-4">
+                <div className="ui-tab-bar-in !flex-nowrap">
+                  <button
+                    type="button"
+                    onClick={() => setActiveResponseTab("type")}
+                    className={`ui-tab-pill !px-3.5 !py-1.5 cursor-pointer ${
+                      activeResponseTab === "type" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                    }`}
+                  >
+                    <FileText className={`h-3.5 w-3.5 ${activeResponseTab === "type" ? "text-white" : "text-tabicon"}`} />
+                    <span>Type Response</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveResponseTab("speak")}
+                    className={`ui-tab-pill !px-3.5 !py-1.5 cursor-pointer ${
+                      activeResponseTab === "speak" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                    }`}
+                  >
+                    <Mic className={`h-3.5 w-3.5 ${activeResponseTab === "speak" ? "text-white" : "text-tabicon"}`} />
+                    <span>Speak Response</span>
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setShowHistoryDrawer(false)}
-                  className="text-xs text-slate-400 hover:text-slate-200 cursor-pointer"
-                >
-                  Close
-                </button>
+
+                <span className="ui-badge-pill !py-1 !px-2.5 text-[11px] font-mono">
+                  {vivaInput.length} chars
+                </span>
               </div>
 
-              <div ref={chatScrollRef} className="max-h-72 overflow-y-auto space-y-3 pr-2 custom-scrollbar">
-                {vivaMessages.map((msg) => {
-                  const isAi = msg.sender === "ai";
-                  if (msg.sender === "system") {
+              {/* Response Input Body */}
+              {activeResponseTab === "speak" ? (
+                <div className="ui-subcard flex flex-col items-center justify-center !p-5 sm:!p-6 space-y-3 sm:space-y-4">
+                  <button
+                    type="button"
+                    onClick={toggleSpeechRecording}
+                    className={`relative flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full transition-all cursor-pointer ${
+                      isRecordingSpeech
+                        ? "bg-rose-500 text-white shadow-lg shadow-rose-500/35 animate-pulse"
+                        : "bg-gradient-to-tr from-[#1D0EFF] to-[#6E33F9] hover:opacity-95 text-white shadow-lg shadow-indigo-500/25"
+                    }`}
+                  >
+                    <Mic className="h-6 w-6 sm:h-8 sm:w-8" />
+                    {isRecordingSpeech && (
+                      <div className="absolute inset-0 rounded-full border-2 border-rose-400 animate-ping" />
+                    )}
+                  </button>
+
+                  <p className="text-xs text-slate-600 font-medium text-center">
+                    {isRecordingSpeech
+                      ? "Listening... Speak your answer now. Click mic again to stop."
+                      : "Click the microphone to start speaking your answer."}
+                  </p>
+
+                  {vivaInput && (
+                    <div className="ui-subcard w-full !bg-[#f9faff] !p-3 sm:!p-4 text-xs text-slate-700 leading-relaxed text-left max-h-32 overflow-y-auto">
+                      {vivaInput}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <textarea
+                  value={vivaInput}
+                  onChange={(e) => setVivaInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+                      handleSendVivaAnswer();
+                    }
+                  }}
+                  disabled={isSubmitting || !vivaInterviewStarted}
+                  placeholder="Type your structured answer to the question above (Press Ctrl+Enter or click Send)..."
+                  className="ui-input !mt-0 min-h-[100px] sm:min-h-[120px] !border-[#DDE3FA] !bg-white !p-3.5 sm:!p-4 text-xs md:text-sm text-slate-800 placeholder-slate-400 custom-scrollbar resize-none"
+                />
+              )}
+
+              {/* Bottom Actions */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 mt-4">
+                <span className="ui-muted-text !text-[11px]">
+                  {activeResponseTab === "type" ? "Tip: Press Ctrl+Enter to submit response" : "Voice transcription active"}
+                </span>
+
+                <div className="flex items-center justify-end gap-2.5">
+                  {vivaInput && (
+                    <button
+                      type="button"
+                      onClick={() => setVivaInput("")}
+                      className="ui-btn-secondary-sm hover:!border-rose-300 hover:!bg-rose-50 hover:!text-rose-600 cursor-pointer"
+                    >
+                      <span>Clear</span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={!vivaInput.trim() || isSubmitting || !vivaInterviewStarted}
+                    onClick={() => handleSendVivaAnswer()}
+                    className="ui-btn-primary w-full sm:w-auto !px-5 sm:!px-6 !py-2.5 cursor-pointer"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                        <span>Evaluating...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Submit Answer</span>
+                        <Send className="h-3.5 w-3.5" />
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Collapsible Transcript History Drawer */}
+            {showHistoryDrawer && (
+              <div className="ui-card w-full max-w-3xl mx-auto !p-4 sm:!p-6 animate-fadeIn">
+                <div className="ui-card-header !pb-3 mb-4">
+                  <div className="flex items-center gap-2">
+                    <span className="ui-icon-badge !h-7 !w-7">
+                      <Brain className="h-4 w-4" />
+                    </span>
+                    <h4 className="section-ti !text-sm">Interview Transcript & Live Evaluations</h4>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowHistoryDrawer(false)}
+                    className="ui-btn-secondary-sm cursor-pointer"
+                  >
+                    <span>Close</span>
+                  </button>
+                </div>
+
+                <div ref={chatScrollRef} className="max-h-72 overflow-y-auto space-y-3 pr-1 custom-scrollbar">
+                  {vivaMessages.map((msg) => {
+                    const isAi = msg.sender === "ai";
+                    if (msg.sender === "system") {
+                      return (
+                        <div key={msg.id} className="text-center text-[11px] font-medium text-slate-500 py-1">
+                          {msg.text}
+                        </div>
+                      );
+                    }
+
                     return (
-                      <div key={msg.id} className="text-center text-[11px] text-slate-500 py-1">
-                        {msg.text}
+                      <div
+                        key={msg.id}
+                        className={`ui-subcard !p-3.5 text-xs leading-relaxed ${
+                          isAi
+                            ? "!bg-white text-slate-700"
+                            : "!bg-[#EEF2FF]/70 !border-indigo-200/80 text-[#111044] ml-4 sm:ml-6"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between mb-1 text-[10px] font-bold text-slate-500">
+                          <span className={isAi ? "text-[#2E24F6]" : "text-indigo-700"}>
+                            {isAi ? "AI Examiner" : "Your Answer"}
+                          </span>
+                          <span>{msg.timestamp}</span>
+                        </div>
+                        <p>{msg.text}</p>
+
+                        {msg.evaluation && typeof msg.evaluation.accuracy === "number" && (
+                          <div
+                            className={`mt-2 ${
+                              msg.evaluation.accuracy >= 0.6 ? "ui-badge-success" : "ui-badge-warning"
+                            } !rounded-xl !px-2.5 !py-1.5 !text-[11px] flex w-full justify-start`}
+                          >
+                            Accuracy: {Math.round(msg.evaluation.accuracy * 100)}% — {msg.evaluation.reasoning}
+                          </div>
+                        )}
                       </div>
                     );
-                  }
-
-                  return (
-                    <div
-                      key={msg.id}
-                      className={`rounded-2xl p-3 sm:p-3.5 text-xs leading-relaxed ${isAi
-                        ? "bg-[#0B0F19] border border-slate-800 text-slate-200"
-                        : "bg-indigo-950/40 border border-indigo-800/40 text-indigo-200 ml-4 sm:ml-6"
-                        }`}
-                    >
-                      <div className="flex items-center justify-between mb-1 text-[10px] font-bold opacity-70">
-                        <span>{isAi ? "AI Examiner" : "Your Answer"}</span>
-                        <span>{msg.timestamp}</span>
-                      </div>
-                      <p>{msg.text}</p>
-
-                      {msg.evaluation && typeof msg.evaluation.accuracy === "number" && (
-                        <div
-                          className={`mt-2 rounded-xl p-2 text-[10px] border ${msg.evaluation.accuracy >= 0.6
-                            ? "bg-emerald-950/40 border-emerald-500/30 text-emerald-300"
-                            : "bg-amber-950/40 border-amber-500/30 text-amber-300"
-                            }`}
-                        >
-                          Accuracy: {Math.round(msg.evaluation.accuracy * 100)}% — {msg.evaluation.reasoning}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+                  })}
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         {/* Fullscreen Overlay when Concluding Viva & Generating Report */}
         {concludingViva && (
-          <div className="fixed inset-0 z-50 bg-[#0B0F19]/90 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-300">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mb-5 shadow-lg shadow-indigo-500/20" />
-            <h3 className="font-serif text-xl sm:text-3xl text-white font-medium mb-3">
-              Concluding Viva Examination
-            </h3>
-            <p className="text-slate-400 text-xs sm:text-sm max-w-md mx-auto leading-relaxed animate-pulse">
-              Synthesizing your assessment report and compiling topic-wise analysis. Please wait...
-            </p>
+          <div className="ui-modal-backdrop animate-fadeIn">
+            <div className="ui-modal text-center !p-7 space-y-3">
+              <div className="w-12 h-12 mx-auto border-4 border-[#1D0EFF] border-t-transparent rounded-full animate-spin" />
+              <h3 className="section-ti !text-lg">Concluding Viva Examination</h3>
+              <p className="ui-muted-text leading-relaxed animate-pulse">
+                Synthesizing your assessment report and compiling topic-wise analysis. Please wait...
+              </p>
+            </div>
           </div>
         )}
       </div>
@@ -2703,6 +2770,7 @@ export default function StudentMCQTestPage() {
 
         {/* Standard PageHeader */}
         <PageHeader
+          className="ui-hero-card-curve-bottom !mb-0"
           title={testDetails?.title || "Assessment Complete"}
           subtitle={`Examination Concluded &bull; <span class="font-semibold text-slate-700">${studentEmail}</span>`}
           icon={<CheckCircle2 className="h-6 w-6 text-[#2E24F6]" />}
@@ -2716,94 +2784,87 @@ export default function StudentMCQTestPage() {
           }}
         />
 
-        <div className="w-full max-w-3xl mx-auto space-y-6 sm:space-y-8 py-2 sm:py-4">
-          <div className="rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-white p-5 sm:p-8 shadow-xl text-center space-y-5 sm:space-y-6">
-            <div className="flex h-16 w-16 sm:h-20 sm:w-20 mx-auto items-center justify-center rounded-2xl sm:rounded-3xl bg-emerald-50 text-emerald-600 border border-emerald-200 shadow-sm">
-              <CheckCircle2 className="h-8 w-8 sm:h-10 sm:w-10" />
-            </div>
+        <div className="ui-card-bg flex justify-center py-4 sm:py-6">
+          <div className="ui-card w-full max-w-3xl !p-6 sm:!p-8 text-center">
+            <div className="max-w-2xl mx-auto w-full space-y-5 sm:space-y-6">
+              <div className="flex h-16 w-16 mx-auto items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200 shadow-sm">
+                <CheckCircle2 className="h-8 w-8" />
+              </div>
 
-            <div>
-              <span className="font-mono text-emerald-600 text-xs tracking-widest uppercase font-semibold">
-                Examination Concluded
-              </span>
-              <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 mt-1">
-                {testDetails?.title || "MCQ Assessment"}
-              </h1>
-              <p className="text-xs text-slate-500 mt-2">
-                Candidate: <strong className="text-slate-800">{studentEmail}</strong> • Code:{" "}
-                <span className="font-mono text-[#1D0EFF] font-semibold">{testDetails?.secure_code || passcode || "N/A"}</span>
-              </p>
-            </div>
+              <div className="space-y-2">
+                <span className="ui-badge-success uppercase tracking-wider">
+                  Examination Concluded
+                </span>
+                <h1 className="section-ti !text-xl sm:!text-2xl">
+                  {testDetails?.title || "MCQ Assessment"}
+                </h1>
+                <p className="ui-muted-text">
+                  Candidate: <strong className="text-slate-800">{studentEmail}</strong> &bull; Code:{" "}
+                  <span className="font-mono text-[#1D0EFF] font-semibold">{testDetails?.secure_code || passcode || "N/A"}</span>
+                </p>
+              </div>
 
-            {testDetails?.have_viva && studentReviewData?.viva_eligible === false && (
-              <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5 sm:p-4 text-xs text-amber-800 text-left flex items-start gap-3 max-w-lg mx-auto">
-                <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 mt-0.5" />
-                <div>
-                  <p className="font-bold">Viva Voce Requirement Notice</p>
-                  <p className="mt-0.5 text-amber-900/90 leading-relaxed text-[11px] sm:text-xs">
-                    This test included an oral viva requiring a minimum score of {testDetails.viva_threshold ?? 50}%.
-                    Your score ({scorePctCalc}%) did not meet this threshold, so the oral interview was not activated.
-                  </p>
+              {testDetails?.have_viva && studentReviewData?.viva_eligible === false && (
+                <div className="ui-subcard w-full !border-amber-200 !bg-amber-50/70 !p-4 text-xs text-amber-800 text-left flex items-start gap-3">
+                  <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 mt-0.5" />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-bold">Viva Voce Requirement Notice</p>
+                    <p className="mt-0.5 text-amber-900/90 leading-relaxed text-[11px] sm:text-xs">
+                      This test included an oral viva requiring a minimum score of {testDetails.viva_threshold ?? 50}%.
+                      Your score ({scorePctCalc}%) did not meet this threshold, so the oral interview was not activated.
+                    </p>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* Score Stats Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto text-left">
-              <div className="stat-card stat-card-indigo">
-                <div className="min-w-0">
-                  <span className="stat-label text-slate-500 text-[11px] font-medium block">Score</span>
-                  <p className="stat-value text-indigo-950 font-bold text-lg sm:text-xl">{scorePctCalc}%</p>
-                </div>
+              {/* Score Stats Grid */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full text-left">
+                <StatTabCard
+                  label="Score"
+                  count={`${scorePctCalc}%`}
+                  colorTheme="indigo"
+                />
+                <StatTabCard
+                  label="Correct"
+                  count={studentReviewData?.score_summary?.correct ?? correctCount}
+                  colorTheme="emerald"
+                />
+                <StatTabCard
+                  label="Answered"
+                  count={`${Object.keys(answers).length} / ${questions.length}`}
+                  colorTheme="amber"
+                />
+                <StatTabCard
+                  label="Result"
+                  count={isPass ? "Passed" : "Needs Review"}
+                  valueClassName={`!text-[15px] sm:!text-[16px] !leading-6 ${isPass ? "!text-emerald-700" : "!text-amber-700"}`}
+                  colorTheme="purple"
+                />
               </div>
-              <div className="stat-card stat-card-emerald">
-                <div className="min-w-0">
-                  <span className="stat-label text-slate-500 text-[11px] font-medium block">Correct</span>
-                  <p className="stat-value text-emerald-950 font-bold text-lg sm:text-xl">
-                    {studentReviewData?.score_summary?.correct ?? correctCount}
-                  </p>
-                </div>
-              </div>
-              <div className="stat-card stat-card-amber">
-                <div className="min-w-0">
-                  <span className="stat-label text-slate-500 text-[11px] font-medium block">Answered</span>
-                  <p className="stat-value text-amber-950 font-bold text-lg sm:text-xl">
-                    {Object.keys(answers).length} / {questions.length}
-                  </p>
-                </div>
-              </div>
-              <div className="stat-card stat-card-purple">
-                <div className="min-w-0">
-                  <span className="stat-label text-slate-500 text-[11px] font-medium block">Result</span>
-                  <p className={`stat-value font-bold text-xs sm:text-sm ${isPass ? "text-emerald-700" : "text-amber-700"}`}>
-                    {isPass ? "PASSED" : "NEEDS REVIEW"}
-                  </p>
-                </div>
-              </div>
-            </div>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 pt-4 max-w-md mx-auto">
-              <button
-                type="button"
-                onClick={() =>
-                  router.push(
-                    `/neurobe/student-report?test_id=${testDetails?.test_id}&student_email=${encodeURIComponent(
-                      studentEmail
-                    )}`
-                  )
-                }
-                className="ui-btn-primary w-full py-3 sm:py-3.5 px-6 text-xs font-semibold rounded-xl sm:rounded-2xl flex items-center justify-center gap-2 shadow-md shadow-indigo-500/20 cursor-pointer"
-              >
-                <BookOpen className="h-4 w-4" />
-                <span>View Full Student Report</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => router.push("/neurobe/student-dashboard")}
-                className="ui-btn-secondary w-full py-3 sm:py-3.5 px-6 text-xs font-semibold rounded-xl sm:rounded-2xl flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span>Dashboard</span>
-              </button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full pt-1">
+                <button
+                  type="button"
+                  onClick={() =>
+                    router.push(
+                      `/neurobe/student-report?test_id=${testDetails?.test_id}&student_email=${encodeURIComponent(
+                        studentEmail
+                      )}`
+                    )
+                  }
+                  className="ui-btn-primary w-full min-w-0 !shrink !py-3 !px-5 cursor-pointer"
+                >
+                  <BookOpen className="h-4 w-4 shrink-0" />
+                  <span>View Full Student Report</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => router.push("/neurobe/student-dashboard")}
+                  className="ui-btn-secondary w-full min-w-0 !shrink !py-3 !px-5 cursor-pointer"
+                >
+                  <span>Dashboard</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -2820,6 +2881,143 @@ export default function StudentMCQTestPage() {
     (normalizedReport?.session_metrics as any)?.viva_score ??
     studentReviewData?.viva_score;
 
+  const renderMcqReviewContent = () => {
+    if (loadingStudentReview) {
+      return (
+        <div className="ui-card p-8 text-center space-y-3">
+          <div className="mx-auto h-7 w-7 animate-spin rounded-full border-3 border-[#1D0EFF] border-t-transparent" />
+          <p className="ui-muted-text">Loading answer evaluation...</p>
+        </div>
+      );
+    }
+
+    if (studentReviewData?.can_view_detailed_answers === false) {
+      return (
+        <div className="ui-subcard !border-amber-200 !bg-amber-50/70 p-6 text-center space-y-3">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+            <Lock className="h-6 w-6" />
+          </div>
+          <h4 className="section-ti !text-base !text-amber-900">Question Answer Key Locked</h4>
+          <p className="text-xs text-amber-800/90 max-w-lg mx-auto leading-relaxed">
+            {studentReviewData.message ||
+              "Detailed question-by-question review with correct options will unlock automatically after the test window ends for all candidates."}
+          </p>
+        </div>
+      );
+    }
+
+    if (studentReviewData?.questions && studentReviewData.questions.length > 0) {
+      return (
+        <div className="space-y-4">
+          {studentReviewData.questions.map((q: any) => (
+            <div
+              key={q.question_id}
+              className={`ui-card space-y-3 transition-colors ${q.is_correct
+                ? "!border-emerald-200/90"
+                : q.selected_option
+                  ? "!border-rose-200/90"
+                  : ""
+                }`}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="text-sm font-bold text-[#111044] dark:text-white leading-snug rich-text-content katex-rendered flex-1 min-w-0">
+                  <span className="text-[#1D0EFF] mr-2 font-mono">Q{q.question_index}.</span>
+                  <span
+                    dangerouslySetInnerHTML={{
+                      __html: renderMathInHtml(q.question_string || ""),
+                    }}
+                  />
+                </div>
+                <span
+                  className={`shrink-0 ${q.is_correct
+                    ? "ui-badge-success"
+                    : q.selected_option
+                      ? "ui-badge-danger"
+                      : "ui-badge-pill !py-0.5 !px-2.5 !text-[11px]"
+                    }`}
+                >
+                  {q.is_correct ? (
+                    <>
+                      <CheckCircle className="h-3 w-3" /> Correct
+                    </>
+                  ) : q.selected_option ? (
+                    <>
+                      <XCircle className="h-3 w-3" /> Incorrect
+                    </>
+                  ) : (
+                    "Unanswered"
+                  )}
+                </span>
+              </div>
+
+              {/* Options List */}
+              <div className="space-y-2 pt-1">
+                {q.options.map((optText: string, oIdx: number) => {
+                  const isSelected =
+                    String(q.selected_option).trim().toLowerCase() === String(optText).trim().toLowerCase();
+                  const isCorrectOpt =
+                    String(q.correct_option).trim().toLowerCase() === String(optText).trim().toLowerCase();
+
+                  let optStyle = "";
+                  if (isCorrectOpt) {
+                    optStyle = "!border-emerald-300 !bg-emerald-50/80 text-emerald-900 font-semibold";
+                  } else if (isSelected && !isCorrectOpt) {
+                    optStyle = "!border-rose-300 !bg-rose-50/80 text-rose-900";
+                  }
+
+                  return (
+                    <div
+                      key={oIdx}
+                      className={`ui-subcard flex items-center justify-between !p-3 text-xs ${optStyle}`}
+                    >
+                      <span className="flex items-center gap-2 flex-1 min-w-0">
+                        <span className="font-mono text-slate-500 shrink-0">{String.fromCharCode(65 + oIdx)}.</span>
+                        <span
+                          className="rich-text-content katex-rendered flex-1 min-w-0"
+                          dangerouslySetInnerHTML={{
+                            __html: renderMathInHtml(optText || ""),
+                          }}
+                        />
+                      </span>
+                      {isCorrectOpt && (
+                        <span className="ui-badge-success !text-[10px] shrink-0 ml-2">
+                          Correct Answer
+                        </span>
+                      )}
+                      {isSelected && !isCorrectOpt && (
+                        <span className="ui-badge-danger !text-[10px] shrink-0 ml-2">
+                          Your Choice
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {q.explanation && (
+                <div className="ui-subcard !border-indigo-200/80 !bg-[#EEF2FF]/60 p-3 text-xs text-[#111044]">
+                  <span className="font-bold text-[#1D0EFF] mr-1">Explanation:</span>
+                  <div
+                    className="rich-text-content katex-rendered mt-1 text-slate-700"
+                    dangerouslySetInnerHTML={{
+                      __html: renderMathInHtml(q.explanation || ""),
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    return (
+      <div className="ui-empty-state !py-8">
+        <p className="ui-muted-text">Question evaluation summary will appear here once finalized.</p>
+      </div>
+    );
+  };
+
   return (
     <div className="space-y-4 pb-12">
       <Head>
@@ -2828,6 +3026,7 @@ export default function StudentMCQTestPage() {
 
       {/* Standard PageHeader */}
       <PageHeader
+        className="ui-hero-card-curve-bottom !mb-0"
         title={testDetails?.title || "Assessment Report"}
         subtitle={`Assessment & AI Viva Voce Report &bull; <span class="font-semibold text-slate-700">${studentEmail}</span>`}
         icon={<Award className="h-6 w-6 text-[#2E24F6]" />}
@@ -2866,364 +3065,116 @@ export default function StudentMCQTestPage() {
               ? `${vivaScoreVal}%`
               : (normalizedReport?.assessment_summary?.overall_understanding?.replace(/_/g, " ") || "Evaluated")
           }
+          valueClassName={
+            vivaScoreVal === undefined || vivaScoreVal === null
+              ? "!text-[15px] sm:!text-[17px] !leading-6 capitalize"
+              : undefined
+          }
           colorTheme="amber"
         />
         <StatTabCard
           icon={<Target className="h-8 w-8 shrink-0 text-purple-600" />}
           label="Overall Result"
           subLabel="Integrity Verified"
-          count={isPassResult ? "PASSED" : "NEEDS REVIEW"}
+          count={isPassResult ? "Passed" : "Needs Review"}
+          valueClassName="!text-[15px] sm:!text-[17px] !leading-6"
           colorTheme="purple"
         />
       </div>
 
-      {/* Mode Toggle: Viva Voce vs Question Breakdown */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200 w-fit">
-          <button
-            type="button"
-            onClick={() => setResultActiveTab("viva")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-              resultActiveTab === "viva"
-                ? "btn-bg text-white shadow-2xs"
-                : "text-slate-500 hover:text-slate-900"
-            }`}
-          >
-            <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-            <span>AI Viva Voce Report</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setResultActiveTab("mcq")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-              resultActiveTab === "mcq"
-                ? "btn-bg text-white shadow-2xs"
-                : "text-slate-500 hover:text-slate-900"
-            }`}
-          >
-            <BookOpen className="h-3.5 w-3.5" />
-            <span>MCQ Question Breakdown</span>
-          </button>
-        </div>
-
-        <button
-          type="button"
-          onClick={() =>
-            router.push(
-              `/neurobe/student-report?test_id=${testDetails?.test_id}&student_email=${encodeURIComponent(
-                studentEmail
-              )}`
-            )
-          }
-          className="ui-btn-secondary px-3.5 py-1.5 text-xs font-semibold rounded-xl flex items-center gap-2 cursor-pointer"
-        >
-          <BookOpen className="h-3.5 w-3.5 text-[#1D0EFF]" />
-          <span>Open Full Student Report</span>
-        </button>
-      </div>
-
-      {resultActiveTab === "viva" ? (
-        <VivaResultComponent
-          report={normalizedReport}
-          testDetails={{
-            title: testDetails?.title,
-            secure_code: testDetails?.secure_code,
-            passcode: passcode,
-            test_id: testDetails?.test_id,
-            topics: testDetails?.topics,
-          }}
-          studentEmail={studentEmail}
-          dialogueMessages={vivaMessages}
-          mode="adaptive"
-          showHeaderCard={false}
-          showFooterActions={true}
-          onBackToDashboard={() => router.push("/neurobe/student-dashboard")}
-          detailedReviewSlot={
-            <div className="space-y-4 mt-6">
-              <h3 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-2 flex items-center justify-between">
-                <span>Detailed Question Review & Answer Key</span>
-                <HelpCircle className="h-5 w-5 text-[#1D0EFF]" />
-              </h3>
-
-              {loadingStudentReview ? (
-                <div className="rounded-2xl border border-slate-200/90 bg-white p-8 text-center space-y-3 shadow-xs">
-                  <div className="mx-auto h-7 w-7 animate-spin rounded-full border-3 border-indigo-500 border-t-transparent" />
-                  <p className="text-xs text-slate-500">Loading answer evaluation...</p>
-                </div>
-              ) : studentReviewData?.can_view_detailed_answers === false ? (
-                <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-6 shadow-sm text-center space-y-3">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
-                    <Lock className="h-6 w-6" />
-                  </div>
-                  <h4 className="text-base font-bold text-amber-900">Question Answer Key Locked</h4>
-                  <p className="text-xs text-amber-800/90 max-w-lg mx-auto leading-relaxed">
-                    {studentReviewData.message ||
-                      "Detailed question-by-question review with correct options will unlock automatically after the test window ends for all candidates."}
-                  </p>
-                </div>
-              ) : studentReviewData?.questions && studentReviewData.questions.length > 0 ? (
-                <div className="space-y-4">
-                  {studentReviewData.questions.map((q: any) => {
-                    return (
-                      <div
-                        key={q.question_id}
-                        className={`rounded-2xl border p-5 space-y-3 transition-colors bg-white shadow-xs ${
-                          q.is_correct
-                            ? "border-emerald-200 ring-1 ring-emerald-50"
-                            : q.selected_option
-                            ? "border-rose-200 ring-1 ring-rose-50"
-                            : "border-slate-200/90"
-                        }`}
-                      >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="text-sm font-bold text-slate-900 leading-snug rich-text-content katex-rendered flex-1 min-w-0">
-                            <span className="text-[#1D0EFF] mr-2 font-mono">Q{q.question_index}.</span>
-                            <span
-                              dangerouslySetInnerHTML={{
-                                __html: renderMathInHtml(q.question_string || ""),
-                              }}
-                            />
-                          </div>
-                          <span
-                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shrink-0 ${
-                              q.is_correct
-                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                : q.selected_option
-                                ? "bg-rose-50 text-rose-700 border border-rose-200"
-                                : "bg-slate-100 text-slate-600 border border-slate-200"
-                            }`}
-                          >
-                            {q.is_correct ? (
-                              <>
-                                <CheckCircle className="h-3 w-3" /> Correct
-                              </>
-                            ) : q.selected_option ? (
-                              <>
-                                <XCircle className="h-3 w-3" /> Incorrect
-                              </>
-                            ) : (
-                              "Unanswered"
-                            )}
-                          </span>
-                        </div>
-
-                        {/* Options List */}
-                        <div className="space-y-2 pt-1">
-                          {q.options.map((optText: string, oIdx: number) => {
-                            const isSelected =
-                              String(q.selected_option).trim().toLowerCase() === String(optText).trim().toLowerCase();
-                            const isCorrectOpt =
-                              String(q.correct_option).trim().toLowerCase() === String(optText).trim().toLowerCase();
-
-                            let optStyle = "border-slate-200 bg-slate-50 text-slate-700";
-                            if (isCorrectOpt) {
-                              optStyle = "border-emerald-300 bg-emerald-50 text-emerald-900 font-semibold";
-                            } else if (isSelected && !isCorrectOpt) {
-                              optStyle = "border-rose-300 bg-rose-50 text-rose-900";
-                            }
-
-                            return (
-                              <div
-                                key={oIdx}
-                                className={`flex items-center justify-between rounded-xl border p-3 text-xs ${optStyle}`}
-                              >
-                                <span className="flex items-center gap-2 flex-1 min-w-0">
-                                  <span className="font-mono text-slate-500 shrink-0">{String.fromCharCode(65 + oIdx)}.</span>
-                                  <span
-                                    className="rich-text-content katex-rendered flex-1 min-w-0"
-                                    dangerouslySetInnerHTML={{
-                                      __html: renderMathInHtml(optText || ""),
-                                    }}
-                                  />
-                                </span>
-                                {isCorrectOpt && (
-                                  <span className="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 border border-emerald-200 shrink-0 ml-2">
-                                    Correct Answer
-                                  </span>
-                                )}
-                                {isSelected && !isCorrectOpt && (
-                                  <span className="rounded bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-800 border border-rose-200 shrink-0 ml-2">
-                                    Your Choice
-                                  </span>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
-
-                        {q.explanation && (
-                          <div className="rounded-xl border border-indigo-100 bg-indigo-50/70 p-3 text-xs text-indigo-950">
-                            <span className="font-bold text-[#1D0EFF] mr-1">Explanation:</span>
-                            <div
-                              className="rich-text-content katex-rendered mt-1 text-slate-700"
-                              dangerouslySetInnerHTML={{
-                                __html: renderMathInHtml(q.explanation || ""),
-                              }}
-                            />
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-xs text-slate-500 shadow-xs">
-                  Question evaluation summary will appear here once finalized.
-                </div>
-              )}
-            </div>
-          }
-        />
-      ) : (
-        <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3">
-            <div>
-              <h2 className="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
-                <span>Detailed Question Review & Answer Key</span>
-                {studentReviewData?.can_view_detailed_answers ? (
-                  <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                    Answer Key Unlocked
-                  </span>
-                ) : (
-                  <span className="rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-700 flex items-center gap-1">
-                    <Lock className="h-3 w-3" /> Locked
-                  </span>
-                )}
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Inspect questions, submitted responses, and official rationale.
-              </p>
-            </div>
+      {/* Mode Toggle + Report Section (.ui-card-bg + .ui-tab-bar-in + .ui-tab-pill) */}
+      <div className="ui-card-bg space-y-4">
+        <div className="ui-card-compact flex flex-wrap items-center justify-between gap-3">
+          <div className="ui-tab-bar-in !flex-nowrap max-w-full overflow-x-auto scrollbar-thin">
+            <button
+              type="button"
+              onClick={() => setResultActiveTab("viva")}
+              className={`ui-tab-pill !px-3.5 !py-1.5 cursor-pointer ${resultActiveTab === "viva" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                }`}
+            >
+              <Sparkles className={`${resultActiveTab === "viva" ? "text-white" : "text-amber-500"} h-3.5 w-3.5`} />
+              <span>AI Viva Voce Report</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setResultActiveTab("mcq")}
+              className={`ui-tab-pill !px-3.5 !py-1.5 cursor-pointer ${resultActiveTab === "mcq" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                }`}
+            >
+              <BookOpen className={`${resultActiveTab === "mcq" ? "text-white" : "text-tabicon"} h-3.5 w-3.5`} />
+              <span>MCQ Question Breakdown</span>
+            </button>
           </div>
 
-          {loadingStudentReview ? (
-            <div className="rounded-2xl border border-slate-200/90 bg-white p-8 text-center space-y-3 shadow-xs">
-              <div className="mx-auto h-7 w-7 animate-spin rounded-full border-3 border-indigo-500 border-t-transparent" />
-              <p className="text-xs text-slate-500">Loading answer evaluation...</p>
-            </div>
-          ) : studentReviewData?.can_view_detailed_answers === false ? (
-            <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-6 shadow-sm text-center space-y-3">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
-                <Lock className="h-6 w-6" />
-              </div>
-              <h4 className="text-base font-bold text-amber-900">Question Answer Key Locked</h4>
-              <p className="text-xs text-amber-800/90 max-w-lg mx-auto leading-relaxed">
-                {studentReviewData.message ||
-                  "Detailed question-by-question review with correct options will unlock automatically after the test window ends for all candidates."}
-              </p>
-            </div>
-          ) : studentReviewData?.questions && studentReviewData.questions.length > 0 ? (
-            <div className="space-y-4">
-              {studentReviewData.questions.map((q: any) => {
-                return (
-                  <div
-                    key={q.question_id}
-                    className={`rounded-2xl border p-5 space-y-3 transition-colors bg-white shadow-xs ${
-                      q.is_correct
-                        ? "border-emerald-200 ring-1 ring-emerald-50"
-                        : q.selected_option
-                        ? "border-rose-200 ring-1 ring-rose-50"
-                        : "border-slate-200/90"
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="text-sm font-bold text-slate-900 leading-snug rich-text-content katex-rendered flex-1 min-w-0">
-                        <span className="text-[#1D0EFF] mr-2 font-mono">Q{q.question_index}.</span>
-                        <span
-                          dangerouslySetInnerHTML={{
-                            __html: renderMathInHtml(q.question_string || ""),
-                          }}
-                        />
-                      </div>
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shrink-0 ${
-                          q.is_correct
-                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                            : q.selected_option
-                            ? "bg-rose-50 text-rose-700 border border-rose-200"
-                            : "bg-slate-100 text-slate-600 border border-slate-200"
-                        }`}
-                      >
-                        {q.is_correct ? (
-                          <>
-                            <CheckCircle className="h-3 w-3" /> Correct
-                          </>
-                        ) : q.selected_option ? (
-                          <>
-                            <XCircle className="h-3 w-3" /> Incorrect
-                          </>
-                        ) : (
-                          "Unanswered"
-                        )}
-                      </span>
-                    </div>
-
-                    {/* Options List */}
-                    <div className="space-y-2 pt-1">
-                      {q.options.map((optText: string, oIdx: number) => {
-                        const isSelected =
-                          String(q.selected_option).trim().toLowerCase() === String(optText).trim().toLowerCase();
-                        const isCorrectOpt =
-                          String(q.correct_option).trim().toLowerCase() === String(optText).trim().toLowerCase();
-
-                        let optStyle = "border-slate-200 bg-slate-50 text-slate-700";
-                        if (isCorrectOpt) {
-                          optStyle = "border-emerald-300 bg-emerald-50 text-emerald-900 font-semibold";
-                        } else if (isSelected && !isCorrectOpt) {
-                          optStyle = "border-rose-300 bg-rose-50 text-rose-900";
-                        }
-
-                        return (
-                          <div
-                            key={oIdx}
-                            className={`flex items-center justify-between rounded-xl border p-3 text-xs ${optStyle}`}
-                          >
-                            <span className="flex items-center gap-2 flex-1 min-w-0">
-                              <span className="font-mono text-slate-500 shrink-0">{String.fromCharCode(65 + oIdx)}.</span>
-                              <span
-                                className="rich-text-content katex-rendered flex-1 min-w-0"
-                                dangerouslySetInnerHTML={{
-                                  __html: renderMathInHtml(optText || ""),
-                                }}
-                              />
-                            </span>
-                            {isCorrectOpt && (
-                              <span className="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 border border-emerald-200 shrink-0 ml-2">
-                                Correct Answer
-                              </span>
-                            )}
-                            {isSelected && !isCorrectOpt && (
-                              <span className="rounded bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-800 border border-rose-200 shrink-0 ml-2">
-                                Your Choice
-                              </span>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {q.explanation && (
-                      <div className="rounded-xl border border-indigo-100 bg-indigo-50/70 p-3 text-xs text-indigo-950">
-                        <span className="font-bold text-[#1D0EFF] mr-1">Explanation:</span>
-                        <div
-                          className="rich-text-content katex-rendered mt-1 text-slate-700"
-                          dangerouslySetInnerHTML={{
-                            __html: renderMathInHtml(q.explanation || ""),
-                          }}
-                        />
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-xs text-slate-500 shadow-xs">
-              Question evaluation summary will appear here once finalized.
-            </div>
-          )}
+          <button
+            type="button"
+            onClick={() =>
+              router.push(
+                `/neurobe/student-report?test_id=${testDetails?.test_id}&student_email=${encodeURIComponent(
+                  studentEmail
+                )}`
+              )
+            }
+            className="ui-btn-secondary-sm cursor-pointer"
+          >
+            <BookOpen className="h-3.5 w-3.5" />
+            <span>Open Full Student Report</span>
+          </button>
         </div>
-      )}
+
+        {resultActiveTab === "viva" ? (
+          <VivaResultComponent
+            report={normalizedReport}
+            testDetails={{
+              title: testDetails?.title,
+              secure_code: testDetails?.secure_code,
+              passcode: passcode,
+              test_id: testDetails?.test_id,
+              topics: testDetails?.topics,
+            }}
+            studentEmail={studentEmail}
+            dialogueMessages={vivaMessages}
+            mode="adaptive"
+            showHeaderCard={false}
+            showFooterActions={true}
+            onBackToDashboard={() => router.push("/neurobe/student-dashboard")}
+            detailedReviewSlot={
+              <div className="space-y-4 mt-6">
+                <div className="ui-card-header">
+                  <div className="flex items-center gap-2">
+                    <span className="ui-icon-badge">
+                      <HelpCircle className="h-4 w-4" />
+                    </span>
+                    <h3 className="section-ti">Detailed Question Review & Answer Key</h3>
+                  </div>
+                </div>
+                {renderMcqReviewContent()}
+              </div>
+            }
+          />
+        ) : (
+          <div className="ui-card space-y-4">
+            <div className="ui-card-header">
+              <div>
+                <h2 className="section-ti flex items-center gap-2 flex-wrap">
+                  <span>Detailed Question Review & Answer Key</span>
+                  {studentReviewData?.can_view_detailed_answers ? (
+                    <span className="ui-badge-success">Answer Key Unlocked</span>
+                  ) : (
+                    <span className="ui-badge-warning">
+                      <Lock className="h-3 w-3" /> Locked
+                    </span>
+                  )}
+                </h2>
+                <p className="ui-muted-text mt-0.5">
+                  Inspect questions, submitted responses, and official rationale.
+                </p>
+              </div>
+            </div>
+            {renderMcqReviewContent()}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -5,22 +5,30 @@ import { Users } from "lucide-react";
 // ─── Shared action cell ───────────────────────────────────────────────────────
 const ActionCell = ({ onEdit, onDelete }: { onEdit?: () => void; onDelete?: () => void }) => (
   <div className="flex items-center gap-3">
-    <button onClick={onEdit}   className="text-[#000] hover:text-color2"><IconEdit  className="h-4 w-4" /></button>
-    <button onClick={onDelete} className="text-[#000] hover:text-red-500" ><IconTrash className="h-4 w-4" /></button>
+    <button
+      type="button"
+      onClick={onEdit}
+      className="cursor-pointer text-slate-600 transition hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
+    >
+      <IconEdit className="h-4 w-4" />
+    </button>
+    <button
+      type="button"
+      onClick={onDelete}
+      className="cursor-pointer text-slate-600 transition hover:text-rose-600 dark:text-slate-300 dark:hover:text-rose-400"
+    >
+      <IconTrash className="h-4 w-4" />
+    </button>
   </div>
 );
 
 const StatusCell = ({ status }: { status: string }) => {
   const isActive = String(status || "").toLowerCase() === "active";
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
-        isActive ? "bg-green-50 text-green-700" : "bg-red-50 text-red-600"
-      }`}
-    >
+    <span className={isActive ? "ui-badge-success" : "ui-badge-danger"}>
       <span
         className={`h-1.5 w-1.5 rounded-full ${
-          isActive ? "bg-green-500" : "bg-red-400"
+          isActive ? "bg-emerald-500" : "bg-rose-500"
         }`}
       />
       {isActive ? "Active" : "Inactive"}
@@ -29,13 +37,11 @@ const StatusCell = ({ status }: { status: string }) => {
 };
 
 const PurpleCode = ({ code }: { code: string }) => (
-  <span className="font-medium text-color2">{code}</span>
+  <span className="ui-table-code">{code}</span>
 );
 
-const PurpleBadge = ({ value }: { value: number }) => (
-  <span className="inline-flex px-3 py-1 items-center justify-center rounded-lg bg-[#ede9fe] px-1.5 text-xs font-bold text-color2">
-    {value}
-  </span>
+const PurpleBadge = ({ value }: { value: number | string }) => (
+  <span className="ui-badge-code">{value}</span>
 );
 
 // ─── DEPARTMENTS ──────────────────────────────────────────────────────────────
@@ -53,7 +59,7 @@ export const makeDepartmentColumns = (onEdit: (r: any) => void, onDelete: (r: an
     accessor: "name",
     title: "DEPARTMENT NAME",
     render: (row: any) => (
-      <span className="text-[#000] dark:text-gray-200">
+      <span className="ui-body-text">
         {row.department_name || row.name || "-"}
       </span>
     ),
@@ -111,7 +117,7 @@ export const makeProgrammeColumns = (onEdit: (r: any) => void, onDelete: (r: any
   {
     accessor: "name",
     title: "PROGRAMME NAME",
-    render: (row: any) => <span className="text-[#000] dark:text-gray-200">{row.programme_name || row.name || "-"}</span>,
+    render: (row: any) => <span className="ui-body-text">{row.programme_name || row.name || "-"}</span>,
   },
   {
     accessor: "type",
@@ -148,25 +154,25 @@ export const makeBatchColumns = (onEdit: (r: any) => void, onDelete: (r: any) =>
   {
     accessor: "name",
     title: "BATCH NAME",
-    render: (row: any) => <span className="text-[#000] font-medium dark:text-gray-200">{row.name || row.batch || "-"}</span>,
+    render: (row: any) => <span className="ui-body-text font-medium">{row.name || row.batch || "-"}</span>,
   },
   {
     accessor: "programme",
     title: "PROGRAMME",
     render: (row: any) => {
       const prog = row.programme_name || row.programme?.programme_name || row.programme?.name || (typeof row.programme === "string" ? row.programme : null);
-      return <span className="text-[#000] dark:text-gray-200">{prog || "-"}</span>;
+      return <span className="ui-body-text">{prog || "-"}</span>;
     },
   },
   {
     accessor: "startYear",
     title: "START YEAR",
-    render: (row: any) => <span className="text-[#000] dark:text-[#000]">{row.start_year ?? row.startYear ?? "-"}</span>,
+    render: (row: any) => <span className="ui-body-text">{row.start_year ?? row.startYear ?? "-"}</span>,
   },
   {
     accessor: "endYear",
     title: "END YEAR",
-    render: (row: any) => <span className="text-[#000] dark:text-[#000]">{row.end_year ?? row.endYear ?? "-"}</span>,
+    render: (row: any) => <span className="ui-body-text">{row.end_year ?? row.endYear ?? "-"}</span>,
   },
   {
     accessor: "status",
@@ -199,7 +205,7 @@ export const makeCourseColumns = (onEdit: (r: any) => void, onDelete: (r: any) =
   {
     accessor: "title",
     title: "COURSE TITLE",
-    render: (row: any) => <span className="text-[#000] dark:text-gray-200">{row.course_title || row.title || "-"}</span>,
+    render: (row: any) => <span className="ui-body-text">{row.course_title || row.title || "-"}</span>,
   },
   {
     accessor: "coordinator",
@@ -230,8 +236,8 @@ export const makeCourseColumns = (onEdit: (r: any) => void, onDelete: (r: any) =
           {list.map((item: any, i: number) => {
             const name = typeof item === "string" ? item : item?.instructor_name || item?.name || "Instructor";
             return (
-              <div key={i} className="flex items-center gap-1.5 text-xs text-[#000] dark:text-[#000]">
-                <Users className="h-3 w-3 shrink-0 text-[#000]" />
+              <div key={i} className="ui-body-text flex items-center gap-1.5 !text-xs">
+                <Users className="h-3 w-3 shrink-0 text-slate-500 dark:text-slate-400" />
                 {name}
               </div>
             );
@@ -264,8 +270,8 @@ export const MOCK_PSOS = [
 
 export const makePSOColumns = (onEdit: (r: any) => void, onDelete: (r: any) => void) => [
   { accessor: "pso_code",    title: "PSO CODE",    render: (row: any) => <PurpleCode code={row.pso_code || row.code || "-"} /> },
-  { accessor: "programme",   title: "PROGRAMME",   render: (row: any) => <span className="text-[#000] dark:text-[#000]">{row.programme_name || row.programme || "-"}</span> },
-  { accessor: "description", title: "DESCRIPTION", render: (row: any) => <span className="max-w-md whitespace-normal text-[#000] dark:text-gray-200">{row.description || "-"}</span> },
+  { accessor: "programme",   title: "PROGRAMME",   render: (row: any) => <span className="ui-body-text">{row.programme_name || row.programme || "-"}</span> },
+  { accessor: "description", title: "DESCRIPTION", render: (row: any) => <span className="ui-body-text block max-w-md whitespace-normal">{row.description || "-"}</span> },
   { accessor: "status",      title: "STATUS",      render: (row: any) => <StatusCell status={row.status || (row.is_active !== false ? "Active" : "Inactive")} /> },
   { accessor: "actions",     title: "ACTIONS",     render: (row: any) => <ActionCell onEdit={() => onEdit(row)} onDelete={() => onDelete(row)} /> },
 ];

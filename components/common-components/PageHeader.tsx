@@ -43,7 +43,16 @@ interface PageBannerProps {
     value?: string;
     color?: string;
   }[];
-  draft?: string
+  draft?: string;
+  tabs?: {
+    key: string;
+    label: string;
+    icon?: React.ReactNode;
+  }[];
+  activeTab?: string;
+  onTabChange?: (key: string) => void;
+  rightContent?: React.ReactNode;
+  className?: string;
 }
 
 const PageHeader = ({
@@ -64,17 +73,27 @@ const PageHeader = ({
   subContent1,
   subContent2,
   program,
-  draft
+  draft,
+  tabs,
+  activeTab,
+  onTabChange,
+  rightContent,
+  className,
 }: PageBannerProps & { records?: string }) => {
+  const actionButtons = [actionBtn4, actionBtn3, actionBtn2, actionBtn1].filter(
+    Boolean
+  ) as NonNullable<PageBannerProps["actionBtn1"]>[];
+
   return (
-    <div className="ui-hero-card mb-4 flex items-center gap-4 lg:justify-between">
+    <div className={`ui-hero-card mb-6 ${className ?? ""}`}>
       <img
         src="/assets/images/neurobe/pageHeader/header-book.png"
         alt=""
         aria-hidden="true"
         className="pointer-events-none absolute -top-2 left-[57%] h-44 w-auto -translate-x-1/2 select-none object-contain opacity-90 dark:opacity-40 sm:h-52"
       />
-      <div className="relative z-10 flex items-center gap-3.5">
+      <div className="relative z-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+        <div className="flex min-w-0 items-center gap-3.5">
         {!hideImage ? (
           <img
             src={image || "/assets/images/neurobe/pageHeader/course-img.png"}
@@ -87,8 +106,8 @@ const PageHeader = ({
           </div>
         ) : null}
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="page-ti">{title}</p>
+          <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+            <h1 className="page-ti">{title}</h1>
             {records && (
               <span className="ui-badge-code">
                 {records}
@@ -171,55 +190,41 @@ const PageHeader = ({
           )}
         </div>
       </div>
-      {(actionBtn3 || actionBtn4) && (
-        <div className="relative z-10 flex items-center gap-2">
-          {actionBtn4 && (
+      {(rightContent || actionButtons.length > 0) && (
+        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+          {rightContent}
+          {actionButtons.map((btn, idx) => (
             <button
-              onClick={actionBtn4?.onClick}
-              className={actionBtn4?.outline ? "ui-btn-secondary" : "ui-btn-primary"}
+              key={`${btn.label}-${idx}`}
+              type="button"
+              onClick={btn.onClick}
+              className={btn.outline || btn.view ? "ui-btn-secondary" : "ui-btn-primary"}
             >
-              {actionBtn4?.icon}
-              <span>{actionBtn4?.label}</span>
+              {btn.icon}
+              <span>{btn.label}</span>
             </button>
-          )}
-          {actionBtn3 && (
-            <button
-              onClick={actionBtn3?.onClick}
-              className={actionBtn3?.outline ? "ui-btn-secondary" : "ui-btn-primary"}
-            >
-              {actionBtn3?.icon}
-              <span>{actionBtn3?.label}</span>
-            </button>
-          )}
+          ))}
         </div>
       )}
-      {(actionBtn1 || actionBtn2) && (
-        <div className="relative z-10 flex items-center gap-2">
-          {actionBtn2 && (
-            <button
-              onClick={actionBtn2?.onClick}
-              className={actionBtn2?.outline ? "ui-btn-secondary" : "ui-btn-primary"}
-            >
-              {actionBtn2?.icon}
-              <span>{actionBtn2?.label}</span>
-            </button>
-          )}
-          {actionBtn1 && (
-            <button
-              onClick={actionBtn1?.onClick}
-              className={
-                actionBtn1?.outline
-                  ? "ui-btn-secondary"
-                  : actionBtn1?.view
-                  ? "ui-btn-secondary"
-                  : "ui-btn-primary"
-              }
-            >
-              {actionBtn1?.icon}
-              <span>{actionBtn1?.label}</span>
-            </button>
-          )}
-        </div>
+      </div>
+
+      {tabs && tabs.length > 0 && (
+        <nav className="ui-tab-bar relative z-10 !px-2 !py-1.5">
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => onTabChange?.(tab.key)}
+                className={`ui-tab-pill ${isActive ? "ui-tab-pill-active" : "ui-tab-pill-idle"}`}
+              >
+                {tab.icon}
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </nav>
       )}
     </div>
   );
