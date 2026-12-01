@@ -528,3 +528,20 @@
   border-color: #334155;
   color: #cbd5e1;
 }
+
+/* Restrict background page scroll while any modal or drawer is open */
+.ui-modal-backdrop {
+  overscroll-behavior: contain;
+}
+
+@media not print {
+  html:has(.ui-modal-backdrop:not(.hidden)),
+  body:has(.ui-modal-backdrop:not(.hidden)),
+  html:has(.fixed.inset-0.z-50:not(.hidden)),
+  body:has(.fixed.inset-0.z-50:not(.hidden)),
+  html:has(.fixed.inset-0.z-\[60\]:not(.hidden)),
+  body:has(.fixed.inset-0.z-\[60\]:not(.hidden)) {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+  }
+}

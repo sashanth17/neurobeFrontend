@@ -10,6 +10,7 @@ import {
   Sliders,
 } from "lucide-react";
 import { ChartType } from "./ScoreChart";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 
 interface AxisControlsProps {
   chartType: ChartType;
@@ -111,7 +112,7 @@ const AxisControls: React.FC<AxisControlsProps> = ({
         {/* Band Width Slider/Buttons */}
         <div className="flex items-center gap-2">
           <span className="ui-label shrink-0">Band Width:</span>
-          <select
+          <StyledSelect
             value={bandStep}
             onChange={(e) => onBandStepChange(Number(e.target.value))}
             className="ui-select !py-1.5"
@@ -119,7 +120,7 @@ const AxisControls: React.FC<AxisControlsProps> = ({
             <option value={5}>5 marks / band</option>
             <option value={10}>10 marks / band</option>
             <option value={20}>20 marks / band</option>
-          </select>
+          </StyledSelect>
         </div>
 
         {/* Y-Axis Mode: Student Count vs % of Class */}

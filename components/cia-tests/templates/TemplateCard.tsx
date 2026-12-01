@@ -35,14 +35,14 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
   const getStatusBadge = (status: string) => {
     switch (status?.toLowerCase()) {
       case "verified":
-        return "bg-green-50 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-700";
+        return "ui-badge-success";
       case "underreview":
-        return "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/30 dark:text-purple-300 dark:border-purple-700";
+        return "ui-badge-purple";
       case "build":
-        return "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-700";
+        return "ui-badge-info";
       case "drafted":
       default:
-        return "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-700";
+        return "ui-badge-warning";
     }
   };
 
@@ -86,61 +86,52 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
   };
 
   return (
-    <div className="relative flex flex-col justify-between rounded-2xl border border-gray-200 bg-white p-6 shadow-sm transition-all duration-200 hover:border-purple-300 hover:shadow-md dark:border-gray-700 dark:bg-gray-800">
+    <div className="ui-card relative flex flex-col justify-between transition-all duration-200 hover:border-indigo-300 hover:shadow-md dark:hover:border-indigo-600">
       <div>
         {/* Header row: Status and Total Marks */}
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span
-              className={`rounded-lg border px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider ${getStatusBadge(
-                template.status
-              )}`}
-            >
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className={`uppercase tracking-wider ${getStatusBadge(template.status)}`}>
               {template.status || "drafted"}
             </span>
 
             {!isCoFinalized && (
-              <span className="flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
-                <AlertCircle className="h-3 w-3 text-amber-600" />
+              <span className="ui-badge-warning">
+                <AlertCircle className="h-3 w-3" />
                 CO Finalization Required
               </span>
             )}
           </div>
 
-          <span className="flex items-center gap-1 rounded-lg bg-purple-50 px-3 py-1 text-xs font-extrabold text-purple-700 border border-purple-200 dark:bg-purple-900/40 dark:text-purple-300 dark:border-purple-800">
-            <Award className="h-3.5 w-3.5" />
+          <span className="ui-badge-code shrink-0">
+            <Award className="mr-1 h-3.5 w-3.5" />
             {template.total_maximum_marks} Marks
           </span>
         </div>
 
         {/* Template Name */}
-        <h3 className="text-base font-bold text-gray-900 dark:text-white mb-1 line-clamp-2">
-          {template.template_name}
-        </h3>
+        <h3 className="section-ti mb-1 line-clamp-2">{template.template_name}</h3>
 
         {/* Description */}
         {template.description && (
-          <p className="text-xs text-gray-500 dark:text-gray-400 mb-4 line-clamp-2">
-            {template.description}
-          </p>
+          <p className="section-mini-cap mb-4 line-clamp-2">{template.description}</p>
         )}
 
         {/* Section Structure Chips */}
-        <div className="mb-4 space-y-2">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400">
-            <Layers className="h-3.5 w-3.5 text-purple-600" />
+        <div className="ui-subcard mb-4 space-y-2">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <Layers className="h-3.5 w-3.5 text-tabicon" />
             <span>
-              Blueprint: {sections.length} Section{sections.length !== 1 ? "s" : ""} • {totalQuestions} Questions
+              Blueprint: {sections.length} Section{sections.length !== 1 ? "s" : ""} •{" "}
+              {totalQuestions} Questions
             </span>
           </div>
 
           <div className="flex flex-wrap gap-1.5">
             {sections.map((sec, idx) => (
-              <span
-                key={idx}
-                className="inline-flex items-center gap-1 rounded-md bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-700 dark:bg-gray-700 dark:text-gray-300"
-              >
-                <strong>{sec.section_name}:</strong> {sec.allocated_marks}M ({sec.questions?.length || 0} Qs)
+              <span key={idx} className="ui-badge-code">
+                <strong className="mr-1 font-bold">{sec.section_name}:</strong>
+                {sec.allocated_marks}M ({sec.questions?.length || 0} Qs)
               </span>
             ))}
           </div>
@@ -150,18 +141,19 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
       <div>
         {/* Assembly Studio CTA Button */}
         <button
+          type="button"
           onClick={handleOpenAssembly}
-          className={`flex w-full items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs font-bold shadow-sm transition-all mb-3 group ${
+          className={`group mb-3 w-full ${
             isCoFinalized
-              ? "bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-purple-500/20 hover:from-purple-700 hover:to-indigo-700"
-              : "bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 dark:bg-amber-950/50 dark:text-amber-200 dark:border-amber-700"
+              ? "ui-btn-primary"
+              : "inline-flex items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-xs font-bold text-amber-900 shadow-sm transition hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-200"
           }`}
         >
           {isCoFinalized ? (
             <>
               <Sparkles className="h-3.5 w-3.5" />
               <span>Question Assembly Studio</span>
-              <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
             </>
           ) : (
             <>
@@ -172,18 +164,18 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
         </button>
 
         {/* Footer: Status Guard, Edit & Delete CTAs */}
-        <div className="pt-3 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between text-xs">
+        <div className="flex items-center justify-between border-t border-indigo-100/70 pt-3 text-xs dark:border-slate-800">
           <div>
             {!isEditable ? (
               <span
                 title={`Assigned to ${template.assigned_tests_count || 1} CIA test(s). Editing and deletion are locked.`}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400"
+                className="ui-badge-warning"
               >
                 <Lock className="h-3 w-3" />
                 Locked ({template.assigned_tests_count || 1} Tests)
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-green-600 dark:text-green-400">
+              <span className="ui-badge-success">
                 <CheckCircle2 className="h-3 w-3" />
                 Editable (Unassigned)
               </span>
@@ -193,6 +185,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
           <div className="flex items-center gap-2">
             {/* Edit Button with Protection Tooltip */}
             <button
+              type="button"
               onClick={() => onEdit(template)}
               disabled={actionLoading || !isEditable}
               title={
@@ -200,11 +193,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
                   ? `Locked: Assigned to ${template.assigned_tests_count || 1} CIA test(s). Unassign to edit.`
                   : "Edit question paper blueprint template"
               }
-              className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-bold transition-colors ${
-                isEditable
-                  ? "bg-purple-50 text-purple-700 hover:bg-purple-100 dark:bg-purple-900/30 dark:text-purple-300 dark:hover:bg-purple-900/50"
-                  : "bg-gray-100 text-gray-400 cursor-not-allowed dark:bg-gray-800 dark:text-gray-600"
-              }`}
+              className="ui-btn-secondary-sm disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Edit3 className="h-3.5 w-3.5" />
               <span>Edit</span>
@@ -212,6 +201,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
 
             {/* Delete Button with Protection */}
             <button
+              type="button"
               onClick={() => {
                 if (!isDeletable) {
                   alert(
@@ -231,11 +221,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
                   ? `Assigned to ${template.assigned_tests_count || 1} CIA test(s)`
                   : "Delete Template"
               }
-              className={`flex items-center gap-1 rounded-lg px-2 py-1.5 font-bold transition-colors ${
-                isDeletable
-                  ? "text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30"
-                  : "text-gray-300 cursor-not-allowed dark:text-gray-600"
-              }`}
+              className="ui-btn-icon-danger disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Trash2 className="h-3.5 w-3.5" />
               <span className="sr-only">Delete</span>

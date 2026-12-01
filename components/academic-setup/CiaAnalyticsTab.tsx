@@ -227,31 +227,35 @@ const CiaAnalyticsTab: React.FC<CiaAnalyticsTabProps> = ({
               </div>
             </div>
             <div className="flex flex-wrap gap-2 pt-1 max-h-48 overflow-y-auto pr-1 scrollbar-thin">
-              {instances.map((inst) => {
-                const selected = selectedInstanceIds.includes(inst.id);
-                return (
-                  <button
-                    type="button"
-                    key={inst.id}
-                    onClick={() => toggleInstance(inst.id)}
-                    className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all ${
-                      selected
-                        ? "border-[#4338CA] bg-[#EEF2FF] text-[#2E24F6] shadow-sm dark:border-indigo-500 dark:bg-indigo-950/40 dark:text-indigo-200"
-                        : "border-slate-200/80 bg-[#F8FAFC] text-slate-700 hover:border-indigo-200 hover:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                    }`}
-                  >
-                    {selected ? (
-                      <CheckSquare className="h-3.5 w-3.5 text-color2" />
-                    ) : (
-                      <Square className="h-3.5 w-3.5 text-slate-400" />
-                    )}
-                    <span>{inst.name}</span>
-                    <span className="ui-badge-code !px-1.5 !py-0 text-[10px]">
-                      {inst.student_count}
-                    </span>
-                  </button>
-                );
-              })}
+              {instances.length === 0 ? (
+                <span className="no-content-text">No instances found for this course.</span>
+              ) : (
+                instances.map((inst) => {
+                  const selected = selectedInstanceIds.includes(inst.id);
+                  return (
+                    <button
+                      type="button"
+                      key={inst.id}
+                      onClick={() => toggleInstance(inst.id)}
+                      className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all ${
+                        selected
+                          ? "border-[#4338CA] bg-[#EEF2FF] text-[#2E24F6] shadow-sm dark:border-indigo-500 dark:bg-indigo-950/40 dark:text-indigo-200"
+                          : "border-slate-200/80 bg-[#F8FAFC] text-slate-700 hover:border-indigo-200 hover:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                      }`}
+                    >
+                      {selected ? (
+                        <CheckSquare className="h-3.5 w-3.5 text-color2" />
+                      ) : (
+                        <Square className="h-3.5 w-3.5 text-slate-400" />
+                      )}
+                      <span>{inst.name}</span>
+                      <span className="ui-badge-code !px-1.5 !py-0 text-[10px]">
+                        {inst.student_count}
+                      </span>
+                    </button>
+                  );
+                })
+              )}
             </div>
           </div>
         )}

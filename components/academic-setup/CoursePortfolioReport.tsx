@@ -1012,7 +1012,7 @@ const CoursePortfolioReport: React.FC<CoursePortfolioReportProps> = ({
                         </span>
                       </div>
 
-                      <table className="ui-table !mt-0 !text-[11px]">
+                      <table className="ui-table no-rounded-table !mt-0 !text-[11px] ">
                         <thead>
                           <tr>
                             <th className="w-12 !px-2.5 !py-2.5 !text-center">Slot</th>

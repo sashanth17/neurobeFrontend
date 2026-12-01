@@ -10,6 +10,7 @@ import { CandidateQuestion, SyllabusTopicItem } from "@/types/cia-test.types";
 import CKEditorField from "@/components/FormFields/CKEditorField.component";
 import LatexFormulaModal from "@/components/common-components/LatexFormulaModal";
 import { renderMathInHtml } from "@/components/common-components/katexLoader";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 
 interface ManualQuestionModalProps {
   isOpen: boolean;
@@ -173,47 +174,52 @@ export const ManualQuestionModal: React.FC<ManualQuestionModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-      <div className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl dark:bg-gray-800">
+    <div className="ui-modal-backdrop overflow-y-auto" onClick={onClose}>
+      <div
+        className="ui-card max-h-[92vh] w-full max-w-3xl overflow-y-auto shadow-2xl sm:p-6"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
-        <div className="mb-4 flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-700">
+        <div className="ui-card-header mb-4 pb-3">
           <div>
-            <h2 className="text-base font-bold text-gray-900 dark:text-white">
+            <h2 className="section-ti">
               {questionToEdit ? "Edit Candidate Question" : "Author New Question"}
             </h2>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="section-mini-cap">
               Formulate a direct candidate question aligned with syllabus topics and Bloom&apos;s Taxonomy.
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
+            className="ui-btn-icon"
+            title="Close"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Error Alert */}
         {errorBanner && (
-          <div className="mb-4 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300">
-            <AlertCircle className="h-4 w-4 flex-shrink-0 text-red-600" />
+          <div className="mb-4 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300">
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
             <span>{errorBanner}</span>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           {/* Syllabus Topic Selector (Hierarchical: Unit -> Topic) */}
-          <div className="space-y-2 rounded-2xl border border-gray-200 bg-gray-50/70 p-3.5 dark:border-gray-700 dark:bg-gray-900/40">
-            <div className="flex items-center justify-between">
-              <label className="font-bold text-gray-700 dark:text-gray-300 flex items-center gap-1.5 text-xs">
-                <BookOpen className="h-3.5 w-3.5 text-purple-600" />
+          <div className="ui-subcard space-y-2.5 bg-[#f9faff] p-3.5 dark:bg-slate-900/40">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="ui-label flex items-center gap-1.5">
+                <BookOpen className="h-3.5 w-3.5 text-tabicon" />
                 <span>Syllabus Topic (Optional)</span>
               </label>
               {topicName && (
                 <button
                   type="button"
                   onClick={() => setTopicName("")}
-                  className="text-[11px] font-semibold text-red-500 hover:text-red-700 dark:text-red-400"
+                  className="ui-btn-ghost !text-rose-600 hover:!bg-rose-50"
                 >
                   Clear Selection
                 </button>
@@ -222,25 +228,25 @@ export const ManualQuestionModal: React.FC<ManualQuestionModalProps> = ({
 
             {/* Currently Selected Topic Banner */}
             {topicName ? (
-              <div className="flex items-center justify-between rounded-xl border border-purple-200 bg-purple-50 px-3 py-2 text-xs font-bold text-purple-800 dark:border-purple-800 dark:bg-purple-950/60 dark:text-purple-300">
-                <div className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-                  <span>
-                    {selectedUnit ? <span className="font-medium text-purple-600/80 mr-1">{selectedUnit} →</span> : null}
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-[#EEF2FF] px-3 py-2 text-xs font-bold text-color2 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Check className="h-4 w-4 shrink-0 text-color2 dark:text-indigo-400" />
+                  <span className="truncate">
+                    {selectedUnit ? <span className="mr-1 font-medium opacity-75">{selectedUnit} →</span> : null}
                     {topicName}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setTopicName("")}
-                  className="rounded-lg p-1 text-purple-500 hover:bg-purple-100 hover:text-purple-700 dark:hover:bg-purple-900/50"
+                  className="ui-btn-icon !p-1"
                   title="Remove topic"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
             ) : (
-              <p className="text-[11px] text-gray-500 dark:text-gray-400">
+              <p className="section-mini-cap !text-[11px]">
                 Click a unit below to view and select from its specific syllabus topics.
               </p>
             )}
@@ -248,7 +254,7 @@ export const ManualQuestionModal: React.FC<ManualQuestionModalProps> = ({
             {/* Step 1: Unit List */}
             {Object.keys(unitsMap).length > 0 ? (
               <div className="space-y-1.5 pt-1">
-                <span className="block text-[10px] font-extrabold uppercase tracking-wider text-gray-400">
+                <span className="ui-muted-text block !text-[10px] font-bold uppercase tracking-wider">
                   Step 1: Choose Unit
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -260,20 +266,20 @@ export const ManualQuestionModal: React.FC<ManualQuestionModalProps> = ({
                         type="button"
                         key={unitKey}
                         onClick={() => setSelectedUnit(isUnitActive ? "" : unitKey)}
-                        className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
+                        className={`ui-tab-pill-2 ${
                           isUnitActive
-                            ? "bg-purple-600 text-white shadow-sm ring-2 ring-purple-400/40"
+                            ? "ui-tab-pill-2-active"
                             : hasSelectedTopic
-                            ? "bg-purple-100 text-purple-800 border border-purple-300 dark:bg-purple-950/50 dark:text-purple-300"
-                            : "bg-white text-gray-700 border border-gray-200 hover:border-purple-300 hover:bg-purple-50/50 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
+                            ? "border border-indigo-300 bg-[#EEF2FF] text-[#2E24F6] dark:border-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300"
+                            : "ui-tab-pill-2-idle !bg-white dark:!bg-slate-800"
                         }`}
                       >
                         <span>{unitKey}</span>
                         <span
                           className={`rounded-full px-1.5 py-0.2 text-[10px] font-semibold ${
                             isUnitActive
-                              ? "bg-purple-700 text-purple-100"
-                              : "bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
+                              ? "bg-white/20 !text-white"
+                              : "bg-slate-100 !text-slate-600 dark:bg-slate-700 dark:!text-slate-300"
                           }`}
                         >
                           {topics.length}
@@ -287,16 +293,16 @@ export const ManualQuestionModal: React.FC<ManualQuestionModalProps> = ({
 
             {/* Step 2: Topics of the Clicked Unit */}
             {selectedUnit && unitsMap[selectedUnit] && (
-              <div className="pt-2 border-t border-gray-200/80 dark:border-gray-700/80 space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-gray-500">
+              <div className="space-y-1.5 border-t border-slate-200/80 pt-2 dark:border-slate-700/80">
+                <div className="flex flex-wrap items-center justify-between gap-1">
+                  <span className="ui-muted-text !text-[10px] font-bold uppercase tracking-wider">
                     Step 2: Select Topic from {selectedUnit}
                   </span>
-                  <span className="text-[10px] text-gray-400">
+                  <span className="ui-badge-code !px-1.5 !py-0 !text-[10px]">
                     {unitsMap[selectedUnit].length} Topics Available
                   </span>
                 </div>
-                <div className="max-h-44 overflow-y-auto space-y-1 pr-1">
+                <div className="max-h-44 space-y-1 overflow-y-auto pr-1 scrollbar-thin">
                   {unitsMap[selectedUnit].map((t) => {
                     const isSelected = topicName === t.topic_name;
                     return (
@@ -304,14 +310,14 @@ export const ManualQuestionModal: React.FC<ManualQuestionModalProps> = ({
                         type="button"
                         key={t.id}
                         onClick={() => setTopicName(isSelected ? "" : t.topic_name)}
-                        className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs transition-all text-left ${
+                        className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs transition-all ${
                           isSelected
-                            ? "bg-purple-600 text-white shadow-xs font-bold"
-                            : "bg-white text-gray-800 border border-gray-100 hover:border-purple-200 hover:bg-purple-50/40 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200 font-medium"
+                            ? "ui-tab-pill-2-active font-bold"
+                            : "border border-slate-200/70 bg-white font-medium text-slate-800 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                         }`}
                       >
                         <span>{t.topic_name}</span>
-                        {isSelected && <Check className="h-3.5 w-3.5 flex-shrink-0" />}
+                        {isSelected && <Check className="h-3.5 w-3.5 shrink-0" />}
                       </button>
                     );
                   })}
@@ -321,9 +327,9 @@ export const ManualQuestionModal: React.FC<ManualQuestionModalProps> = ({
           </div>
 
           {/* Marks and Bloom's Row */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="block font-bold text-gray-700 dark:text-gray-300 mb-1">
+              <label className="ui-label block">
                 Total Marks *
               </label>
               <input
@@ -332,18 +338,18 @@ export const ManualQuestionModal: React.FC<ManualQuestionModalProps> = ({
                 max="50"
                 value={totalMarks}
                 onChange={(e) => setTotalMarks(Number(e.target.value))}
-                className="w-full rounded-xl border border-gray-200 bg-gray-50 p-2.5 font-bold text-purple-700 focus:border-purple-500 focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-purple-300"
+                className="ui-input font-bold !text-color2 dark:!text-indigo-300"
               />
             </div>
 
             <div>
-              <label className="block font-bold text-gray-700 dark:text-gray-300 mb-1">
+              <label className="ui-label block">
                 Bloom&apos;s Level *
               </label>
-              <select
+              <StyledSelect
                 value={bloomLevel}
                 onChange={(e) => setBloomLevel(e.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-gray-50 p-2.5 font-semibold text-gray-800 focus:border-purple-500 focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                className="ui-select mt-1 w-full !rounded-xl"
               >
                 <option value="K1">K1 - Remember</option>
                 <option value="K2">K2 - Understand</option>
@@ -351,7 +357,7 @@ export const ManualQuestionModal: React.FC<ManualQuestionModalProps> = ({
                 <option value="K4">K4 - Analyze</option>
                 <option value="K5">K5 - Evaluate</option>
                 <option value="K6">K6 - Create</option>
-              </select>
+              </StyledSelect>
             </div>
           </div>
 
@@ -377,19 +383,19 @@ export const ManualQuestionModal: React.FC<ManualQuestionModalProps> = ({
           </div>
 
           {/* Form Actions */}
-          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-gray-100 dark:border-gray-700">
+          <div className="ui-modal-footer">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-gray-200 px-4 py-2 font-bold text-gray-600 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-700"
+              className="ui-btn-secondary"
             >
-              Cancel
+              <span>Cancel</span>
             </button>
 
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-xl bg-purple-600 px-5 py-2 font-bold text-white shadow hover:bg-purple-700 disabled:opacity-50"
+              className="ui-btn-primary"
             >
               {submitting ? (
                 <>

@@ -340,88 +340,102 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
   }, [printImageSize, previewData, loading, isOpen]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 print:p-0 print:bg-white print:static print:block print:overflow-visible print:h-auto">
-      <div className="flex max-h-[92vh] w-full max-w-4xl flex-col rounded-2xl bg-white shadow-2xl dark:bg-gray-900 print:max-h-none print:w-full print:shadow-none print:rounded-none print:block print:overflow-visible print:h-auto print:border-none print:p-0 print:static">
+    <div className="ui-modal-backdrop print:static print:block print:h-auto print:overflow-visible print:bg-white print:p-0" onClick={onClose}>
+      <div
+        className="ui-card flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden !p-0 shadow-2xl print:static print:block print:h-auto print:max-h-none print:w-full print:overflow-visible print:rounded-none print:border-none print:p-0 print:shadow-none"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Modal Top Bar (Hidden during printing) */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 p-4 dark:border-gray-800 print:hidden">
-          <div className="flex items-center gap-2">
-            <FileCheck className="h-5 w-5 text-purple-600 dark:text-purple-400" />
-            <h2 className="text-sm font-bold text-gray-900 dark:text-white">
-              Live University Exam Paper Preview
-            </h2>
-            <span className="rounded-full bg-purple-100 px-2 py-0.5 text-xs font-extrabold text-purple-700 dark:bg-purple-900/40 dark:text-purple-300">
-              {template?.total_maximum_marks || previewData?.total_maximum_marks || 50} Marks
-            </span>
+        <div className="border-b border-slate-100 bg-[#f9faff] px-4 py-3.5 dark:border-slate-800 dark:bg-slate-900 sm:px-5 print:hidden">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="ui-icon-badge shrink-0">
+                <FileCheck />
+              </div>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="section-ti">
+                    Live University Exam Paper Preview
+                  </h2>
+                  <span className="ui-badge-code">
+                    {template?.total_maximum_marks || previewData?.total_maximum_marks || 50} Marks
+                  </span>
+                </div>
+                <p className="section-mini-cap mt-0.5 truncate">
+                  {courseCode} • {courseTitle}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="ui-btn-icon shrink-0"
+              title="Close Preview"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-200/70 pt-3 dark:border-slate-800">
             {/* Diagram Print Size Selector */}
-            <div className="flex items-center gap-1 rounded-xl border border-gray-200 bg-gray-50 p-1 dark:border-gray-700 dark:bg-gray-800 text-xs">
-              <ImageIcon className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400 ml-1.5" />
-              <span className="text-[11px] font-semibold text-gray-500 mr-1 hidden sm:inline">Diagram Size:</span>
+            <div className="ui-tab-bar-in !px-1.5 !py-0.5">
+              <ImageIcon className="ml-1.5 h-3.5 w-3.5 shrink-0 text-tabicon" />
+              <span className="ui-label mr-1 hidden !text-[11px] sm:inline">Diagram Size:</span>
               <button
                 type="button"
                 onClick={() => setPrintImageSize("compact")}
-                className={`px-2 py-0.5 rounded-lg text-[11px] font-bold transition-all ${printImageSize === "compact"
-                    ? "bg-white text-purple-700 shadow-xs dark:bg-gray-700 dark:text-purple-300"
-                    : "text-gray-600 hover:text-gray-900 dark:text-gray-400"
-                  }`}
+                className={`ui-tab-pill !px-2.5 !py-1 !text-[11px] ${
+                  printImageSize === "compact" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                }`}
                 title="Compact diagrams (100px) - ideal for saving paper"
               >
-                Compact (100px)
+                <span>Compact (100px)</span>
               </button>
               <button
                 type="button"
                 onClick={() => setPrintImageSize("standard")}
-                className={`px-2 py-0.5 rounded-lg text-[11px] font-bold transition-all ${printImageSize === "standard"
-                    ? "bg-purple-600 text-white shadow-xs"
-                    : "text-gray-600 hover:text-gray-900 dark:text-gray-400"
-                  }`}
+                className={`ui-tab-pill !px-2.5 !py-1 !text-[11px] ${
+                  printImageSize === "standard" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                }`}
                 title="Standard exam diagram size (140px) - Recommended"
               >
-                Standard (140px) ★
+                <span>Standard (140px) ★</span>
               </button>
               <button
                 type="button"
                 onClick={() => setPrintImageSize("large")}
-                className={`px-2 py-0.5 rounded-lg text-[11px] font-bold transition-all ${printImageSize === "large"
-                    ? "bg-white text-purple-700 shadow-xs dark:bg-gray-700 dark:text-purple-300"
-                    : "text-gray-600 hover:text-gray-900 dark:text-gray-400"
-                  }`}
+                className={`ui-tab-pill !px-2.5 !py-1 !text-[11px] ${
+                  printImageSize === "large" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                }`}
                 title="Large diagram size (190px)"
               >
-                Large (190px)
+                <span>Large (190px)</span>
               </button>
             </div>
 
             <button
+              type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-purple-600 px-3.5 py-1.5 text-xs font-bold text-white shadow hover:bg-purple-700 transition-colors"
+              className="ui-btn-primary-sm w-full sm:w-auto"
             >
               <Printer className="h-4 w-4" />
               <span>Print Paper</span>
-            </button>
-
-            <button
-              onClick={onClose}
-              className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800"
-            >
-              <X className="h-5 w-5" />
             </button>
           </div>
         </div>
 
         {/* Printable Paper Document Container */}
-        <div className="overflow-y-auto p-8 print:p-0 print:overflow-visible print:h-auto print:max-h-none text-gray-900 dark:text-gray-100 font-serif">
+        <div className="overflow-y-auto overscroll-contain bg-white p-4 font-serif text-gray-900 dark:bg-slate-900 dark:text-gray-100 sm:p-8 print:h-auto print:max-h-none print:overflow-visible print:p-0">
           {loading ? (
-            <div className="py-20 text-center text-xs text-gray-400">
+            <div className="no-content-text py-20 text-center">
               Generating university exam paper blueprint preview...
             </div>
           ) : (
             <div
               id="printable-question-paper"
               ref={paperRef}
-              className={`mx-auto max-w-3xl border border-gray-300 bg-white p-8 text-black shadow-sm print:border-none print:p-0 print:shadow-none font-serif printable-exam-paper exam-img-${printImageSize}`}
+              className={`mx-auto max-w-3xl border border-slate-300 bg-white p-4 sm:p-8 text-black shadow-sm print:border-none print:p-0 print:shadow-none font-serif printable-exam-paper exam-img-${printImageSize}`}
               style={{
                 ["--exam-diagram-max-height" as any]: `${printImageSize === "compact" ? 100 : printImageSize === "standard" ? 140 : 190}px`,
                 ["--exam-diagram-max-width" as any]: `${printImageSize === "compact" ? 160 : printImageSize === "standard" ? 220 : 280}px`,

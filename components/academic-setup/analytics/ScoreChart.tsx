@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { BinnedSeriesResult } from "./binning";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 
 const Chart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
@@ -288,8 +289,8 @@ const ScoreChart: React.FC<ScoreChartProps> = ({
       {chartType === "pie" && binnedData.series.length > 1 && (
         <div className="mb-3 flex items-center justify-end gap-2">
           <span className="ui-label">Instance View:</span>
-          <select
-            value={activePieSeries?.id}
+          <StyledSelect
+            value={activePieSeries?.id ?? ""}
             onChange={(e) => setSelectedPieInstanceId(Number(e.target.value))}
             className="ui-select !py-1.5"
           >
@@ -298,7 +299,7 @@ const ScoreChart: React.FC<ScoreChartProps> = ({
                 {s.name}
               </option>
             ))}
-          </select>
+          </StyledSelect>
         </div>
       )}
 

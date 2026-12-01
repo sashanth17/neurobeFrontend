@@ -1,5 +1,6 @@
 import React from "react";
-import { Search, Archive, Layers, Filter } from "lucide-react";
+import { Search, Archive, Layers, Filter, X } from "lucide-react";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 
 interface CiaTestsTabsProps {
   activeTab: "active" | "archived";
@@ -23,24 +24,23 @@ export const CiaTestsTabs: React.FC<CiaTestsTabsProps> = ({
   onStatusFilterChange,
 }) => {
   return (
-    <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-4">
-      {/* Primary Tabs */}
-      <div className="flex items-center gap-2">
+    <div className="ui-card flex flex-col justify-between gap-3 md:flex-row md:items-center">
+      {/* Primary Sub-Tabs */}
+      <div className="flex flex-wrap items-center gap-2">
         <button
+          type="button"
           onClick={() => onTabChange("active")}
-          className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all ${
-            activeTab === "active"
-              ? "bg-purple-600 text-white shadow-md shadow-purple-500/20"
-              : "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+          className={`ui-tab-pill-2 ${
+            activeTab === "active" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
           }`}
         >
           <Layers className="h-4 w-4" />
           <span>Active Assessments</span>
           <span
-            className={`rounded-full px-2 py-0.5 text-xs font-extrabold ${
+            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
               activeTab === "active"
                 ? "bg-white/20 text-white"
-                : "bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300"
+                : "bg-white text-slate-700 dark:bg-slate-700 dark:text-slate-200"
             }`}
           >
             {activeCount}
@@ -48,20 +48,19 @@ export const CiaTestsTabs: React.FC<CiaTestsTabsProps> = ({
         </button>
 
         <button
+          type="button"
           onClick={() => onTabChange("archived")}
-          className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all ${
-            activeTab === "archived"
-              ? "bg-gray-800 text-white shadow-md dark:bg-gray-700"
-              : "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+          className={`ui-tab-pill-2 ${
+            activeTab === "archived" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
           }`}
         >
           <Archive className="h-4 w-4" />
           <span>Archived Assessments</span>
           <span
-            className={`rounded-full px-2 py-0.5 text-xs font-extrabold ${
+            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
               activeTab === "archived"
                 ? "bg-white/20 text-white"
-                : "bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300"
+                : "bg-white text-slate-700 dark:bg-slate-700 dark:text-slate-200"
             }`}
           >
             {archivedCount}
@@ -70,33 +69,43 @@ export const CiaTestsTabs: React.FC<CiaTestsTabsProps> = ({
       </div>
 
       {/* Filter and Search on Right */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2.5">
         {/* Search */}
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+        <div className="ui-search-wrap w-full sm:w-64">
+          <Search className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-slate-400" />
           <input
             type="text"
             placeholder="Search test name or code..."
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="w-56 sm:w-64 rounded-xl border border-gray-200 bg-white py-2 pl-9 pr-3 text-xs text-gray-800 placeholder-gray-400 transition-colors focus:border-purple-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+            className="ui-search-input"
           />
+          {search && (
+            <button
+              type="button"
+              onClick={() => onSearchChange("")}
+              className="absolute right-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              title="Clear search"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
 
         {/* Status Dropdown */}
         <div className="flex items-center gap-1.5">
-          <Filter className="h-3.5 w-3.5 text-gray-400" />
-          <select
+          <Filter className="h-3.5 w-3.5 shrink-0 text-tabicon" />
+          <StyledSelect
             value={statusFilter}
             onChange={(e) => onStatusFilterChange(e.target.value)}
-            className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 transition-colors focus:border-purple-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+            className="ui-select"
           >
             <option value="all">All Statuses</option>
             <option value="draft">Draft</option>
             <option value="scheduled">Scheduled</option>
             <option value="published">Published</option>
             <option value="completed">Completed</option>
-          </select>
+          </StyledSelect>
         </div>
       </div>
     </div>

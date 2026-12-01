@@ -4,6 +4,7 @@ import { setPageTitle } from "@/store/themeConfigSlice";
 import IconSearch from "@/components/Icon/IconSearch";
 import PrivateRouter from "@/hook/privateRouter";
 import AssignedCourseCard, { AssignedCourseItem } from "@/components/academic-setup/AssignedCourseCard";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 import Models from "@/imports/models.import";
 import { useRouter } from "next/router";
 import {
@@ -15,7 +16,6 @@ import {
   AlertCircle,
   LayoutGrid,
   List,
-  ArrowUpDown,
   X,
   Calendar,
   Sparkles,
@@ -33,6 +33,7 @@ import {
   TrendingUp,
   TrendingDown,
   Award,
+  Lightbulb,
 } from "lucide-react";
 
 type SortOption =
@@ -263,98 +264,148 @@ const MyAssignedCourses = () => {
   };
 
   return (
-    <div className="min-h-screen space-y-4 pb-8">
-      {/* Top Primary Navigation Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800">
-        <button
-          type="button"
-          onClick={() => {
-            setMainTab("courses");
-            router.push("/neurobe/my-assigned-courses?tab=courses", undefined, { shallow: true });
-          }}
-          className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
-            mainTab === "courses"
-              ? "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400"
-              : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white"
-          }`}
-        >
-          <BookOpen className="h-4 w-4" />
-          <span>My Assigned Courses</span>
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-            {summary.total_courses}
-          </span>
-        </button>
+    <div className="min-h-screen space-y-4 pb-10">
+      {/* ── Hero Header Card (Matched to course-artifacts) ── */}
+      <div className="ui-hero-card">
+        <img
+          src="/assets/images/neurobe/pageHeader/header-book.png"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-2 left-[57%] h-44 w-auto -translate-x-1/2 select-none object-contain opacity-90 dark:opacity-40 sm:h-52"
+        />
+        <div className="relative z-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+          <div className="flex min-w-0 items-center gap-3.5">
+            <div className="ui-icon-badge shrink-0 rounded-2xl bg-white/80 shadow-sm dark:bg-slate-800/80">
+              {mainTab === "courses" ? (
+                <BookOpen className="h-5 w-5" />
+              ) : (
+                <Building2 className="h-5 w-5" />
+              )}
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="page-ti">
+                  {mainTab === "courses" ? "My Assigned Courses" : "My Assigned Departments"}
+                </h1>
+                <span className={mainTab === "courses" ? "ui-badge-code" : "ui-badge-purple"}>
+                  {mainTab === "courses"
+                    ? `${summary.total_courses} Enrolled`
+                    : `${deptList.length} Assigned as HOD`}
+                </span>
+                {mainTab === "courses" && lastRefreshed && (
+                  <span className="ui-muted-text hidden sm:inline">
+                    • Updated{" "}
+                    {lastRefreshed.toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </span>
+                )}
+              </div>
+              <p className="section-mini-cap mt-0.5">
+                {mainTab === "courses"
+                  ? "Access course workspaces, syllabus artifacts, CO-PO articulation, pedagogy, and assessments."
+                  : "Monitor department-level courses, classroom performance telemetry, faculty, and accreditation readiness."}
+              </p>
+            </div>
+          </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setMainTab("departments");
-            router.push("/neurobe/my-assigned-courses?tab=departments", undefined, { shallow: true });
-          }}
-          className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
-            mainTab === "departments"
-              ? "border-purple-600 text-purple-600 dark:border-purple-400 dark:text-purple-400"
-              : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white"
-          }`}
-        >
-          <Building2 className="h-4 w-4" />
-          <span>My Assigned Departments</span>
-          <span className="rounded-full bg-purple-100 px-2 py-0.5 text-xs font-bold text-purple-700 dark:bg-purple-950/60 dark:text-purple-300">
-            {deptList.length}
-          </span>
-        </button>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={mainTab === "courses" ? fetchCourses : fetchAssignedDepartments}
+              disabled={mainTab === "courses" ? loading : deptLoading}
+              className="ui-btn-secondary"
+            >
+              <RefreshCw
+                className={`h-4 w-4 ${
+                  (mainTab === "courses" ? loading : deptLoading) ? "animate-spin text-color2" : ""
+                }`}
+              />
+              <span>
+                {(mainTab === "courses" ? loading : deptLoading) ? "Refreshing..." : "Refresh"}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* Pill Navigation Bar */}
+        <nav className="ui-tab-bar relative z-10">
+          <button
+            type="button"
+            onClick={() => {
+              setMainTab("courses");
+              router.push("/neurobe/my-assigned-courses?tab=courses", undefined, { shallow: true });
+            }}
+            className={`ui-tab-pill ${
+              mainTab === "courses" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+            }`}
+          >
+            <BookOpen
+              className={`${mainTab === "courses" ? "text-white" : "text-tabicon"} h-4 w-4`}
+            />
+            <span>My Assigned Courses</span>
+            <span
+              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                mainTab === "courses"
+                  ? "bg-white/20 !text-white"
+                  : "bg-indigo-50 text-indigo-700 dark:bg-slate-800 dark:text-slate-300"
+              }`}
+            >
+              {summary.total_courses}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMainTab("departments");
+              router.push("/neurobe/my-assigned-courses?tab=departments", undefined, {
+                shallow: true,
+              });
+            }}
+            className={`ui-tab-pill ${
+              mainTab === "departments" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+            }`}
+          >
+            <Building2
+              className={`${mainTab === "departments" ? "text-white" : "text-tabicon"} h-4 w-4`}
+            />
+            <span>My Assigned Departments</span>
+            <span
+              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                mainTab === "departments"
+                  ? "bg-white/20 !text-white"
+                  : "bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300"
+              }`}
+            >
+              {deptList.length}
+            </span>
+          </button>
+        </nav>
       </div>
 
       {/* ─── TAB 1: MY COURSES ─── */}
       {mainTab === "courses" && (
-        <div className="space-y-3">
-          {/* Header & Page Title */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/60 pb-2.5 dark:border-slate-800">
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
-                My Courses
-              </h1>
-              <span className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
-                {summary.total_courses} Enrolled
-              </span>
-              {lastRefreshed && (
-                <span className="hidden text-xs text-slate-400 dark:text-slate-500 sm:inline">
-                  • Updated {lastRefreshed.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                </span>
-              )}
-            </div>
-
-            <button
-              type="button"
-              onClick={fetchCourses}
-              disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50 active:scale-95 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700/80"
-            >
-              <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin text-indigo-500" : ""}`} />
-              <span>{loading ? "Refreshing..." : "Refresh"}</span>
-            </button>
-          </div>
-
-          {/* Unified Compact Control Bar */}
-          <div className="flex flex-col gap-2 rounded-xl border border-slate-200/90 bg-white p-2 shadow-xs dark:border-slate-800 dark:bg-slate-900 md:flex-row md:items-center md:justify-between">
-            {/* Left: Role Filter Tabs with Metric Badges */}
-            <div className="flex items-center gap-1 overflow-x-auto pb-1 md:pb-0">
+        <div className="ui-card-bg space-y-4">
+          {/* Unified Filter & Control Bar */}
+          <div className=" flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            {/* Left: Role Filter Sub-Tabs */}
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setRoleFilter("all")}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
-                  roleFilter === "all"
-                    ? "bg-color1 text-white shadow-xs"
-                    : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                className={`ui-tab-pill-2 ${
+                  roleFilter === "all" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
                 }`}
               >
                 <BookOpen className="h-3.5 w-3.5" />
                 <span>All Courses</span>
                 <span
-                  className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
                     roleFilter === "all"
                       ? "bg-white/20 text-white"
-                      : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                      : "bg-white text-slate-700 dark:bg-slate-700 dark:text-slate-200"
                   }`}
                 >
                   {summary.total_courses}
@@ -364,16 +415,14 @@ const MyAssignedCourses = () => {
               <button
                 type="button"
                 onClick={() => setRoleFilter("coordinator")}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
-                  roleFilter === "coordinator"
-                    ? "bg-purple-600 text-white shadow-xs"
-                    : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                className={`ui-tab-pill-2 ${
+                  roleFilter === "coordinator" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
                 }`}
               >
                 <ShieldCheck className="h-3.5 w-3.5" />
                 <span>Coordinated</span>
                 <span
-                  className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
                     roleFilter === "coordinator"
                       ? "bg-white/20 text-white"
                       : "bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300"
@@ -386,16 +435,14 @@ const MyAssignedCourses = () => {
               <button
                 type="button"
                 onClick={() => setRoleFilter("instructor")}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
-                  roleFilter === "instructor"
-                    ? "bg-emerald-600 text-white shadow-xs"
-                    : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                className={`ui-tab-pill-2 ${
+                  roleFilter === "instructor" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
                 }`}
               >
                 <UserCheck className="h-3.5 w-3.5" />
                 <span>Instructor</span>
                 <span
-                  className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
                     roleFilter === "instructor"
                       ? "bg-white/20 text-white"
                       : "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
@@ -407,34 +454,33 @@ const MyAssignedCourses = () => {
             </div>
 
             {/* Right: Search + Semester + Sort + View Mode */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <div className="relative flex-1 sm:w-56 md:w-60">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="ui-search-wrap flex-1 sm:w-56 md:w-60">
+                <IconSearch className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-slate-400" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search code, title, dept..."
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50/70 py-1.5 pl-7 pr-6 text-xs text-slate-900 transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500"
+                  className="ui-search-input"
                 />
-                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2 text-slate-400">
-                  <IconSearch className="h-3.5 w-3.5" />
-                </div>
                 {search && (
                   <button
                     type="button"
                     onClick={() => setSearch("")}
-                    className="absolute inset-y-0 right-0 flex items-center pr-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                    className="absolute right-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                    title="Clear search"
                   >
-                    <X className="h-3 w-3" />
+                    <X className="h-3.5 w-3.5" />
                   </button>
                 )}
               </div>
 
               {availableSemesters.length > 0 && (
-                <select
+                <StyledSelect
                   value={semesterFilter}
                   onChange={(e) => setSemesterFilter(e.target.value)}
-                  className="rounded-lg border border-slate-200 bg-white py-1.5 px-2 text-xs font-medium text-slate-700 transition hover:border-slate-300 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                  className="ui-select"
                 >
                   <option value="all">All Sem</option>
                   {availableSemesters.map((s) => (
@@ -442,34 +488,29 @@ const MyAssignedCourses = () => {
                       Sem {s}
                     </option>
                   ))}
-                </select>
+                </StyledSelect>
               )}
 
-              <div className="relative flex items-center">
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as SortOption)}
-                  className="appearance-none rounded-lg border border-slate-200 bg-white py-1.5 pl-2 pr-6 text-xs font-medium text-slate-700 transition hover:border-slate-300 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                >
-                  <option value="code_asc">Code (A-Z)</option>
-                  <option value="code_desc">Code (Z-A)</option>
-                  <option value="title_asc">Title (A-Z)</option>
-                  <option value="readiness_desc">Readiness (High to Low)</option>
-                  <option value="readiness_asc">Readiness (Low to High)</option>
-                  <option value="semester_asc">Semester (Ascending)</option>
-                </select>
-                <ArrowUpDown className="pointer-events-none absolute right-2 h-3 w-3 text-slate-400" />
-              </div>
+              <StyledSelect
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as SortOption)}
+                className="ui-select"
+              >
+                <option value="code_asc">Code (A-Z)</option>
+                <option value="code_desc">Code (Z-A)</option>
+                <option value="title_asc">Title (A-Z)</option>
+                <option value="readiness_desc">Readiness (High to Low)</option>
+                <option value="readiness_asc">Readiness (Low to High)</option>
+                <option value="semester_asc">Semester (Ascending)</option>
+              </StyledSelect>
 
-              <div className="flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 dark:border-slate-700 dark:bg-slate-800">
+              <div className="flex items-center gap-1">
                 <button
                   type="button"
                   onClick={() => setViewMode("grid")}
                   title="Grid View"
-                  className={`rounded-md p-1 transition ${
-                    viewMode === "grid"
-                      ? "bg-white text-indigo-600 shadow-xs dark:bg-slate-700 dark:text-indigo-400"
-                      : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  className={`ui-tab-pill-2 ${
+                    viewMode === "grid" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
                   }`}
                 >
                   <LayoutGrid className="h-3.5 w-3.5" />
@@ -478,10 +519,8 @@ const MyAssignedCourses = () => {
                   type="button"
                   onClick={() => setViewMode("list")}
                   title="List View"
-                  className={`rounded-md p-1 transition ${
-                    viewMode === "list"
-                      ? "bg-white text-indigo-600 shadow-xs dark:bg-slate-700 dark:text-indigo-400"
-                      : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  className={`ui-tab-pill-2 ${
+                    viewMode === "list" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
                   }`}
                 >
                   <List className="h-3.5 w-3.5" />
@@ -492,37 +531,41 @@ const MyAssignedCourses = () => {
 
           {/* Active Filter Badges */}
           {hasActiveFilters && (
-            <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
-              <span className="font-medium text-slate-400">Filters:</span>
+            <div className="px-2 flex flex-wrap items-center gap-2 text-xs">
+              <span className="ui-muted-text">Active Filters:</span>
               {search && (
-                <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                  Search: "{search}"
-                  <button type="button" onClick={() => setSearch("")} className="hover:text-slate-900">
-                    <X className="h-2.5 w-2.5" />
+                <span className="ui-badge-code gap-1.5">
+                  Search: &quot;{search}&quot;
+                  <button type="button" onClick={() => setSearch("")} className="hover:opacity-75">
+                    <X className="h-3 w-3" />
                   </button>
                 </span>
               )}
               {roleFilter !== "all" && (
-                <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                <span className="ui-badge-purple gap-1.5">
                   Role: {roleFilter === "coordinator" ? "Coordinated" : "Instructor"}
-                  <button type="button" onClick={() => setRoleFilter("all")} className="hover:text-slate-900">
-                    <X className="h-2.5 w-2.5" />
+                  <button
+                    type="button"
+                    onClick={() => setRoleFilter("all")}
+                    className="hover:opacity-75"
+                  >
+                    <X className="h-3 w-3" />
                   </button>
                 </span>
               )}
               {semesterFilter !== "all" && (
-                <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                <span className="ui-badge-info gap-1.5">
                   Sem: {semesterFilter}
-                  <button type="button" onClick={() => setSemesterFilter("all")} className="hover:text-slate-900">
-                    <X className="h-2.5 w-2.5" />
+                  <button
+                    type="button"
+                    onClick={() => setSemesterFilter("all")}
+                    className="hover:opacity-75"
+                  >
+                    <X className="h-3 w-3" />
                   </button>
                 </span>
               )}
-              <button
-                type="button"
-                onClick={clearAllFilters}
-                className="text-[11px] font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
-              >
+              <button type="button" onClick={clearAllFilters} className="ui-btn-ghost">
                 Clear all
               </button>
             </div>
@@ -532,17 +575,11 @@ const MyAssignedCourses = () => {
           {loading && (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div
-                  key={i}
-                  className="h-44 animate-pulse rounded-xl border border-slate-200/60 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
-                >
-                  <div className="h-4 w-24 rounded bg-slate-100 dark:bg-slate-800" />
-                  <div className="mt-3 h-5 w-3/4 rounded bg-slate-100 dark:bg-slate-800" />
-                  <div className="mt-6 h-2 w-full rounded bg-slate-100 dark:bg-slate-800" />
-                  <div className="mt-4 flex gap-2">
-                    <div className="h-6 w-16 rounded bg-slate-100 dark:bg-slate-800" />
-                    <div className="h-6 w-16 rounded bg-slate-100 dark:bg-slate-800" />
-                  </div>
+                <div key={i} className="ui-card h-44 animate-pulse space-y-3">
+                  <div className="h-4 w-24 rounded bg-slate-200 dark:bg-slate-800" />
+                  <div className="h-5 w-3/4 rounded bg-slate-200 dark:bg-slate-800" />
+                  <div className="mt-4 h-12 w-full rounded-xl bg-white/80 dark:bg-slate-800" />
+                  <div className="h-8 w-full rounded-xl bg-slate-200 dark:bg-slate-800" />
                 </div>
               ))}
             </div>
@@ -550,17 +587,14 @@ const MyAssignedCourses = () => {
 
           {/* Error State */}
           {error && !loading && (
-            <div className="flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300">
+            <div className="ui-card flex flex-wrap items-center justify-between gap-3 border-rose-200 bg-rose-50/70 text-xs text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300">
               <div className="flex items-center gap-2">
                 <AlertCircle className="h-4 w-4 shrink-0 text-rose-500" />
-                <span>{error}</span>
+                <span className="font-semibold">{error}</span>
               </div>
-              <button
-                type="button"
-                onClick={fetchCourses}
-                className="font-semibold underline hover:text-rose-900 dark:hover:text-rose-200"
-              >
-                Try Again
+              <button type="button" onClick={fetchCourses} className="ui-btn-secondary-sm">
+                <RefreshCw className="h-3.5 w-3.5" />
+                <span>Try Again</span>
               </button>
             </div>
           )}
@@ -570,8 +604,8 @@ const MyAssignedCourses = () => {
             <div
               className={
                 viewMode === "grid"
-                  ? "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
-                  : "flex flex-col gap-2.5"
+                  ? "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+                  : "flex flex-col gap-3"
               }
             >
               {filteredAndSortedCourses.map((c) => (
@@ -582,14 +616,12 @@ const MyAssignedCourses = () => {
 
           {/* Empty State */}
           {!loading && filteredAndSortedCourses.length === 0 && (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white py-12 px-4 text-center dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-500 dark:bg-indigo-950/50 dark:text-indigo-400">
-                <BookOpen className="h-6 w-6" />
+            <div className="ui-empty-state">
+              <div className="ui-icon-badge mb-3 rounded-full bg-indigo-50 dark:bg-indigo-950/50">
+                <BookOpen className="h-5 w-5" />
               </div>
-              <h3 className="mt-3 text-base font-bold text-slate-900 dark:text-white">
-                No Assigned Courses Found
-              </h3>
-              <p className="mt-1 max-w-sm text-xs text-slate-500 dark:text-slate-400">
+              <h3 className="section-ti">No Assigned Courses Found</h3>
+              <p className="section-mini-cap mt-1 max-w-sm">
                 {hasActiveFilters
                   ? "No courses matched your current filter criteria."
                   : "You have not been assigned to any courses yet. Please contact your administrator."}
@@ -598,9 +630,9 @@ const MyAssignedCourses = () => {
                 <button
                   type="button"
                   onClick={clearAllFilters}
-                  className="mt-3.5 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 active:scale-95 dark:bg-indigo-500"
+                  className="ui-btn-primary mt-4"
                 >
-                  <Filter className="h-3 w-3" />
+                  <Filter className="h-3.5 w-3.5" />
                   <span>Reset Filters</span>
                 </button>
               )}
@@ -611,144 +643,120 @@ const MyAssignedCourses = () => {
 
       {/* ─── TAB 2: MY ASSIGNED DEPARTMENTS (HOD DASHBOARD) ─── */}
       {mainTab === "departments" && (
-        <div className="space-y-3">
-          {/* Header & Page Title */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/60 pb-2.5 dark:border-slate-800">
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
-                My Assigned Departments
-              </h1>
-              <span className="inline-flex items-center rounded-full bg-purple-50 px-2.5 py-0.5 text-xs font-bold text-purple-700 dark:bg-purple-950/60 dark:text-purple-300">
-                {deptList.length} Assigned as HOD
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={fetchAssignedDepartments}
-              disabled={deptLoading}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50 active:scale-95 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700/80"
-            >
-              <RefreshCw className={`h-3 w-3 ${deptLoading ? "animate-spin text-purple-500" : ""}`} />
-              <span>{deptLoading ? "Refreshing..." : "Refresh"}</span>
-            </button>
-          </div>
-
+        <div className="space-y-4">
           {/* Department KPI Summary Banner */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-            <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                <span>Assigned Depts</span>
-                <Building2 className="h-4 w-4 text-purple-600" />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <div className="stat-card stat-card-purple">
+              <Building2 aria-hidden="true" className="h-7 w-7 shrink-0 text-tabicon" />
+              <div>
+                <p className="stat-value">
+                  {departmentsData?.summary?.total_departments ?? deptList.length}
+                </p>
+                <p className="stat-label">Assigned Depts</p>
               </div>
-              <div className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
-                {departmentsData?.summary?.total_departments ?? deptList.length}
-              </div>
-              <div className="text-[10px] text-purple-600 font-semibold mt-0.5">HOD Administration</div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                <span>Total Courses</span>
-                <BookOpen className="h-4 w-4 text-indigo-600" />
+            <div className="stat-card stat-card-indigo">
+              <BookOpen aria-hidden="true" className="h-7 w-7 shrink-0 text-color2" />
+              <div>
+                <p className="stat-value">
+                  {deptList.reduce((acc, d) => acc + (d.courses_count || 0), 0)}
+                </p>
+                <p className="stat-label">Total Courses</p>
               </div>
-              <div className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
-                {deptList.reduce((acc, d) => acc + (d.courses_count || 0), 0)}
-              </div>
-              <div className="text-[10px] text-slate-400 font-medium mt-0.5">Department Offerings</div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                <span>Total Classrooms</span>
-                <GraduationCap className="h-4 w-4 text-emerald-600" />
+            <div className="stat-card stat-card-emerald">
+              <GraduationCap aria-hidden="true" className="h-7 w-7 shrink-0 text-emerald-600" />
+              <div>
+                <p className="stat-value">
+                  {departmentsData?.summary?.total_classrooms ??
+                    deptList.reduce((acc, d) => acc + (d.classrooms_count || 0), 0)}
+                </p>
+                <p className="stat-label">Total Classrooms</p>
               </div>
-              <div className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
-                {departmentsData?.summary?.total_classrooms ?? deptList.reduce((acc, d) => acc + (d.classrooms_count || 0), 0)}
-              </div>
-              <div className="text-[10px] text-slate-400 font-medium mt-0.5">Active Sections</div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                <span>Total Faculty</span>
-                <ShieldCheck className="h-4 w-4 text-amber-600" />
+            <div className="stat-card stat-card-amber">
+              <ShieldCheck aria-hidden="true" className="h-7 w-7 shrink-0 text-amber-600" />
+              <div>
+                <p className="stat-value">
+                  {deptList.reduce((acc, d) => acc + (d.faculties_count || 0), 0)}
+                </p>
+                <p className="stat-label">Total Faculty</p>
               </div>
-              <div className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
-                {deptList.reduce((acc, d) => acc + (d.faculties_count || 0), 0)}
-              </div>
-              <div className="text-[10px] text-slate-400 font-medium mt-0.5">Department Members</div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                <span>Enrolled Students</span>
-                <Users className="h-4 w-4 text-blue-600" />
+            <div className="stat-card stat-card-cyan">
+              <Users aria-hidden="true" className="h-7 w-7 shrink-0 text-teal-600" />
+              <div>
+                <p className="stat-value">
+                  {departmentsData?.summary?.total_enrolled_students ??
+                    deptList.reduce((acc, d) => acc + (d.enrolled_students || 0), 0)}
+                </p>
+                <p className="stat-label">Enrolled Students</p>
               </div>
-              <div className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
-                {departmentsData?.summary?.total_enrolled_students ?? deptList.reduce((acc, d) => acc + (d.enrolled_students || 0), 0)}
-              </div>
-              <div className="text-[10px] text-slate-400 font-medium mt-0.5">Across Department</div>
             </div>
           </div>
 
           {/* Unified Compact Control Bar */}
-          <div className="flex flex-col gap-2 rounded-xl border border-slate-200/90 bg-white p-2 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative flex-1 sm:max-w-xs">
+          <div className="ui-card flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="ui-search-wrap flex-1 sm:max-w-xs">
+              <IconSearch className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-slate-400" />
               <input
                 type="text"
                 value={deptSearch}
                 onChange={(e) => setDeptSearch(e.target.value)}
                 placeholder="Search department name or code..."
-                className="w-full rounded-lg border border-slate-200 bg-slate-50/70 py-1.5 pl-7 pr-6 text-xs text-slate-900 transition placeholder:text-slate-400 focus:border-purple-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="ui-search-input"
               />
-              <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2 text-slate-400">
-                <IconSearch className="h-3.5 w-3.5" />
-              </div>
               {deptSearch && (
                 <button
                   type="button"
                   onClick={() => setDeptSearch("")}
-                  className="absolute inset-y-0 right-0 flex items-center pr-2 text-slate-400 hover:text-slate-600"
+                  className="absolute right-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  title="Clear search"
                 >
-                  <X className="h-3 w-3" />
+                  <X className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>
 
             <div className="flex items-center gap-2">
-              <select
+              <StyledSelect
                 value={deptStatusFilter}
                 onChange={(e) => setDeptStatusFilter(e.target.value)}
-                className="rounded-lg border border-slate-200 bg-white py-1.5 px-2.5 text-xs font-medium text-slate-700 transition hover:border-slate-300 focus:border-purple-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                className="ui-select"
               >
                 <option value="all">All Statuses</option>
                 <option value="active">Active Only</option>
                 <option value="inactive">Inactive Only</option>
-              </select>
+              </StyledSelect>
             </div>
           </div>
 
           {/* Loading */}
           {deptLoading && (
-            <div className="flex items-center justify-center py-16">
-              <RefreshCw className="h-6 w-6 animate-spin text-purple-600" />
+            <div className="ui-card flex flex-col items-center justify-center py-16">
+              <RefreshCw className="h-6 w-6 animate-spin text-tabicon" />
+              <p className="ui-muted-text mt-2">Loading assigned departments...</p>
             </div>
           )}
 
           {/* Error */}
           {deptError && !deptLoading && (
-            <div className="flex items-center justify-between rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
+            <div className="ui-card flex flex-wrap items-center justify-between gap-3 border-rose-200 bg-rose-50/70 text-xs text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300">
               <div className="flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 shrink-0 text-red-500" />
-                <span>{deptError}</span>
+                <AlertCircle className="h-4 w-4 shrink-0 text-rose-500" />
+                <span className="font-semibold">{deptError}</span>
               </div>
               <button
                 type="button"
                 onClick={fetchAssignedDepartments}
-                className="font-semibold underline hover:text-red-900"
+                className="ui-btn-secondary-sm"
               >
-                Try Again
+                <RefreshCw className="h-3.5 w-3.5" />
+                <span>Try Again</span>
               </button>
             </div>
           )}
@@ -759,24 +767,26 @@ const MyAssignedCourses = () => {
               {filteredDepts.map((d: any) => (
                 <div
                   key={d.id}
-                  className="group relative flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition-all hover:border-purple-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-purple-800"
+                  className="ui-card group relative flex flex-col justify-between transition-all hover:border-indigo-300 hover:shadow-md dark:hover:border-indigo-700"
                 >
                   <div>
                     {/* Top row: Code badge + Status */}
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center rounded-lg bg-purple-50 px-2.5 py-1 text-xs font-bold text-purple-700 dark:bg-purple-950/60 dark:text-purple-300">
+                      <span className="ui-badge-code font-mono">
                         {d.department_short_name || "DEPT"}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                        className={
                           (d.status || "").toLowerCase() === "active"
-                            ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400"
-                            : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400"
-                        }`}
+                            ? "ui-badge-success"
+                            : "ui-badge-warning"
+                        }
                       >
                         <span
                           className={`h-1.5 w-1.5 rounded-full ${
-                            (d.status || "").toLowerCase() === "active" ? "bg-emerald-500" : "bg-slate-400"
+                            (d.status || "").toLowerCase() === "active"
+                              ? "bg-emerald-500"
+                              : "bg-amber-400"
                           }`}
                         />
                         {d.status ? d.status.charAt(0).toUpperCase() + d.status.slice(1) : "Active"}
@@ -784,20 +794,18 @@ const MyAssignedCourses = () => {
                     </div>
 
                     {/* Department Title */}
-                    <h3 className="mt-3 text-base font-bold text-slate-900 group-hover:text-purple-600 dark:text-white dark:group-hover:text-purple-400">
+                    <h3 className="section-ti mt-3 transition-colors group-hover:text-tabicon dark:group-hover:text-indigo-400">
                       {d.department_name}
                     </h3>
 
                     {/* Programme info if available */}
                     {d.programme_name && (
-                      <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                        {d.programme_name}
-                      </p>
+                      <p className="section-mini-cap mt-0.5">{d.programme_name}</p>
                     )}
 
                     {/* Role Pill */}
                     <div className="mt-3 flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-md bg-purple-50 px-2.5 py-1 text-xs font-semibold text-purple-700 dark:bg-purple-950/60 dark:text-purple-300">
+                      <span className="ui-badge-purple">
                         <ShieldCheck className="h-3.5 w-3.5" />
                         <span>Head of Department (HOD)</span>
                       </span>
@@ -805,31 +813,31 @@ const MyAssignedCourses = () => {
                   </div>
 
                   {/* Metrics Footer */}
-                  <div className="mt-4 border-t border-slate-100 pt-3 dark:border-slate-800">
+                  <div className="mt-4 border-t border-indigo-100/70 pt-3 dark:border-slate-800">
                     <div className="grid grid-cols-2 gap-2 text-center text-xs">
-                      <div className="rounded-lg bg-slate-50 p-2 dark:bg-slate-800/60">
-                        <div className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                      <div className="ui-subcard">
+                        <div className="stat-value mt-3 !text-[20px]">
                           {d.courses_count ?? 0}
                         </div>
-                        <div className="text-[10px] text-slate-500 dark:text-slate-400">Courses</div>
+                        <div className="stat-label">Courses</div>
                       </div>
-                      <div className="rounded-lg bg-slate-50 p-2 dark:bg-slate-800/60">
-                        <div className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                      <div className="ui-subcard">
+                        <div className="stat-value mt-3 !text-[20px]">
                           {d.classrooms_count ?? 0}
                         </div>
-                        <div className="text-[10px] text-slate-500 dark:text-slate-400">Classrooms</div>
+                        <div className="stat-label">Classrooms</div>
                       </div>
-                      <div className="rounded-lg bg-slate-50 p-2 dark:bg-slate-800/60">
-                        <div className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                      <div className="ui-subcard">
+                        <div className="stat-value mt-3 !text-[20px]">
                           {d.faculties_count ?? 0}
                         </div>
-                        <div className="text-[10px] text-slate-500 dark:text-slate-400">Faculty</div>
+                        <div className="stat-label">Faculty</div>
                       </div>
-                      <div className="rounded-lg bg-slate-50 p-2 dark:bg-slate-800/60">
-                        <div className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                      <div className="ui-subcard">
+                        <div className="stat-value mt-3 !text-[20px]">
                           {d.enrolled_students ?? 0}
                         </div>
-                        <div className="text-[10px] text-slate-500 dark:text-slate-400">Students</div>
+                        <div className="stat-label">Students</div>
                       </div>
                     </div>
 
@@ -837,7 +845,7 @@ const MyAssignedCourses = () => {
                     <button
                       type="button"
                       onClick={() => handleOpenDeptDashboard(d)}
-                      className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-xl bg-purple-600 py-2 px-3 text-xs font-bold text-white shadow-xs transition hover:bg-purple-700 active:scale-98 dark:bg-purple-500 dark:hover:bg-purple-600"
+                      className="ui-btn-primary mt-3.5 w-full"
                     >
                       <BarChart3 className="h-3.5 w-3.5" />
                       <span>View Department Intelligence</span>
@@ -850,14 +858,14 @@ const MyAssignedCourses = () => {
 
           {/* Empty State */}
           {!deptLoading && filteredDepts.length === 0 && (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white py-14 px-4 text-center dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-purple-50 text-purple-600 dark:bg-purple-950/50 dark:text-purple-400">
-                <Building2 className="h-6 w-6" />
+            <div className="ui-empty-state">
+              <div className="ui-icon-badge mb-3 rounded-full bg-purple-50 dark:bg-purple-950/50">
+                <Building2 className="h-5 w-5" />
               </div>
-              <h3 className="mt-3 text-base font-bold text-slate-900 dark:text-white">
+              <h3 className="section-ti">
                 {deptSearch ? "No Matching Departments Found" : "No Assigned Departments"}
               </h3>
-              <p className="mt-1 max-w-sm text-xs text-slate-500 dark:text-slate-400">
+              <p className="section-mini-cap mt-1 max-w-sm">
                 {deptSearch
                   ? "Try clearing your search query to see all your assigned departments."
                   : "You have not been assigned as Head of Department (HOD) to any department yet. Institutional administrators can assign you in Academic Setup."}
@@ -866,9 +874,9 @@ const MyAssignedCourses = () => {
                 <button
                   type="button"
                   onClick={() => setDeptSearch("")}
-                  className="mt-3.5 inline-flex items-center gap-1.5 rounded-lg bg-purple-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-purple-700 active:scale-95"
+                  className="ui-btn-primary mt-4"
                 >
-                  <X className="h-3 w-3" />
+                  <X className="h-3.5 w-3.5" />
                   <span>Clear Search</span>
                 </button>
               )}
@@ -879,24 +887,33 @@ const MyAssignedCourses = () => {
 
       {/* ─── MODAL: DEPARTMENT INTELLIGENCE DASHBOARD ─── */}
       {selectedDeptForDashboard && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <div className="relative flex max-h-[92vh] w-full max-w-5xl flex-col rounded-3xl bg-white shadow-2xl dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
+        <div
+          className="ui-modal-backdrop"
+          onClick={() => {
+            setSelectedDeptForDashboard(null);
+            setDeptDashboardData(null);
+          }}
+        >
+          <div
+            className="ui-modal-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-slate-200 p-5 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-purple-100 text-purple-600 dark:bg-purple-950/60 dark:text-purple-300">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 bg-[#f9faff] px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex min-w-0 flex-1 items-start gap-3">
+                <div className="ui-icon-badge mt-0.5 shrink-0 rounded-xl bg-purple-100/80 dark:bg-purple-950/60">
                   <Building2 className="h-5 w-5" />
                 </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="section-ti">
                       {selectedDeptForDashboard.department_name}
                     </h2>
-                    <span className="rounded-md bg-purple-100 px-2 py-0.5 text-xs font-bold text-purple-800 dark:bg-purple-950 dark:text-purple-300">
+                    <span className="ui-badge-purple font-mono">
                       {selectedDeptForDashboard.department_short_name || "DEPT"}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="section-mini-cap mt-0.5">
                     Department Intelligence &amp; Aggregated Classroom Analytics (HOD View)
                   </p>
                 </div>
@@ -908,25 +925,27 @@ const MyAssignedCourses = () => {
                   setSelectedDeptForDashboard(null);
                   setDeptDashboardData(null);
                 }}
-                className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                className="ui-btn-icon shrink-0"
+                title="Close"
+                aria-label="Close"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Modal Content */}
-            <div className="flex-1 overflow-y-auto p-5 space-y-5">
+            <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain p-6">
               {deptDashboardLoading && (
-                <div className="flex flex-col items-center justify-center py-20 text-slate-500">
-                  <Loader2 className="h-8 w-8 animate-spin text-purple-600 mb-2" />
-                  <p className="text-xs font-medium">Aggregating department classroom telemetry...</p>
+                <div className="ui-empty-state">
+                  <Loader2 className="mb-2 h-8 w-8 animate-spin text-tabicon" />
+                  <p className="ui-muted-text">Aggregating department classroom telemetry...</p>
                 </div>
               )}
 
               {deptDashboardError && !deptDashboardLoading && (
-                <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-xs text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
-                  <div className="flex items-center gap-2 font-bold mb-1">
-                    <AlertCircle className="h-4 w-4" /> Error Loading Department Intelligence
+                <div className="ui-card border-rose-200 bg-rose-50/70 text-xs text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300">
+                  <div className="mb-1 flex items-center gap-2 font-bold">
+                    <AlertCircle className="h-4 w-4 shrink-0" /> Error Loading Department Intelligence
                   </div>
                   <p>{deptDashboardError}</p>
                 </div>
@@ -935,61 +954,84 @@ const MyAssignedCourses = () => {
               {!deptDashboardLoading && deptDashboardData && (
                 <>
                   {/* Top-Level Department Counters (Section 4.2) */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div className="rounded-2xl border border-slate-200/90 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
-                      <div className="text-xs font-semibold text-slate-500">Department Courses</div>
-                      <div className="text-2xl font-black text-slate-900 dark:text-white mt-1">
-                        {deptDashboardData.department?.total_courses || 0}
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="stat-card stat-card-purple">
+                      <div className="ui-icon-badge shrink-0">
+                        <BookOpen className="h-5 w-5" />
                       </div>
-                      <div className="text-[11px] text-purple-600 font-semibold mt-0.5">
-                        {deptDashboardData.department?.classrooms_count || 0} active classrooms
-                      </div>
-                    </div>
-
-                    <div className="rounded-2xl border border-slate-200/90 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
-                      <div className="text-xs font-semibold text-slate-500">Total Students</div>
-                      <div className="text-2xl font-black text-slate-900 dark:text-white mt-1">
-                        {deptDashboardData.department?.total_students || 0}
-                      </div>
-                      <div className="text-[11px] text-slate-500 font-medium mt-0.5">
-                        Enrolled across sections
+                      <div className="min-w-0">
+                        <div className="stat-value">
+                          {deptDashboardData.department?.total_courses || 0}
+                        </div>
+                        <div className="stat-label">Department Courses</div>
+                        <div className="section-mini-cap">
+                          {deptDashboardData.department?.classrooms_count || 0} active classrooms
+                        </div>
                       </div>
                     </div>
 
-                    <div className="rounded-2xl border border-slate-200/90 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
-                      <div className="text-xs font-semibold text-slate-500">Total Faculty</div>
-                      <div className="text-2xl font-black text-slate-900 dark:text-white mt-1">
-                        {deptDashboardData.department?.total_faculty || 0}
+                    <div className="stat-card stat-card-indigo">
+                      <div className="ui-icon-badge shrink-0">
+                        <Users className="h-5 w-5" />
                       </div>
-                      <div className="text-[11px] text-slate-500 font-medium mt-0.5">
-                        Teaching &amp; coordinators
+                      <div className="min-w-0">
+                        <div className="stat-value">
+                          {deptDashboardData.department?.total_students || 0}
+                        </div>
+                        <div className="stat-label">Total Students</div>
+                        <div className="section-mini-cap">
+                          Enrolled across sections
+                        </div>
                       </div>
                     </div>
 
-                    <div className="rounded-2xl border border-slate-200/90 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
-                      <div className="text-xs font-semibold text-slate-500">Syllabus Completion</div>
-                      <div className="text-2xl font-black text-slate-900 dark:text-white mt-1">
-                        {deptDashboardData.syllabus_progress?.completion_percentage || 0}%
+                    <div className="stat-card stat-card-amber">
+                      <div className="ui-icon-badge shrink-0 text-amber-600 dark:text-amber-400">
+                        <ShieldCheck className="h-5 w-5" />
                       </div>
-                      <div className="text-[11px] text-emerald-600 font-semibold mt-0.5">
-                        {deptDashboardData.syllabus_progress?.completed_topics || 0} / {deptDashboardData.syllabus_progress?.total_topics || 0} topics
+                      <div className="min-w-0">
+                        <div className="stat-value">
+                          {deptDashboardData.department?.total_faculty || 0}
+                        </div>
+                        <div className="stat-label">Total Faculty</div>
+                        <div className="section-mini-cap">
+                          Teaching &amp; coordinators
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="stat-card stat-card-emerald">
+                      <div className="ui-icon-badge shrink-0 text-emerald-600 dark:text-emerald-400">
+                        <CheckCircle2 className="h-5 w-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="stat-value">
+                          {deptDashboardData.syllabus_progress?.completion_percentage || 0}%
+                        </div>
+                        <div className="stat-label">Syllabus Completion</div>
+                        <div className="section-mini-cap">
+                          {deptDashboardData.syllabus_progress?.completed_topics || 0} /{" "}
+                          {deptDashboardData.syllabus_progress?.total_topics || 0} topics
+                        </div>
                       </div>
                     </div>
                   </div>
 
                   {/* Secondary Assessment Metrics Banner */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="rounded-2xl border border-slate-200/90 bg-white dark:bg-slate-800/70 p-3.5 flex items-center justify-between">
-                      <div>
-                        <div className="text-xs font-bold text-slate-500">CIA Class Average</div>
-                        <div className="text-lg font-black text-slate-900 dark:text-white mt-0.5">
-                          {deptDashboardData.cia_performance?.average_score_pct != null
-                            ? `${deptDashboardData.cia_performance.average_score_pct}%`
-                            : "No assessments"}
-                        </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                    <div className="ui-subcard flex flex-wrap items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="ui-label">CIA Class Average</div>
+                        {deptDashboardData.cia_performance?.average_score_pct != null ? (
+                          <div className="stat-value mt-1">
+                            {deptDashboardData.cia_performance.average_score_pct}%
+                          </div>
+                        ) : (
+                          <div className="no-content-text mt-1">No assessments</div>
+                        )}
                       </div>
-                      <div className="text-right">
-                        <span className="text-[11px] font-bold text-indigo-600">
+                      <div className="shrink-0">
+                        <span className="ui-badge-code">
                           {deptDashboardData.cia_performance?.pass_rate_pct != null
                             ? `Pass: ${deptDashboardData.cia_performance.pass_rate_pct}%`
                             : "Pending evaluation"}
@@ -997,33 +1039,37 @@ const MyAssignedCourses = () => {
                       </div>
                     </div>
 
-                    <div className="rounded-2xl border border-slate-200/90 bg-white dark:bg-slate-800/70 p-3.5 flex items-center justify-between">
-                      <div>
-                        <div className="text-xs font-bold text-slate-500">MCQ Assessment</div>
-                        <div className="text-lg font-black text-slate-900 dark:text-white mt-0.5">
-                          {deptDashboardData.mcq_performance?.average_score_pct != null
-                            ? `${deptDashboardData.mcq_performance.average_score_pct}%`
-                            : "No attempts"}
-                        </div>
+                    <div className="ui-subcard flex flex-wrap items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="ui-label">MCQ Assessment</div>
+                        {deptDashboardData.mcq_performance?.average_score_pct != null ? (
+                          <div className="stat-value mt-1">
+                            {deptDashboardData.mcq_performance.average_score_pct}%
+                          </div>
+                        ) : (
+                          <div className="no-content-text mt-1">No attempts</div>
+                        )}
                       </div>
-                      <div className="text-right">
-                        <span className="text-[11px] font-bold text-amber-600">
+                      <div className="shrink-0">
+                        <span className="ui-badge-warning">
                           {deptDashboardData.mcq_performance?.total_attempts || 0} attempts
                         </span>
                       </div>
                     </div>
 
-                    <div className="rounded-2xl border border-slate-200/90 bg-white dark:bg-slate-800/70 p-3.5 flex items-center justify-between">
-                      <div>
-                        <div className="text-xs font-bold text-slate-500">Program Outcomes (PO)</div>
-                        <div className="text-lg font-black text-purple-700 dark:text-purple-300 mt-0.5">
-                          {deptDashboardData.copo_attainment?.average_po_percentage != null
-                            ? `${deptDashboardData.copo_attainment.average_po_percentage}%`
-                            : "Yet to be calculated"}
-                        </div>
+                    <div className="ui-subcard flex flex-wrap items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="ui-label">Program Outcomes (PO)</div>
+                        {deptDashboardData.copo_attainment?.average_po_percentage != null ? (
+                          <div className="stat-value mt-1">
+                            {deptDashboardData.copo_attainment.average_po_percentage}%
+                          </div>
+                        ) : (
+                          <div className="no-content-text mt-1">Yet to be calculated</div>
+                        )}
                       </div>
-                      <div className="text-right">
-                        <span className="text-[11px] font-bold text-purple-600">
+                      <div className="shrink-0">
+                        <span className="ui-badge-purple">
                           {deptDashboardData.copo_attainment?.average_po_level != null
                             ? `Level: ${deptDashboardData.copo_attainment.average_po_level} / 3.0`
                             : "Scale 0-3"}
@@ -1033,72 +1079,60 @@ const MyAssignedCourses = () => {
                   </div>
 
                   {/* Section Tabs */}
-                  <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 overflow-x-auto pb-1">
+                  <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
                     <button
                       type="button"
                       onClick={() => setDeptActiveSection("courses")}
-                      className={`border-b-2 px-3 py-2 text-xs font-bold whitespace-nowrap transition ${
-                        deptActiveSection === "courses"
-                          ? "border-purple-600 text-purple-600 dark:border-purple-400 dark:text-purple-400"
-                          : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400"
+                      className={`ui-tab-pill-2 ${
+                        deptActiveSection === "courses" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
                       }`}
                     >
-                      Courses &amp; Batches ({deptDashboardData.courses_breakdown?.length || 0})
+                      <span>Courses &amp; Batches ({deptDashboardData.courses_breakdown?.length || 0})</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setDeptActiveSection("classrooms")}
-                      className={`border-b-2 px-3 py-2 text-xs font-bold whitespace-nowrap transition ${
-                        deptActiveSection === "classrooms"
-                          ? "border-purple-600 text-purple-600 dark:border-purple-400 dark:text-purple-400"
-                          : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400"
+                      className={`ui-tab-pill-2 ${
+                        deptActiveSection === "classrooms" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
                       }`}
                     >
-                      Classrooms ({deptDashboardData.classrooms_comparison?.length || 0})
+                      <span>Classrooms ({deptDashboardData.classrooms_comparison?.length || 0})</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setDeptActiveSection("outliers")}
-                      className={`border-b-2 px-3 py-2 text-xs font-bold whitespace-nowrap transition ${
-                        deptActiveSection === "outliers"
-                          ? "border-purple-600 text-purple-600 dark:border-purple-400 dark:text-purple-400"
-                          : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400"
+                      className={`ui-tab-pill-2 ${
+                        deptActiveSection === "outliers" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
                       }`}
                     >
-                      Statistical Outliers (σ)
+                      <span>Statistical Outliers (σ)</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setDeptActiveSection("blooms")}
-                      className={`border-b-2 px-3 py-2 text-xs font-bold whitespace-nowrap transition ${
-                        deptActiveSection === "blooms"
-                          ? "border-purple-600 text-purple-600 dark:border-purple-400 dark:text-purple-400"
-                          : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400"
+                      className={`ui-tab-pill-2 ${
+                        deptActiveSection === "blooms" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
                       }`}
                     >
-                      Bloom&apos;s Taxonomy (K1-K6)
+                      <span>Bloom&apos;s Taxonomy (K1-K6)</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setDeptActiveSection("copo")}
-                      className={`border-b-2 px-3 py-2 text-xs font-bold whitespace-nowrap transition ${
-                        deptActiveSection === "copo"
-                          ? "border-purple-600 text-purple-600 dark:border-purple-400 dark:text-purple-400"
-                          : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400"
+                      className={`ui-tab-pill-2 ${
+                        deptActiveSection === "copo" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
                       }`}
                     >
-                      PO Attainment (NBA)
+                      <span>PO Attainment (NBA)</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setDeptActiveSection("insights")}
-                      className={`border-b-2 px-3 py-2 text-xs font-bold whitespace-nowrap transition ${
-                        deptActiveSection === "insights"
-                          ? "border-purple-600 text-purple-600 dark:border-purple-400 dark:text-purple-400"
-                          : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400"
+                      className={`ui-tab-pill-2 ${
+                        deptActiveSection === "insights" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
                       }`}
                     >
-                      Key Insights &amp; Suggestions
+                      <span>Key Insights &amp; Suggestions</span>
                     </button>
                   </div>
 
@@ -1106,43 +1140,47 @@ const MyAssignedCourses = () => {
                   {deptActiveSection === "courses" && (
                     <div className="space-y-5">
                       {/* Batch Performance Segmentation (Section 4.2) */}
-                      <div>
-                        <h3 className="text-xs font-bold text-slate-700 dark:text-slate-200 mb-2 flex items-center gap-1.5">
-                          <GraduationCap className="h-4 w-4 text-purple-600" /> Batch Assessment Segmentation
+                      <div className="ui-card">
+                        <h3 className="section-ti-sec mb-2 flex items-center gap-1.5">
+                          <GraduationCap className="h-4 w-4 text-tabicon" /> Batch Assessment Segmentation
                         </h3>
                         {deptDashboardData.batch_performance?.length > 0 ? (
-                          <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
-                            <table className="w-full text-left text-xs">
-                              <thead className="bg-slate-50 dark:bg-slate-800/80 font-bold text-slate-600 dark:text-slate-300">
+                          <div className="overflow-x-auto">
+                            <table className="ui-table">
+                              <thead>
                                 <tr>
-                                  <th className="py-2.5 px-3">Batch Name</th>
-                                  <th className="py-2.5 px-2 text-center">Enrolled Students</th>
-                                  <th className="py-2.5 px-2 text-center">Evaluated Count</th>
-                                  <th className="py-2.5 px-2 text-center">CIA Pass Rate</th>
-                                  <th className="py-2.5 px-2 text-center">CIA Class Average</th>
+                                  <th>Batch Name</th>
+                                  <th className="text-center">Enrolled Students</th>
+                                  <th className="text-center">Evaluated Count</th>
+                                  <th className="text-center">CIA Pass Rate</th>
+                                  <th className="text-center">CIA Class Average</th>
                                 </tr>
                               </thead>
-                              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                              <tbody>
                                 {deptDashboardData.batch_performance.map((b: any, idx: number) => (
-                                  <tr key={idx} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
-                                    <td className="py-2.5 px-3 font-bold text-slate-900 dark:text-white">
-                                      {b.batch_name}
-                                    </td>
-                                    <td className="py-2.5 px-2 text-center font-bold">{b.student_count}</td>
-                                    <td className="py-2.5 px-2 text-center text-slate-600 dark:text-slate-300">{b.appeared_students}</td>
-                                    <td className="py-2.5 px-2 text-center">
+                                  <tr key={idx}>
+                                    <td className="ui-body-text font-bold">{b.batch_name}</td>
+                                    <td className="ui-body-text text-center font-bold">{b.student_count}</td>
+                                    <td className="ui-body-text text-center">{b.appeared_students}</td>
+                                    <td className="text-center">
                                       {b.cia_pass_rate != null ? (
-                                        <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                                          b.cia_pass_rate >= 70 ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"
-                                        }`}>
+                                        <span
+                                          className={
+                                            b.cia_pass_rate >= 70 ? "ui-badge-success" : "ui-badge-warning"
+                                          }
+                                        >
                                           {b.cia_pass_rate}%
                                         </span>
                                       ) : (
-                                        <span className="text-slate-400">Yet to be calculated</span>
+                                        <span className="no-content-text">Yet to be calculated</span>
                                       )}
                                     </td>
-                                    <td className="py-2.5 px-2 text-center font-semibold">
-                                      {b.cia_avg_pct != null ? `${b.cia_avg_pct}%` : <span className="text-slate-400">No marks</span>}
+                                    <td className="ui-body-text text-center font-semibold">
+                                      {b.cia_avg_pct != null ? (
+                                        `${b.cia_avg_pct}%`
+                                      ) : (
+                                        <span className="no-content-text">No marks</span>
+                                      )}
                                     </td>
                                   </tr>
                                 ))}
@@ -1150,60 +1188,54 @@ const MyAssignedCourses = () => {
                             </table>
                           </div>
                         ) : (
-                          <div className="rounded-2xl border border-slate-200 p-4 text-center text-xs text-slate-500">
-                            No batch-level student assessment data recorded yet.
+                          <div className="ui-empty-state">
+                            <p className="no-content-text">No batch-level student assessment data recorded yet.</p>
                           </div>
                         )}
                       </div>
 
                       {/* Course-Wise Performance Breakdown (Section 4.2) */}
-                      <div>
-                        <h3 className="text-xs font-bold text-slate-700 dark:text-slate-200 mb-2 flex items-center gap-1.5">
-                          <BookOpen className="h-4 w-4 text-indigo-600" /> Course-Wise Performance Breakdown
+                      <div className="ui-card">
+                        <h3 className="section-ti-sec mb-2 flex items-center gap-1.5">
+                          <BookOpen className="h-4 w-4 text-color2" /> Course-Wise Performance Breakdown
                         </h3>
                         {deptDashboardData.courses_breakdown?.length > 0 ? (
-                          <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
-                            <table className="w-full text-left text-xs">
-                              <thead className="bg-slate-50 dark:bg-slate-800/80 font-bold text-slate-600 dark:text-slate-300">
+                          <div className="overflow-x-auto">
+                            <table className="ui-table">
+                              <thead>
                                 <tr>
-                                  <th className="py-2.5 px-3">Course Code</th>
-                                  <th className="py-2.5 px-3">Course Title</th>
-                                  <th className="py-2.5 px-2 text-center">Sections</th>
-                                  <th className="py-2.5 px-2 text-center">Students</th>
-                                  <th className="py-2.5 px-2 text-center">Syllabus %</th>
-                                  <th className="py-2.5 px-2 text-center">CIA Pass %</th>
-                                  <th className="py-2.5 px-2 text-center">CIA Avg %</th>
-                                  <th className="py-2.5 px-2 text-center">MCQ Avg %</th>
+                                  <th>Course Code</th>
+                                  <th>Course Title</th>
+                                  <th className="text-center">Sections</th>
+                                  <th className="text-center">Students</th>
+                                  <th className="text-center">Syllabus %</th>
+                                  <th className="text-center">CIA Pass %</th>
+                                  <th className="text-center">CIA Avg %</th>
+                                  <th className="text-center">MCQ Avg %</th>
                                 </tr>
                               </thead>
-                              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                              <tbody>
                                 {deptDashboardData.courses_breakdown.map((c: any) => (
-                                  <tr key={c.course_id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
-                                    <td className="py-2.5 px-3 font-bold text-purple-600 dark:text-purple-400">
-                                      {c.course_code}
+                                  <tr key={c.course_id}>
+                                    <td className="ui-table-code">{c.course_code}</td>
+                                    <td className="ui-body-text">{c.course_title}</td>
+                                    <td className="ui-body-text text-center font-bold">{c.classrooms_count}</td>
+                                    <td className="ui-body-text text-center">{c.enrolled_students}</td>
+                                    <td className="text-center">
+                                      <span className="ui-badge-success">{c.syllabus_coverage_pct}%</span>
                                     </td>
-                                    <td className="py-2.5 px-3 font-medium text-slate-900 dark:text-white">
-                                      {c.course_title}
-                                    </td>
-                                    <td className="py-2.5 px-2 text-center font-bold">{c.classrooms_count}</td>
-                                    <td className="py-2.5 px-2 text-center">{c.enrolled_students}</td>
-                                    <td className="py-2.5 px-2 text-center">
-                                      <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">
-                                        {c.syllabus_coverage_pct}%
-                                      </span>
-                                    </td>
-                                    <td className="py-2.5 px-2 text-center">
+                                    <td className="text-center">
                                       {c.cia_pass_rate != null ? (
-                                        <span className="font-bold text-indigo-700">{c.cia_pass_rate}%</span>
+                                        <span className="ui-badge-code">{c.cia_pass_rate}%</span>
                                       ) : (
-                                        <span className="text-slate-400">-</span>
+                                        <span className="no-content-text">—</span>
                                       )}
                                     </td>
-                                    <td className="py-2.5 px-2 text-center">
-                                      {c.cia_avg_pct != null ? `${c.cia_avg_pct}%` : <span className="text-slate-400">-</span>}
+                                    <td className="ui-body-text text-center">
+                                      {c.cia_avg_pct != null ? `${c.cia_avg_pct}%` : <span className="no-content-text">—</span>}
                                     </td>
-                                    <td className="py-2.5 px-2 text-center">
-                                      {c.mcq_avg_pct != null ? `${c.mcq_avg_pct}%` : <span className="text-slate-400">-</span>}
+                                    <td className="ui-body-text text-center">
+                                      {c.mcq_avg_pct != null ? `${c.mcq_avg_pct}%` : <span className="no-content-text">—</span>}
                                     </td>
                                   </tr>
                                 ))}
@@ -1211,8 +1243,8 @@ const MyAssignedCourses = () => {
                             </table>
                           </div>
                         ) : (
-                          <div className="rounded-2xl border border-slate-200 p-4 text-center text-xs text-slate-500">
-                            No courses mapped to this department yet.
+                          <div className="ui-empty-state">
+                            <p className="no-content-text">No courses mapped to this department yet.</p>
                           </div>
                         )}
                       </div>
@@ -1221,60 +1253,58 @@ const MyAssignedCourses = () => {
 
                   {/* ── Tab 2: Classroom Comparison ── */}
                   {deptActiveSection === "classrooms" && (
-                    <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
-                      <table className="w-full text-left text-xs">
-                        <thead className="bg-slate-50 dark:bg-slate-800/80 font-bold text-slate-600 dark:text-slate-300">
-                          <tr>
-                            <th className="py-2.5 px-3">Classroom / Section</th>
-                            <th className="py-2.5 px-3">Course</th>
-                            <th className="py-2.5 px-3">Faculty</th>
-                            <th className="py-2.5 px-2 text-center">Students</th>
-                            <th className="py-2.5 px-2 text-center">Syllabus %</th>
-                            <th className="py-2.5 px-2 text-center">CIA Avg %</th>
-                            <th className="py-2.5 px-2 text-center">CIA Pass %</th>
-                            <th className="py-2.5 px-2 text-center">MCQ Avg %</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                          {(deptDashboardData.classrooms_comparison || []).map((c: any) => (
-                            <tr key={c.instance_id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
-                              <td className="py-2.5 px-3 font-bold text-slate-900 dark:text-white">
-                                {c.instance_name}
-                              </td>
-                              <td className="py-2.5 px-3">
-                                <span className="font-semibold text-purple-600 dark:text-purple-400">{c.course_code}</span>
-                                <div className="text-[11px] text-slate-400 truncate max-w-xs">{c.course_title}</div>
-                              </td>
-                              <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300">
-                                {c.faculty_name}
-                              </td>
-                              <td className="py-2.5 px-2 text-center font-bold">
-                                {c.enrolled_students}
-                              </td>
-                              <td className="py-2.5 px-2 text-center">
-                                <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                                  {c.syllabus_coverage_pct}%
-                                </span>
-                              </td>
-                              <td className="py-2.5 px-2 text-center">
-                                {c.cia_avg_pct != null ? `${c.cia_avg_pct}%` : <span className="text-slate-400">-</span>}
-                              </td>
-                              <td className="py-2.5 px-2 text-center">
-                                {c.cia_pass_rate != null ? (
-                                  <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
-                                    {c.cia_pass_rate}%
-                                  </span>
-                                ) : (
-                                  <span className="text-slate-400">-</span>
-                                )}
-                              </td>
-                              <td className="py-2.5 px-2 text-center">
-                                {c.mcq_avg_pct != null ? `${c.mcq_avg_pct}%` : <span className="text-slate-400">-</span>}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                    <div className="ui-card">
+                      {(deptDashboardData.classrooms_comparison || []).length > 0 ? (
+                        <div className="overflow-x-auto">
+                          <table className="ui-table">
+                            <thead>
+                              <tr>
+                                <th>Classroom / Section</th>
+                                <th>Course</th>
+                                <th>Faculty</th>
+                                <th className="text-center">Students</th>
+                                <th className="text-center">Syllabus %</th>
+                                <th className="text-center">CIA Avg %</th>
+                                <th className="text-center">CIA Pass %</th>
+                                <th className="text-center">MCQ Avg %</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {(deptDashboardData.classrooms_comparison || []).map((c: any) => (
+                                <tr key={c.instance_id}>
+                                  <td className="ui-body-text font-bold">{c.instance_name}</td>
+                                  <td>
+                                    <span className="ui-table-code">{c.course_code}</span>
+                                    <div className="section-mini-cap max-w-xs truncate">{c.course_title}</div>
+                                  </td>
+                                  <td className="ui-body-text">{c.faculty_name}</td>
+                                  <td className="ui-body-text text-center font-bold">{c.enrolled_students}</td>
+                                  <td className="text-center">
+                                    <span className="ui-badge-success">{c.syllabus_coverage_pct}%</span>
+                                  </td>
+                                  <td className="ui-body-text text-center">
+                                    {c.cia_avg_pct != null ? `${c.cia_avg_pct}%` : <span className="no-content-text">—</span>}
+                                  </td>
+                                  <td className="text-center">
+                                    {c.cia_pass_rate != null ? (
+                                      <span className="ui-badge-code">{c.cia_pass_rate}%</span>
+                                    ) : (
+                                      <span className="no-content-text">—</span>
+                                    )}
+                                  </td>
+                                  <td className="ui-body-text text-center">
+                                    {c.mcq_avg_pct != null ? `${c.mcq_avg_pct}%` : <span className="no-content-text">—</span>}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      ) : (
+                        <div className="ui-empty-state">
+                          <p className="no-content-text">No classroom comparison data available.</p>
+                        </div>
+                      )}
                     </div>
                   )}
 
@@ -1282,107 +1312,145 @@ const MyAssignedCourses = () => {
                   {deptActiveSection === "outliers" && (
                     <div className="space-y-4">
                       {/* Outlier Thresholds Banner */}
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-purple-50/50 dark:bg-purple-950/20 p-4 rounded-2xl border border-purple-100 dark:border-purple-900/50">
-                        <div>
-                          <div className="text-[11px] font-semibold text-purple-700 dark:text-purple-300">Department Mean (μ)</div>
-                          <div className="text-xl font-black text-slate-900 dark:text-white mt-0.5">
-                            {deptDashboardData.outlier_analysis?.mean != null ? `${deptDashboardData.outlier_analysis.mean}%` : "N/A"}
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        <div className="stat-card stat-card-purple">
+                          <div className="ui-icon-badge shrink-0">
+                            <BarChart3 className="h-5 w-5" />
+                          </div>
+                          <div>
+                            <div className="stat-value">
+                              {deptDashboardData.outlier_analysis?.mean != null
+                                ? `${deptDashboardData.outlier_analysis.mean}%`
+                                : "N/A"}
+                            </div>
+                            <div className="stat-label">Department Mean (μ)</div>
                           </div>
                         </div>
-                        <div>
-                          <div className="text-[11px] font-semibold text-purple-700 dark:text-purple-300">Std Deviation (σ)</div>
-                          <div className="text-xl font-black text-slate-900 dark:text-white mt-0.5">
-                            {deptDashboardData.outlier_analysis?.std_dev != null ? `${deptDashboardData.outlier_analysis.std_dev}%` : "N/A"}
+                        <div className="stat-card stat-card-indigo">
+                          <div className="ui-icon-badge shrink-0">
+                            <Target className="h-5 w-5" />
+                          </div>
+                          <div>
+                            <div className="stat-value">
+                              {deptDashboardData.outlier_analysis?.std_dev != null
+                                ? `${deptDashboardData.outlier_analysis.std_dev}%`
+                                : "N/A"}
+                            </div>
+                            <div className="stat-label">Std Deviation (σ)</div>
                           </div>
                         </div>
-                        <div>
-                          <div className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">Upper Threshold (μ + σ)</div>
-                          <div className="text-xl font-black text-emerald-700 dark:text-emerald-300 mt-0.5">
-                            {deptDashboardData.outlier_analysis?.upper_threshold != null ? `${deptDashboardData.outlier_analysis.upper_threshold}%` : "N/A"}
+                        <div className="stat-card stat-card-emerald">
+                          <div className="ui-icon-badge shrink-0 text-emerald-600 dark:text-emerald-400">
+                            <TrendingUp className="h-5 w-5" />
+                          </div>
+                          <div>
+                            <div className="stat-value">
+                              {deptDashboardData.outlier_analysis?.upper_threshold != null
+                                ? `${deptDashboardData.outlier_analysis.upper_threshold}%`
+                                : "N/A"}
+                            </div>
+                            <div className="stat-label">Upper Threshold (μ + σ)</div>
                           </div>
                         </div>
-                        <div>
-                          <div className="text-[11px] font-semibold text-rose-700 dark:text-rose-400">Lower Threshold (μ - σ)</div>
-                          <div className="text-xl font-black text-rose-700 dark:text-rose-300 mt-0.5">
-                            {deptDashboardData.outlier_analysis?.lower_threshold != null ? `${deptDashboardData.outlier_analysis.lower_threshold}%` : "N/A"}
+                        <div className="stat-card stat-card-rose">
+                          <div className="ui-icon-badge shrink-0 text-rose-600 dark:text-rose-400">
+                            <TrendingDown className="h-5 w-5" />
+                          </div>
+                          <div>
+                            <div className="stat-value">
+                              {deptDashboardData.outlier_analysis?.lower_threshold != null
+                                ? `${deptDashboardData.outlier_analysis.lower_threshold}%`
+                                : "N/A"}
+                            </div>
+                            <div className="stat-label">Lower Threshold (μ - σ)</div>
                           </div>
                         </div>
                       </div>
 
                       {/* Top Performers (Classrooms above mu + sigma) */}
-                      <div>
-                        <h4 className="text-xs font-bold text-emerald-700 dark:text-emerald-400 mb-2 flex items-center gap-1.5">
+                      <div className="ui-card">
+                        <h4 className="section-ti-sec mb-2 flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
                           <TrendingUp className="h-4 w-4" /> Top Performers (Above Upper Threshold)
                         </h4>
                         {(deptDashboardData.outlier_analysis?.top_performers || []).length > 0 ? (
-                          <div className="overflow-x-auto rounded-2xl border border-emerald-200 dark:border-emerald-900/60">
-                            <table className="w-full text-left text-xs">
-                              <thead className="bg-emerald-50 dark:bg-emerald-950/40 font-bold text-emerald-900 dark:text-emerald-200">
+                          <div className="overflow-x-auto">
+                            <table className="ui-table">
+                              <thead>
                                 <tr>
-                                  <th className="py-2.5 px-3">Classroom</th>
-                                  <th className="py-2.5 px-3">Course</th>
-                                  <th className="py-2.5 px-3">Faculty</th>
-                                  <th className="py-2.5 px-2 text-center">Score</th>
-                                  <th className="py-2.5 px-2 text-center">Delta from Mean</th>
+                                  <th>Classroom</th>
+                                  <th>Course</th>
+                                  <th>Faculty</th>
+                                  <th className="text-center">Score</th>
+                                  <th className="text-center">Delta from Mean</th>
                                 </tr>
                               </thead>
-                              <tbody className="divide-y divide-emerald-100 dark:divide-emerald-900/40">
+                              <tbody>
                                 {deptDashboardData.outlier_analysis.top_performers.map((p: any) => (
                                   <tr key={p.instance_id}>
-                                    <td className="py-2.5 px-3 font-bold text-slate-900 dark:text-white">{p.instance_name}</td>
-                                    <td className="py-2.5 px-3">
-                                      <span className="font-semibold text-purple-600">{p.course_code}</span> - {p.course_title}
+                                    <td className="ui-body-text font-bold">{p.instance_name}</td>
+                                    <td>
+                                      <span className="ui-table-code">{p.course_code}</span>{" "}
+                                      <span className="ui-body-text">- {p.course_title}</span>
                                     </td>
-                                    <td className="py-2.5 px-3 font-medium text-slate-700 dark:text-slate-300">{p.faculty_name}</td>
-                                    <td className="py-2.5 px-2 text-center font-black text-emerald-600">{p.score_pct}%</td>
-                                    <td className="py-2.5 px-2 text-center font-bold text-emerald-700">+{p.delta_from_mean}%</td>
+                                    <td className="ui-body-text">{p.faculty_name}</td>
+                                    <td className="text-center">
+                                      <span className="ui-badge-success">{p.score_pct}%</span>
+                                    </td>
+                                    <td className="ui-body-text text-center font-bold text-emerald-700 dark:text-emerald-300">
+                                      +{p.delta_from_mean}%
+                                    </td>
                                   </tr>
                                 ))}
                               </tbody>
                             </table>
                           </div>
                         ) : (
-                          <div className="rounded-2xl border border-slate-200 p-3.5 text-center text-xs text-slate-500">
-                            No classrooms performing above upper threshold standard deviation.
+                          <div className="ui-empty-state">
+                            <p className="no-content-text">No classrooms performing above upper threshold standard deviation.</p>
                           </div>
                         )}
                       </div>
 
                       {/* Top Dips (Classrooms below mu - sigma) */}
-                      <div>
-                        <h4 className="text-xs font-bold text-rose-700 dark:text-rose-400 mb-2 flex items-center gap-1.5">
+                      <div className="ui-card">
+                        <h4 className="section-ti-sec mb-2 flex items-center gap-1.5 text-rose-700 dark:text-rose-400">
                           <TrendingDown className="h-4 w-4" /> Top Dips / Low Performers (Below Lower Threshold)
                         </h4>
                         {(deptDashboardData.outlier_analysis?.top_dips || []).length > 0 ? (
-                          <div className="overflow-x-auto rounded-2xl border border-rose-200 dark:border-rose-900/60">
-                            <table className="w-full text-left text-xs">
-                              <thead className="bg-rose-50 dark:bg-rose-950/40 font-bold text-rose-900 dark:text-rose-200">
+                          <div className="overflow-x-auto">
+                            <table className="ui-table">
+                              <thead>
                                 <tr>
-                                  <th className="py-2.5 px-3">Classroom</th>
-                                  <th className="py-2.5 px-3">Course</th>
-                                  <th className="py-2.5 px-3">Faculty</th>
-                                  <th className="py-2.5 px-2 text-center">Score</th>
-                                  <th className="py-2.5 px-2 text-center">Delta from Mean</th>
+                                  <th>Classroom</th>
+                                  <th>Course</th>
+                                  <th>Faculty</th>
+                                  <th className="text-center">Score</th>
+                                  <th className="text-center">Delta from Mean</th>
                                 </tr>
                               </thead>
-                              <tbody className="divide-y divide-rose-100 dark:divide-rose-900/40">
+                              <tbody>
                                 {deptDashboardData.outlier_analysis.top_dips.map((d: any) => (
                                   <tr key={d.instance_id}>
-                                    <td className="py-2.5 px-3 font-bold text-slate-900 dark:text-white">{d.instance_name}</td>
-                                    <td className="py-2.5 px-3">
-                                      <span className="font-semibold text-rose-600">{d.course_code}</span> - {d.course_title}
+                                    <td className="ui-body-text font-bold">{d.instance_name}</td>
+                                    <td>
+                                      <span className="ui-table-code">{d.course_code}</span>{" "}
+                                      <span className="ui-body-text">- {d.course_title}</span>
                                     </td>
-                                    <td className="py-2.5 px-3 font-medium text-slate-700 dark:text-slate-300">{d.faculty_name}</td>
-                                    <td className="py-2.5 px-2 text-center font-black text-rose-600">{d.score_pct}%</td>
-                                    <td className="py-2.5 px-2 text-center font-bold text-rose-700">{d.delta_from_mean}%</td>
+                                    <td className="ui-body-text">{d.faculty_name}</td>
+                                    <td className="text-center">
+                                      <span className="ui-badge-warning">{d.score_pct}%</span>
+                                    </td>
+                                    <td className="ui-body-text text-center font-bold text-rose-700 dark:text-rose-300">
+                                      {d.delta_from_mean}%
+                                    </td>
                                   </tr>
                                 ))}
                               </tbody>
                             </table>
                           </div>
                         ) : (
-                          <div className="rounded-2xl border border-slate-200 p-3.5 text-center text-xs text-slate-500">
-                            No classrooms flagged below lower threshold standard deviation.
+                          <div className="ui-empty-state">
+                            <p className="no-content-text">No classrooms flagged below lower threshold standard deviation.</p>
                           </div>
                         )}
                       </div>
@@ -1392,21 +1460,74 @@ const MyAssignedCourses = () => {
                   {/* ── Tab 4: Bloom's Taxonomy Distribution ── */}
                   {deptActiveSection === "blooms" && (
                     <div className="space-y-4">
-                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                        {(deptDashboardData.knowledge_level_stats?.distribution || []).map((k: any) => (
-                          <div key={k.level} className="rounded-2xl border border-slate-200/90 bg-slate-50/60 p-3.5 text-center dark:border-slate-800 dark:bg-slate-800/40">
-                            <div className="text-xs font-bold text-slate-500">{k.level}</div>
-                            <div className="text-sm font-semibold text-slate-800 dark:text-slate-200 mt-0.5">{k.name}</div>
-                            <div className="text-xl font-black text-purple-700 dark:text-purple-300 mt-2">
-                              {k.score_pct != null ? `${k.score_pct}%` : "-"}
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+                        {(deptDashboardData.knowledge_level_stats?.distribution || []).map((k: any, idx: number) => {
+                          const hasScore = k.score_pct != null;
+                          const isStrong = hasScore && k.score_pct >= 60;
+                          const statCardVariants = [
+                            "stat-card-indigo",
+                            "stat-card-cyan",
+                            "stat-card-purple",
+                            "stat-card-emerald",
+                            "stat-card-amber",
+                            "stat-card-rose",
+                          ];
+                          return (
+                            <div
+                              key={k.level}
+                              className={`stat-card ${statCardVariants[idx % statCardVariants.length]} stat-card-col`}
+                            >
+                              <div>
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="ui-badge-code">{k.level}</span>
+                                  <span
+                                    className={
+                                      !hasScore
+                                        ? "ui-badge-warning"
+                                        : isStrong
+                                        ? "ui-badge-success"
+                                        : "inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300"
+                                    }
+                                  >
+                                    {!hasScore ? "Pending" : isStrong ? "Attained" : "Deficit"}
+                                  </span>
+                                </div>
+
+                                <div className="mt-3">
+                                  <div className="section-ti-sec">{k.name}</div>
+                                  <div className="mt-1 flex items-baseline justify-between gap-2">
+                                    <span className="stat-value">
+                                      {hasScore ? `${k.score_pct}%` : "—"}
+                                    </span>
+                                    <span className="ui-muted-text">Target: 60%</span>
+                                  </div>
+
+                                  <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-white/80 dark:bg-slate-700">
+                                    <div
+                                      className={`h-full rounded-full transition-all duration-500 ${
+                                        !hasScore
+                                          ? "bg-slate-300 dark:bg-slate-600"
+                                          : isStrong
+                                          ? "bg-emerald-500"
+                                          : "bg-rose-500"
+                                      }`}
+                                      style={{ width: `${Math.min(100, Math.max(0, k.score_pct || 0))}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center justify-between border-t border-white/70 pt-2.5 dark:border-slate-700/60">
+                                <span className="ui-muted-text">Taxonomy:</span>
+                                <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                                  {k.level} Level
+                                </span>
+                              </div>
                             </div>
-                            <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 mt-2 overflow-hidden">
-                              <div className="h-full rounded-full bg-purple-600" style={{ width: `${Math.min(100, k.score_pct || 0)}%` }} />
-                            </div>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="section-mini-cap">
                         Cognitive performance is computed mathematically by aggregating question marks across internal CIA examinations and MCQ assessment questions for all classrooms in this department.
                       </p>
                     </div>
@@ -1415,15 +1536,15 @@ const MyAssignedCourses = () => {
                   {/* ── Tab 5: PO Attainment Summary (Exclusion Rule: Strictly NO Heatmap Articulation Matrix) ── */}
                   {deptActiveSection === "copo" && (
                     <div className="space-y-4">
-                      <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40 flex items-center justify-between">
+                      <div className="ui-card flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <div className="text-xs font-bold text-slate-700 dark:text-slate-200">Department PO Attainment Overview</div>
-                          <div className="text-xs text-slate-400 mt-0.5">
+                          <div className="section-ti-sec">Department PO Attainment Overview</div>
+                          <div className="section-mini-cap mt-0.5">
                             Accreditation Target: ≥ 70% threshold (2.10 on scale 0-3.0)
                           </div>
                         </div>
                         <div className="text-right">
-                          <span className="text-lg font-black text-purple-700 dark:text-purple-300">
+                          <span className="stat-value">
                             {deptDashboardData.copo_attainment?.average_po_percentage != null
                               ? `${deptDashboardData.copo_attainment.average_po_percentage}%`
                               : "Pending Calculation"}
@@ -1431,38 +1552,79 @@ const MyAssignedCourses = () => {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
-                        {(deptDashboardData.copo_attainment?.po_attainments || []).map((p: any) => (
-                          <div key={p.po} className="rounded-2xl border border-slate-200 p-3.5 bg-white dark:bg-slate-800/60 text-center">
-                            <div className="text-xs font-black text-purple-700 dark:text-purple-300">{p.po}</div>
-                            <div className="text-[11px] text-slate-500 font-medium truncate mt-0.5" title={p.label}>
-                              {p.label}
-                            </div>
-                            <div className="text-xl font-black text-slate-900 dark:text-white mt-2">
-                              {p.percentage != null ? `${p.percentage}%` : "-"}
-                            </div>
-                            <div className="text-[10px] text-slate-400 font-semibold mt-0.5">
-                              {p.level != null ? `Level: ${p.level} / 3.0` : "Scale 0-3"}
-                            </div>
-                            <div className="mt-2">
-                              {p.has_data ? (
-                                <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                                  p.is_attained ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"
-                                }`}>
-                                  {p.is_attained ? "Target Met" : "Target Deficit"}
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+                        {(deptDashboardData.copo_attainment?.po_attainments || []).map((p: any, idx: number) => {
+                          const hasData = p.has_data && p.percentage != null;
+                          const statCardVariants = [
+                            "stat-card-indigo",
+                            "stat-card-cyan",
+                            "stat-card-purple",
+                            "stat-card-emerald",
+                            "stat-card-amber",
+                          ];
+                          return (
+                            <div
+                              key={p.po}
+                              className={`stat-card ${statCardVariants[idx % statCardVariants.length]} stat-card-col`}
+                            >
+                              <div>
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="ui-badge-code">{p.po}</span>
+                                  <span
+                                    className={
+                                      !hasData
+                                        ? "ui-badge-warning"
+                                        : p.is_attained
+                                        ? "ui-badge-success"
+                                        : "inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300"
+                                    }
+                                  >
+                                    {!hasData ? "Pending" : p.is_attained ? "Target Met" : "Deficit"}
+                                  </span>
+                                </div>
+
+                                <div className="mt-3">
+                                  <p className="section-mini-cap line-clamp-2 min-h-[2.25rem]" title={p.label}>
+                                    {p.label}
+                                  </p>
+                                  <div className="mt-2 flex items-baseline justify-between gap-2">
+                                    <span className="stat-value">
+                                      {hasData ? `${p.percentage}%` : "—"}
+                                    </span>
+                                    <span className="ui-muted-text">Target: 70%</span>
+                                  </div>
+
+                                  <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-white/80 dark:bg-slate-700">
+                                    <div
+                                      className={`h-full rounded-full transition-all duration-500 ${
+                                        !hasData
+                                          ? "bg-slate-300 dark:bg-slate-600"
+                                          : p.is_attained
+                                          ? "bg-emerald-500"
+                                          : "bg-rose-500"
+                                      }`}
+                                      style={{ width: `${Math.min(100, Math.max(0, p.percentage || 0))}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center justify-between border-t border-white/70 pt-2.5 dark:border-slate-700/60">
+                                <span className="ui-muted-text">3-Point Scale:</span>
+                                <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                                  {p.level != null ? `${p.level} / 3.0` : "Pending"}
                                 </span>
-                              ) : (
-                                <span className="inline-block px-2 py-0.5 rounded-full text-[10px] bg-slate-100 text-slate-500">
-                                  No assessment data
-                                </span>
-                              )}
+                              </div>
                             </div>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
 
-                      <div className="p-3 bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/40 rounded-xl text-[11px] text-slate-500">
-                        <span className="font-bold text-purple-700 dark:text-purple-300">NBA Accreditation Governance Note:</span> As specified in accreditation guidelines (Section 4.3), CO-PO articulation matrices apply only at the individual course level and are strictly omitted from departmental aggregation.
+                      <div className="ui-subcard text-[11px] text-slate-600 dark:text-slate-300">
+                        <span className="font-bold text-tabicon dark:text-indigo-300">
+                          NBA Accreditation Governance Note:
+                        </span>{" "}
+                        As specified in accreditation guidelines (Section 4.3), CO-PO articulation matrices apply only at the individual course level and are strictly omitted from departmental aggregation.
                       </div>
                     </div>
                   )}
@@ -1471,65 +1633,67 @@ const MyAssignedCourses = () => {
                   {deptActiveSection === "insights" && (
                     <div className="space-y-4">
                       {/* Sub-tab toggle */}
-                      <div className="flex items-center gap-1 border-b border-slate-200 dark:border-slate-800 pb-1">
+                      <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
                           onClick={() => setDeptInsightsTab("insights")}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
-                            deptInsightsTab === "insights"
-                              ? "bg-purple-600 text-white shadow-xs"
-                              : "text-slate-500 hover:text-slate-800 dark:text-slate-300"
+                          className={`ui-tab-pill-2 ${
+                            deptInsightsTab === "insights" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
                           }`}
                         >
-                          Deterministic Key Insights ({deptDashboardData.key_insights?.length || 0})
+                          <Lightbulb className="h-3.5 w-3.5" />
+                          <span>
+                            Deterministic Key Insights ({deptDashboardData.key_insights?.length || 0})
+                          </span>
                         </button>
                         <button
                           type="button"
                           onClick={() => setDeptInsightsTab("suggestions")}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
-                            deptInsightsTab === "suggestions"
-                              ? "bg-purple-600 text-white shadow-xs"
-                              : "text-slate-500 hover:text-slate-800 dark:text-slate-300"
+                          className={`ui-tab-pill-2 ${
+                            deptInsightsTab === "suggestions" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
                           }`}
                         >
-                          Suggestions / Remedies
+                          <Sparkles className="h-3.5 w-3.5" />
+                          <span>Suggestions / Remedies</span>
                         </button>
                       </div>
 
                       {/* Sub-tab 1: Key Insights */}
                       {deptInsightsTab === "insights" && (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          {(deptDashboardData.key_insights || []).map((ins: any, idx: number) => (
-                            <div key={idx} className="rounded-2xl border border-slate-200/90 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40 space-y-2">
-                              <div className="flex items-center justify-between">
-                                <span className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</span>
-                                {ins.std_dev != null && (
-                                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 font-bold">
-                                    σ = {ins.std_dev}%
-                                  </span>
-                                )}
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          {(deptDashboardData.key_insights || []).length > 0 ? (
+                            (deptDashboardData.key_insights || []).map((ins: any, idx: number) => (
+                              <div key={idx} className="ui-card space-y-2">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="section-ti-sec">{ins.title}</span>
+                                  {ins.std_dev != null && (
+                                    <span className="ui-badge-purple">σ = {ins.std_dev}%</span>
+                                  )}
+                                </div>
+                                <p className="ui-body-text">{ins.description}</p>
+                                <p className="section-mini-cap">{ins.detail}</p>
                               </div>
-                              <p className="text-xs text-slate-600 dark:text-slate-300 font-medium">{ins.description}</p>
-                              <p className="text-[11px] text-slate-400">{ins.detail}</p>
+                            ))
+                          ) : (
+                            <div className="ui-empty-state sm:col-span-2">
+                              <p className="no-content-text">No deterministic insights generated yet.</p>
                             </div>
-                          ))}
+                          )}
                         </div>
                       )}
 
                       {/* Sub-tab 2: Suggestions / Remedies (Scoped out per Section 5.3) */}
                       {deptInsightsTab === "suggestions" && (
-                        <div className="rounded-2xl border border-purple-200 bg-purple-50/50 p-6 dark:border-purple-900/60 dark:bg-purple-950/20 text-center space-y-3">
-                          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-100 text-purple-600 dark:bg-purple-900 dark:text-purple-300">
-                            <Sparkles className="h-6 w-6" />
+                        <div className="ui-empty-state space-y-3 border-purple-200 bg-purple-50/40 dark:border-purple-900/50 dark:bg-purple-950/20">
+                          <div className="ui-icon-badge rounded-2xl bg-purple-100 dark:bg-purple-900">
+                            <Sparkles className="h-5 w-5" />
                           </div>
-                          <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                            Course &amp; Classroom-Level Remedial Scope
-                          </h4>
-                          <p className="text-xs text-slate-600 dark:text-slate-300 max-w-xl mx-auto leading-relaxed">
+                          <h4 className="section-ti">Course &amp; Classroom-Level Remedial Scope</h4>
+                          <p className="section-mini-cap max-w-xl leading-relaxed">
                             {deptDashboardData.ai_suggestions?.notice ||
                               "AI pedagogical remedies and suggestions are scoped strictly to individual Course and Classroom dashboards to prevent generic advice. Department-level governance relies on deterministic statistical insights."}
                           </p>
-                          <div className="text-[11px] text-purple-700 dark:text-purple-300 font-semibold">
+                          <div className="ui-badge-purple">
                             Open individual Course or Classroom dashboards to generate granular, grounded AI remediation plans.
                           </div>
                         </div>

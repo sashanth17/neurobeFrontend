@@ -1747,6 +1747,14 @@ select:focus,
     @apply flex min-h-[76px] items-center gap-4 rounded-xl border-2 border-[#fff] px-4 py-4 transition hover:shadow-sm xl:gap-5;
   }
 
+  .stat-card-col {
+    @apply flex-col items-stretch justify-between gap-3 xl:gap-3;
+  }
+
+  .stat-card-stack {
+    @apply flex-col items-start gap-1 xl:gap-1;
+  }
+
   .stat-card-indigo { @apply bg-gradient-to-r from-[#e6f0ff] to-[#d8d6fd] dark:border-indigo-900/50 dark:bg-indigo-950/30; }
   .stat-card-cyan { @apply bg-gradient-to-r from-[#e2f9fc] to-[#cdf0f6]  dark:border-cyan-900/50 dark:bg-cyan-950/30; }
   .stat-card-amber { @apply  bg-gradient-to-r from-[#fdf5ea] to-[#ffe8e1]  dark:border-amber-900/50 dark:bg-amber-950/30; }
@@ -1876,7 +1884,7 @@ select:focus,
 
   /* Tab Bar */
   .ui-tab-bar {
-    @apply scrollbar-thin mt-4 flex items-center gap-1.5 overflow-x-auto rounded-full border border-slate-200/70 bg-white/80 px-1.5 py-3 shadow-sm backdrop-blur-sm dark:border-slate-800 dark:bg-slate-950/70;
+    @apply scrollbar-thin mt-4 flex items-center gap-1.5 overflow-x-auto rounded-full border border-slate-200/70 bg-white/80 px-3 py-3 shadow-sm backdrop-blur-sm dark:border-slate-800 dark:bg-slate-950/70;
   }
 
   .ui-tab-pill {
@@ -1918,7 +1926,11 @@ select:focus,
 
   /* Forms & Modals */
   .ui-label {
-    @apply text-xs font-semibold text-[#000] dark:text-slate-300;
+    @apply text-xs leading-4 font-semibold text-[#000] dark:text-slate-300;
+  }
+
+  .ui-label span {
+    @apply text-xs leading-4;
   }
 
   .ui-input {
@@ -1971,6 +1983,10 @@ select:focus,
     @apply w-full max-w-lg rounded-2xl bg-white p-5 shadow-xl dark:bg-slate-900;
   }
 
+  .ui-modal-xl {
+    @apply relative flex max-h-[92vh] w-full max-w-7xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl dark:bg-slate-900;
+  }
+
   .ui-modal-footer {
     @apply mt-5 flex items-center justify-end gap-2 border-t border-slate-100 pt-4 dark:border-slate-800;
   }
@@ -2015,19 +2031,44 @@ select:focus,
 
   /* CO-PO / Standard Matrix & Roster Tables */
   .ui-table {
-    @apply mt-3 w-full border-collapse text-left text-[13px];
+    @apply mt-3 w-full border-separate border-spacing-0 overflow-hidden rounded-2xl bg-white text-left text-[13px] dark:bg-slate-900;
   }
 
   .ui-table thead tr {
-    @apply border-b border-indigo-200/80 bg-[#EEF2FF] dark:border-slate-700 dark:bg-slate-800/60;
+    @apply border-b border-indigo-200/80 !bg-[#EEF2FF] dark:border-slate-700 dark:!bg-slate-800/60;
   }
 
   .ui-table thead tr th {
-    @apply !py-4 px-3 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100;
+    @apply !py-4 !px-3 text-xs font-bold uppercase tracking-wider !text-slate-800 !bg-[#EEF2FF] dark:!text-slate-100 dark:!bg-slate-800/60;
+    border-bottom: 1px solid rgb(199 210 254 / 0.8) !important;
   }
 
-  .ui-table tbody {
-    @apply divide-y divide-slate-200/70 dark:divide-slate-800;
+  .ui-table thead tr:first-child th:first-child,
+  .ui-table > tbody:first-child tr:first-child td:first-child {
+    @apply rounded-tl-2xl;
+  }
+
+  .ui-table thead tr:first-child th:last-child,
+  .ui-table > tbody:first-child tr:first-child td:last-child {
+    @apply rounded-tr-2xl;
+  }
+
+  .ui-table.no-rounded-table thead tr:first-child th:first-child,
+  .ui-table.no-rounded-table > tbody:first-child tr:first-child td:first-child {
+    @apply rounded-none;
+  }
+
+  .ui-table.no-rounded-table thead tr:first-child th:last-child,
+  .ui-table.no-rounded-table > tbody:first-child tr:first-child td:last-child {
+    @apply rounded-none;
+  }
+
+  .ui-table.no-rounded-table{
+    @apply rounded-none;
+  }
+
+  .dark .ui-table thead tr th {
+    border-bottom: 1px solid #334155 !important;
   }
 
   .ui-table tbody tr {
@@ -2035,7 +2076,29 @@ select:focus,
   }
 
   .ui-table tbody tr td {
-    @apply !py-3.5 px-3 align-middle;
+    @apply !py-3.5 !px-3 align-middle border-b border-slate-200/70 dark:border-slate-800;
+  }
+
+  .ui-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .ui-table tbody tr:last-child td:first-child {
+    @apply rounded-bl-2xl;
+  }
+
+  .ui-table tbody tr:last-child td:last-child {
+    @apply rounded-br-2xl;
+  }
+
+  .ui-table th.text-center,
+  .ui-table td.text-center {
+    text-align: center !important;
+  }
+
+  .ui-table th.text-right,
+  .ui-table td.text-right {
+    text-align: right !important;
   }
 
   .ui-table-code {

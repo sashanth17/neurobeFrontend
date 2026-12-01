@@ -43,6 +43,15 @@ const CourseQuestionBankPage = () => {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editCiaTestId, setEditCiaTestId] = useState<number | null>(null);
 
+  useEffect(() => {
+    const tabParam = router.query.tab;
+    if (tabParam === "templates" || tabParam === "blueprints") {
+      setActiveMainTab("blueprints");
+    } else if (tabParam === "cia-tests" || tabParam === "cia") {
+      setActiveMainTab("cia-tests");
+    }
+  }, [router.query.tab]);
+
   // Hook for CIA Tests data & actions
   const {
     activeTab,
@@ -109,52 +118,99 @@ const CourseQuestionBankPage = () => {
   }, [dispatch, courseInfo.code]);
 
   return (
-    <div className="min-h-screen pb-16">
-      {/* Top Navigation & Breadcrumbs */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-          <span>Question Bank</span>
-          <span>/</span>
-          <span className="font-bold text-gray-800 dark:text-gray-200">
-            {courseInfo.code}
-          </span>
-        </div>
-      </div>
+    <div className="min-h-screen space-y-4 pb-10">
+      {/* Course Hero Header & Pill Tabs (Matched to course-artifacts) */}
+      <div className="ui-hero-card">
+        <img
+          src="/assets/images/neurobe/pageHeader/header-book.png"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-2 left-[57%] h-44 w-auto -translate-x-1/2 select-none object-contain opacity-90 dark:opacity-40 sm:h-52"
+        />
+        <div className="relative z-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+          <div className="flex min-w-0 items-center gap-3.5">
+            <img
+              src="/assets/images/neurobe/pageHeader/course-img.png"
+              alt={courseInfo.title || "Course"}
+              className="h-14 w-24 shrink-0 rounded-xl object-cover shadow-sm sm:h-20 sm:w-28"
+            />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="page-ti">{courseInfo.title}</h1>
+                <span className="ui-badge-code">{courseInfo.code}</span>
+                {courseInfo.department && (
+                  <span className="ui-badge-purple">{courseInfo.department}</span>
+                )}
+              </div>
+              <p className="section-mini-cap mt-0.5">
+                Question Bank &amp; Assessment Studio — Configure question paper blueprints and manage CIA tests.
+              </p>
+            </div>
+          </div>
 
-      {/* Main Top Workspace Tabs */}
-      <div className="mb-6 flex items-center gap-3 border-b border-gray-200 dark:border-gray-700 pb-3">
-        <button
-          onClick={() => setActiveMainTab("blueprints")}
-          className={`flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all ${activeMainTab === "blueprints"
-              ? "bg-purple-600 text-white shadow-md shadow-purple-500/20"
-              : "text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => router.push("/neurobe/question-bank")}
+              className="ui-btn-icon shrink-0 !py-1 !px-4 flex gap-2"
+              title="Back to Question Bank Courses"
+            >
+              <ArrowLeft className="h-3 w-3" /> Back
+            </button>
+          </div>
+        </div>
+
+        {/* Pill Navigation Bar */}
+        <nav className="ui-tab-bar relative z-10">
+          <button
+            type="button"
+            onClick={() => setActiveMainTab("blueprints")}
+            className={`ui-tab-pill ${
+              activeMainTab === "blueprints" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
             }`}
-        >
-          <FileCheck className="h-4 w-4" />
-          <span>Blueprints & Templates</span>
-          <span className="rounded-full bg-white/20 px-2 py-0.5 text-xs font-bold">
-            {templates.length}
-          </span>
-        </button>
-        
-        <button
-          onClick={() => setActiveMainTab("cia-tests")}
-          className={`flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all ${activeMainTab === "cia-tests"
-              ? "bg-purple-600 text-white shadow-md shadow-purple-500/20"
-              : "text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+          >
+            <FileCheck
+              className={`${activeMainTab === "blueprints" ? "text-white" : "text-tabicon"} h-4 w-4`}
+            />
+            <span>Blueprints &amp; Templates</span>
+            <span
+              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                activeMainTab === "blueprints"
+                  ? "bg-white/20 !text-white"
+                  : "bg-indigo-50 text-indigo-700 dark:bg-slate-800 dark:text-slate-300"
+              }`}
+            >
+              {templates.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveMainTab("cia-tests")}
+            className={`ui-tab-pill ${
+              activeMainTab === "cia-tests" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
             }`}
-        >
-          <FileCode className="h-4 w-4" />
-          <span>CIA Assessments</span>
-          <span className="rounded-full bg-white/20 px-2 py-0.5 text-xs font-bold">
-            {activeTests.length}
-          </span>
-        </button>
+          >
+            <FileCode
+              className={`${activeMainTab === "cia-tests" ? "text-white" : "text-tabicon"} h-4 w-4`}
+            />
+            <span>CIA Assessments</span>
+            <span
+              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                activeMainTab === "cia-tests"
+                  ? "bg-white/20 !text-white"
+                  : "bg-indigo-50 text-indigo-700 dark:bg-slate-800 dark:text-slate-300"
+              }`}
+            >
+              {activeTests.length}
+            </span>
+          </button>
+        </nav>
       </div>
 
       {/* TAB CONTENT 1: CIA Assessments */}
       {activeMainTab === "cia-tests" && (
-        <div>
+        <div className="space-y-4">
           {/* Header with quick stats & Create CTA */}
           <CiaTestsHeader
             courseCode={courseInfo.code}

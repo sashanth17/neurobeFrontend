@@ -30,6 +30,7 @@ import AxisControls from "./analytics/AxisControls";
 import ExcludedStudentsModal from "./analytics/ExcludedStudentsModal";
 import { binStudentScores, BandConfig } from "./analytics/binning";
 import { generateStudentDashboardPdf } from "@/services/studentDashboardPdf";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 import { BACKEND_URL } from "@/utils/constant.utils";
 
 interface McqVivaTabProps {
@@ -313,31 +314,35 @@ const McqVivaTab: React.FC<McqVivaTabProps> = ({
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2 pt-1">
-                  {instances.map((inst) => {
-                    const selected = selectedInstanceIds.includes(inst.id);
-                    return (
-                      <button
-                        type="button"
-                        key={inst.id}
-                        onClick={() => toggleInstance(inst.id)}
-                        className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all ${
-                          selected
-                            ? "border-[#4338CA] bg-[#EEF2FF] text-[#2E24F6] shadow-sm dark:border-indigo-500 dark:bg-indigo-950/40 dark:text-indigo-200"
-                            : "border-slate-200/80 bg-[#F8FAFC] text-slate-700 hover:border-indigo-200 hover:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                        }`}
-                      >
-                        {selected ? (
-                          <CheckSquare className="h-3.5 w-3.5 text-color2" />
-                        ) : (
-                          <Square className="h-3.5 w-3.5 text-slate-400" />
-                        )}
-                        <span>{inst.name}</span>
-                        <span className="ui-badge-code !px-1.5 !py-0 text-[10px]">
-                          {inst.student_count}
-                        </span>
-                      </button>
-                    );
-                  })}
+                  {instances.length === 0 ? (
+                    <span className="no-content-text">No instances available.</span>
+                  ) : (
+                    instances.map((inst) => {
+                      const selected = selectedInstanceIds.includes(inst.id);
+                      return (
+                        <button
+                          type="button"
+                          key={inst.id}
+                          onClick={() => toggleInstance(inst.id)}
+                          className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all ${
+                            selected
+                              ? "border-[#4338CA] bg-[#EEF2FF] text-[#2E24F6] shadow-sm dark:border-indigo-500 dark:bg-indigo-950/40 dark:text-indigo-200"
+                              : "border-slate-200/80 bg-[#F8FAFC] text-slate-700 hover:border-indigo-200 hover:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                          }`}
+                        >
+                          {selected ? (
+                            <CheckSquare className="h-3.5 w-3.5 text-color2" />
+                          ) : (
+                            <Square className="h-3.5 w-3.5 text-slate-400" />
+                          )}
+                          <span>{inst.name}</span>
+                          <span className="ui-badge-code !px-1.5 !py-0 text-[10px]">
+                            {inst.student_count}
+                          </span>
+                        </button>
+                      );
+                    })
+                  )}
                 </div>
               </div>
             )}
@@ -503,7 +508,7 @@ const McqVivaTab: React.FC<McqVivaTabProps> = ({
                   {!lockedInstanceId && instances.length > 1 && (
                     <div className="flex items-center gap-2">
                       <span className="ui-label">Instance:</span>
-                      <select
+                      <StyledSelect
                         value={rosterInstanceFilter}
                         onChange={(e) => setRosterInstanceFilter(e.target.value)}
                         className="ui-select"
@@ -514,7 +519,7 @@ const McqVivaTab: React.FC<McqVivaTabProps> = ({
                             {i.name}
                           </option>
                         ))}
-                      </select>
+                      </StyledSelect>
                     </div>
                   )}
                 </div>

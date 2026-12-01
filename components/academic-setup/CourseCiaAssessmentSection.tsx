@@ -154,7 +154,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
             className={`ui-tab-pill-2 ${activeSubTab === "builder" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
               }`}
           >
-            <FileCheck className="h-4 w-4" />
+            <FileCheck  />
             <span>Assessments &amp; Question Papers</span>
             <span
               className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${activeSubTab === "builder"
@@ -172,7 +172,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
             className={`ui-tab-pill-2 ${activeSubTab === "analytics" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
               }`}
           >
-            <BarChart2 className="h-4 w-4" />
+            <BarChart2  />
             <span>CIA Analytics &amp; Performance</span>
           </button>
         </div>
@@ -217,7 +217,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                     >
                       1
                     </span>
-                    <span>1. Choose / Create Template</span>
+                    <span>Choose / Create Template</span>
                     {activeTemplate && (
                       <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
                     )}
@@ -243,7 +243,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                     >
                       2
                     </span>
-                    <span>2. Question Assembly Studio</span>
+                    <span>Question Assembly Studio</span>
                   </button>
 
                   <ArrowRight className="h-4 w-4 shrink-0 text-slate-400" />
@@ -266,7 +266,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                     >
                       3
                     </span>
-                    <span>3. Schedule CIA Test</span>
+                    <span>Schedule CIA Test</span>
                   </button>
                 </div>
 
@@ -306,9 +306,9 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                     onClick={() => setFlowStep("template_selection")}
                     className="ui-btn-primary"
                   >
-                    <Plus className="h-4 w-4" />
+                    <Plus  />
                     <span>Start CIA Assessment Flow</span>
-                    <ArrowRight className="h-4 w-4" />
+                    <ArrowRight  />
                   </button>
                   <button
                     type="button"
@@ -318,16 +318,16 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                     }}
                     className="ui-btn-secondary"
                   >
-                    <Calendar className="h-4 w-4" />
+                    <Calendar  />
                     <span>Quick Schedule</span>
                   </button>
                 </div>
               </div>
 
               {/* Quick Metrics */}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 xl:grid-cols-5">
                 <div className="stat-card stat-card-indigo">
-                  <FileCheck className="h-6 w-6 shrink-0 text-indigo-600 dark:text-indigo-400" />
+                  <FileCheck className="h-8 w-8 shrink-0 text-indigo-600 dark:text-indigo-400" />
                   <div>
                     <p className="stat-value">{templates.length}</p>
                     <p className="stat-label">Blueprint Templates ({courseCode})</p>
@@ -335,7 +335,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                 </div>
 
                 <div className="stat-card stat-card-purple">
-                  <Calendar className="h-6 w-6 shrink-0 text-purple-600 dark:text-purple-400" />
+                  <Calendar className="h-8 w-8 shrink-0 text-purple-600 dark:text-purple-400" />
                   <div>
                     <p className="stat-value">{activeTests.length}</p>
                     <p className="stat-label">Scheduled CIA Tests ({archivedTests.length} archived)</p>
@@ -343,7 +343,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                 </div>
 
                 <div className="stat-card stat-card-emerald">
-                  <Award className="h-6 w-6 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <Award className="h-8 w-8 shrink-0 text-emerald-600 dark:text-emerald-400" />
                   <div>
                     <p className="stat-value">{coCodes.length} COs</p>
                     <p className="stat-label">Active Mapped Outcomes</p>
@@ -356,7 +356,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                 <div className="ui-card-header">
                   <div className="flex items-center gap-2.5">
                     <div className="ui-icon-badge">
-                      <FileCheck className="h-4 w-4" />
+                      <FileCheck  />
                     </div>
                     <div>
                       <h3 className="section-ti">
@@ -398,7 +398,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                       }}
                       className="ui-btn-primary-sm"
                     >
-                      <Plus className="h-4 w-4" />
+                      <Plus  />
                       <span>Create First Blueprint</span>
                     </button>
                   </div>
@@ -472,7 +472,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                 <div className="ui-card-header">
                   <div className="flex items-center gap-2.5">
                     <div className="ui-icon-badge">
-                      <Calendar className="h-4 w-4" />
+                      <Calendar  />
                     </div>
                     <div>
                       <h3 className="section-ti">
@@ -541,7 +541,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                     }}
                     className="ui-btn-primary-sm"
                   >
-                    <Plus className="h-4 w-4" />
+                    <Plus  />
                     <span>Create New Blueprint</span>
                   </button>
                 </div>
@@ -554,7 +554,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                   <div className="ui-card-header">
                     <div className="flex items-center gap-2.5">
                       <div className="ui-icon-badge">
-                        <FileCheck className="h-4 w-4" />
+                        <FileCheck  />
                       </div>
                       <h3 className="section-ti">
                         Available Blueprints for {courseCode} ({templates.length})
@@ -624,7 +624,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                     }}
                     className="ui-btn-primary w-full"
                   >
-                    <Plus className="h-4 w-4" />
+                    <Plus  />
                     <span>Create Template</span>
                   </button>
                 </div>
@@ -687,7 +687,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                       }}
                       className="ui-btn-primary-sm"
                     >
-                      <Calendar className="h-4 w-4" />
+                      <Calendar  />
                       <span>Open Schedule Form</span>
                     </button>
                   </div>

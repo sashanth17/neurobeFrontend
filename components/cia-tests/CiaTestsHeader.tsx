@@ -18,31 +18,30 @@ export const CiaTestsHeader: React.FC<CiaTestsHeaderProps> = ({
   onCreateClick,
 }) => {
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800 mb-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="ui-card space-y-4">
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         {/* Title and metadata */}
-        <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="rounded-lg bg-purple-100 px-3 py-1 text-xs font-bold text-purple-700 dark:bg-purple-900/40 dark:text-purple-300">
-              {courseCode || "COURSE"}
-            </span>
-            <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">
+        <div className="min-w-0">
+          <div className="mb-1.5 flex flex-wrap items-center gap-2">
+            <span className="ui-badge-code">{courseCode || "COURSE"}</span>
+            <span className="section-mini-cap">
               Continuous Internal Assessment (CIA) Management
             </span>
           </div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+          <h2 className="section-ti">
             {courseTitle || "Course Assessments"}
           </h2>
-          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          <p className="section-mini-cap mt-1">
             Create and schedule unified assessments across multiple course sections, manage question papers, and archive past exams.
           </p>
         </div>
 
         {/* Create CIA CTA Button */}
-        <div>
+        <div className="shrink-0">
           <button
+            type="button"
             onClick={onCreateClick}
-            className="flex items-center gap-2 rounded-xl bg-purple-600 px-5 py-3 text-sm font-bold text-white shadow-md shadow-purple-500/20 transition-all hover:bg-purple-700 hover:shadow-lg hover:shadow-purple-500/30 active:scale-95"
+            className="ui-btn-primary"
           >
             <Plus className="h-4 w-4" />
             <span>Create CIA Test</span>
@@ -51,44 +50,24 @@ export const CiaTestsHeader: React.FC<CiaTestsHeaderProps> = ({
       </div>
 
       {/* Quick Status Stats Row */}
-      <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 pt-5 border-t border-gray-100 dark:border-gray-750">
-        <div className="flex items-center gap-3 rounded-xl bg-gray-50 p-3 dark:bg-gray-700/40">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-100 text-purple-600 dark:bg-purple-900/40 dark:text-purple-300">
-            <Layers className="h-4 w-4" />
+      <div className="grid grid-cols-1 gap-3 border-t border-indigo-100/80 pt-4 dark:border-slate-800 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="stat-card stat-card-indigo">
+          <div className="ui-icon-badge shrink-0">
+            <Layers className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-[11px] font-medium text-gray-500 dark:text-gray-400">Active Exams</p>
-            <p className="text-sm font-bold text-gray-900 dark:text-white">{activeCount}</p>
+            <p className="stat-value">{activeCount}</p>
+            <p className="stat-label">Active Exams</p>
           </div>
         </div>
 
-        {/* <div className="flex items-center gap-3 rounded-xl bg-gray-50 p-3 dark:bg-gray-700/40">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-300">
-            <Clock className="h-4 w-4" />
+        <div className="stat-card stat-card-amber">
+          <div className="ui-icon-badge shrink-0 text-amber-600 dark:text-amber-400">
+            <Archive className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-[11px] font-medium text-gray-500 dark:text-gray-400">Evaluation Phase</p>
-            <p className="text-sm font-bold text-gray-900 dark:text-white">Active</p>
-          </div>
-        </div> */}
-
-        {/* <div className="flex items-center gap-3 rounded-xl bg-gray-50 p-3 dark:bg-gray-700/40">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300">
-            <Award className="h-4 w-4" />
-          </div>
-          <div>
-            <p className="text-[11px] font-medium text-gray-500 dark:text-gray-400">Multi-Section</p>
-            <p className="text-sm font-bold text-gray-900 dark:text-white">Enabled</p>
-          </div>
-        </div> */}
-
-        <div className="flex items-center gap-3 rounded-xl bg-gray-50 p-3 dark:bg-gray-700/40">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
-            <Archive className="h-4 w-4" />
-          </div>
-          <div>
-            <p className="text-[11px] font-medium text-gray-500 dark:text-gray-400">Archived Records</p>
-            <p className="text-sm font-bold text-gray-900 dark:text-white">{archivedCount}</p>
+            <p className="stat-value">{archivedCount}</p>
+            <p className="stat-label">Archived Records</p>
           </div>
         </div>
       </div>

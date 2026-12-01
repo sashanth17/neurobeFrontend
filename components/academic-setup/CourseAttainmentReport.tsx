@@ -707,7 +707,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                   setInternalTargetPercentage(val);
                 }
               }}
-              className="ui-select cursor-pointer !h-9 !py-1.5 !pr-3.5 min-w-[90px]"
+              className="ui-select cursor-pointer min-w-[90px]"
             >
               {[50, 60, 70, 80].map((pct) => (
                 <option key={pct} value={pct}>
@@ -735,7 +735,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
             type="button"
             onClick={() => loadExtractionData()}
             disabled={loading}
-            className="ui-btn-icon !h-9 !w-9 border border-[#DDE3FA] bg-white shadow-2xs dark:border-slate-700 dark:bg-slate-800"
+            className="ui-btn-icon border border-[#DDE3FA] bg-white shadow-2xs dark:border-slate-700 dark:bg-slate-800"
             title="Refresh Extraction Results"
             aria-label="Refresh Extraction Results"
           >
@@ -745,11 +745,11 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
       </div>
 
       {/* ── Sub-Tab Navigation ── */}
-      <nav className="ui-tab-bar !mt-4 !py-1.5 !gap-2">
+      <nav className="ui-tab-bar mt-4">
         <button
           type="button"
           onClick={() => setSubTab("internal")}
-          className={`ui-tab-pill !py-1 !px-3 ${subTab === "internal" ? "ui-tab-pill-active" : "ui-tab-pill-idle"}`}
+          className={`ui-tab-pill ${subTab === "internal" ? "ui-tab-pill-active" : "ui-tab-pill-idle"}`}
           style={
             subTab === "internal"
               ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
@@ -762,7 +762,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
         <button
           type="button"
           onClick={() => setSubTab("external")}
-          className={`ui-tab-pill !py-1 !px-3 ${subTab === "external" ? "ui-tab-pill-active" : "ui-tab-pill-idle"}`}
+          className={`ui-tab-pill ${subTab === "external" ? "ui-tab-pill-active" : "ui-tab-pill-idle"}`}
           style={
             subTab === "external"
               ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
@@ -775,7 +775,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
         <button
           type="button"
           onClick={() => setSubTab("weighted")}
-          className={`ui-tab-pill !py-1 !px-3 ${subTab === "weighted" ? "ui-tab-pill-active" : "ui-tab-pill-idle"}`}
+          className={`ui-tab-pill ${subTab === "weighted" ? "ui-tab-pill-active" : "ui-tab-pill-idle"}`}
           style={
             subTab === "weighted"
               ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
@@ -788,7 +788,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
         <button
           type="button"
           onClick={() => setSubTab("po-attainment")}
-          className={`ui-tab-pill !py-1 !px-3 ${subTab === "po-attainment" ? "ui-tab-pill-active" : "ui-tab-pill-idle"}`}
+          className={`ui-tab-pill ${subTab === "po-attainment" ? "ui-tab-pill-active" : "ui-tab-pill-idle"}`}
           style={
             subTab === "po-attainment"
               ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
@@ -802,7 +802,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
         <button
           type="button"
           onClick={() => setSubTab("pso-attainment")}
-          className={`ui-tab-pill !py-1 !px-3 ${subTab === "pso-attainment" ? "ui-tab-pill-active" : "ui-tab-pill-idle"}`}
+          className={`ui-tab-pill ${subTab === "pso-attainment" ? "ui-tab-pill-active" : "ui-tab-pill-idle"}`}
           style={
             subTab === "pso-attainment"
               ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
@@ -822,7 +822,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
 
         if (isExternal && loadingExternal && !currentAttainmentData) {
           return (
-            <div className="ui-empty-state !py-24">
+            <div className="ui-empty-state">
               <RefreshCw className="h-8 w-8 animate-spin text-[#1D0EFF]" />
               <p className="mt-4 text-sm font-semibold text-slate-700 dark:text-slate-300">Loading external assessment data...</p>
             </div>
@@ -831,7 +831,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
 
         if (!currentAttainmentData || (isExternal && currentAttainmentData.tests.length === 0)) {
           return (
-            <div className="ui-empty-state !py-24">
+            <div className="ui-empty-state">
               <div className="rounded-full bg-[#EEF2FF] p-4 dark:bg-slate-800">
                 <BarChart3 className="h-8 w-8 text-[#7046F8] dark:text-indigo-400" />
               </div>
@@ -883,7 +883,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                   return (
                     <div
                       key={co}
-                      className={`stat-card ${cardColorClass} relative overflow-hidden !flex-col !items-stretch !justify-between !gap-0 !p-5 shadow-xs transition hover:shadow-md`}
+                      className={`stat-card ${cardColorClass} stat-card-col relative overflow-hidden shadow-xs transition hover:shadow-md`}
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
@@ -939,7 +939,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
             )}
 
             {/* ── Main Sheet Container (Excel-Identical Structure, Modern SaaS Alignment) ── */}
-            <div className="ui-card !p-0 overflow-hidden">
+            <div className="ui-card p-0 overflow-hidden">
               {/* Institutional & Academic Header Strip */}
               <div className="border-b border-[#eceffb] bg-white p-6 text-center dark:border-slate-800 dark:bg-slate-900">
                 <h3 className="text-base font-extrabold uppercase tracking-wide text-slate-900 dark:text-white sm:text-lg">
@@ -959,7 +959,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
               <div className="p-6 space-y-6">
                 {/* ── Course Information & Attainment Level Scale Table (Unified Exact Excel Structure) ── */}
                 <div className="overflow-x-auto rounded-xl border border-[#eceffb] bg-white dark:border-slate-700 dark:bg-slate-900/50">
-                  <table className="w-full border-collapse text-xs">
+                  <table className="ui-table mt-0">
                     <tbody>
                       {/* 1. Course Code */}
                       <tr className="border-b border-[#eceffb] dark:border-slate-700">
@@ -1065,8 +1065,8 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                 </div>
 
                 {/* ── Main Assessment Spreadsheet Matrix Table ── */}
-                <div className="overflow-x-auto rounded-xl border border-[#eceffb] bg-white shadow-2xs dark:border-slate-700 dark:bg-slate-900/50">
-                  <table className="w-full border-collapse text-center text-xs">
+                <div className="overflow-x-auto rounded-xl border border-[#eceffb] bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900/50">
+                  <table className="ui-table mt-0 text-center">
                     {/* ── Table Headers ── */}
                     <thead className="sticky top-0 z-20 bg-[#EEF2FF] dark:bg-slate-800">
                       {/* Header Row 1 */}
@@ -1578,7 +1578,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                       key={p.label}
                       type="button"
                       onClick={() => { setWeightInternal(p.wi); setWeightExternal(p.we); }}
-                      className={`ui-tab-pill !py-1 !px-2.5 ${isActivePreset ? "ui-tab-pill-active" : "ui-tab-pill-idle"}`}
+                      className={`ui-tab-pill ${isActivePreset ? "ui-tab-pill-active" : "ui-tab-pill-idle"}`}
                       style={
                         isActivePreset
                           ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
@@ -1594,7 +1594,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
           </div>
 
           {/* ── Weighted CO Attainment Summary Table ── */}
-          <div className="ui-card !p-0 overflow-hidden">
+          <div className="ui-card p-0 overflow-hidden">
             <div className="border-b border-[#eceffb] bg-white px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
               <h3 className="section-ti flex items-center gap-2">
                 <Scale className="h-4 w-4 text-[#7046F8]" />
@@ -1607,19 +1607,19 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
             </div>
             <div className="p-6">
               <div className="overflow-x-auto rounded-xl border border-[#eceffb] bg-white dark:border-slate-700 dark:bg-slate-900/50">
-                <table className="w-full border-collapse text-xs text-center">
+                <table className="ui-table mt-0 text-center">
                   <thead>
-                    <tr className="border-b border-indigo-200/80 bg-[#EEF2FF] font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-100">
-                      <th className="!py-3.5 px-4 text-left text-xs font-bold uppercase tracking-wider">CO</th>
-                      <th className="!py-3.5 px-3 text-xs font-bold uppercase tracking-wider">Internal Attainment<br /><span className="text-[10px] font-semibold normal-case text-indigo-600 dark:text-indigo-300">(Level 0-3)</span></th>
-                      <th className="!py-3.5 px-3 text-xs font-bold uppercase tracking-wider">External Attainment<br /><span className="text-[10px] font-semibold normal-case text-emerald-600 dark:text-emerald-300">(Level 0-3)</span></th>
-                      <th className="!py-3.5 px-3 text-xs font-bold uppercase tracking-wider">
+                    <tr>
+                      <th className="text-left">CO</th>
+                      <th className="text-center">Internal Attainment<br /><span className="text-[10px] font-semibold normal-case text-indigo-600 dark:text-indigo-300">(Level 0-3)</span></th>
+                      <th className="text-center">External Attainment<br /><span className="text-[10px] font-semibold normal-case text-emerald-600 dark:text-emerald-300">(Level 0-3)</span></th>
+                      <th className="text-center">
                         <span className="text-violet-700 dark:text-violet-300">Total Attainment</span>
                         <br /><span className="text-[10px] font-semibold normal-case text-violet-600 dark:text-violet-400">{weightInternal}×Int + {weightExternal}×Ext</span>
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#eceffb] bg-[#f9faff] dark:divide-slate-800 dark:bg-slate-900/40">
+                  <tbody>
                     {weightedCOAttainment.map((w) => {
                       const totalLevel = w.total_attainment >= 2.5 ? 3 : w.total_attainment >= 1.5 ? 2 : w.total_attainment >= 0.5 ? 1 : 0;
                       const levelColor =
@@ -1629,11 +1629,11 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                               : "text-slate-500";
 
                       return (
-                        <tr key={w.co} className="hover:bg-[#EEF2FF]/60 dark:hover:bg-slate-800/40 transition-colors">
-                          <td className="py-3 px-4 text-left font-bold text-indigo-600 dark:text-indigo-400">{w.co}</td>
-                          <td className="py-3 px-3 font-bold text-indigo-700 bg-indigo-50/40 dark:text-indigo-300 dark:bg-indigo-950/10">{w.internal_attainment}</td>
-                          <td className="py-3 px-3 font-bold text-emerald-700 bg-emerald-50/40 dark:text-emerald-300 dark:bg-emerald-950/10">{w.external_attainment}</td>
-                          <td className={`py-3 px-3 font-black text-base bg-violet-50/40 dark:bg-violet-950/10 ${levelColor}`}>
+                        <tr key={w.co}>
+                          <td className="ui-table-code text-left">{w.co}</td>
+                          <td className="text-center font-bold text-indigo-700 bg-indigo-50/40 dark:text-indigo-300 dark:bg-indigo-950/10">{w.internal_attainment}</td>
+                          <td className="text-center font-bold text-emerald-700 bg-emerald-50/40 dark:text-emerald-300 dark:bg-emerald-950/10">{w.external_attainment}</td>
+                          <td className={`text-center font-black text-base bg-violet-50/40 dark:bg-violet-950/10 ${levelColor}`}>
                             {w.total_attainment}
                           </td>
                         </tr>
@@ -1649,7 +1649,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                   const { cardClass, progressColor } =
                     STAT_CARD_THEMES[idx % STAT_CARD_THEMES.length];
                   return (
-                  <div key={`bar-${w.co}`} className={`stat-card ${cardClass} !flex-col !items-stretch !gap-0 !min-h-0 !p-3.5`}>
+                  <div key={`bar-${w.co}`} className={`stat-card ${cardClass} stat-card-col`}>
                     <div className="flex items-center justify-between mb-2">
                       <span className="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">{w.co}</span>
                       <span className="font-mono text-sm font-black text-slate-900 dark:text-white">{w.total_attainment} / 3</span>
@@ -1711,7 +1711,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                   type="button"
                   onClick={() => loadCopoMatrix()}
                   disabled={loadingCopo}
-                  className="ui-btn-icon !h-9 !w-9 border border-[#DDE3FA] bg-white shadow-2xs dark:border-slate-700 dark:bg-slate-800"
+                  className="ui-btn-icon border border-[#DDE3FA] bg-white shadow-2xs dark:border-slate-700 dark:bg-slate-800"
                   title="Refresh CO-PO Matrix"
                   aria-label="Refresh CO-PO Matrix"
                 >
@@ -1743,7 +1743,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
             return (
               <>
                 {/* ── Institutional Header ── */}
-                <div className="ui-card !p-0 overflow-hidden">
+                <div className="ui-card p-0 overflow-hidden">
                   <div className="border-b border-[#eceffb] bg-white p-5 text-center dark:border-slate-800 dark:bg-slate-900">
                     <h3 className="text-sm font-extrabold uppercase tracking-wide text-slate-900 dark:text-white">
                       Karpagam Institute of Technology, Coimbatore - 641105
@@ -1775,7 +1775,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                           return (
                             <div
                               key={po}
-                              className={`stat-card ${cardClass} !min-h-0 !p-3.5 !flex-col !items-stretch !justify-between !gap-0`}
+                              className={`stat-card ${cardClass} stat-card-col`}
                             >
                               <div className="flex items-center justify-between mb-1">
                                 <span className="font-extrabold text-xs text-slate-900 dark:text-slate-200">
@@ -1815,23 +1815,23 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                         CO-PO Articulation Correlation Matrix (Weights 1 - 3)
                       </h4>
                       <div className="overflow-x-auto rounded-xl border border-[#eceffb] bg-white dark:border-slate-700 dark:bg-slate-900/50">
-                        <table className="w-full border-collapse text-center text-xs">
+                        <table className="ui-table mt-0 text-center">
                           <thead>
-                            <tr className="border-b border-indigo-200/80 bg-[#EEF2FF] font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-100">
-                              <th className="px-4 !py-3.5 text-left text-xs font-bold uppercase tracking-wider border-r border-indigo-200/60 dark:border-slate-700">Course</th>
+                            <tr>
+                              <th className="text-left border-r border-indigo-200/60 dark:border-slate-700">Course</th>
                               {allPOs.map((po) => (
-                                <th key={po} className="min-w-[52px] px-2 !py-3.5 text-xs font-bold uppercase tracking-wider border-r border-indigo-200/60 dark:border-slate-700">{po}</th>
+                                <th key={po} className="min-w-[52px] text-center border-r border-indigo-200/60 dark:border-slate-700">{po}</th>
                               ))}
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#eceffb] bg-[#f9faff] dark:divide-slate-800 dark:bg-slate-900/40">
+                          <tbody>
                             {allCos.map((co) => (
-                              <tr key={co} className="hover:bg-[#EEF2FF]/60 dark:hover:bg-slate-800/40 transition-colors">
-                                <td className="px-4 py-2.5 text-left font-bold text-[#2E24F6] border-r border-[#eceffb] dark:border-slate-700">{co}</td>
+                              <tr key={co}>
+                                <td className="ui-table-code text-left border-r border-[#eceffb] dark:border-slate-700">{co}</td>
                                 {allPOs.map((po) => {
                                   const val = copoLookup[co]?.[po] ?? 0;
                                   return (
-                                    <td key={po} className={`px-2 py-2.5 font-semibold border-r border-[#eceffb] dark:border-slate-800 ${val === 0 ? "text-slate-400" : "text-slate-800 dark:text-slate-100"
+                                    <td key={po} className={`text-center font-semibold border-r border-[#eceffb] dark:border-slate-800 ${val === 0 ? "text-slate-400" : "text-slate-800 dark:text-slate-100"
                                       }`}>
                                       {val === 0 ? "-" : val.toFixed(2)}
                                     </td>
@@ -1841,12 +1841,12 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                             ))}
                             {/* Average row */}
                             <tr className="bg-[#EEF2FF]/70 border-t-2 border-indigo-200/80 font-extrabold dark:bg-sky-950/30 dark:border-sky-800">
-                              <td className="px-4 py-2.5 text-left text-indigo-800 border-r border-[#eceffb] dark:text-sky-200 dark:border-slate-700">{attainmentData?.course_code}</td>
+                              <td className="ui-table-code text-left border-r border-[#eceffb] dark:text-sky-200 dark:border-slate-700">{attainmentData?.course_code}</td>
                               {allPOs.map((po) => {
                                 const vals = allCos.map((co) => copoLookup[co]?.[po] ?? 0).filter((v) => v > 0);
                                 const avg = vals.length > 0 ? (vals.reduce((s, v) => s + v, 0) / vals.length) : 0;
                                 return (
-                                  <td key={po} className="px-2 py-2.5 text-indigo-700 border-r border-[#eceffb] dark:text-sky-300 dark:border-slate-800">
+                                  <td key={po} className="text-center font-bold text-indigo-700 border-r border-[#eceffb] dark:text-sky-300 dark:border-slate-800">
                                     {avg > 0 ? avg.toFixed(2) : "-"}
                                   </td>
                                 );
@@ -1866,26 +1866,26 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                         </span>
                       </h4>
                       <div className="overflow-x-auto rounded-xl border border-[#eceffb] bg-white dark:border-slate-700 dark:bg-slate-900/50">
-                        <table className="w-full border-collapse text-center text-xs">
+                        <table className="ui-table mt-0 text-center">
                           <thead>
-                            <tr className="border-b border-indigo-200/80 bg-[#EEF2FF] font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-100">
-                              <th className="px-4 !py-3.5 text-left text-xs font-bold uppercase tracking-wider border-r border-indigo-200/60 dark:border-slate-700">Course</th>
+                            <tr>
+                              <th className="text-left border-r border-indigo-200/60 dark:border-slate-700">Course</th>
                               {allPOs.map((po) => (
-                                <th key={po} className="min-w-[52px] px-2 !py-3.5 text-xs font-bold uppercase tracking-wider border-r border-indigo-200/60 dark:border-slate-700">{po}</th>
+                                <th key={po} className="min-w-[52px] text-center border-r border-indigo-200/60 dark:border-slate-700">{po}</th>
                               ))}
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#eceffb] bg-[#f9faff] dark:divide-slate-800 dark:bg-slate-900/40">
+                          <tbody>
                             {allCos.map((co) => {
                               const coAtt = weightedCOLookup[co] ?? 0;
                               return (
-                                <tr key={co} className="hover:bg-[#EEF2FF]/60 dark:hover:bg-slate-800/40 transition-colors">
-                                  <td className="px-4 py-2.5 text-left font-bold text-[#2E24F6] border-r border-[#eceffb] dark:border-slate-700">{co}</td>
+                                <tr key={co}>
+                                  <td className="ui-table-code text-left border-r border-[#eceffb] dark:border-slate-700">{co}</td>
                                   {allPOs.map((po) => {
                                     const mappingVal = copoLookup[co]?.[po] ?? 0;
                                     const cellVal = mappingVal > 0 ? (coAtt * mappingVal) / 3 : 0;
                                     return (
-                                      <td key={po} className={`px-2 py-2.5 font-semibold border-r border-[#eceffb] dark:border-slate-800 ${mappingVal === 0 ? "text-slate-400" : "text-emerald-700 dark:text-emerald-400"
+                                      <td key={po} className={`text-center font-semibold border-r border-[#eceffb] dark:border-slate-800 ${mappingVal === 0 ? "text-slate-400" : "text-emerald-700 dark:text-emerald-400"
                                         }`}>
                                         {mappingVal === 0 ? "-" : cellVal.toFixed(2)}
                                       </td>
@@ -1896,9 +1896,9 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                             })}
                             {/* Average row = PO attainment */}
                             <tr className="bg-emerald-50/70 border-t-2 border-emerald-200 font-extrabold dark:bg-emerald-950/30 dark:border-emerald-800">
-                              <td className="px-4 py-2.5 text-left text-emerald-800 border-r border-[#eceffb] dark:text-emerald-200 dark:border-slate-700">{attainmentData?.course_code}</td>
+                              <td className="text-left font-bold text-emerald-800 border-r border-[#eceffb] dark:text-emerald-200 dark:border-slate-700">{attainmentData?.course_code}</td>
                               {allPOs.map((po) => (
-                                <td key={po} className="px-2 py-2.5 text-emerald-700 border-r border-[#eceffb] dark:text-emerald-300 dark:border-slate-800">
+                                <td key={po} className="text-center font-bold text-emerald-700 border-r border-[#eceffb] dark:text-emerald-300 dark:border-slate-800">
                                   {poAttLookup[po] != null ? (poAttLookup[po] > 0 ? poAttLookup[po].toFixed(2) : "-") : "-"}
                                 </td>
                               ))}
@@ -1914,26 +1914,26 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                         Attainment of POs and PSOs
                       </h4>
                       <div className="overflow-x-auto rounded-xl border border-[#eceffb] bg-white dark:border-slate-700 dark:bg-slate-900/50">
-                        <table className="w-full border-collapse text-center text-xs">
+                        <table className="ui-table mt-0 text-center">
                           <thead>
-                            <tr className="border-b border-indigo-200/80 bg-[#EEF2FF] font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-100">
-                              <th className="px-4 !py-3.5 text-left text-xs font-bold uppercase tracking-wider border-r border-indigo-200/60 dark:border-slate-700">{attainmentData?.course_code}</th>
+                            <tr>
+                              <th className="text-left border-r border-indigo-200/60 dark:border-slate-700">{attainmentData?.course_code}</th>
                               {allPOs.map((po) => (
-                                <th key={po} className="min-w-[52px] px-2 !py-3.5 text-xs font-bold uppercase tracking-wider border-r border-indigo-200/60 dark:border-slate-700">{po}</th>
+                                <th key={po} className="min-w-[52px] text-center border-r border-indigo-200/60 dark:border-slate-700">{po}</th>
                               ))}
                             </tr>
                           </thead>
-                          <tbody className="bg-[#f9faff] dark:bg-slate-900/40">
+                          <tbody>
                             {/* Mapping Average row */}
-                            <tr className="border-b border-[#eceffb] bg-[#f9faff] dark:border-slate-700 dark:bg-sky-950/20">
-                              <td className="px-4 py-2.5 text-left font-bold text-[#2E24F6] border-r border-[#eceffb] dark:border-slate-700 dark:text-sky-200">
+                            <tr className="bg-[#f9faff] dark:bg-sky-950/20">
+                              <td className="ui-table-code text-left border-r border-[#eceffb] dark:border-slate-700 dark:text-sky-200">
                                 Mapping Average
                               </td>
                               {allPOs.map((po) => {
                                 const vals = allCos.map((co) => copoLookup[co]?.[po] ?? 0).filter((v) => v > 0);
                                 const avg = vals.length > 0 ? (vals.reduce((s, v) => s + v, 0) / vals.length) : 0;
                                 return (
-                                  <td key={po} className="px-2 py-2.5 font-bold text-indigo-700 border-r border-[#eceffb] dark:text-sky-300 dark:border-slate-800">
+                                  <td key={po} className="text-center font-bold text-indigo-700 border-r border-[#eceffb] dark:text-sky-300 dark:border-slate-800">
                                     {avg > 0 ? avg.toFixed(2) : "-"}
                                   </td>
                                 );
@@ -1941,13 +1941,13 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                             </tr>
                             {/* Attained row */}
                             <tr className="bg-emerald-50/60 dark:bg-emerald-950/20">
-                              <td className="px-4 py-2.5 text-left font-extrabold text-emerald-800 border-r border-[#eceffb] dark:border-slate-700 dark:text-emerald-200">
+                              <td className="text-left font-extrabold text-emerald-800 border-r border-[#eceffb] dark:border-slate-700 dark:text-emerald-200">
                                 Attained
                               </td>
                               {allPOs.map((po) => {
                                 const attVal = poAttLookup[po];
                                 return (
-                                  <td key={po} className="px-2 py-2.5 font-extrabold text-emerald-700 border-r border-[#eceffb] dark:text-emerald-300 dark:border-slate-800">
+                                  <td key={po} className="text-center font-extrabold text-emerald-700 border-r border-[#eceffb] dark:text-emerald-300 dark:border-slate-800">
                                     {attVal != null && attVal > 0 ? attVal.toFixed(2) : "-"}
                                   </td>
                                 );
@@ -2017,7 +2017,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                         setSelectedDeptId(newId);
                         loadCopsoMatrix(newId);
                       }}
-                      className="ui-select cursor-pointer !pr-3.5"
+                      className="ui-select cursor-pointer"
                     >
                       {availableDepartments.map((dept: any) => (
                         <option key={dept.department_id} value={dept.department_id}>
@@ -2055,7 +2055,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                   type="button"
                   onClick={() => loadCopsoMatrix()}
                   disabled={loadingCopso}
-                  className="ui-btn-icon !h-9 !w-9 border border-[#DDE3FA] bg-white shadow-2xs dark:border-slate-700 dark:bg-slate-800"
+                  className="ui-btn-icon border border-[#DDE3FA] bg-white shadow-2xs dark:border-slate-700 dark:bg-slate-800"
                   title="Refresh CO-PSO Matrix"
                   aria-label="Refresh CO-PSO Matrix"
                 >
@@ -2100,7 +2100,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
             return (
               <>
                 {/* Institutional Header */}
-                <div className="ui-card !p-0 overflow-hidden">
+                <div className="ui-card p-0 overflow-hidden">
                   <div className="border-b border-[#eceffb] bg-white p-5 text-center dark:border-slate-800 dark:bg-slate-900">
                     <h3 className="text-sm font-extrabold uppercase tracking-wide text-slate-900 dark:text-white">
                       Karpagam Institute of Technology, Coimbatore - 641105
@@ -2136,7 +2136,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                           return (
                             <div
                               key={pso}
-                              className={`stat-card ${cardClass} !min-h-0 !p-3.5 !flex-col !items-stretch !justify-between !gap-0`}
+                              className={`stat-card ${cardClass} stat-card-col`}
                             >
                               <div className="flex items-center justify-between mb-1">
                                 <span className="font-extrabold text-xs text-slate-900 dark:text-slate-200">
@@ -2176,23 +2176,23 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                         CO-PSO Articulation Correlation Matrix (Weights 1 - 3)
                       </h4>
                       <div className="overflow-x-auto rounded-xl border border-[#eceffb] bg-white dark:border-slate-700 dark:bg-slate-900/50">
-                        <table className="w-full border-collapse text-center text-xs">
+                        <table className="ui-table mt-0 text-center">
                           <thead>
-                            <tr className="border-b border-indigo-200/80 bg-[#EEF2FF] font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-100">
-                              <th className="px-4 !py-3.5 text-left text-xs font-bold uppercase tracking-wider border-r border-indigo-200/60 dark:border-slate-700">Course</th>
+                            <tr>
+                              <th className="text-left border-r border-indigo-200/60 dark:border-slate-700">Course</th>
                               {allPSOs.map((pso) => (
-                                <th key={pso} className="min-w-[56px] px-2 !py-3.5 text-xs font-bold uppercase tracking-wider border-r border-indigo-200/60 dark:border-slate-700">{pso}</th>
+                                <th key={pso} className="min-w-[56px] text-center border-r border-indigo-200/60 dark:border-slate-700">{pso}</th>
                               ))}
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#eceffb] bg-[#f9faff] dark:divide-slate-800 dark:bg-slate-900/40">
+                          <tbody>
                             {allCos.map((co) => (
-                              <tr key={co} className="hover:bg-[#EEF2FF]/60 dark:hover:bg-slate-800/40 transition-colors">
-                                <td className="px-4 py-2.5 text-left font-bold text-[#2E24F6] border-r border-[#eceffb] dark:border-slate-700">{co}</td>
+                              <tr key={co}>
+                                <td className="ui-table-code text-left border-r border-[#eceffb] dark:border-slate-700">{co}</td>
                                 {allPSOs.map((pso) => {
                                   const val = copsoLookup[co]?.[pso] ?? 0;
                                   return (
-                                    <td key={pso} className={`px-2 py-2.5 font-semibold border-r border-[#eceffb] dark:border-slate-800 ${val === 0 ? "text-slate-400" : "text-slate-800 dark:text-slate-100"}`}>
+                                    <td key={pso} className={`text-center font-semibold border-r border-[#eceffb] dark:border-slate-800 ${val === 0 ? "text-slate-400" : "text-slate-800 dark:text-slate-100"}`}>
                                       {val === 0 ? "-" : val.toFixed(2)}
                                     </td>
                                   );
@@ -2201,12 +2201,12 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                             ))}
                             {/* Average row */}
                             <tr className="bg-[#EEF2FF]/70 border-t-2 border-indigo-200/80 font-extrabold dark:bg-purple-950/30 dark:border-purple-800">
-                              <td className="px-4 py-2.5 text-left text-indigo-800 border-r border-[#eceffb] dark:text-purple-200 dark:border-slate-700">{attainmentData?.course_code}</td>
+                              <td className="ui-table-code text-left border-r border-[#eceffb] dark:text-purple-200 dark:border-slate-700">{attainmentData?.course_code}</td>
                               {allPSOs.map((pso) => {
                                 const vals = allCos.map((co) => copsoLookup[co]?.[pso] ?? 0).filter((v) => v > 0);
                                 const avg = vals.length > 0 ? (vals.reduce((s, v) => s + v, 0) / vals.length) : 0;
                                 return (
-                                  <td key={pso} className="px-2 py-2.5 text-indigo-700 border-r border-[#eceffb] dark:text-purple-300 dark:border-slate-800">
+                                  <td key={pso} className="text-center font-bold text-indigo-700 border-r border-[#eceffb] dark:text-purple-300 dark:border-slate-800">
                                     {avg > 0 ? avg.toFixed(2) : "-"}
                                   </td>
                                 );
@@ -2226,27 +2226,27 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                         </span>
                       </h4>
                       <div className="overflow-x-auto rounded-xl border border-[#eceffb] bg-white dark:border-slate-700 dark:bg-slate-900/50">
-                        <table className="w-full border-collapse text-center text-xs">
+                        <table className="ui-table mt-0 text-center">
                           <thead>
-                            <tr className="border-b border-indigo-200/80 bg-[#EEF2FF] font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-100">
-                              <th className="px-4 !py-3.5 text-left text-xs font-bold uppercase tracking-wider border-r border-indigo-200/60 dark:border-slate-700">Course</th>
+                            <tr>
+                              <th className="text-left border-r border-indigo-200/60 dark:border-slate-700">Course</th>
                               {allPSOs.map((pso) => (
-                                <th key={pso} className="min-w-[56px] px-2 !py-3.5 text-xs font-bold uppercase tracking-wider border-r border-indigo-200/60 dark:border-slate-700">{pso}</th>
+                                <th key={pso} className="min-w-[56px] text-center border-r border-indigo-200/60 dark:border-slate-700">{pso}</th>
                               ))}
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#eceffb] bg-[#f9faff] dark:divide-slate-800 dark:bg-slate-900/40">
+                          <tbody>
                             {allCos.map((co) => {
                               const normCo = normalizeCOCode(co);
                               const coAtt = weightedCOLookup[normCo] ?? 0;
                               return (
-                                <tr key={co} className="hover:bg-[#EEF2FF]/60 dark:hover:bg-slate-800/40 transition-colors">
-                                  <td className="px-4 py-2.5 text-left font-bold text-[#2E24F6] border-r border-[#eceffb] dark:border-slate-700">{co}</td>
+                                <tr key={co}>
+                                  <td className="ui-table-code text-left border-r border-[#eceffb] dark:border-slate-700">{co}</td>
                                   {allPSOs.map((pso) => {
                                     const mappingVal = copsoLookup[co]?.[pso] ?? 0;
                                     const cellVal = mappingVal > 0 ? (coAtt * mappingVal) / 3 : 0;
                                     return (
-                                      <td key={pso} className={`px-2 py-2.5 font-semibold border-r border-[#eceffb] dark:border-slate-800 ${mappingVal === 0 ? "text-slate-400" : "text-emerald-700 dark:text-emerald-400"}`}>
+                                      <td key={pso} className={`text-center font-semibold border-r border-[#eceffb] dark:border-slate-800 ${mappingVal === 0 ? "text-slate-400" : "text-emerald-700 dark:text-emerald-400"}`}>
                                         {mappingVal === 0 ? "-" : cellVal.toFixed(2)}
                                       </td>
                                     );
@@ -2256,9 +2256,9 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                             })}
                             {/* Attainment row */}
                             <tr className="bg-emerald-50/70 border-t-2 border-emerald-200 font-extrabold dark:bg-emerald-950/30 dark:border-emerald-800">
-                              <td className="px-4 py-2.5 text-left text-emerald-800 border-r border-[#eceffb] dark:text-emerald-200 dark:border-slate-700">{attainmentData?.course_code}</td>
+                              <td className="text-left font-bold text-emerald-800 border-r border-[#eceffb] dark:text-emerald-200 dark:border-slate-700">{attainmentData?.course_code}</td>
                               {allPSOs.map((pso) => (
-                                <td key={pso} className="px-2 py-2.5 text-emerald-700 border-r border-[#eceffb] dark:text-emerald-300 dark:border-slate-800">
+                                <td key={pso} className="text-center font-bold text-emerald-700 border-r border-[#eceffb] dark:text-emerald-300 dark:border-slate-800">
                                   {psoAttLookup[pso] != null ? (psoAttLookup[pso] > 0 ? psoAttLookup[pso].toFixed(2) : "-") : "-"}
                                 </td>
                               ))}
@@ -2274,26 +2274,26 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                         Attainment of PSOs
                       </h4>
                       <div className="overflow-x-auto rounded-xl border border-[#eceffb] bg-white dark:border-slate-700 dark:bg-slate-900/50">
-                        <table className="w-full border-collapse text-center text-xs">
+                        <table className="ui-table mt-0 text-center">
                           <thead>
-                            <tr className="border-b border-indigo-200/80 bg-[#EEF2FF] font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-100">
-                              <th className="px-4 !py-3.5 text-left text-xs font-bold uppercase tracking-wider border-r border-indigo-200/60 dark:border-slate-700">{attainmentData?.course_code}</th>
+                            <tr>
+                              <th className="text-left border-r border-indigo-200/60 dark:border-slate-700">{attainmentData?.course_code}</th>
                               {allPSOs.map((pso) => (
-                                <th key={pso} className="min-w-[56px] px-2 !py-3.5 text-xs font-bold uppercase tracking-wider border-r border-indigo-200/60 dark:border-slate-700">{pso}</th>
+                                <th key={pso} className="min-w-[56px] text-center border-r border-indigo-200/60 dark:border-slate-700">{pso}</th>
                               ))}
                             </tr>
                           </thead>
-                          <tbody className="bg-[#f9faff] dark:bg-slate-900/40">
+                          <tbody>
                             {/* Mapping Average row */}
-                            <tr className="border-b border-[#eceffb] bg-[#f9faff] dark:border-slate-700 dark:bg-sky-950/20">
-                              <td className="px-4 py-2.5 text-left font-bold text-[#2E24F6] border-r border-[#eceffb] dark:border-slate-700 dark:text-sky-200">
+                            <tr className="bg-[#f9faff] dark:bg-sky-950/20">
+                              <td className="ui-table-code text-left border-r border-[#eceffb] dark:border-slate-700 dark:text-sky-200">
                                 Mapping Average
                               </td>
                               {allPSOs.map((pso) => {
                                 const vals = allCos.map((co) => copsoLookup[co]?.[pso] ?? 0).filter((v) => v > 0);
                                 const avg = vals.length > 0 ? (vals.reduce((s, v) => s + v, 0) / vals.length) : 0;
                                 return (
-                                  <td key={pso} className="px-2 py-2.5 font-bold text-indigo-700 border-r border-[#eceffb] dark:text-sky-300 dark:border-slate-800">
+                                  <td key={pso} className="text-center font-bold text-indigo-700 border-r border-[#eceffb] dark:text-sky-300 dark:border-slate-800">
                                     {avg > 0 ? avg.toFixed(2) : "-"}
                                   </td>
                                 );
@@ -2301,13 +2301,13 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                             </tr>
                             {/* Attained row */}
                             <tr className="bg-emerald-50/60 dark:bg-purple-950/20">
-                              <td className="px-4 py-2.5 text-left font-extrabold text-emerald-800 border-r border-[#eceffb] dark:border-slate-700 dark:text-purple-200">
+                              <td className="text-left font-extrabold text-emerald-800 border-r border-[#eceffb] dark:border-slate-700 dark:text-purple-200">
                                 Attained
                               </td>
                               {allPSOs.map((pso) => {
                                 const attVal = psoAttLookup[pso];
                                 return (
-                                  <td key={pso} className="px-2 py-2.5 font-extrabold text-emerald-700 border-r border-[#eceffb] dark:text-purple-300 dark:border-slate-800">
+                                  <td key={pso} className="text-center font-extrabold text-emerald-700 border-r border-[#eceffb] dark:text-purple-300 dark:border-slate-800">
                                     {attVal != null && attVal > 0 ? attVal.toFixed(2) : "-"}
                                   </td>
                                 );

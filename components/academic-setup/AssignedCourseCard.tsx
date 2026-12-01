@@ -82,16 +82,10 @@ const AssignedCourseCard: React.FC<AssignedCourseCardProps> = ({
 
   // Status Badge Component
   const StatusBadge = () => (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide ${
-        isActive
-          ? "border border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300"
-          : "border border-slate-200 bg-slate-100 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
-      }`}
-    >
+    <span className={isActive ? "ui-badge-success" : "ui-badge-warning"}>
       <span
         className={`h-1.5 w-1.5 rounded-full ${
-          isActive ? "bg-emerald-500 animate-pulse" : "bg-slate-400"
+          isActive ? "bg-emerald-500 animate-pulse" : "bg-amber-500"
         }`}
       />
       {isActive ? "Active" : "Inactive"}
@@ -103,22 +97,22 @@ const AssignedCourseCard: React.FC<AssignedCourseCardProps> = ({
     return (
       <div
         onClick={() => handleOpenArtifacts()}
-        className="group relative flex cursor-pointer flex-col justify-between gap-3 rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-xs transition-all duration-150 hover:border-indigo-400 hover:bg-slate-50/50 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900/90 dark:hover:border-indigo-600 sm:flex-row sm:items-center"
+        className="ui-card group relative flex cursor-pointer flex-col justify-between gap-3 transition-all duration-150 hover:border-indigo-300 hover:shadow-md dark:hover:border-indigo-600 sm:flex-row sm:items-center"
       >
         {/* Left: Code, Role & Title */}
-        <div className="flex-1 min-w-0 space-y-1">
+        <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center rounded-md border border-indigo-200/60 bg-indigo-50/70 px-2 py-0.5 font-mono text-[11px] font-bold text-indigo-700 dark:border-indigo-900/50 dark:bg-indigo-950/40 dark:text-indigo-300">
+            <span className="ui-badge-code font-mono">
               {course.course_code}
             </span>
 
             {isCoord ? (
-              <span className="inline-flex items-center gap-1 rounded-md border border-purple-200/60 bg-purple-50/70 px-1.5 py-0.5 text-[10px] font-semibold text-purple-700 dark:border-purple-900/50 dark:bg-purple-950/40 dark:text-purple-300">
+              <span className="ui-badge-purple">
                 <ShieldCheck className="h-3 w-3" />
                 Coordinator
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200/60 bg-emerald-50/70 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300">
+              <span className="ui-badge-info">
                 <UserCheck className="h-3 w-3" />
                 Instructor
               </span>
@@ -127,37 +121,40 @@ const AssignedCourseCard: React.FC<AssignedCourseCardProps> = ({
             <StatusBadge />
           </div>
 
-          <h3 className="truncate text-sm font-bold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
+          <h3 className="section-ti truncate transition-colors group-hover:text-tabicon dark:group-hover:text-indigo-400">
             {course.course_title}
           </h3>
         </div>
 
         {/* Middle: 3 Required Metrics Only */}
-        <div className="flex items-center gap-4 shrink-0 sm:gap-6">
-          <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
-            <Building2 className="h-3.5 w-3.5 text-slate-400" />
-            <span className="text-[11px] text-slate-400">Classrooms:</span>
-            <span className="font-bold text-slate-800 dark:text-slate-100">{classroomsCount}</span>
+        <div className="flex shrink-0 flex-wrap items-center gap-4 sm:gap-5">
+          <div className="flex items-center gap-1.5 text-xs">
+            <Building2 className="h-4 w-4 text-tabicon" />
+            <span className="stat-label">Classrooms:</span>
+            <span className="stat-value !text-[20px]">{classroomsCount}</span>
+            
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
-            <Users className="h-3.5 w-3.5 text-slate-400" />
-            <span className="text-[11px] text-slate-400">Instructors:</span>
-            <span className="font-bold text-slate-800 dark:text-slate-100">{instructorsCount}</span>
+          <div className="flex items-center gap-1.5 text-xs">
+            <Users className="h-4 w-4 text-tabicon" />
+            <span className="stat-label">Instructors:</span>
+            <span className="stat-value  !text-[20px]">{instructorsCount}</span>
+            
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
-            <GraduationCap className="h-3.5 w-3.5 text-slate-400" />
-            <span className="text-[11px] text-slate-400">Students:</span>
-            <span className="font-bold text-slate-800 dark:text-slate-100">{studentsCount}</span>
+          <div className="flex items-center gap-1.5 text-xs">
+            <GraduationCap className="h-4 w-4 text-tabicon" />
+             <span className="stat-label">Students:</span>
+            <span className="stat-value !text-[20px]">{studentsCount}</span>
+           
           </div>
 
           {/* Right: Actions */}
-          <div className="flex items-center gap-1 pl-2 border-l border-slate-100 dark:border-slate-800">
+          <div className="flex items-center border-l border-indigo-100 pl-3 dark:border-slate-800">
             <button
               type="button"
               onClick={handleOpenArtifacts}
-              className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 active:scale-95 dark:bg-indigo-500"
+              className="ui-btn-primary-sm"
             >
               <span>Enter</span>
               <ArrowRight className="h-3 w-3" />
@@ -172,23 +169,23 @@ const AssignedCourseCard: React.FC<AssignedCourseCardProps> = ({
   return (
     <div
       onClick={() => handleOpenArtifacts()}
-      className="group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-400 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-600"
+      className="ui-card group relative flex cursor-pointer flex-col justify-between overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md dark:hover:border-indigo-600"
     >
       <div>
         {/* Header: Course Code, Role & Active Status */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center rounded-md border border-indigo-200/60 bg-indigo-50/70 px-2 py-0.5 font-mono text-[11px] font-bold text-indigo-700 dark:border-indigo-900/50 dark:bg-indigo-950/40 dark:text-indigo-300">
+            <span className="ui-badge-code font-mono">
               {course.course_code}
             </span>
 
             {isCoord ? (
-              <span className="inline-flex items-center gap-1 rounded-md border border-purple-200/60 bg-purple-50/70 px-1.5 py-0.5 text-[10px] font-semibold text-purple-700 dark:border-purple-900/50 dark:bg-purple-950/40 dark:text-purple-300">
+              <span className="ui-badge-purple">
                 <ShieldCheck className="h-3 w-3" />
                 Coordinator
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200/60 bg-emerald-50/70 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300">
+              <span className="ui-badge-info">
                 <UserCheck className="h-3 w-3" />
                 Instructor
               </span>
@@ -200,41 +197,48 @@ const AssignedCourseCard: React.FC<AssignedCourseCardProps> = ({
 
         {/* Course Title */}
         <h3
-          className="mt-3 line-clamp-2 text-sm font-bold tracking-tight text-slate-900 transition-colors group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400 min-h-[2.5rem]"
+          className="section-ti mt-3 line-clamp-2 min-h-[2.5rem] transition-colors group-hover:text-tabicon dark:group-hover:text-indigo-400"
           title={`${course.course_code} - ${course.course_title}`}
         >
           {course.course_title}
         </h3>
 
         {/* 3 Metrics: Classrooms, Instructors, Total Students Enrolled */}
-        <div className="mt-3 grid grid-cols-3 gap-1.5 rounded-lg border border-slate-100 bg-slate-50/80 p-2.5 dark:border-slate-800 dark:bg-slate-850/50">
+        <div className="ui-subcard mt-3 grid grid-cols-3 gap-1.5">
           <div className="flex flex-col items-center text-center">
-            <span className="text-[10px] font-medium text-slate-400">Classrooms</span>
-            <span className="mt-0.5 text-sm font-bold text-slate-800 dark:text-slate-100">
+            
+            <span className=" text-sm stat-value mt-3 !text-[20px]">
+              
               {classroomsCount}
             </span>
+
+            <span className="stat-label">Classrooms</span>
           </div>
-          <div className="flex flex-col items-center border-x border-slate-200/60 px-1 text-center dark:border-slate-700/60">
-            <span className="text-[10px] font-medium text-slate-400">Instructors</span>
-            <span className="mt-0.5 text-sm font-bold text-slate-800 dark:text-slate-100">
+          <div className="flex flex-col items-center border-x border-slate-200/70 px-1 text-center dark:border-slate-700/60">
+            
+            <span className=" text-sm stat-value mt-3 !text-[20px]">
               {instructorsCount}
             </span>
+
+            <span className="stat-label">Instructors</span>
           </div>
           <div className="flex flex-col items-center text-center">
-            <span className="text-[10px] font-medium text-slate-400">Students</span>
-            <span className="mt-0.5 text-sm font-bold text-slate-800 dark:text-slate-100">
+            
+            <span className="text-sm stat-value mt-3 !text-[20px]">
               {studentsCount}
             </span>
+
+            <span className="stat-label">Students</span>
           </div>
         </div>
       </div>
 
       {/* Action Footer */}
-      <div className="mt-3.5 flex items-center gap-1.5 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+      <div className="mt-3.5 flex items-center gap-1.5 border-t border-indigo-100/70 pt-3 dark:border-slate-800">
         <button
           type="button"
           onClick={handleOpenArtifacts}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 py-1.5 px-3 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 active:scale-95 dark:bg-indigo-500"
+          className="ui-btn-primary w-full"
         >
           <span>{isCoord ? "Manage Workspace" : "View Artifacts"}</span>
           <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />

@@ -1,6 +1,7 @@
 import React from "react";
 import { CreateCIATestPayload } from "@/types/cia-test.types";
 import { FileCheck, FileText, Link as LinkIcon } from "lucide-react";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 
 interface PaperLinkSectionProps {
   formData: CreateCIATestPayload;
@@ -28,7 +29,7 @@ export const PaperLinkSection: React.FC<PaperLinkSectionProps> = ({
             <FileCheck className="h-3.5 w-3.5 text-tabicon" />
             <span>Extraction / Blueprint Template</span>
           </label>
-          <select
+          <StyledSelect
             value={formData.question_paper_template_id || ""}
             onChange={(e) =>
               onChange(
@@ -36,7 +37,7 @@ export const PaperLinkSection: React.FC<PaperLinkSectionProps> = ({
                 e.target.value ? Number(e.target.value) : null
               )
             }
-            className="ui-select mt-1 w-full !rounded-xl"
+            className="ui-select w-full !rounded-xl"
           >
             <option value="">-- No Template Assigned --</option>
             {templates.map((tpl) => (
@@ -44,7 +45,7 @@ export const PaperLinkSection: React.FC<PaperLinkSectionProps> = ({
                 {tpl.name}
               </option>
             ))}
-          </select>
+          </StyledSelect>
         </div>
 
         {/* Question Paper Selector */}

@@ -69,6 +69,7 @@ import {
   SimplifiedMCQGenerator,
   HierarchyUnitItem,
 } from "@/components/mcq-generation/SimplifiedMCQGenerator";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 import { BACKEND_URL } from "@/utils/constant.utils";
 
 interface VersionSortConfig {
@@ -1805,44 +1806,41 @@ const InsCourseArtifacts = () => {
         {!options?.hideBar && (
           <div className="ui-card-compact flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-              <div className="relative inline-flex items-center">
-                <select
-                  value={currentItemId ?? ""}
-                  onChange={(e) => {
-                    const targetId = Number(e.target.value) || e.target.value;
-                    const targetVer = versionsList.find(
-                      (v: any) => v[idKey] == targetId,
-                    );
-                    if (!targetVer) return;
-                    if (targetVer.is_active) {
-                      setSelectedVersionData((prev) => ({
-                        ...prev,
-                        [tabType]: undefined,
-                      }));
-                      loadSectionData(tabType, true);
-                    } else {
-                      handleSelectVersionCard(tabType, targetVer, idKey);
-                    }
-                  }}
-                  disabled={loadingVersionDetail}
-                  className="ui-select cursor-pointer appearance-none !pr-10"
-                >
-                  {versionsList.map((ver: any) => {
-                    const itemId = ver[idKey];
-                    const tag = ver.is_active
-                      ? "Active"
-                      : ver.is_approved
-                        ? "Approved"
-                        : "Draft";
-                    return (
-                      <option key={itemId} value={itemId}>
-                        v{ver.version_number} - {tag}
-                      </option>
-                    );
-                  })}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-3.5 h-4 w-4 text-[#2563EB] dark:text-indigo-400" />
-              </div>
+              <StyledSelect
+                value={currentItemId ?? ""}
+                onChange={(e) => {
+                  const targetId = Number(e.target.value) || e.target.value;
+                  const targetVer = versionsList.find(
+                    (v: any) => v[idKey] == targetId,
+                  );
+                  if (!targetVer) return;
+                  if (targetVer.is_active) {
+                    setSelectedVersionData((prev) => ({
+                      ...prev,
+                      [tabType]: undefined,
+                    }));
+                    loadSectionData(tabType, true);
+                  } else {
+                    handleSelectVersionCard(tabType, targetVer, idKey);
+                  }
+                }}
+                disabled={loadingVersionDetail}
+                className="ui-select cursor-pointer !pr-3.5"
+              >
+                {versionsList.map((ver: any) => {
+                  const itemId = ver[idKey];
+                  const tag = ver.is_active
+                    ? "Active"
+                    : ver.is_approved
+                      ? "Approved"
+                      : "Draft";
+                  return (
+                    <option key={itemId} value={itemId}>
+                      v{ver.version_number} - {tag}
+                    </option>
+                  );
+                })}
+              </StyledSelect>
 
               <div className="flex shrink-0 items-center gap-1.5">
                 {isCurrentActive ? (
@@ -3206,53 +3204,50 @@ const InsCourseArtifacts = () => {
                       </div>
 
                       {isCoord && versionsExtractions.length > 0 && (
-                        <div className="relative inline-flex items-center">
-                          <select
-                            value={
-                              selectedVersionData.syllabus?.extractions_id ??
-                              currentExt?.extractions_id ??
-                              ""
-                            }
-                            onChange={(e) => {
-                              const targetId =
-                                Number(e.target.value) || e.target.value;
-                              const targetVer = versionsExtractions.find(
-                                (v: any) => v.extractions_id == targetId,
+                        <StyledSelect
+                          value={
+                            selectedVersionData.syllabus?.extractions_id ??
+                            currentExt?.extractions_id ??
+                            ""
+                          }
+                          onChange={(e) => {
+                            const targetId =
+                              Number(e.target.value) || e.target.value;
+                            const targetVer = versionsExtractions.find(
+                              (v: any) => v.extractions_id == targetId,
+                            );
+                            if (!targetVer) return;
+                            if (targetVer.is_active) {
+                              setSelectedVersionData((prev) => ({
+                                ...prev,
+                                syllabus: undefined,
+                              }));
+                              loadSectionData("syllabus", true);
+                            } else {
+                              handleSelectVersionCard(
+                                "syllabus",
+                                targetVer,
+                                "extractions_id",
                               );
-                              if (!targetVer) return;
-                              if (targetVer.is_active) {
-                                setSelectedVersionData((prev) => ({
-                                  ...prev,
-                                  syllabus: undefined,
-                                }));
-                                loadSectionData("syllabus", true);
-                              } else {
-                                handleSelectVersionCard(
-                                  "syllabus",
-                                  targetVer,
-                                  "extractions_id",
-                                );
-                              }
-                            }}
-                            disabled={loadingVersionDetail}
-                            className="ui-select cursor-pointer appearance-none !pr-10"
-                          >
-                            {versionsExtractions.map((ver: any) => (
-                              <option
-                                key={ver.extractions_id}
-                                value={ver.extractions_id}
-                              >
-                                v{ver.version_number} -{" "}
-                                {ver.is_active
-                                  ? "Active"
-                                  : ver.is_approved
-                                    ? "Approved"
-                                    : "Draft"}
-                              </option>
-                            ))}
-                          </select>
-                          <ChevronDown className="pointer-events-none absolute right-3.5 h-4 w-4 text-[#2563EB] dark:text-indigo-400" />
-                        </div>
+                            }
+                          }}
+                          disabled={loadingVersionDetail}
+                          className="ui-select cursor-pointer !pr-3.5"
+                        >
+                          {versionsExtractions.map((ver: any) => (
+                            <option
+                              key={ver.extractions_id}
+                              value={ver.extractions_id}
+                            >
+                              v{ver.version_number} -{" "}
+                              {ver.is_active
+                                ? "Active"
+                                : ver.is_approved
+                                  ? "Approved"
+                                  : "Draft"}
+                            </option>
+                          ))}
+                        </StyledSelect>
                       )}
 
                       {selectedVersionData.syllabus &&
@@ -3929,7 +3924,7 @@ const InsCourseArtifacts = () => {
                                       className="ui-input-sm !w-20 font-bold text-color2"
                                       placeholder="CO#"
                                     />
-                                    <select
+                                    <StyledSelect
                                       value={
                                         co.knowledge_level ?? "K2 - Understand"
                                       }
@@ -3953,7 +3948,7 @@ const InsCourseArtifacts = () => {
                                           {lvl}
                                         </option>
                                       ))}
-                                    </select>
+                                    </StyledSelect>
                                     <button
                                       type="button"
                                       onClick={() =>
@@ -5088,35 +5083,32 @@ const InsCourseArtifacts = () => {
                             </div>
                           </div>
 
-                          <table className="mt-3 w-full border-collapse text-left text-[13px]">
+                          <table className="ui-table">
                             <thead>
-                              <tr className="border-b border-indigo-200/80 bg-[#EEF2FF] dark:border-slate-700 dark:bg-slate-800/60">
-                                <th className="w-20 !py-4 px-3 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">
+                              <tr>
+                                <th className="w-20">
                                   CO
                                 </th>
-                                <th className="min-w-[180px] !py-4 px-3 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">
+                                <th className="min-w-[180px]">
                                   Outcome Description
                                 </th>
                                 {posList.map((po) => (
                                   <th
                                     key={po.po_id}
-                                    className="w-14 !py-4 px-1 text-center text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100"
+                                    className="w-14 text-center"
                                   >
                                     {po.po_code}
                                   </th>
                                 ))}
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
+                            <tbody>
                               {cosList.map((co) => (
-                                <tr
-                                  key={co.course_outcome_id}
-                                  className="transition hover:bg-slate-50 dark:hover:bg-slate-800/40"
-                                >
-                                  <td className="!py-3.5 px-3 text-[13px] font-bold text-indigo-700 dark:text-indigo-400">
+                                <tr key={co.course_outcome_id}>
+                                  <td className="ui-table-code">
                                     {co.co_code}
                                   </td>
-                                  <td className="ui-body-text max-w-sm !py-3.5 px-3">
+                                  <td className="ui-body-text max-w-sm">
                                     {co.description ?? "—"}
                                   </td>
                                   {posList.map((po) => {
@@ -5616,7 +5608,7 @@ const InsCourseArtifacts = () => {
                                   <label className="ui-label">
                                     Bloom&apos;s Level
                                   </label>
-                                  <select
+                                  <StyledSelect
                                     value={
                                       pedagogyDraft[bloomKey] ?? st.defaultBloom
                                     }
@@ -5626,14 +5618,14 @@ const InsCourseArtifacts = () => {
                                         [bloomKey]: e.target.value,
                                       })
                                     }
-                                    className="ui-input"
+                                    className="ui-select mt-1 w-full !rounded-xl"
                                   >
                                     {BLOOM_LEVELS.map((lvl) => (
                                       <option key={lvl} value={lvl}>
                                         {lvl}
                                       </option>
                                     ))}
-                                  </select>
+                                  </StyledSelect>
                                 </div>
                                 <div>
                                   <label className="ui-label">Methodology</label>
@@ -6052,7 +6044,13 @@ const InsCourseArtifacts = () => {
                               </span>
                             </div>
 
-                            <div className="space-y-2.5">
+                            <div
+                              className={`grid gap-3 ${
+                                splitScreenView
+                                  ? "grid-cols-1"
+                                  : "grid-cols-1 md:grid-cols-2"
+                              }`}
+                            >
                               {group.slots.map((slot: any, sIdx: number) => {
                                 const isEditingThisSlot =
                                   editingLpSlotId === slot.id;
@@ -6060,7 +6058,7 @@ const InsCourseArtifacts = () => {
                                 return (
                                   <div
                                     key={slot.id ?? sIdx}
-                                    className="ui-subcard space-y-2"
+                                    className="ui-subcard flex flex-col justify-between space-y-2"
                                   >
                                     <div className="flex flex-wrap items-start justify-between gap-2">
                                       <div className="flex flex-wrap items-center gap-2">
@@ -6533,12 +6531,12 @@ const InsCourseArtifacts = () => {
               <label className="ui-label">
                 Select Approved Extraction Version
               </label>
-              <select
+              <StyledSelect
                 value={selectedExtractionForCopo ?? ""}
                 onChange={(e) =>
                   setSelectedExtractionForCopo(Number(e.target.value))
                 }
-                className="ui-input font-semibold"
+                className="ui-select mt-1 w-full !rounded-xl font-semibold"
               >
                 {versionsExtractions
                   .filter((e: any) => Boolean(e.is_approved))
@@ -6548,7 +6546,7 @@ const InsCourseArtifacts = () => {
                       {e.is_active ? "Active" : "Approved"}
                     </option>
                   ))}
-              </select>
+              </StyledSelect>
             </div>
 
             <div className="ui-modal-footer">
@@ -6598,12 +6596,12 @@ const InsCourseArtifacts = () => {
               <label className="ui-label">
                 Select Approved Extraction Version
               </label>
-              <select
+              <StyledSelect
                 value={selectedExtractionForPedagogy ?? ""}
                 onChange={(e) =>
                   setSelectedExtractionForPedagogy(Number(e.target.value))
                 }
-                className="ui-input font-semibold"
+                className="ui-select mt-1 w-full !rounded-xl font-semibold"
               >
                 {versionsExtractions
                   .filter((e: any) => Boolean(e.is_approved))
@@ -6613,7 +6611,7 @@ const InsCourseArtifacts = () => {
                       {e.is_active ? "Active" : "Approved"}
                     </option>
                   ))}
-              </select>
+              </StyledSelect>
             </div>
 
             <div className="ui-modal-footer">
@@ -6664,12 +6662,12 @@ const InsCourseArtifacts = () => {
                 <label className="ui-label">
                   Select Approved Extraction Version
                 </label>
-                <select
+                <StyledSelect
                   value={selectedExtractionForLp ?? ""}
                   onChange={(e) =>
                     setSelectedExtractionForLp(Number(e.target.value))
                   }
-                  className="ui-input font-semibold"
+                  className="ui-select mt-1 w-full !rounded-xl font-semibold"
                 >
                   {versionsExtractions
                     .filter((e: any) => Boolean(e.is_approved))
@@ -6679,21 +6677,21 @@ const InsCourseArtifacts = () => {
                         {e.is_active ? "Active" : "Approved"}
                       </option>
                     ))}
-                </select>
+                </StyledSelect>
               </div>
 
               <div>
                 <label className="ui-label">
                   Select Approved Pedagogy Version (Optional)
                 </label>
-                <select
+                <StyledSelect
                   value={selectedPedagogyForLp ?? ""}
                   onChange={(e) =>
                     setSelectedPedagogyForLp(
                       e.target.value ? Number(e.target.value) : null,
                     )
                   }
-                  className="ui-input font-semibold"
+                  className="ui-select mt-1 w-full !rounded-xl font-semibold"
                 >
                   <option value="">
                     None (Use standard classroom delivery activities)
@@ -6706,7 +6704,7 @@ const InsCourseArtifacts = () => {
                         {p.is_active ? "Active" : "Approved"}
                       </option>
                     ))}
-                </select>
+                </StyledSelect>
               </div>
 
               <div>

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { CreateTemplatePayload, QuestionPaperTemplate } from "@/types/cia-test.types";
 import { useCourseOutcomes } from "@/hook/useCourseOutcomes";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 
 interface CreateTemplateModalProps {
   isOpen: boolean;
@@ -505,7 +506,7 @@ export const CreateTemplateModal: React.FC<CreateTemplateModalProps> = ({
               <label className="ui-label block">
                 Lifecycle Status
               </label>
-              <select
+              <StyledSelect
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
                 className="ui-select mt-1 w-full !rounded-xl"
@@ -514,7 +515,7 @@ export const CreateTemplateModal: React.FC<CreateTemplateModalProps> = ({
                 <option value="build">Build</option>
                 <option value="underreview">Under Review</option>
                 <option value="verified">Verified</option>
-              </select>
+              </StyledSelect>
             </div>
 
             <div className="sm:col-span-2">
@@ -928,7 +929,7 @@ export const CreateTemplateModal: React.FC<CreateTemplateModalProps> = ({
                             {/* STRICT Course Target CO Selector: Contained within card */}
                             <div className="flex items-center gap-1 min-w-0 flex-1 justify-end">
                               <span className="ui-muted-text !text-[10px] shrink-0">CO:</span>
-                              <select
+                              <StyledSelect
                                 value={q.target_co || ""}
                                 onChange={(e) =>
                                   handleUpdateQuestion(
@@ -938,7 +939,7 @@ export const CreateTemplateModal: React.FC<CreateTemplateModalProps> = ({
                                     e.target.value ? e.target.value : null
                                   )
                                 }
-                                className={`w-full max-w-[80px] min-w-0 truncate rounded-lg border px-1 py-0.5 text-[11px] font-bold transition-all focus:outline-none cursor-pointer ${
+                                className={`w-full max-w-[92px] min-w-0 truncate rounded-lg border px-1.5 py-0.5 text-[11px] font-bold transition-all focus:outline-none cursor-pointer ${
                                   hasCo
                                     ? "border-indigo-300 bg-[#EEF2FF] text-[#2E24F6] shadow-sm dark:border-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300"
                                     : "border-slate-200 bg-white text-slate-400 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-400"
@@ -950,7 +951,7 @@ export const CreateTemplateModal: React.FC<CreateTemplateModalProps> = ({
                                     {c}
                                   </option>
                                 ))}
-                              </select>
+                              </StyledSelect>
                             </div>
                           </div>
                         </div>

@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import Models from "@/imports/models.import";
 import { Success, Failure, getErrorMessage } from "@/utils/function.utils";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 
 const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
@@ -123,14 +124,24 @@ export default function CourseCoordinatorDashboard({
   }, [assessment]);
 
   const donutOptions: any = useMemo(() => ({
-    chart: { type: "donut", fontFamily: "inherit" },
+    chart: { type: "donut", height: 245, fontFamily: "inherit" },
     labels: ["Passed (≥50%)", "Failed (<50%)"],
-    colors: ["#10b981", "#ef4444"],
-    legend: { position: "bottom", labels: { colors: "#64748b" } },
+    colors: ["#76F6A6", "#FFBDFA"],
+    fill: {
+      type: "solid",
+      opacity: 1,
+    },
+    legend: { position: "bottom", fontSize: "12px", labels: { colors: "#475569" } },
+    dataLabels: {
+      enabled: true,
+      style: { colors: ["#111044"], fontWeight: "bold", fontSize: "11px" },
+      dropShadow: { enabled: false },
+      formatter: (val: number) => `${val.toFixed(1)}%`,
+    },
     plotOptions: {
       pie: {
         donut: {
-          size: "72%",
+          size: "65%",
           labels: {
             show: true,
             total: {
@@ -138,19 +149,24 @@ export default function CourseCoordinatorDashboard({
               label: "Overall Pass",
               fontSize: "12px",
               color: "#64748b",
-              formatter: () => (assessment.overall_pass_percentage !== null ? `${assessment.overall_pass_percentage}%` : "No Data"),
+              formatter: () =>
+                assessment.overall_pass_percentage !== null
+                  ? `${assessment.overall_pass_percentage}%`
+                  : "No Data",
             },
             value: {
               fontSize: "20px",
               fontWeight: 700,
-              color: "#0f172a",
-              formatter: () => (assessment.overall_pass_percentage !== null ? `${assessment.overall_pass_percentage}%` : "N/A"),
+              color: "#111044",
+              formatter: () =>
+                assessment.overall_pass_percentage !== null
+                  ? `${assessment.overall_pass_percentage}%`
+                  : "N/A",
             },
           },
         },
       },
     },
-    dataLabels: { enabled: false },
     tooltip: {
       y: { formatter: (val: number) => `${val.toFixed(1)}%` },
     },
@@ -164,33 +180,57 @@ export default function CourseCoordinatorDashboard({
   }, [coAttainment]);
 
   const coBarOptions: any = useMemo(() => ({
-    chart: { type: "bar", height: 180, toolbar: { show: false }, fontFamily: "inherit" },
+    chart: { type: "bar", height: 245, toolbar: { show: false }, fontFamily: "inherit" },
     plotOptions: {
       bar: {
+        horizontal: true,
+        barHeight: "55%",
         borderRadius: 6,
-        columnWidth: "40%",
         distributed: true,
+        dataLabels: { position: "right" },
       },
     },
-    colors: ["#6366f1", "#3b82f6", "#06b6d4", "#10b981", "#f59e0b"],
-    xaxis: {
-      categories: (coAttainment.attainments || []).map((c: any) => c.co_code),
-      labels: { style: { colors: "#64748b", fontSize: "11px", fontWeight: 600 } },
+    colors: ["#714AFF", "#76F6A6", "#72E8FE", "#FEBFAE", "#FFBDFA"],
+    fill: {
+      type: "solid",
+      opacity: 1,
     },
-    yaxis: {
-      max: 100,
-      labels: { formatter: (val: number) => `${val}%`, style: { colors: "#64748b" } },
-    },
-    grid: { borderColor: "#f1f5f9" },
-    legend: { show: false },
     dataLabels: {
       enabled: true,
+      offsetX: 28,
       formatter: (val: number, opts: any) => {
         const item = coAttainment.attainments?.[opts.dataPointIndex];
-        return item && item.is_calculated ? `${val}%` : "Pending";
+        return item && item.is_calculated ? `${Number(val).toFixed(1)}%` : "Pending";
       },
-      style: { fontSize: "10px", colors: ["#ffffff"] },
+      style: { fontSize: "11px", fontWeight: "bold", colors: ["#111044"] },
     },
+    xaxis: {
+      categories: (coAttainment.attainments || []).map((c: any) => c.co_code),
+      max: 100,
+      labels: {
+        formatter: (val: number) => `${val}%`,
+        style: { colors: "#64748b", fontSize: "11px", fontWeight: 600 },
+      },
+    },
+    yaxis: {
+      labels: { style: { colors: "#111044", fontSize: "11px", fontWeight: 700 } },
+    },
+    legend: { show: false },
+    annotations: {
+      xaxis: [
+        {
+          x: 60,
+          borderColor: "#ec4899",
+          strokeDashArray: 3,
+          label: {
+            borderColor: "#ec4899",
+            style: { color: "#fff", background: "#ec4899", fontSize: "10px" },
+            text: "Target: 60%",
+          },
+        },
+      ],
+    },
+    grid: { borderColor: "#f1f5f9" },
   }), [coAttainment]);
 
   // PO Attainment computed or extracted from dashboardData
@@ -251,18 +291,23 @@ export default function CourseCoordinatorDashboard({
   }, [poAttainments]);
 
   const poBarOptions: any = useMemo(() => ({
-    chart: { type: "bar", height: 220, toolbar: { show: false }, fontFamily: "inherit" },
+    chart: { type: "bar", height: 250, toolbar: { show: false }, fontFamily: "inherit" },
     plotOptions: {
       bar: {
-        borderRadius: 5,
-        columnWidth: "45%",
+        borderRadius: 6,
+        columnWidth: "48%",
         distributed: true,
+        dataLabels: { position: "top" },
       },
     },
     colors: [
-      "#6366f1", "#4f46e5", "#3b82f6", "#0284c7", "#06b6d4", "#0d9488",
-      "#10b981", "#059669", "#f59e0b", "#d97706", "#ec4899", "#8b5cf6",
+      "#714AFF", "#76F6A6", "#72E8FE", "#FEBFAE", "#FFBDFA", "#714AFF",
+      "#76F6A6", "#72E8FE", "#FEBFAE", "#FFBDFA", "#714AFF", "#76F6A6",
     ],
+    fill: {
+      type: "solid",
+      opacity: 1,
+    },
     xaxis: {
       categories: (poAttainments || []).map((p: any) => p.po_code),
       labels: { style: { colors: "#64748b", fontSize: "11px", fontWeight: 600 } },
@@ -271,15 +316,30 @@ export default function CourseCoordinatorDashboard({
       max: 100,
       labels: { formatter: (val: number) => `${val}%`, style: { colors: "#64748b" } },
     },
+    annotations: {
+      yaxis: [
+        {
+          y: 60,
+          borderColor: "#ec4899",
+          strokeDashArray: 3,
+          label: {
+            borderColor: "#ec4899",
+            style: { color: "#fff", background: "#ec4899", fontSize: "10px" },
+            text: "Target: 60%",
+          },
+        },
+      ],
+    },
     grid: { borderColor: "#f1f5f9" },
     legend: { show: false },
     dataLabels: {
       enabled: true,
+      offsetY: -18,
       formatter: (val: number, opts: any) => {
         const item = poAttainments?.[opts.dataPointIndex];
-        return item && item.is_calculated ? `${val}%` : "Pending";
+        return item && item.is_calculated ? `${Number(val).toFixed(1)}%` : "Pending";
       },
-      style: { fontSize: "10px", colors: ["#ffffff"] },
+      style: { fontSize: "10px", fontWeight: "bold", colors: ["#111044"] },
     },
   }), [poAttainments]);
 
@@ -290,20 +350,41 @@ export default function CourseCoordinatorDashboard({
   }, [assessment]);
 
   const markRangeOptions: any = useMemo(() => ({
-    chart: { type: drilldownChartType, toolbar: { show: false }, fontFamily: "inherit" },
+    chart: { type: drilldownChartType, height: 245, toolbar: { show: false }, fontFamily: "inherit" },
     plotOptions: {
-      bar: { borderRadius: 4, columnWidth: "45%" },
+      bar: {
+        borderRadius: 6,
+        columnWidth: "48%",
+        distributed: drilldownChartType === "bar",
+        dataLabels: { position: "top" },
+      },
     },
-    colors: ["#8b5cf6"],
+    colors:
+      drilldownChartType === "bar"
+        ? ["#714AFF", "#76F6A6", "#72E8FE", "#FEBFAE", "#FFBDFA"]
+        : ["#714AFF"],
+    fill: {
+      type: "solid",
+      opacity: 1,
+    },
+    stroke: {
+      curve: "smooth",
+      width: drilldownChartType === "line" ? 3 : 0,
+    },
     xaxis: {
       categories: Object.keys(assessment.mark_ranges || {}),
-      labels: { style: { colors: "#64748b", fontSize: "10px" } },
+      labels: { style: { colors: "#64748b", fontSize: "11px", fontWeight: 600 } },
     },
     yaxis: {
       labels: { style: { colors: "#64748b" } },
     },
     grid: { borderColor: "#f1f5f9" },
-    dataLabels: { enabled: true },
+    legend: { show: false },
+    dataLabels: {
+      enabled: true,
+      offsetY: drilldownChartType === "bar" ? -18 : -6,
+      style: { fontSize: "11px", fontWeight: "bold", colors: ["#111044"] },
+    },
   }), [assessment, drilldownChartType]);
 
   // Build matrix lookup for 4-tier heatmap
@@ -317,19 +398,19 @@ export default function CourseCoordinatorDashboard({
 
   if (loading) {
     return (
-      <div className="flex h-64 flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-8 dark:border-slate-800 dark:bg-slate-900">
-        <RefreshCw className="h-6 w-6 animate-spin text-indigo-600 dark:text-indigo-400" />
-        <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Loading course coordinator intelligence...</p>
+      <div className="ui-card flex h-64 flex-col items-center justify-center gap-3 p-8">
+        <RefreshCw className="h-6 w-6 animate-spin text-tabicon" />
+        <p className="ui-muted-text">Loading course coordinator intelligence...</p>
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      {/* ── Top Header Banner with Metadata Counters (Section 2.2) ── */}
-      <div className="rounded-2xl border border-slate-200/80 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-6 text-white shadow-sm dark:border-slate-800">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
+      {/* ── Top Summary & Metadata Counters Bar (Section 2.2) ── */}
+      <div className="flex flex-col gap-4 py-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:max-w-2xl">
+          {/* <div>
             <div className="flex items-center gap-2">
               <span className="rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-[11px] font-bold text-indigo-300 ring-1 ring-indigo-500/30">
                 Course Coordinator Workspace
@@ -343,160 +424,176 @@ export default function CourseCoordinatorDashboard({
             <p className="mt-1 text-xs text-slate-300">
               Department of {dashboardData?.department_name} • {dashboardData?.programme_name}
             </p>
+          </div> */}
+          <div className="stat-card stat-card-indigo">
+            <div className="ui-icon-badge shrink-0">
+              <Grid3X3 />
+            </div>
+            <div>
+              <p className="stat-value">{counters.total_classrooms}</p>
+              <p className="stat-label">Total Classrooms</p>
+            </div>
           </div>
 
-          {/* Metadata Counters */}
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-3 rounded-xl bg-white/10 px-4 py-2.5 backdrop-blur-xs ring-1 ring-white/10">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-500/30 text-indigo-300">
-                <Grid3X3 className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="text-[11px] font-medium text-slate-300">Total Classrooms</p>
-                <p className="text-lg font-bold text-white">{counters.total_classrooms}</p>
-              </div>
+          <div className="stat-card stat-card-emerald">
+            <div className="ui-icon-badge shrink-0">
+              <Users />
             </div>
-
-            <div className="flex items-center gap-3 rounded-xl bg-white/10 px-4 py-2.5 backdrop-blur-xs ring-1 ring-white/10">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/30 text-emerald-300">
-                <Users className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="text-[11px] font-medium text-slate-300">Assigned Instructors</p>
-                <p className="text-lg font-bold text-white">{counters.total_instructors}</p>
-              </div>
+            <div>
+              <p className="stat-value">
+                {counters.total_instructors}
+              </p>
+              <p className="stat-label">Assigned Instructors</p>
             </div>
-
-            <button
-              type="button"
-              onClick={() => fetchDashboard(false)}
-              className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/20 transition active:scale-95"
-              title="Refresh Dashboard"
-            >
-              <RefreshCw className="h-4 w-4" />
-            </button>
           </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5 lg:justify-end">
+          {/* {dashboardData?.course_code && (
+            <span className="ui-badge-code">{dashboardData.course_code}</span>
+          )}
+          {dashboardData?.department_name && (
+            <span className="ui-badge-purple">{dashboardData.department_name}</span>
+          )} */}
+          <button
+            type="button"
+            onClick={() => fetchDashboard(false)}
+            className="ui-btn-secondary"
+            title="Refresh Dashboard"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            <span>Refresh</span>
+          </button>
         </div>
       </div>
 
       {/* ── Top-Level Abstract Row (Section 1.4 & 2.3): Donut Pass %, CO Attainment, Question Bank Card ── */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        {/* Card 1: Assessment Performance (Abstract) */}
-        <div className="ui-card flex flex-col justify-between">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {/* Card 1: Assessment Performance (Academic-Admin CIA Donut Style) */}
+        <div className="ui-card flex flex-col justify-between lg:col-span-4">
           <div>
             <div className="ui-card-header">
               <div className="flex items-center gap-2.5">
                 <div className="ui-icon-badge">
-                  <PieChart className="h-4 w-4" />
+                  <PieChart />
                 </div>
-                <h3 className="section-ti">
-                  Assessment Performance
-                </h3>
+                <h3 className="section-ti">Assessment Performance</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowDrilldownModal(true)}
-                className="ui-btn-ghost"
+                className="ui-btn-secondary-sm"
               >
-                <span>View Details</span>
-                <ChevronRight className="h-3 w-3" />
+                <span>Detail</span>
               </button>
             </div>
+            <p className="section-mini-cap mt-2">
+              Evaluated student pass distribution evaluated at ≥50% threshold.
+            </p>
 
             {/* Donut Chart */}
-            <div className="my-2 h-48 flex items-center justify-center">
+            <div className="ui-subcard mt-3 flex min-h-[260px] items-center justify-center">
               {assessment.has_data && donutSeries.length > 0 ? (
-                <ReactApexChart
-                  options={donutOptions}
-                  series={donutSeries}
-                  type="donut"
-                  height={190}
-                  width="100%"
-                />
+                <div className="w-full">
+                  <ReactApexChart
+                    options={donutOptions}
+                    series={donutSeries}
+                    type="donut"
+                    height={245}
+                    width="100%"
+                  />
+                </div>
               ) : (
-                <div className="text-center py-8">
-                  <p className="text-xs font-semibold text-slate-400">No assessment scores recorded</p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">Threshold: 50% pass mark</p>
+                <div className="ui-empty-state w-full border-0 bg-transparent">
+                  <p className="no-content-text">No assessment scores recorded</p>
+                  <p className="section-mini-cap mt-1">Threshold: 50% pass mark</p>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Latest Assessment Tags */}
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
-            <div>
-              <span className="text-slate-400">Latest CIA: </span>
-              <span className="font-bold text-slate-700 dark:text-slate-200">
+          {/* 2-Column Summary Footer Matching Academic-Admin CIA Donut Card */}
+          <div className="mt-3 grid grid-cols-2 border-t border-slate-100 pt-2.5 text-center text-xs dark:border-slate-800">
+            <div className="border-r border-slate-100 pr-2 dark:border-slate-800">
+              <span className="ui-muted-text block">Latest CIA Pass</span>
+              <strong className="text-emerald-600 dark:text-emerald-400">
                 {assessment.latest_cia?.pass_percentage !== null && assessment.latest_cia?.pass_percentage !== undefined
                   ? `${assessment.latest_cia.pass_percentage}%`
                   : "N/A"}
-              </span>
+              </strong>
             </div>
-            <div>
-              <span className="text-slate-400">Latest MCQ: </span>
-              <span className="font-bold text-slate-700 dark:text-slate-200">
+            <div className="pl-2">
+              <span className="ui-muted-text block">Latest MCQ Pass</span>
+              <strong className="text-tabicon dark:text-indigo-400">
                 {assessment.latest_mcq?.pass_percentage !== null && assessment.latest_mcq?.pass_percentage !== undefined
                   ? `${assessment.latest_mcq.pass_percentage}%`
                   : "N/A"}
-              </span>
+              </strong>
             </div>
           </div>
         </div>
 
-        {/* Card 2: CO-PO Attainment Bar Chart (Section 2.4) */}
-        <div className="ui-card flex flex-col justify-between">
+        {/* Card 2: CO Attainment Bar Chart (Academic-Admin CIA Horizontal K-Level Bar Style) */}
+        <div className="ui-card flex flex-col justify-between lg:col-span-4">
           <div>
             <div className="ui-card-header">
               <div className="flex items-center gap-2.5">
                 <div className="ui-icon-badge">
-                  <BarChart3 className="h-4 w-4" />
+                  <BarChart3  />
                 </div>
-                <h3 className="section-ti">
-                  CO Attainment
-                </h3>
+                <h3 className="section-ti">CO Attainment</h3>
               </div>
-              <button
-                type="button"
-                onClick={() => setShowAttainmentModal(true)}
-                className="ui-btn-ghost"
-              >
-                <span>View Details</span>
-                <ChevronRight className="h-3 w-3" />
-              </button>
+              <div className="flex items-center gap-2">
+                <span className="ui-badge-code">Target: ≥ 60%</span>
+                <button
+                  type="button"
+                  onClick={() => setShowAttainmentModal(true)}
+                  className="ui-btn-secondary-sm"
+                >
+                  <span>Detail</span>
+                </button>
+              </div>
             </div>
+            <p className="section-mini-cap mt-2">
+              Course Outcomes mastery across CO1–CO5 against the 60% benchmark.
+            </p>
 
-            {/* Single Bar Chart */}
-            <div className="my-2 h-48 flex items-center justify-center">
+            {/* Horizontal Bar Chart */}
+            <div className="ui-subcard mt-3 flex min-h-[260px] items-center justify-center">
               {coAttainment.has_data ? (
-                <ReactApexChart
-                  options={coBarOptions}
-                  series={coBarSeries}
-                  type="bar"
-                  height={180}
-                  width="100%"
-                />
+                <div className="w-full">
+                  <ReactApexChart
+                    options={coBarOptions}
+                    series={coBarSeries}
+                    type="bar"
+                    height={245}
+                    width="100%"
+                  />
+                </div>
               ) : (
-                <div className="text-center py-8">
-                  <p className="text-xs font-semibold text-slate-400">Yet to be calculated</p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">Awaiting direct assessment results</p>
+                <div className="ui-empty-state w-full border-0 bg-transparent">
+                  <p className="no-content-text">Yet to be calculated</p>
+                  <p className="section-mini-cap mt-1">Awaiting direct assessment results</p>
                 </div>
               )}
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-            <span>Status: CO1 – CO5</span>
-            <span className="font-semibold text-indigo-600 dark:text-indigo-400">Target: ≥ 60%</span>
+          <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-[11px] dark:border-slate-800">
+            <span className="ui-muted-text font-medium">Target line = 60%</span>
+            <span className="ui-badge-code">
+              CO1 – CO{(coAttainment.attainments || []).length || 5}
+            </span>
           </div>
         </div>
 
         {/* Card 3: Question Bank Summary Card (Section 2.5) */}
-        <div className="ui-card flex flex-col justify-between">
+        <div className="ui-card flex flex-col justify-between lg:col-span-4">
           <div>
             <div className="ui-card-header">
               <div className="flex items-center gap-2.5">
                 <div className="ui-icon-badge">
-                  <Layers className="h-4 w-4" />
+                  <Layers  />
                 </div>
                 <h3 className="section-ti">
                   Question Bank
@@ -513,65 +610,64 @@ export default function CourseCoordinatorDashboard({
             </div>
 
             {/* Sliding Window Segmented Switch: CIA Questions vs MCQ Questions */}
-            <div className="mt-3 relative flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60">
+            <div className="mt-3 flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setQbTab("cia")}
-                className={`relative z-10 flex-1 py-1.5 text-xs font-bold transition-all rounded-lg text-center cursor-pointer ${
-                  qbTab === "cia"
-                    ? "bg-white text-purple-700 shadow-xs dark:bg-slate-700 dark:text-purple-300"
-                    : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                className={`ui-tab-pill-2 flex-1 justify-center ${
+                  qbTab === "cia" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
                 }`}
               >
-                CIA Questions
+                <span>CIA Questions</span>
               </button>
               <button
                 type="button"
                 onClick={() => setQbTab("mcq")}
-                className={`relative z-10 flex-1 py-1.5 text-xs font-bold transition-all rounded-lg text-center cursor-pointer ${
-                  qbTab === "mcq"
-                    ? "bg-white text-purple-700 shadow-xs dark:bg-slate-700 dark:text-purple-300"
-                    : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                className={`ui-tab-pill-2 flex-1 justify-center ${
+                  qbTab === "mcq" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
                 }`}
               >
-                MCQ Questions
+                <span>MCQ Questions</span>
               </button>
             </div>
 
             {/* Total Questions & Total Marks */}
             <div className="mt-4 grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-800/40">
-                <p className="text-[10px] font-bold uppercase text-slate-400">Total Questions</p>
-                <p className="text-2xl font-black text-slate-800 dark:text-white mt-1">
+              <div className="stat-card stat-card-indigo stat-card-stack">
+                <p className="stat-value">
                   {activeQb.total_questions || 0}
                 </p>
-                <p className="text-[10px] text-slate-400 mt-0.5">
+                <p className="stat-label">Total Questions</p>
+                <p className="section-mini-cap">
                   {qbTab === "mcq" ? "MCQ Quizzes & Practice" : "CIA Blueprints & Papers"}
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-800/40">
-                <p className="text-[10px] font-bold uppercase text-slate-400">Total Marks</p>
-                <p className="text-2xl font-black text-purple-600 dark:text-purple-400 mt-1">
+              <div className="stat-card stat-card-cyan stat-card-stack">
+                <p className="stat-value">
                   {activeQb.total_marks || 0}
                 </p>
-                <p className="text-[10px] text-slate-400 mt-0.5">
+                <p className="stat-label">Total Marks</p>
+                <p className="section-mini-cap">
                   {qbTab === "mcq" ? "From MCQ Assessments" : "From Approved Papers"}
                 </p>
               </div>
             </div>
 
             {/* Knowledge Level Breakdown (K1, K2, K3, K4) */}
-            <div className="mt-4 space-y-2">
+            <div className="mt-4 space-y-1.5">
               {["K1", "K2", "K3", "K4"].map((k) => {
                 const stat = activeQb.by_knowledge_level?.[k] || { questions: 0, marks: 0 };
                 return (
-                  <div key={k} className="flex items-center justify-between text-xs py-1 border-b border-slate-50 dark:border-slate-800/60 last:border-none">
+                  <div
+                    key={k}
+                    className="flex items-center justify-between border-b border-slate-100 py-1.5 text-xs last:border-none dark:border-slate-800/60"
+                  >
                     <span className="font-bold text-slate-700 dark:text-slate-300">{k} Level</span>
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-slate-600 dark:text-slate-400">{stat.questions} Qs</span>
-                      <span className="text-slate-300">•</span>
-                      <span className="font-bold text-purple-600 dark:text-purple-400">{stat.marks} Marks</span>
+                      <span className="ui-muted-text font-semibold">{stat.questions} Qs</span>
+                      <span className="text-slate-300 dark:text-slate-600">•</span>
+                      <span className="ui-badge-purple">{stat.marks} Marks</span>
                     </div>
                   </div>
                 );
@@ -580,11 +676,11 @@ export default function CourseCoordinatorDashboard({
           </div>
 
           {/* Action Trigger */}
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 mt-4">
+          <div className="mt-4 border-t border-slate-100 pt-3 dark:border-slate-800">
             <button
               type="button"
               onClick={handleOpenQb}
-              className="w-full flex items-center justify-center gap-2 rounded-xl bg-purple-50 py-2.5 text-xs font-bold text-purple-700 hover:bg-purple-100 transition dark:bg-purple-950/40 dark:text-purple-300 dark:hover:bg-purple-900/40 cursor-pointer"
+              className="ui-btn-secondary w-full"
             >
               <BookOpen className="h-3.5 w-3.5" />
               <span>
@@ -600,7 +696,7 @@ export default function CourseCoordinatorDashboard({
         <div className="ui-card-header mb-4">
           <div className="flex items-center gap-2.5">
             <div className="ui-icon-badge">
-              <Target className="h-4 w-4" />
+              <Target  />
             </div>
             <div>
               <h3 className="section-ti">
@@ -614,12 +710,12 @@ export default function CourseCoordinatorDashboard({
 
           <div className="flex flex-wrap items-center gap-2">
             {/* View Sub-Tabs: CO Attainment vs PO Attainment */}
-            <div className="flex rounded-xl border border-slate-200 bg-slate-50 p-0.5 dark:border-slate-700 dark:bg-slate-800">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setAttainmentTab("co")}
-                className={`ui-tab-pill !py-1.5 ${
-                  attainmentTab === "co" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                className={`ui-tab-pill-2 ${
+                  attainmentTab === "co" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
                 }`}
               >
                 <Award className="h-3.5 w-3.5" />
@@ -628,8 +724,8 @@ export default function CourseCoordinatorDashboard({
               <button
                 type="button"
                 onClick={() => setAttainmentTab("po")}
-                className={`ui-tab-pill !py-1.5 ${
-                  attainmentTab === "po" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                className={`ui-tab-pill-2 ${
+                  attainmentTab === "po" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
                 }`}
               >
                 <BarChart3 className="h-3.5 w-3.5" />
@@ -655,48 +751,54 @@ export default function CourseCoordinatorDashboard({
         {attainmentTab === "co" && (
           <div className="space-y-4">
             {/* CO Summary Cards Grid (CO1 – CO5) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-              {(coAttainment.attainments || []).map((co: any) => {
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3 xl:grid-cols-5">
+              {(coAttainment.attainments || []).map((co: any, idx: number) => {
                 const isAttained = co.is_calculated && co.percentage !== null && co.percentage >= 60;
                 const isCalculated = co.is_calculated && co.percentage !== null;
+                const statCardVariants = [
+                  "stat-card-indigo",
+                  "stat-card-cyan",
+                  "stat-card-purple",
+                  "stat-card-emerald",
+                  "stat-card-amber",
+                ];
+                const cardVariant = statCardVariants[idx % statCardVariants.length];
 
                 return (
                   <div
                     key={co.co_code}
-                    className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-slate-50/50 p-4 transition hover:shadow-xs dark:border-slate-800 dark:bg-slate-800/40"
+                    className={`stat-card ${cardVariant} stat-card-col`}
                   >
                     <div>
-                      <div className="flex items-center justify-between">
-                        <span className="font-extrabold text-sm text-slate-800 dark:text-white">
-                          {co.co_code}
-                        </span>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="ui-badge-code">{co.co_code}</span>
                         <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          className={
                             !isCalculated
-                              ? "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                              ? "ui-badge-warning"
                               : isAttained
-                              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
-                              : "bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
-                          }`}
+                              ? "ui-badge-success"
+                              : "inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300"
+                          }
                         >
                           {!isCalculated ? "Pending" : isAttained ? "Attained" : "Deficit"}
                         </span>
                       </div>
 
                       <div className="mt-3">
-                        <div className="flex items-baseline justify-between">
-                          <span className="text-2xl font-black text-slate-900 dark:text-white">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="stat-value">
                             {isCalculated ? `${co.percentage}%` : "—"}
                           </span>
-                          <span className="text-[11px] font-semibold text-slate-400">
+                          <span className="ui-muted-text">
                             Target: 60%
                           </span>
                         </div>
 
                         {/* Progress Bar */}
-                        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                        <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-white/80 dark:bg-slate-700">
                           <div
-                            className={`h-full transition-all duration-500 rounded-full ${
+                            className={`h-full rounded-full transition-all duration-500 ${
                               !isCalculated
                                 ? "bg-slate-300 dark:bg-slate-600"
                                 : isAttained
@@ -709,9 +811,9 @@ export default function CourseCoordinatorDashboard({
                       </div>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-[11px]">
-                      <span className="text-slate-500 dark:text-slate-400">3-Point Scale:</span>
-                      <span className="font-bold text-slate-800 dark:text-slate-200">
+                    <div className="flex items-center justify-between border-t border-white/70 pt-2.5 dark:border-slate-700/60">
+                      <span className="ui-muted-text">3-Point Scale:</span>
+                      <span className="font-bold text-slate-900 dark:text-slate-100">
                         {isCalculated && co.attainment_level !== null ? `${co.attainment_level} / 3.0` : "Pending"}
                       </span>
                     </div>
@@ -721,29 +823,29 @@ export default function CourseCoordinatorDashboard({
             </div>
 
             {/* CO Attainment Bar Chart */}
-            <div className="rounded-xl border border-slate-200/80 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/60">
-              <div className="flex items-center justify-between mb-2">
-                <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300">
+            <div className="ui-subcard">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h4 className="section-ti-sec">
                   Course Outcomes Attainment Comparison (CO1 – CO5)
                 </h4>
-                <span className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+                <span className="ui-badge-code">
                   NBA Attainment Target: ≥ 60%
                 </span>
               </div>
               {coAttainment.has_data ? (
-                <div className="h-48">
+                <div className="min-h-[250px]">
                   <ReactApexChart
                     options={coBarOptions}
                     series={coBarSeries}
                     type="bar"
-                    height={180}
+                    height={250}
                     width="100%"
                   />
                 </div>
               ) : (
-                <div className="text-center py-8">
-                  <p className="text-xs font-semibold text-slate-400">No student assessment scores recorded yet</p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">Enter or extract student marks to compute CO attainment.</p>
+                <div className="ui-empty-state">
+                  <p className="no-content-text">No student assessment scores recorded yet</p>
+                  <p className="section-mini-cap mt-0.5">Enter or extract student marks to compute CO attainment.</p>
                 </div>
               )}
             </div>
@@ -754,37 +856,37 @@ export default function CourseCoordinatorDashboard({
         {attainmentTab === "po" && (
           <div className="space-y-4">
             {/* PO Bar Chart */}
-            <div className="rounded-xl border border-slate-200/80 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/60">
-              <div className="flex items-center justify-between mb-2">
-                <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300">
+            <div className="ui-subcard">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h4 className="section-ti-sec">
                   Program Outcomes (PO1 – PO12) Attainment Profile
                 </h4>
-                <span className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+                <span className="ui-badge-code">
                   NBA Benchmark: ≥ 60%
                 </span>
               </div>
-              <div className="h-56">
+              <div className="min-h-[250px]">
                 <ReactApexChart
                   options={poBarOptions}
                   series={poBarSeries}
                   type="bar"
-                  height={220}
+                  height={250}
                   width="100%"
                 />
               </div>
             </div>
 
             {/* PO Attainment Detailed Table */}
-            <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-              <table className="w-full text-left border-collapse text-xs">
+            <div className="overflow-x-auto">
+              <table className="ui-table min-w-[720px]">
                 <thead>
-                  <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700">
-                    <th className="p-3 font-bold text-slate-700 dark:text-slate-300">PO Code</th>
-                    <th className="p-3 font-bold text-slate-700 dark:text-slate-300">Program Outcome Name</th>
-                    <th className="p-3 font-bold text-slate-700 dark:text-slate-300 text-center">Contributing COs</th>
-                    <th className="p-3 font-bold text-slate-700 dark:text-slate-300 text-center">3-Point Level</th>
-                    <th className="p-3 font-bold text-slate-700 dark:text-slate-300 text-center">Attainment %</th>
-                    <th className="p-3 font-bold text-slate-700 dark:text-slate-300 text-right">Status</th>
+                  <tr>
+                    <th>PO Code</th>
+                    <th>Program Outcome Name</th>
+                    <th className="text-center">Contributing COs</th>
+                    <th className="text-center">3-Point Level</th>
+                    <th className="text-center">Attainment %</th>
+                    <th className="text-right">Status</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -794,47 +896,41 @@ export default function CourseCoordinatorDashboard({
                       const isCalc = po.is_calculated && po.percentage !== null;
 
                       return (
-                        <tr
-                          key={po.po_code}
-                          className="border-b border-slate-100 dark:border-slate-800 last:border-none hover:bg-slate-50/50 dark:hover:bg-slate-800/30"
-                        >
-                          <td className="p-3 font-extrabold text-indigo-600 dark:text-indigo-400">
+                        <tr key={po.po_code}>
+                          <td className="ui-table-code">
                             {po.po_code}
                           </td>
-                          <td className="p-3 font-medium text-slate-800 dark:text-slate-200">
+                          <td className="ui-body-text">
                             {po.po_name}
                           </td>
-                          <td className="p-3 text-center">
+                          <td className="text-center">
                             {po.contributing_cos && po.contributing_cos.length > 0 ? (
                               <div className="flex flex-wrap items-center justify-center gap-1">
                                 {po.contributing_cos.map((co: string) => (
-                                  <span
-                                    key={co}
-                                    className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                                  >
+                                  <span key={co} className="ui-badge-code">
                                     {co}
                                   </span>
                                 ))}
                               </div>
                             ) : (
-                              <span className="text-slate-400 italic">None</span>
+                              <span className="no-content-text">None</span>
                             )}
                           </td>
-                          <td className="p-3 text-center font-bold text-slate-800 dark:text-white">
+                          <td className="ui-body-text text-center font-bold">
                             {isCalc && po.attainment_level !== null ? `${po.attainment_level} / 3.0` : "—"}
                           </td>
-                          <td className="p-3 text-center font-extrabold text-slate-900 dark:text-white">
+                          <td className="ui-body-text text-center font-bold">
                             {isCalc ? `${po.percentage}%` : "—"}
                           </td>
-                          <td className="p-3 text-right">
+                          <td className="text-right">
                             <span
-                              className={`inline-flex items-center px-2.5 py-0.5 rounded-full font-bold text-[10px] ${
+                              className={
                                 !isCalc
-                                  ? "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                                  ? "ui-badge-warning"
                                   : isAttained
-                                  ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
-                                  : "bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
-                              }`}
+                                  ? "ui-badge-success"
+                                  : "inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300"
+                              }
                             >
                               {!isCalc ? "Pending" : isAttained ? "Attained" : "Deficit"}
                             </span>
@@ -844,7 +940,7 @@ export default function CourseCoordinatorDashboard({
                     })
                   ) : (
                     <tr>
-                      <td colSpan={6} className="p-6 text-center text-slate-400">
+                      <td colSpan={6} className="no-content-text text-center">
                         No Program Outcomes mapped to this course yet.
                       </td>
                     </tr>
@@ -861,7 +957,7 @@ export default function CourseCoordinatorDashboard({
         <div className="ui-card-header mb-4">
           <div className="flex items-center gap-2.5">
             <div className="ui-icon-badge">
-              <Users className="h-4 w-4" />
+              <Users  />
             </div>
             <div>
               <h3 className="section-ti">
@@ -875,51 +971,55 @@ export default function CourseCoordinatorDashboard({
         </div>
 
         {classrooms.length > 0 ? (
-          <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-            <table className="w-full text-left border-collapse text-xs">
+          <div className="overflow-x-auto">
+            <table className="ui-table min-w-[780px]">
               <thead>
-                <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700">
-                  <th className="p-3 font-bold text-slate-700 dark:text-slate-300">Classroom / Section</th>
-                  <th className="p-3 font-bold text-slate-700 dark:text-slate-300">Department</th>
-                  <th className="p-3 font-bold text-slate-700 dark:text-slate-300">Assigned Instructor</th>
-                  <th className="p-3 font-bold text-slate-700 dark:text-slate-300 text-center">Enrolled Students</th>
-                  <th className="p-3 font-bold text-slate-700 dark:text-slate-300 text-center">Pass % (≥50%)</th>
-                  <th className="p-3 font-bold text-slate-700 dark:text-slate-300 text-center">Avg Score</th>
-                  <th className="p-3 font-bold text-slate-700 dark:text-slate-300 text-right">Action</th>
+                <tr>
+                  <th>Classroom / Section</th>
+                  <th>Department</th>
+                  <th>Assigned Instructor</th>
+                  <th className="text-center">Enrolled Students</th>
+                  <th className="text-center">Pass % (≥50%)</th>
+                  <th className="text-center">Avg Score</th>
+                  <th className="text-right">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {classrooms.map((c: any) => (
-                  <tr key={c.instance_id} className="border-b border-slate-100 dark:border-slate-800 last:border-none hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                    <td className="p-3 font-semibold text-slate-900 dark:text-white">
+                  <tr key={c.instance_id}>
+                    <td className="ui-table-code">
                       {c.classroom_name}
                     </td>
-                    <td className="p-3 text-slate-600 dark:text-slate-400">{c.department_name}</td>
-                    <td className="p-3 text-slate-600 dark:text-slate-400 font-medium">{c.instructor_name}</td>
-                    <td className="p-3 text-center text-slate-700 dark:text-slate-300">{c.enrolled_students}</td>
-                    <td className="p-3 text-center">
+                    <td className="ui-body-text">{c.department_name}</td>
+                    <td className="ui-body-text">{c.instructor_name}</td>
+                    <td className="ui-body-text text-center font-semibold">
+                      {c.enrolled_students}
+                    </td>
+                    <td className="text-center">
                       {c.has_data ? (
-                        <span className={`inline-flex items-center px-2 py-0.5 rounded-full font-bold text-[11px] ${
-                          c.pass_percentage >= 70
-                            ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
-                            : c.pass_percentage >= 50
-                            ? "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"
-                            : "bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
-                        }`}>
+                        <span
+                          className={
+                            c.pass_percentage >= 70
+                              ? "ui-badge-success"
+                              : c.pass_percentage >= 50
+                              ? "ui-badge-warning"
+                              : "inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300"
+                          }
+                        >
                           {c.pass_percentage}%
                         </span>
                       ) : (
-                        <span className="text-slate-400 italic">No marks</span>
+                        <span className="no-content-text">No marks</span>
                       )}
                     </td>
-                    <td className="p-3 text-center font-semibold text-slate-700 dark:text-slate-300">
-                      {c.average_score !== null ? `${c.average_score}%` : "-"}
+                    <td className="ui-body-text text-center font-bold">
+                      {c.average_score !== null ? `${c.average_score}%` : "—"}
                     </td>
-                    <td className="p-3 text-right">
+                    <td className="text-right">
                       <button
                         type="button"
                         onClick={() => router.push(`/neurobe/course-instance/${c.instance_id}?courseId=${courseId}`)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-slate-700 hover:bg-slate-100 transition dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                        className="ui-btn-secondary-sm"
                       >
                         <span>Open Dashboard</span>
                         <ChevronRight className="h-3 w-3" />
@@ -931,92 +1031,113 @@ export default function CourseCoordinatorDashboard({
             </table>
           </div>
         ) : (
-          <div className="text-center py-8 rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
-            <p className="text-xs font-semibold text-slate-400">No classrooms created for this course</p>
+          <div className="ui-empty-state">
+            <p className="no-content-text">No classrooms created for this course</p>
           </div>
         )}
       </div>
 
       {/* ── Dual-Tab Analytics Component: Key Insights & Actionable Suggestions (Sections 5.1 – 5.3) ── */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
-          <div className="flex items-center gap-3">
+      <div className="ui-card">
+        <div className="ui-card-header mb-4">
+          <div className="flex items-center gap-2.5">
+            <div className="ui-icon-badge">
+              <Sparkles  />
+            </div>
+            <div>
+              <h3 className="section-ti">Insights &amp; Actionable Remedies</h3>
+              <p className="section-mini-cap">
+                Deterministic course diagnostics and AI-assisted pedagogical recommendations
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setAnalyticsTab("insights")}
-              className={`flex items-center gap-2 pb-2 text-xs font-bold transition border-b-2 -mb-3 ${
-                analyticsTab === "insights"
-                  ? "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400"
-                  : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400"
+              className={`ui-tab-pill-2 ${
+                analyticsTab === "insights" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
               }`}
             >
-              <Lightbulb className="h-4 w-4" />
-              <span>Key Insights (Deterministic)</span>
-              <span className="rounded-full bg-slate-100 px-1.5 py-0.2 text-[10px] dark:bg-slate-800">
-                {keyInsights.length}
-              </span>
+              <Lightbulb className="h-3.5 w-3.5" />
+              <span>Key Insights ({keyInsights.length})</span>
             </button>
 
             <button
               type="button"
               onClick={() => setAnalyticsTab("suggestions")}
-              className={`flex items-center gap-2 pb-2 text-xs font-bold transition border-b-2 -mb-3 ${
-                analyticsTab === "suggestions"
-                  ? "border-purple-600 text-purple-600 dark:border-purple-400 dark:text-purple-400"
-                  : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400"
+              className={`ui-tab-pill-2 ${
+                analyticsTab === "suggestions" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
               }`}
             >
-              <Sparkles className="h-4 w-4" />
-              <span>Suggestions & Remedies (AI)</span>
-              <span className="rounded-full bg-slate-100 px-1.5 py-0.2 text-[10px] dark:bg-slate-800">
-                {suggestions.length}
-              </span>
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Suggestions &amp; Remedies ({suggestions.length})</span>
             </button>
           </div>
         </div>
 
-        <div className="pt-4">
+        <div>
           {analyticsTab === "insights" && (
             <div className="space-y-3">
-              {keyInsights.map((ins: any, idx: number) => {
-                let badgeClass = "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300";
-                if (ins.type === "danger") badgeClass = "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300";
-                if (ins.type === "warning") badgeClass = "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300";
-                if (ins.type === "success") badgeClass = "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300";
+              {keyInsights.length > 0 ? (
+                keyInsights.map((ins: any, idx: number) => {
+                  let badgeClass = "ui-badge-info";
+                  let borderTint = "border-blue-200/80 bg-blue-50/40 dark:border-blue-900/50 dark:bg-blue-950/20";
+                  if (ins.type === "danger") {
+                    badgeClass =
+                      "inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300";
+                    borderTint = "border-rose-200/80 bg-rose-50/40 dark:border-rose-900/50 dark:bg-rose-950/20";
+                  } else if (ins.type === "warning") {
+                    badgeClass = "ui-badge-warning";
+                    borderTint = "border-amber-200/80 bg-amber-50/40 dark:border-amber-900/50 dark:bg-amber-950/20";
+                  } else if (ins.type === "success") {
+                    badgeClass = "ui-badge-success";
+                    borderTint = "border-emerald-200/80 bg-emerald-50/40 dark:border-emerald-900/50 dark:bg-emerald-950/20";
+                  }
 
-                return (
-                  <div key={idx} className={`rounded-xl border p-3.5 transition-all ${badgeClass}`}>
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase tracking-wider">{ins.category}</span>
+                  return (
+                    <div key={idx} className={`rounded-xl border p-4 transition-all ${borderTint}`}>
+                      <div className="flex items-center justify-between">
+                        <span className={`${badgeClass} uppercase tracking-wider`}>{ins.category}</span>
+                      </div>
+                      <h4 className="section-ti-sec mt-2">{ins.title}</h4>
+                      <p className="ui-body-text mt-1">{ins.detail}</p>
                     </div>
-                    <h4 className="text-xs font-bold mt-1 text-slate-900 dark:text-white">{ins.title}</h4>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">{ins.detail}</p>
-                  </div>
-                );
-              })}
+                  );
+                })
+              ) : (
+                <div className="ui-empty-state">
+                  <p className="no-content-text">No deterministic insights generated yet.</p>
+                </div>
+              )}
             </div>
           )}
 
           {analyticsTab === "suggestions" && (
             <div className="space-y-3">
-              {suggestions.map((sug: any, idx: number) => (
-                <div key={idx} className="rounded-xl border border-purple-100 bg-purple-50/40 p-4 dark:border-purple-900/40 dark:bg-purple-950/20">
-                  <div className="flex items-center justify-between">
-                    <span className="rounded-full bg-purple-100 px-2 py-0.5 text-[10px] font-bold text-purple-700 dark:bg-purple-900/60 dark:text-purple-300">
-                      Priority: {sug.priority}
-                    </span>
-                  </div>
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-white mt-1.5">{sug.title}</h4>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
-                    <strong>Rationale:</strong> {sug.rationale}
-                  </p>
-                  <div className="mt-2.5 rounded-lg bg-white p-2.5 border border-purple-100 dark:bg-slate-900 dark:border-purple-900/50">
-                    <p className="text-xs font-medium text-purple-900 dark:text-purple-300">
-                      👉 <strong>Action Plan:</strong> {sug.recommended_action}
+              {suggestions.length > 0 ? (
+                suggestions.map((sug: any, idx: number) => (
+                  <div key={idx} className="ui-subcard border-purple-200/70 bg-purple-50/30 dark:border-purple-900/40 dark:bg-purple-950/20">
+                    <div className="flex items-center justify-between">
+                      <span className="ui-badge-purple">Priority: {sug.priority}</span>
+                    </div>
+                    <h4 className="section-ti-sec mt-2">{sug.title}</h4>
+                    <p className="ui-body-text mt-1">
+                      <strong>Rationale:</strong> {sug.rationale}
                     </p>
+                    <div className="mt-3 rounded-xl border border-purple-100 bg-white p-3 dark:border-purple-900/50 dark:bg-slate-900">
+                      <p className="text-xs font-medium text-purple-900 dark:text-purple-300">
+                        <strong>Action Plan:</strong> {sug.recommended_action}
+                      </p>
+                    </div>
                   </div>
+                ))
+              ) : (
+                <div className="ui-empty-state">
+                  <p className="no-content-text">No remediation suggestions available yet.</p>
                 </div>
-              ))}
+              )}
             </div>
           )}
         </div>
@@ -1024,105 +1145,121 @@ export default function CourseCoordinatorDashboard({
 
       {/* ── Assessment Performance Drill-Down Modal (Section 1.4 & 2.3) ── */}
       {showDrilldownModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-3xl rounded-2xl bg-white p-6 shadow-2xl dark:bg-slate-900 border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
-              <div className="flex items-center gap-2">
-                <Sliders className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Assessment Performance Granular Breakdown
-                </h3>
+        <div className="ui-modal-backdrop" onClick={() => setShowDrilldownModal(false)}>
+          <div
+            className="ui-modal-lg max-h-[90vh] overflow-y-auto overscroll-contain"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3 dark:border-slate-800">
+              <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                <div className="ui-icon-badge mt-0.5 shrink-0">
+                  <Sliders  />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="section-ti">
+                    Assessment Performance Granular Breakdown
+                  </h3>
+                  <p className="section-mini-cap mt-0.5">
+                    Filter by assessment mode, specific test, and Bloom&apos;s knowledge level.
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setShowDrilldownModal(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="ui-btn-icon shrink-0"
+                title="Close"
+                aria-label="Close"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Filter Bar (Section 2.3: CIA Selector, MCQ Selector, Knowledge Level K1-K3) */}
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
-                <label className="text-[11px] font-bold text-slate-500 uppercase">Assessment Mode</label>
-                <select
+                <label className="ui-label block">Assessment Mode</label>
+                <StyledSelect
                   value={drilldownType}
                   onChange={(e) => setDrilldownType(e.target.value as any)}
-                  className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800"
+                  className="ui-select mt-1 w-full"
                 >
                   <option value="CIA">CIA Question Papers</option>
                   <option value="MCQ">MCQ Quizzes</option>
-                </select>
+                </StyledSelect>
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-500 uppercase">Specific Test</label>
-                <select
+                <label className="ui-label block">Specific Test</label>
+                <StyledSelect
                   value={selectedAssessmentId}
                   onChange={(e) => setSelectedAssessmentId(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800"
+                  className="ui-select mt-1 w-full"
                 >
                   <option value="ALL">All {drilldownType} Tests (Aggregated)</option>
                   {(drilldownType === "CIA" ? assessment.available_cia_tests : assessment.available_mcq_tests)?.map((t: any) => (
                     <option key={t.id} value={t.id}>{t.name}</option>
                   ))}
-                </select>
+                </StyledSelect>
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-500 uppercase">Knowledge Level Filter</label>
-                <select
+                <label className="ui-label block">Knowledge Level Filter</label>
+                <StyledSelect
                   value={selectedKLevel}
                   onChange={(e) => setSelectedKLevel(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-200 p-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800"
+                  className="ui-select mt-1 w-full"
                 >
                   <option value="ALL">All K-Levels</option>
                   <option value="K1">K1 - Remembering</option>
                   <option value="K2">K2 - Understanding</option>
                   <option value="K3">K3 - Applying</option>
-                </select>
+                </StyledSelect>
               </div>
             </div>
 
             {/* Chart Type Toggle & Mark-Range Distribution */}
-            <div className="mt-6 flex items-center justify-between">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
+              <h4 className="section-ti-sec">
                 Student Mark Range Distribution
               </h4>
-              <div className="flex items-center gap-1 rounded-lg border border-slate-200 p-0.5 dark:border-slate-700">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setDrilldownChartType("bar")}
-                  className={`rounded px-2 py-1 text-xs font-semibold ${drilldownChartType === "bar" ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-400"}`}
+                  className={`ui-tab-pill-2 ${
+                    drilldownChartType === "bar" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
+                  }`}
                 >
-                  Bar Chart
+                  <span>Bar Chart</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setDrilldownChartType("line")}
-                  className={`rounded px-2 py-1 text-xs font-semibold ${drilldownChartType === "line" ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-400"}`}
+                  className={`ui-tab-pill-2 ${
+                    drilldownChartType === "line" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
+                  }`}
                 >
-                  Line Graph
+                  <span>Line Graph</span>
                 </button>
               </div>
             </div>
 
-            <div className="mt-3 h-64">
+            <div className="ui-subcard mt-3 min-h-[260px]">
               <ReactApexChart
                 options={markRangeOptions}
                 series={markRangeSeries}
                 type={drilldownChartType}
-                height={240}
+                height={245}
                 width="100%"
               />
             </div>
 
-            <div className="mt-4 flex justify-end">
+            <div className="ui-modal-footer">
               <button
                 type="button"
                 onClick={() => setShowDrilldownModal(false)}
-                className="rounded-xl bg-slate-100 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                className="ui-btn-secondary"
               >
                 Close
               </button>
@@ -1133,45 +1270,129 @@ export default function CourseCoordinatorDashboard({
 
       {/* ── CO Attainment Drill-Down Modal (Section 2.4) ── */}
       {showAttainmentModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                Detailed Course Outcome Attainment Calculations
-              </h3>
+        <div className="ui-modal-backdrop" onClick={() => setShowAttainmentModal(false)}>
+          <div
+            className="ui-modal-lg max-h-[90vh] overflow-y-auto overscroll-contain"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3 dark:border-slate-800">
+              <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                <div className="ui-icon-badge mt-0.5 shrink-0">
+                  <Target  />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="section-ti">
+                    Detailed Course Outcome Attainment Calculations
+                  </h3>
+                  <p className="section-mini-cap mt-0.5">
+                    Course Outcome attainment levels and progress evaluated against the 60% NBA target benchmark.
+                  </p>
+                </div>
+              </div>
               <button
                 type="button"
                 onClick={() => setShowAttainmentModal(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="ui-btn-icon shrink-0"
+                title="Close"
+                aria-label="Close"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="mt-4 space-y-3">
-              {(coAttainment.attainments || []).map((co: any) => (
-                <div key={co.co_code} className="flex items-center justify-between p-3 rounded-xl border border-slate-100 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/40">
-                  <div>
-                    <span className="font-bold text-xs text-slate-900 dark:text-white">{co.co_code}</span>
-                    <p className="text-[11px] text-slate-500">Benchmark Target: 60%</p>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-sm font-extrabold text-indigo-600 dark:text-indigo-400">
-                      {co.status_text}
-                    </span>
-                    {co.is_calculated && (
-                      <p className="text-[11px] text-slate-500">3-point Level: {co.attainment_level}</p>
-                    )}
-                  </div>
-                </div>
-              ))}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-100 bg-[#f9faff] px-4 py-2.5 dark:border-slate-800 dark:bg-slate-800/50">
+              <span className="ui-muted-text">
+                Total Outcomes Evaluated:{" "}
+                <strong className="text-slate-800 dark:text-white">
+                  {(coAttainment.attainments || []).length}
+                </strong>
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="ui-badge-code">Benchmark Target: 60%</span>
+                <span className="ui-badge-success">
+                  Attained:{" "}
+                  {
+                    (coAttainment.attainments || []).filter(
+                      (c: any) => c.is_calculated && c.percentage !== null && c.percentage >= 60
+                    ).length
+                  }
+                </span>
+              </div>
             </div>
 
-            <div className="mt-6 flex justify-end">
+            <div className="mt-4 space-y-2.5">
+              {(coAttainment.attainments || []).length > 0 ? (
+                (coAttainment.attainments || []).map((co: any) => {
+                  const isCalc = co.is_calculated && co.percentage !== null;
+                  const isAttained = isCalc && co.percentage >= 60;
+                  const progressWidth = isCalc
+                    ? Math.min(100, Math.max(0, Number(co.percentage) || 0))
+                    : 0;
+
+                  return (
+                    <div key={co.co_code} className="ui-subcard space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5">
+                          <span className="ui-badge-code">{co.co_code}</span>
+                          <span
+                            className={
+                              !isCalc
+                                ? "ui-badge-warning"
+                                : isAttained
+                                ? "ui-badge-success"
+                                : "inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300"
+                            }
+                          >
+                            {!isCalc ? "Pending" : isAttained ? "Attained" : "Deficit"}
+                          </span>
+                        </div>
+
+                        <div className="text-right">
+                          <span className="text-sm font-extrabold text-tabicon dark:text-indigo-400">
+                            {isCalc ? `${co.percentage}%` : co.status_text}
+                          </span>
+                          {isCalc && co.attainment_level !== null && (
+                            <span className="ui-muted-text ml-2">
+                              ({co.attainment_level} / 3.0 scale)
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-700">
+                        <div
+                          className={`h-full rounded-full transition-all duration-500 ${
+                            !isCalc
+                              ? "bg-slate-300 dark:bg-slate-600"
+                              : isAttained
+                              ? "bg-emerald-500"
+                              : "bg-rose-500"
+                          }`}
+                          style={{ width: `${progressWidth}%` }}
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="ui-muted-text">Benchmark Target: 60%</span>
+                        <span className="ui-muted-text">
+                          {isCalc ? `Evaluated Status: ${co.status_text}` : "Awaiting student marks"}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="ui-empty-state">
+                  <p className="no-content-text">No Course Outcome attainment records found.</p>
+                </div>
+              )}
+            </div>
+
+            <div className="ui-modal-footer">
               <button
                 type="button"
                 onClick={() => setShowAttainmentModal(false)}
-                className="rounded-xl bg-slate-100 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                className="ui-btn-secondary"
               >
                 Close
               </button>

@@ -619,7 +619,7 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
     const diff = slotMaxMarks - currentSum;
     if (Math.abs(diff) < 0.01) {
       return (
-        <span className="inline-flex items-center gap-1 rounded-md bg-green-50 px-2 py-0.5 text-[11px] font-bold text-green-700 border border-green-200 dark:bg-green-950/40 dark:text-green-300 dark:border-green-800">
+        <span className="ui-badge-success">
           <CheckCircle2 className="h-3 w-3" />
           <span>{currentSum}/{slotMaxMarks}M (Balanced)</span>
         </span>
@@ -627,14 +627,14 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
     }
     if (diff > 0) {
       return (
-        <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800">
+        <span className="ui-badge-warning">
           <HelpCircle className="h-3 w-3" />
           <span>{currentSum}/{slotMaxMarks}M ({diff}M remaining)</span>
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 rounded-md bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-700 border border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-800">
+      <span className="ui-badge-warning !border-rose-200 !bg-rose-50 !text-rose-700 dark:!border-rose-800 dark:!bg-rose-950/40 dark:!text-rose-300">
         <ShieldAlert className="h-3 w-3" />
         <span>{currentSum}/{slotMaxMarks}M (Exceeds by {Math.abs(diff)}M)</span>
       </span>
@@ -642,35 +642,39 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-180px)] rounded-3xl border border-gray-200/80 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 transition-all">
+    <div className="ui-card flex flex-col lg:h-[calc(100vh-180px)]">
       {/* ── 1. Pane Header ────────────────────────────────────────────────────── */}
-      <div className="mb-3 flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-800">
-        <div className="flex items-center gap-2">
-          <Layers className="h-5 w-5 text-purple-600 dark:text-purple-400" />
-          <h2 className="text-base font-bold text-gray-900 dark:text-white">
-            Question Paper Blueprint Slots
-          </h2>
+      <div className="ui-card-header mb-3 !pb-3">
+        <div className="flex items-center gap-2.5">
+          <div className="ui-icon-badge shrink-0">
+            <Layers />
+          </div>
+          <div>
+            <h2 className="section-ti">
+              Question Paper Blueprint Slots
+            </h2>
+            <p className="section-mini-cap">
+              Enforce CO Mark Attainment &amp; Either/Or Invariants
+            </p>
+          </div>
         </div>
-        <span className="text-xs text-gray-500 dark:text-gray-400">
-          Enforce CO Mark Attainment & Either/Or Invariants
-        </span>
       </div>
 
       {/* ── 2. Live CO Budget Tracker Header ─────────────────────────────────── */}
-      <div className="mb-4 rounded-2xl border border-purple-100 bg-gradient-to-r from-purple-50/70 via-indigo-50/40 to-purple-50/70 p-3.5 dark:border-purple-900/40 dark:from-purple-950/30 dark:via-indigo-950/20 dark:to-purple-950/30 shadow-xs">
-        <div className="mb-2 flex items-center justify-between">
+      <div className="ui-subcard mb-4 space-y-2.5 border-indigo-200/80 bg-[#EEF2FF]/45 p-3.5 dark:border-slate-700 dark:bg-slate-800/60">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Award className="h-4 w-4 text-purple-700 dark:text-purple-400" />
-            <span className="text-xs font-bold text-purple-950 dark:text-purple-200 uppercase tracking-wider">
+            <Award className="h-4 w-4 text-tabicon" />
+            <span className="section-ti-sec uppercase tracking-wider !text-xs">
               Course Outcome (CO) Marks Budget
             </span>
           </div>
-          <span className="text-[11px] font-semibold text-purple-800 dark:text-purple-300">
+          <span className="ui-badge-code">
             {liveCoSummary.filter((c) => c.is_fulfilled).length}/{liveCoSummary.length} COs Balanced
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
           {liveCoSummary.map((item) => {
             const isFulfilled = item.is_fulfilled;
             const diff = item.allocated_marks - item.assigned_marks;
@@ -681,31 +685,31 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                 key={item.co_code}
                 className={`rounded-xl border p-2 text-xs transition-all ${
                   isFulfilled
-                    ? "border-green-300 bg-green-50/80 text-green-950 dark:border-green-800 dark:bg-green-950/30 dark:text-green-200"
+                    ? "border-emerald-300 bg-emerald-50/80 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200"
                     : isExceeded
-                    ? "border-red-300 bg-red-50/80 text-red-950 dark:border-red-800 dark:bg-red-950/30 dark:text-red-200"
-                    : "border-purple-200 bg-white/80 text-gray-800 dark:border-purple-900/50 dark:bg-gray-800/80 dark:text-gray-200"
+                    ? "border-rose-300 bg-rose-50/80 text-rose-950 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-200"
+                    : "border-indigo-200/80 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-extrabold text-[11px] uppercase tracking-wide">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wide">
                     {item.co_code}
                   </span>
                   {isFulfilled ? (
-                    <span className="flex items-center text-[10px] font-bold text-green-700 dark:text-green-400">
+                    <span className="flex items-center text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
                       <CheckCircle2 className="mr-0.5 h-3 w-3" /> OK
                     </span>
                   ) : isExceeded ? (
-                    <span className="text-[10px] font-bold text-red-600">+{Math.abs(diff)}M</span>
+                    <span className="text-[10px] font-bold text-rose-600">+{Math.abs(diff)}M</span>
                   ) : (
                     <span className="text-[10px] font-bold text-amber-600">-{diff}M</span>
                   )}
                 </div>
                 <div className="mt-1 flex items-baseline justify-between text-[11px]">
-                  <span className="font-bold text-gray-900 dark:text-white">
+                  <span className="font-bold text-color1 dark:text-white">
                     {item.assigned_marks}M
                   </span>
-                  <span className="text-[10px] text-gray-500">/ {item.allocated_marks}M</span>
+                  <span className="ui-muted-text !text-[10px]">/ {item.allocated_marks}M</span>
                 </div>
               </div>
             );
@@ -715,11 +719,11 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
 
       {/* ── 3. Sections & Blueprint Slots List ──────────────────────────────── */}
       {sections.length === 0 ? (
-        <div className="py-12 text-center text-xs text-gray-400 flex-1">
+        <div className="no-content-text flex-1 py-12 text-center">
           No sections defined for this template blueprint.
         </div>
       ) : (
-        <div className="space-y-6 overflow-y-auto flex-1 pr-1">
+        <div className="flex-1 space-y-5 overflow-y-auto pr-1 scrollbar-thin">
           {sections.map((sec, secIdx) => {
             const questions = sec.questions || [];
             const isSectionEitherOr = sec.section_type === "either_or";
@@ -727,40 +731,38 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
             return (
               <div
                 key={sec.id || secIdx}
-                className="rounded-2xl border border-gray-200/80 bg-gray-50/50 p-4 dark:border-gray-800 dark:bg-gray-850/50 transition-all"
+                className="ui-subcard space-y-3.5 bg-white p-3.5 sm:p-4 dark:bg-slate-900/50"
               >
                 {/* Section Header */}
-                <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-gray-200/70 pb-2.5 dark:border-gray-800">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-black uppercase tracking-wider text-purple-700 dark:text-purple-400">
+                <div className="ui-card-header !pb-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="ui-badge-code uppercase tracking-wider">
                       {sec.section_name}
                     </span>
-                    <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+                    <h3 className="section-ti-sec">
                       {sec.section_title || `Part ${secIdx + 1}`}
                     </h3>
 
                     {/* Section Type Badge */}
                     {isSectionEitherOr ? (
-                      <span className="rounded-lg bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-800 border border-amber-300 dark:bg-amber-900/50 dark:text-amber-300 dark:border-amber-800 flex items-center gap-1">
+                      <span className="ui-badge-warning">
                         <ArrowRightLeft className="h-3 w-3" />
-                        Either / Or Choice
+                        <span>Either / Or Choice</span>
                       </span>
                     ) : (
-                      <span className="rounded-lg bg-blue-100 px-2 py-0.5 text-[10px] font-extrabold text-blue-800 border border-blue-200 dark:bg-blue-900/50 dark:text-blue-300 dark:border-blue-800">
+                      <span className="ui-badge-info">
                         Direct Compulsory
                       </span>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-2 text-xs">
-                    <span className="rounded-lg bg-purple-100 px-2.5 py-0.5 font-bold text-purple-800 dark:bg-purple-900/50 dark:text-purple-300">
-                      {sec.allocated_marks} Marks Total
-                    </span>
-                  </div>
+                  <span className="ui-badge-purple">
+                    {sec.allocated_marks} Marks Total
+                  </span>
                 </div>
 
                 {/* Slots List */}
-                <div className="space-y-4">
+                <div className="space-y-3.5">
                   {questions.map((slot: any) => {
                     const isEitherOrSlot =
                       slot.question_type === "either_or" ||
@@ -783,31 +785,31 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                     return (
                       <div
                         key={slot.id}
-                        className="group relative rounded-2xl border border-gray-200/90 bg-white p-4 shadow-2xs dark:border-gray-700/80 dark:bg-gray-800 transition-all"
+                        className="ui-subcard group relative space-y-3 bg-[#f9faff] p-3.5 transition-all dark:bg-slate-800/70"
                       >
                         {/* Slot Header: Question Number, Marks, Target CO, Type */}
-                        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-100 dark:border-gray-750">
+                        <div className="ui-card-header !pb-2.5">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="flex h-7 w-7 items-center justify-center rounded-xl text-xs font-black bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300">
+                            <span className="ui-badge-code !px-2.5 !py-1 font-extrabold">
                               Q{slot.question_number}
                             </span>
 
-                            <span className="rounded-lg bg-gray-100 px-2 py-0.5 text-xs font-extrabold text-gray-700 dark:bg-gray-700 dark:text-gray-300">
+                            <span className="ui-badge-purple">
                               {slot.max_marks} Marks
                             </span>
 
                             {targetCo && (
-                              <span className="rounded-lg bg-indigo-100 px-2 py-0.5 text-[11px] font-bold text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300">
+                              <span className="ui-badge-code">
                                 Target: {targetCo}
                               </span>
                             )}
 
                             {isEitherOrSlot ? (
-                              <span className="rounded-lg bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700 border border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800">
+                              <span className="ui-badge-warning">
                                 Either / Or
                               </span>
                             ) : (
-                              <span className="rounded-lg bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700 border border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-800">
+                              <span className="ui-badge-info">
                                 Direct
                               </span>
                             )}
@@ -815,15 +817,15 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
 
                           {/* Direct Question (Non-Either-Or) Slot Header Controls */}
                           {!isEitherOrSlot && !resolvedStruct?.sub_questions && (
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                               {onUpdateSlotStructure && (
                                 <button
                                   type="button"
                                   onClick={() => handleAddSubQuestion(slot, "direct")}
-                                  className="inline-flex items-center gap-1 rounded-xl border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-bold text-gray-700 hover:bg-purple-50 hover:text-purple-700 dark:border-gray-700 dark:bg-gray-700 dark:text-gray-200 transition-colors"
+                                  className="ui-btn-secondary-sm"
                                 >
                                   <Plus className="h-3.5 w-3.5" />
-                                  <span>+ Sub-Question</span>
+                                  <span>Sub-Question</span>
                                 </button>
                               )}
 
@@ -832,7 +834,7 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                                   type="button"
                                   onClick={() => slot.id && onUnassignSlot(slot.id)}
                                   disabled={actionLoadingId === `slot-unassign-${slot.id}`}
-                                  className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-bold text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors"
+                                  className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-600 transition hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-400"
                                 >
                                   <XCircle className="h-3.5 w-3.5" />
                                   <span>Unassign</span>
@@ -841,11 +843,11 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => slot.id && onSelectSlot(slot.id, null)}
-                                  className={`inline-flex items-center gap-1 rounded-xl px-3 py-1 text-xs font-bold transition-all ${
+                                  className={
                                     activeSlotId === slot.id && !activeSubId
-                                      ? "bg-purple-600 text-white shadow-sm"
-                                      : "bg-purple-50 text-purple-700 hover:bg-purple-100 dark:bg-purple-900/40 dark:text-purple-300"
-                                  }`}
+                                      ? "ui-btn-primary-sm"
+                                      : "ui-btn-secondary-sm"
+                                  }
                                 >
                                   <PlusCircle className="h-3.5 w-3.5" />
                                   <span>{activeSlotId === slot.id && !activeSubId ? "Active Target" : "Select Slot"}</span>
@@ -857,11 +859,7 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
 
                         {/* ── Slot Body ── */}
                         {isEitherOrSlot ? (
-                          /* ─────────────────────────────────────────────────────────────
-                             EITHER / OR QUESTION VIEW:
-                             11.a 1 [Assign Question] OR 11.b 2 [Assign Question] by default
-                             ───────────────────────────────────────────────────────────── */
-                          <div className="mt-3.5 space-y-3.5">
+                          <div className="space-y-3">
                             {/* ─── OPTION A CONTAINER ─── */}
                             {(() => {
                               const optASubs = resolvedStruct?.option_a?.sub_questions || [];
@@ -875,26 +873,24 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                               );
 
                               return (
-                                <div className="rounded-2xl border border-purple-200/90 bg-purple-50/25 p-3.5 dark:border-purple-900/50 dark:bg-purple-950/15">
+                                <div className="rounded-xl border border-indigo-200/80 bg-white p-3 dark:border-indigo-900/50 dark:bg-slate-900/40">
                                   {/* Option A Sub-Header */}
                                   <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                                    <div className="flex items-center gap-2">
-                                      <span className="font-black text-xs uppercase tracking-wider text-purple-900 dark:text-purple-200">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <span className="section-ti-sec uppercase tracking-wider !text-xs">
                                         Option A
                                       </span>
-                                      {/* Real-time Comprehensive Mark Validation Badge */}
                                       {renderMarkValidationBadge(sumMarksA, slot.max_marks)}
                                     </div>
 
-                                    {/* Add Sub-Question Button */}
                                     {onUpdateSlotStructure && (
                                       <button
                                         type="button"
                                         onClick={() => handleAddSubQuestion(slot, "option_a")}
-                                        className="inline-flex items-center gap-1 rounded-xl border border-purple-200 bg-white px-2.5 py-1 text-xs font-bold text-purple-700 shadow-2xs hover:bg-purple-100 hover:text-purple-900 dark:border-purple-800 dark:bg-gray-800 dark:text-purple-300 dark:hover:bg-purple-900/50 transition-all"
+                                        className="ui-btn-secondary-sm"
                                       >
                                         <Plus className="h-3.5 w-3.5" />
-                                        <span>+ Sub-Question</span>
+                                        <span>Sub-Question</span>
                                       </button>
                                     )}
                                   </div>
@@ -944,22 +940,21 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                                           }
                                           className={`rounded-xl border p-3 transition-all duration-150 ${
                                             isOverThisSub
-                                              ? "border-purple-600 bg-purple-100/70 ring-2 ring-purple-500"
+                                              ? "border-indigo-500 bg-[#EEF2FF] ring-2 ring-indigo-500"
                                               : isTargetActive
-                                              ? "border-purple-600 bg-purple-50/50 ring-2 ring-purple-500/30 dark:border-purple-500 dark:bg-purple-950/20"
+                                              ? "border-[#4338CA] bg-[#EEF2FF]/60 ring-2 ring-indigo-400/40 dark:border-indigo-500 dark:bg-indigo-950/30"
                                               : isSubAssigned
-                                              ? "border-green-200 bg-white dark:border-green-900/40 dark:bg-gray-800"
-                                              : "border-dashed border-gray-300 bg-white hover:border-purple-400 dark:border-gray-700 dark:bg-gray-800"
+                                              ? "border-emerald-200 bg-white dark:border-emerald-900/40 dark:bg-slate-800"
+                                              : "border-dashed border-slate-300 bg-[#f9faff] hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-800/60"
                                           }`}
                                         >
                                           {/* Sub-question Header Row */}
                                           <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5">
-                                            <div className="flex items-center gap-2">
-                                              <span className="flex items-center justify-center rounded-lg bg-purple-100 px-2 py-0.5 text-xs font-black text-purple-900 dark:bg-purple-900/60 dark:text-purple-200">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                              <span className="ui-badge-code">
                                                 {sub.label || `${slot.question_number}.a`}
                                               </span>
 
-                                              {/* Marks input: show numerical input if multiple subquestions, otherwise static label */}
                                               {!isSingleChoice ? (
                                                 <div className="flex items-center gap-1">
                                                   <input
@@ -980,23 +975,22 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                                                         Number(sub.marks || 0);
                                                       handleUpdateSubMarks(slot, "option_a", sub.sub_id, val);
                                                     }}
-                                                    className="w-14 rounded-lg border border-gray-300 bg-white px-1.5 py-0.5 text-xs font-bold text-center text-gray-800 focus:outline-none focus:ring-1 focus:ring-purple-500 dark:border-gray-700 dark:bg-gray-700 dark:text-gray-200"
+                                                    className="ui-input-sm !w-14 !px-1.5 !py-0.5 text-center font-bold"
                                                   />
-                                                  <span className="text-[11px] font-bold text-gray-500">M</span>
+                                                  <span className="ui-muted-text !text-[11px] font-bold">M</span>
                                                 </div>
                                               ) : (
-                                                <span className="text-xs font-bold text-gray-700 dark:text-gray-300">
+                                                <span className="section-ti-sec !text-xs">
                                                   {sub.marks} Marks
                                                 </span>
                                               )}
 
-                                              <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">
+                                              <span className="ui-badge-purple !text-[10px]">
                                                 {sub.co_level || targetCo}
                                               </span>
                                             </div>
 
                                             <div className="flex items-center gap-1.5">
-                                              {/* Delete Sub-question option */}
                                               {!isSingleChoice && onUpdateSlotStructure && (
                                                 <button
                                                   type="button"
@@ -1004,18 +998,17 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                                                     handleDeleteSubQuestion(slot, "option_a", sub.sub_id)
                                                   }
                                                   title="Delete this sub-question"
-                                                  className="inline-flex items-center gap-1 rounded-lg p-1 text-gray-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 transition-colors"
+                                                  className="ui-btn-icon-danger !p-1"
                                                 >
                                                   <Trash2 className="h-3.5 w-3.5" />
                                                 </button>
                                               )}
 
-                                              {/* Sub-Slot Unassign or Select Target Button */}
                                               {isSubAssigned ? (
                                                 <button
                                                   type="button"
                                                   onClick={() => onUnassignSlot(slot.id, sub.sub_id)}
-                                                  className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-bold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
+                                                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold text-rose-600 transition hover:bg-rose-50 dark:hover:bg-rose-950/40"
                                                 >
                                                   <XCircle className="h-3.5 w-3.5" />
                                                   <span>Unassign</span>
@@ -1024,11 +1017,7 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                                                 <button
                                                   type="button"
                                                   onClick={() => onSelectSlot(slot.id, sub.sub_id)}
-                                                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold transition-all ${
-                                                    isTargetActive
-                                                      ? "bg-purple-600 text-white shadow-2xs"
-                                                      : "bg-purple-100 text-purple-800 hover:bg-purple-200 dark:bg-purple-900/40 dark:text-purple-300"
-                                                  }`}
+                                                  className={isTargetActive ? "ui-btn-primary-sm" : "ui-btn-secondary-sm"}
                                                 >
                                                   <PlusCircle className="h-3.5 w-3.5" />
                                                   <span>{isTargetActive ? "Active Target" : "Assign Question"}</span>
@@ -1039,16 +1028,16 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
 
                                           {/* Sub-Question Body: Assigned Question Preview OR Drop Zone */}
                                           {isSubAssigned && assignedQ ? (
-                                            <div className="mt-2 rounded-xl bg-gray-50 p-2.5 text-xs text-gray-800 dark:bg-gray-900/60 dark:text-gray-200">
+                                            <div className="mt-2 rounded-xl border border-slate-100 bg-[#f9faff] p-2.5 text-xs dark:border-slate-700 dark:bg-slate-900/60">
                                               <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1.5">
                                                 <div className="flex items-center gap-1.5">
                                                   {(assignedQ.course_outcome || assignedQ.co_level) && (
-                                                    <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300">
+                                                    <span className="ui-badge-code !text-[10px]">
                                                       {assignedQ.course_outcome || assignedQ.co_level}
                                                     </span>
                                                   )}
                                                   {(assignedQ.bloom_level || assignedQ.knowledge_level) && (
-                                                    <span className="rounded bg-pink-100 px-1.5 py-0.5 text-[10px] font-bold text-pink-800 dark:bg-pink-900/40 dark:text-pink-300">
+                                                    <span className="ui-badge-purple !text-[10px]">
                                                       {assignedQ.bloom_level || assignedQ.knowledge_level}
                                                     </span>
                                                   )}
@@ -1057,7 +1046,7 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                                                   <button
                                                     type="button"
                                                     onClick={() => onEditQuestion(assignedQ)}
-                                                    className="inline-flex items-center gap-1 text-[10px] font-bold text-gray-500 hover:text-purple-600"
+                                                    className="ui-btn-ghost !text-[11px]"
                                                   >
                                                     <Edit className="h-3 w-3" />
                                                     <span>Edit</span>
@@ -1066,16 +1055,16 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                                               </div>
                                               <FormattedMathText
                                                 text={assignedQ.question_text}
-                                                className="line-clamp-2 block text-xs font-medium"
+                                                className="ui-body-text line-clamp-2 block !text-xs"
                                               />
                                             </div>
                                           ) : isTargetActive ? (
-                                            <div className="mt-2 flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-purple-400 bg-purple-50/70 p-2.5 text-xs font-semibold text-purple-700 dark:bg-purple-950/30 dark:text-purple-300 animate-pulse">
-                                              <Sparkles className="h-4 w-4" />
+                                            <div className="mt-2 flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-indigo-400 bg-[#EEF2FF] p-2.5 text-xs font-semibold text-color2 dark:bg-indigo-950/30 dark:text-indigo-300 animate-pulse">
+                                              <Sparkles className="h-4 w-4 shrink-0" />
                                               <span>Active Target — Drop {currentSubMarks}M question or click Assign in candidate pool</span>
                                             </div>
                                           ) : (
-                                            <div className="mt-2 rounded-xl border border-dashed border-gray-200 bg-gray-50/40 p-2 text-center text-xs text-gray-400 dark:border-gray-700/60 dark:bg-gray-850/40">
+                                            <div className="no-content-text mt-2 rounded-xl border border-dashed border-slate-200 bg-white p-2 text-center dark:border-slate-700 dark:bg-slate-800/40">
                                               Drop {currentSubMarks}M ({sub.co_level || targetCo}) question here
                                             </div>
                                           )}
@@ -1088,12 +1077,12 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                             })()}
 
                             {/* ─── CENTRAL OR DIVIDER ─── */}
-                            <div className="relative flex items-center justify-center my-2">
+                            <div className="relative my-2 flex items-center justify-center">
                               <div className="absolute inset-0 flex items-center">
-                                <div className="w-full border-t border-purple-200 dark:border-purple-800" />
+                                <div className="w-full border-t border-indigo-200 dark:border-indigo-800" />
                               </div>
-                              <div className="relative rounded-full bg-white px-3.5 py-1 text-xs font-black text-purple-700 dark:bg-gray-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800 shadow-2xs flex items-center gap-1.5">
-                                <ArrowRightLeft className="h-3.5 w-3.5 text-purple-600" />
+                              <div className="ui-badge-pill relative flex items-center gap-1.5 !px-3.5 !py-1 !text-[11px]">
+                                <ArrowRightLeft className="h-3.5 w-3.5" />
                                 <span>OR (Student chooses Option A or Option B • {slot.max_marks}M towards {targetCo})</span>
                               </div>
                             </div>
@@ -1111,26 +1100,24 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                               );
 
                               return (
-                                <div className="rounded-2xl border border-indigo-200/90 bg-indigo-50/25 p-3.5 dark:border-indigo-900/50 dark:bg-indigo-950/15">
+                                <div className="rounded-xl border border-indigo-200/80 bg-white p-3 dark:border-indigo-900/50 dark:bg-slate-900/40">
                                   {/* Option B Sub-Header */}
                                   <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                                    <div className="flex items-center gap-2">
-                                      <span className="font-black text-xs uppercase tracking-wider text-indigo-900 dark:text-indigo-200">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <span className="section-ti-sec uppercase tracking-wider !text-xs">
                                         Option B
                                       </span>
-                                      {/* Real-time Comprehensive Mark Validation Badge */}
                                       {renderMarkValidationBadge(sumMarksB, slot.max_marks)}
                                     </div>
 
-                                    {/* Add Sub-Question Button */}
                                     {onUpdateSlotStructure && (
                                       <button
                                         type="button"
                                         onClick={() => handleAddSubQuestion(slot, "option_b")}
-                                        className="inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-white px-2.5 py-1 text-xs font-bold text-indigo-700 shadow-2xs hover:bg-indigo-100 hover:text-indigo-900 dark:border-indigo-800 dark:bg-gray-800 dark:text-indigo-300 dark:hover:bg-indigo-900/50 transition-all"
+                                        className="ui-btn-secondary-sm"
                                       >
                                         <Plus className="h-3.5 w-3.5" />
-                                        <span>+ Sub-Question</span>
+                                        <span>Sub-Question</span>
                                       </button>
                                     )}
                                   </div>
@@ -1173,22 +1160,21 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                                           }
                                           className={`rounded-xl border p-3 transition-all duration-150 ${
                                             isOverThisSub
-                                              ? "border-indigo-600 bg-indigo-100/70 ring-2 ring-indigo-500"
+                                              ? "border-indigo-500 bg-[#EEF2FF] ring-2 ring-indigo-500"
                                               : isTargetActive
-                                              ? "border-indigo-600 bg-indigo-50/50 ring-2 ring-indigo-500/30 dark:border-indigo-500 dark:bg-indigo-950/20"
+                                              ? "border-[#4338CA] bg-[#EEF2FF]/60 ring-2 ring-indigo-400/40 dark:border-indigo-500 dark:bg-indigo-950/30"
                                               : isSubAssigned
-                                              ? "border-green-200 bg-white dark:border-green-900/40 dark:bg-gray-800"
-                                              : "border-dashed border-gray-300 bg-white hover:border-indigo-400 dark:border-gray-700 dark:bg-gray-800"
+                                              ? "border-emerald-200 bg-white dark:border-emerald-900/40 dark:bg-slate-800"
+                                              : "border-dashed border-slate-300 bg-[#f9faff] hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-800/60"
                                           }`}
                                         >
                                           {/* Sub-question Header Row */}
                                           <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5">
-                                            <div className="flex items-center gap-2">
-                                              <span className="flex items-center justify-center rounded-lg bg-indigo-100 px-2 py-0.5 text-xs font-black text-indigo-900 dark:bg-indigo-900/60 dark:text-indigo-200">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                              <span className="ui-badge-code">
                                                 {sub.label || `${slot.question_number}.b`}
                                               </span>
 
-                                              {/* Marks numerical input */}
                                               {!isSingleChoice ? (
                                                 <div className="flex items-center gap-1">
                                                   <input
@@ -1209,23 +1195,22 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                                                         Number(sub.marks || 0);
                                                       handleUpdateSubMarks(slot, "option_b", sub.sub_id, val);
                                                     }}
-                                                    className="w-14 rounded-lg border border-gray-300 bg-white px-1.5 py-0.5 text-xs font-bold text-center text-gray-800 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-700 dark:text-gray-200"
+                                                    className="ui-input-sm !w-14 !px-1.5 !py-0.5 text-center font-bold"
                                                   />
-                                                  <span className="text-[11px] font-bold text-gray-500">M</span>
+                                                  <span className="ui-muted-text !text-[11px] font-bold">M</span>
                                                 </div>
                                               ) : (
-                                                <span className="text-xs font-bold text-gray-700 dark:text-gray-300">
+                                                <span className="section-ti-sec !text-xs">
                                                   {sub.marks} Marks
                                                 </span>
                                               )}
 
-                                              <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">
+                                              <span className="ui-badge-purple !text-[10px]">
                                                 {sub.co_level || targetCo}
                                               </span>
                                             </div>
 
                                             <div className="flex items-center gap-1.5">
-                                              {/* Delete Sub-question option */}
                                               {!isSingleChoice && onUpdateSlotStructure && (
                                                 <button
                                                   type="button"
@@ -1233,18 +1218,17 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                                                     handleDeleteSubQuestion(slot, "option_b", sub.sub_id)
                                                   }
                                                   title="Delete this sub-question"
-                                                  className="inline-flex items-center gap-1 rounded-lg p-1 text-gray-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 transition-colors"
+                                                  className="ui-btn-icon-danger !p-1"
                                                 >
                                                   <Trash2 className="h-3.5 w-3.5" />
                                                 </button>
                                               )}
 
-                                              {/* Sub-Slot Unassign or Select Target Button */}
                                               {isSubAssigned ? (
                                                 <button
                                                   type="button"
                                                   onClick={() => onUnassignSlot(slot.id, sub.sub_id)}
-                                                  className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-bold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
+                                                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold text-rose-600 transition hover:bg-rose-50 dark:hover:bg-rose-950/40"
                                                 >
                                                   <XCircle className="h-3.5 w-3.5" />
                                                   <span>Unassign</span>
@@ -1253,11 +1237,7 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                                                 <button
                                                   type="button"
                                                   onClick={() => onSelectSlot(slot.id, sub.sub_id)}
-                                                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold transition-all ${
-                                                    isTargetActive
-                                                      ? "bg-indigo-600 text-white shadow-2xs"
-                                                      : "bg-indigo-100 text-indigo-800 hover:bg-indigo-200 dark:bg-indigo-900/40 dark:text-indigo-300"
-                                                  }`}
+                                                  className={isTargetActive ? "ui-btn-primary-sm" : "ui-btn-secondary-sm"}
                                                 >
                                                   <PlusCircle className="h-3.5 w-3.5" />
                                                   <span>{isTargetActive ? "Active Target" : "Assign Question"}</span>
@@ -1268,16 +1248,16 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
 
                                           {/* Sub-Question Body: Assigned Question Preview OR Drop Zone */}
                                           {isSubAssigned && assignedQ ? (
-                                            <div className="mt-2 rounded-xl bg-gray-50 p-2.5 text-xs text-gray-800 dark:bg-gray-900/60 dark:text-gray-200">
+                                            <div className="mt-2 rounded-xl border border-slate-100 bg-[#f9faff] p-2.5 text-xs dark:border-slate-700 dark:bg-slate-900/60">
                                               <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1.5">
                                                 <div className="flex items-center gap-1.5">
                                                   {(assignedQ.course_outcome || assignedQ.co_level) && (
-                                                    <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300">
+                                                    <span className="ui-badge-code !text-[10px]">
                                                       {assignedQ.course_outcome || assignedQ.co_level}
                                                     </span>
                                                   )}
                                                   {(assignedQ.bloom_level || assignedQ.knowledge_level) && (
-                                                    <span className="rounded bg-pink-100 px-1.5 py-0.5 text-[10px] font-bold text-pink-800 dark:bg-pink-900/40 dark:text-pink-300">
+                                                    <span className="ui-badge-purple !text-[10px]">
                                                       {assignedQ.bloom_level || assignedQ.knowledge_level}
                                                     </span>
                                                   )}
@@ -1286,7 +1266,7 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                                                   <button
                                                     type="button"
                                                     onClick={() => onEditQuestion(assignedQ)}
-                                                    className="inline-flex items-center gap-1 text-[10px] font-bold text-gray-500 hover:text-indigo-600"
+                                                    className="ui-btn-ghost !text-[11px]"
                                                   >
                                                     <Edit className="h-3 w-3" />
                                                     <span>Edit</span>
@@ -1295,16 +1275,16 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                                               </div>
                                               <FormattedMathText
                                                 text={assignedQ.question_text}
-                                                className="line-clamp-2 block text-xs font-medium"
+                                                className="ui-body-text line-clamp-2 block !text-xs"
                                               />
                                             </div>
                                           ) : isTargetActive ? (
-                                            <div className="mt-2 flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-indigo-400 bg-indigo-50/70 p-2.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/30 dark:text-indigo-300 animate-pulse">
-                                              <Sparkles className="h-4 w-4" />
+                                            <div className="mt-2 flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-indigo-400 bg-[#EEF2FF] p-2.5 text-xs font-semibold text-color2 dark:bg-indigo-950/30 dark:text-indigo-300 animate-pulse">
+                                              <Sparkles className="h-4 w-4 shrink-0" />
                                               <span>Active Target — Drop {currentSubMarks}M question or click Assign in candidate pool</span>
                                             </div>
                                           ) : (
-                                            <div className="mt-2 rounded-xl border border-dashed border-gray-200 bg-gray-50/40 p-2 text-center text-xs text-gray-400 dark:border-gray-700/60 dark:bg-gray-850/40">
+                                            <div className="no-content-text mt-2 rounded-xl border border-dashed border-slate-200 bg-white p-2 text-center dark:border-slate-700 dark:bg-slate-800/40">
                                               Drop {currentSubMarks}M ({sub.co_level || targetCo}) question here
                                             </div>
                                           )}
@@ -1320,19 +1300,19 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                           /* ─────────────────────────────────────────────────────────────
                              DIRECT SUB-QUESTIONS VIEW
                              ───────────────────────────────────────────────────────────── */
-                          <div className="mt-3.5 space-y-3">
+                          <div className="space-y-3">
                             <div className="flex items-center justify-between">
-                              <span className="text-xs font-bold text-gray-700 dark:text-gray-300">
+                              <span className="section-ti-sec !text-xs">
                                 Sub-Questions
                               </span>
                               {onUpdateSlotStructure && (
                                 <button
                                   type="button"
                                   onClick={() => handleAddSubQuestion(slot, "direct")}
-                                  className="inline-flex items-center gap-1 text-[11px] font-bold text-purple-700 hover:text-purple-900"
+                                  className="ui-btn-ghost"
                                 >
                                   <Plus className="h-3 w-3" />
-                                  <span>+ Sub-Question</span>
+                                  <span>Sub-Question</span>
                                 </button>
                               )}
                             </div>
@@ -1374,17 +1354,17 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                                     }
                                     className={`rounded-xl border p-2.5 transition-all text-xs ${
                                       isOverThisSub
-                                        ? "border-purple-600 bg-purple-100 ring-2 ring-purple-500"
+                                        ? "border-indigo-500 bg-[#EEF2FF] ring-2 ring-indigo-500"
                                         : isTargetActive
-                                        ? "border-purple-600 bg-purple-50 ring-2 ring-purple-500/30"
+                                        ? "border-[#4338CA] bg-[#EEF2FF]/60 ring-2 ring-indigo-400/40"
                                         : isSubAssigned
-                                        ? "border-green-200 bg-white dark:border-green-900/40 dark:bg-gray-800"
-                                        : "border-dashed border-gray-300 bg-white hover:border-purple-400 dark:border-gray-700 dark:bg-gray-800"
+                                        ? "border-emerald-200 bg-white dark:border-emerald-900/40 dark:bg-slate-800"
+                                        : "border-dashed border-slate-300 bg-white hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-800"
                                     }`}
                                   >
-                                    <div className="flex items-center justify-between gap-2">
-                                      <div className="flex items-center gap-2 font-bold">
-                                        <span className="rounded bg-purple-100 px-1.5 py-0.5 text-purple-800 dark:bg-purple-900/60 dark:text-purple-300">
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                      <div className="flex flex-wrap items-center gap-2 font-bold">
+                                        <span className="ui-badge-code !px-1.5 !py-0.5">
                                           {sub.label}
                                         </span>
                                         <div className="flex items-center gap-1">
@@ -1406,11 +1386,11 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                                                 Number(sub.marks || 0);
                                               handleUpdateSubMarks(slot, "direct", sub.sub_id, val);
                                             }}
-                                            className="w-12 rounded border border-gray-300 p-0.5 text-center text-xs font-bold dark:border-gray-700 dark:bg-gray-700"
+                                            className="ui-input-sm !w-12 !p-0.5 text-center font-bold"
                                           />
-                                          <span className="text-[11px] text-gray-500">M</span>
+                                          <span className="ui-muted-text !text-[11px]">M</span>
                                         </div>
-                                        <span className="rounded bg-indigo-50 px-1 py-0.5 text-[10px] text-indigo-700">
+                                        <span className="ui-badge-purple !px-1.5 !py-0 !text-[10px]">
                                           {sub.co_level || targetCo}
                                         </span>
                                       </div>
@@ -1422,7 +1402,7 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                                             onClick={() =>
                                               handleDeleteSubQuestion(slot, "direct", sub.sub_id)
                                             }
-                                            className="p-1 text-gray-400 hover:text-red-600"
+                                            className="ui-btn-icon-danger !p-1"
                                           >
                                             <Trash2 className="h-3.5 w-3.5" />
                                           </button>
@@ -1432,7 +1412,7 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                                           <button
                                             type="button"
                                             onClick={() => onUnassignSlot(slot.id, sub.sub_id)}
-                                            className="inline-flex items-center gap-1 text-[11px] font-bold text-red-600"
+                                            className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600"
                                           >
                                             <XCircle className="h-3 w-3" />
                                             <span>Unassign</span>
@@ -1441,23 +1421,19 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                                           <button
                                             type="button"
                                             onClick={() => onSelectSlot(slot.id, sub.sub_id)}
-                                            className={`rounded-lg px-2 py-0.5 text-xs font-bold ${
-                                              isTargetActive
-                                                ? "bg-purple-600 text-white"
-                                                : "bg-purple-100 text-purple-700"
-                                            }`}
+                                            className={isTargetActive ? "ui-btn-primary-sm" : "ui-btn-secondary-sm"}
                                           >
-                                            {isTargetActive ? "Active" : "Assign"}
+                                            <span>{isTargetActive ? "Active" : "Assign"}</span>
                                           </button>
                                         )}
                                       </div>
                                     </div>
 
                                     {isSubAssigned && assignedQ && (
-                                      <div className="mt-1.5 text-xs text-gray-800 dark:text-gray-200">
+                                      <div className="mt-1.5">
                                         <FormattedMathText
                                           text={assignedQ.question_text}
-                                          className="line-clamp-2 block"
+                                          className="ui-body-text line-clamp-2 block !text-xs"
                                         />
                                       </div>
                                     )}
@@ -1486,26 +1462,26 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                             onDrop={(e) =>
                               handleDropQuestion(e, slot, Number(slot.max_marks), targetCo, null)
                             }
-                            className={`mt-2 rounded-xl transition-all ${
+                            className={`rounded-xl transition-all ${
                               dragOverSlotKey === slotKey
-                                ? "border border-purple-500 bg-purple-100/70 p-3 ring-2 ring-purple-500"
+                                ? "border border-indigo-500 bg-[#EEF2FF] p-3 ring-2 ring-indigo-500"
                                 : ""
                             }`}
                           >
                             {isWholeSlotAssigned && assignedCandidateWhole ? (
-                              <div className="rounded-xl bg-gray-50 p-3 text-xs text-gray-800 dark:bg-gray-900/60 dark:text-gray-200">
+                              <div className="rounded-xl border border-slate-100 bg-white p-3 text-xs dark:border-slate-700 dark:bg-slate-900/60">
                                 <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1.5">
                                   <div className="flex flex-wrap items-center gap-1.5">
                                     {(assignedCandidateWhole.course_outcome ||
                                       assignedCandidateWhole.co_level) && (
-                                      <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300">
+                                      <span className="ui-badge-code !text-[10px]">
                                         {assignedCandidateWhole.course_outcome ||
                                           assignedCandidateWhole.co_level}
                                       </span>
                                     )}
                                     {(assignedCandidateWhole.bloom_level ||
                                       assignedCandidateWhole.knowledge_level) && (
-                                      <span className="rounded bg-pink-100 px-1.5 py-0.5 text-[10px] font-bold text-pink-800 dark:bg-pink-900/40 dark:text-pink-300">
+                                      <span className="ui-badge-purple !text-[10px]">
                                         {assignedCandidateWhole.bloom_level ||
                                           assignedCandidateWhole.knowledge_level}
                                       </span>
@@ -1515,7 +1491,7 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                                     <button
                                       type="button"
                                       onClick={() => onEditQuestion(assignedCandidateWhole)}
-                                      className="inline-flex items-center gap-1 text-[10px] font-bold text-gray-500 hover:text-purple-600 transition-colors"
+                                      className="ui-btn-ghost !text-[11px]"
                                     >
                                       <Edit className="h-3 w-3" />
                                       <span>Edit</span>
@@ -1525,18 +1501,18 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
 
                                 <FormattedMathText
                                   text={assignedCandidateWhole.question_text}
-                                  className="line-clamp-2 text-xs font-medium block"
+                                  className="ui-body-text line-clamp-2 block !text-xs"
                                 />
                               </div>
                             ) : activeSlotId === slot.id && !activeSubId ? (
-                              <div className="flex items-center gap-1.5 rounded-xl border border-dashed border-purple-400 bg-purple-50/50 p-3 text-xs font-semibold text-purple-700 dark:text-purple-300 animate-pulse">
-                                <Sparkles className="h-4 w-4" />
+                              <div className="flex items-center gap-1.5 rounded-xl border border-dashed border-indigo-400 bg-[#EEF2FF] p-3 text-xs font-semibold text-color2 dark:text-indigo-300 animate-pulse">
+                                <Sparkles className="h-4 w-4 shrink-0" />
                                 <span>
                                   Active Target — Drop matching {slot.max_marks}M {targetCo ? `(${targetCo})` : ""} question here
                                 </span>
                               </div>
                             ) : (
-                              <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50/50 p-3 text-center text-xs text-gray-400 dark:border-gray-700 dark:bg-gray-800/40">
+                              <div className="no-content-text rounded-xl border border-dashed border-slate-300 bg-white p-3 text-center dark:border-slate-700 dark:bg-slate-800/40">
                                 Empty Slot — Drag question here or click &quot;Select Slot&quot;
                               </div>
                             )}

@@ -25,6 +25,7 @@ import {
 import Models from "@/imports/models.import";
 import { Success, Failure, getErrorMessage } from "@/utils/function.utils";
 import { DepartmentCoPsoOverview } from "@/models/copso_map.models";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 
 interface CoPsoMappingSectionProps {
   courseId: number | string;
@@ -802,18 +803,18 @@ export const CoPsoMappingSection: React.FC<CoPsoMappingSectionProps> = ({
 
       {/* Interactive Matrix Table */}
       {!loadingMatrix && selectedVersion && coList.length > 0 && (
-        <div className="ui-card overflow-hidden !p-0">
+        <div className="ui-card overflow-hidden p-0">
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left">
+            <table className="ui-table mt-0">
               <thead>
-                <tr className="border-b border-indigo-200/80 bg-[#EEF2FF] dark:border-slate-700 dark:bg-slate-800/60">
-                  <th className="w-64 px-4 py-3.5 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">
+                <tr>
+                  <th className="w-64">
                     Course Outcomes (CO)
                   </th>
                   {psoList.map((pso) => (
                     <th
                       key={pso.pso_code}
-                      className="group relative min-w-24 cursor-help px-3 py-3.5 text-center text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100"
+                      className="group relative min-w-24 cursor-help text-center"
                       title={pso.description}
                     >
                       <div className="flex items-center justify-center gap-1">
@@ -824,15 +825,12 @@ export const CoPsoMappingSection: React.FC<CoPsoMappingSectionProps> = ({
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+              <tbody>
                 {coList.map((co) => (
-                  <tr
-                    key={co.co_code}
-                    className="transition hover:bg-slate-50/60 dark:hover:bg-slate-800/40"
-                  >
+                  <tr key={co.co_code}>
                     {/* CO Description Column */}
-                    <td className="px-4 py-3 align-middle">
-                      <div className="text-[13px] font-bold text-indigo-700 dark:text-indigo-400">
+                    <td>
+                      <div className="ui-table-code">
                         {co.co_code}
                       </div>
                       <div className="ui-body-text line-clamp-2" title={co.description}>
@@ -863,12 +861,12 @@ export const CoPsoMappingSection: React.FC<CoPsoMappingSectionProps> = ({
                           <div className="flex flex-col items-center justify-center gap-1">
                             {/* Score selector / Badge */}
                             {isCoord ? (
-                              <select
+                              <StyledSelect
                                 value={currentValue}
                                 onChange={(e) =>
                                   handleCellChange(cell.id, Number(e.target.value))
                                 }
-                                className={`h-8 w-11 rounded-lg border text-center text-xs font-bold transition focus:outline-none ${currentValue === 3
+                                className={`h-8 w-14 rounded-lg border px-2 text-center text-xs font-bold transition focus:outline-none ${currentValue === 3
                                     ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
                                     : currentValue === 2
                                       ? "border-blue-300 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300"
@@ -881,7 +879,7 @@ export const CoPsoMappingSection: React.FC<CoPsoMappingSectionProps> = ({
                                 <option value={1}>1</option>
                                 <option value={2}>2</option>
                                 <option value={3}>3</option>
-                              </select>
+                              </StyledSelect>
                             ) : (
                               renderScoreBadge(currentValue)
                             )}

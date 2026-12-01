@@ -196,47 +196,48 @@ export const QuestionAssemblyStudio: React.FC<QuestionAssemblyStudioProps> = ({
 
   if (loading) {
     return (
-      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3">
-        <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
-        <p className="text-xs font-semibold text-gray-500">
-          Loading Question Assembly Studio & Blueprint...
+      <div className="ui-card flex min-h-[50vh] flex-col items-center justify-center gap-3 text-center">
+        <Loader2 className="h-8 w-8 animate-spin text-color2" />
+        <p className="section-mini-cap">
+          Loading Question Assembly Studio &amp; Blueprint...
         </p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Linear Stepper Action Bar (When embedded) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-xs">
-        <div className="flex items-center gap-2">
+      <div className="ui-card-compact flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="flex flex-wrap items-center gap-2.5">
           {onBackToTemplates && (
             <button
               type="button"
               onClick={onBackToTemplates}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-gray-700 dark:text-gray-300 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-650 rounded-xl transition cursor-pointer"
+              className="ui-btn-secondary-sm"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span>← Change Template</span>
+              <span>Change Template</span>
             </button>
           )}
-          <span className="text-xs font-bold text-gray-500 dark:text-gray-400">
-            Current Blueprint: <strong className="text-purple-600 dark:text-purple-400">{template?.template_name || `Template #${validTemplateId}`}</strong>
+          <span className="section-mini-cap flex items-center gap-1.5">
+            <span>Current Blueprint:</span>
+            <span className="ui-badge-code">
+              {template?.template_name || `Template #${validTemplateId}`}
+            </span>
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
-          {onProceedToSchedule && (
-            <button
-              type="button"
-              onClick={onProceedToSchedule}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 active:scale-[0.98] rounded-xl transition shadow-xs cursor-pointer"
-            >
-              <span>Schedule CIA Test with this Paper</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          )}
-        </div>
+        {onProceedToSchedule && (
+          <button
+            type="button"
+            onClick={onProceedToSchedule}
+            className="ui-btn-primary w-full sm:w-auto"
+          >
+            <span>Schedule CIA Test with this Paper</span>
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        )}
       </div>
 
       {/* Assembly Studio Header & Progress */}
@@ -253,16 +254,16 @@ export const QuestionAssemblyStudio: React.FC<QuestionAssemblyStudioProps> = ({
 
       {/* CO Finalization Guard Banner */}
       {!isCoFinalized && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900 shadow-sm dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-200/80 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">
-              <AlertCircle className="h-5 w-5" />
+        <div className="ui-card-compact flex flex-col justify-between gap-3 border-amber-200 bg-amber-50/80 dark:border-amber-800 dark:bg-amber-950/30 sm:flex-row sm:items-center">
+          <div className="flex items-start gap-3 sm:items-center">
+            <div className="ui-icon-badge shrink-0 text-amber-600 dark:text-amber-400">
+              <AlertCircle />
             </div>
             <div>
-              <div className="text-sm font-bold text-amber-900 dark:text-amber-100">
+              <div className="section-ti-sec text-amber-900 dark:text-amber-100">
                 Course Outcome (CO) Finalization Required
               </div>
-              <p className="mt-0.5 text-xs text-amber-800 dark:text-amber-300">
+              <p className="section-mini-cap mt-0.5 text-amber-800 dark:text-amber-300">
                 You must finalize the Course Outcome (CO) of each question in the question paper template before assembling questions.
               </p>
             </div>
@@ -271,17 +272,17 @@ export const QuestionAssemblyStudio: React.FC<QuestionAssemblyStudioProps> = ({
             <button
               type="button"
               onClick={onEditTemplateBlueprint}
-              className="shrink-0 rounded-xl bg-amber-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-amber-700 transition-all cursor-pointer"
+              className="ui-btn-primary-sm shrink-0 self-end sm:self-center"
             >
-              Edit Template Blueprint
+              <span>Edit Template Blueprint</span>
             </button>
           ) : (
             <button
               type="button"
               onClick={() => onBackToTemplates?.()}
-              className="shrink-0 rounded-xl bg-amber-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-amber-700 transition-all cursor-pointer"
+              className="ui-btn-primary-sm shrink-0 self-end sm:self-center"
             >
-              Go to Template Blueprint
+              <span>Go to Template Blueprint</span>
             </button>
           )}
         </div>
@@ -289,61 +290,66 @@ export const QuestionAssemblyStudio: React.FC<QuestionAssemblyStudioProps> = ({
 
       {/* Live AI Question Generation Banner */}
       {isGenerating && (
-        <div className="overflow-hidden rounded-2xl border border-purple-200 bg-gradient-to-r from-purple-50/90 via-indigo-50/70 to-purple-50/90 p-4 shadow-sm dark:border-purple-800 dark:bg-purple-950/40">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="ui-card-compact space-y-3 border-indigo-200 bg-[#EEF2FF]/70 dark:border-indigo-800 dark:bg-indigo-950/30">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-600 text-white shadow-md shadow-purple-600/20">
+              <div className="ui-icon-badge shrink-0">
                 <Loader2 className="h-5 w-5 animate-spin" />
               </div>
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="section-ti-sec uppercase tracking-wider !text-xs">
                     AI Question Synthesis in Progress
                   </span>
-                  <span className="rounded-full bg-purple-200 px-2 py-0.5 text-[10px] font-bold text-purple-800 dark:bg-purple-800 dark:text-purple-200">
+                  <span className="ui-badge-code">
                     {jobProgress}%
                   </span>
                 </div>
-                <p className="text-xs font-medium text-gray-700 dark:text-gray-300">
+                <p className="ui-body-text !text-xs">
                   {statusMessage || "AI is synthesizing candidate questions strictly focused on selected topics..."}
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2 self-end sm:self-center">
+            <div className="flex flex-wrap items-center gap-2 self-end sm:self-center">
               <button
                 type="button"
                 onClick={() => setIsAiDrawerOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-purple-300 bg-white px-3 py-1.5 text-xs font-bold text-purple-700 shadow-sm hover:bg-purple-50 dark:border-purple-700 dark:bg-gray-800 dark:text-purple-300 transition-all cursor-pointer"
+                className="ui-btn-secondary-sm"
               >
-                <Sparkles className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />
+                <Sparkles className="h-3.5 w-3.5" />
                 <span>View Details</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleCancelGeneration()}
                 disabled={cancellingJob}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 shadow-sm hover:bg-red-100 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300 transition-all disabled:opacity-60 cursor-pointer"
+                className="ui-btn-secondary-sm !border-rose-200 !text-rose-600 hover:!bg-rose-50 dark:!border-rose-800 dark:!text-rose-400"
               >
                 {cancellingJob ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <XCircle className="h-3.5 w-3.5 text-red-600 dark:text-red-400" />
+                  <XCircle className="h-3.5 w-3.5 !text-rose-600 dark:!text-rose-400" />
                 )}
-                <span>{cancellingJob ? "Cancelling..." : "Cancel Generation"}</span>
+                <span className="!text-rose-600 dark:!text-rose-400">
+                  {cancellingJob ? "Cancelling..." : "Cancel Generation"}
+                </span>
               </button>
             </div>
           </div>
-          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-purple-200 dark:bg-purple-900">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-indigo-100 dark:bg-indigo-900">
             <div
-              className="h-full bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-600 transition-all duration-300"
-              style={{ width: `${Math.max(5, jobProgress)}%` }}
+              className="h-full transition-all duration-300"
+              style={{
+                width: `${Math.max(5, jobProgress)}%`,
+                background: "linear-gradient(90deg, #1D0EFF 0%, #6E33F9 100%)",
+              }}
             />
           </div>
         </div>
       )}
 
       {/* Main Dual-Pane Assembly Workspace */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         {/* LEFT PANE: Blueprint Slots */}
         <div className="lg:col-span-5">
           <BlueprintSlotsPane

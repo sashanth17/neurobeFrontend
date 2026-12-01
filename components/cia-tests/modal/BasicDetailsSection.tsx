@@ -1,5 +1,6 @@
 import React from "react";
 import { CreateCIATestPayload } from "@/types/cia-test.types";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 
 interface BasicDetailsSectionProps {
   courseCode: string;
@@ -39,10 +40,10 @@ export const BasicDetailsSection: React.FC<BasicDetailsSectionProps> = ({
           <label className="ui-label block">
             Test Type <span className="text-rose-500">*</span>
           </label>
-          <select
+          <StyledSelect
             value={formData.test_type}
             onChange={(e) => onChange("test_type", e.target.value)}
-            className="ui-select mt-1 w-full !rounded-xl"
+            className="ui-select w-full !rounded-xl mt-1"
           >
             <option value="CIA">CIA (Continuous Internal Assessment)</option>
             <option value="MODEL">Model Examination</option>
@@ -50,7 +51,7 @@ export const BasicDetailsSection: React.FC<BasicDetailsSectionProps> = ({
             <option value="QUIZ">Quiz / Unit Assessment</option>
             <option value="ASSIGNMENT">Assignment Exam</option>
             <option value="EXTERNAL">External Exam</option>
-          </select>
+          </StyledSelect>
         </div>
 
         {/* Test Name */}
@@ -129,33 +130,33 @@ export const BasicDetailsSection: React.FC<BasicDetailsSectionProps> = ({
             <label className="ui-label block">
               Year
             </label>
-            <select
+            <StyledSelect
               value={formData.year}
               onChange={(e) => onChange("year", Number(e.target.value))}
-              className="ui-select mt-1 w-full !rounded-xl"
+              className="ui-select w-full !rounded-xl"
             >
               <option value={1}>1st Year</option>
               <option value={2}>2nd Year</option>
               <option value={3}>3rd Year</option>
               <option value={4}>4th Year</option>
-            </select>
+            </StyledSelect>
           </div>
 
           <div>
             <label className="ui-label block">
               Semester
             </label>
-            <select
+            <StyledSelect
               value={formData.semester}
               onChange={(e) => onChange("semester", Number(e.target.value))}
-              className="ui-select mt-1 w-full !rounded-xl"
+              className="ui-select w-full !rounded-xl"
             >
               {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
                 <option key={s} value={s}>
                   Sem {s}
                 </option>
               ))}
-            </select>
+            </StyledSelect>
           </div>
         </div>
       </div>

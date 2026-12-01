@@ -116,8 +116,15 @@ export const StyledSelect: React.FC<StyledSelectProps> = ({
     onChange({ target: { value: opt.value } });
   };
 
+  const needsFullWidth = /\b(w-full|ui-input)\b/.test(className);
+  const needsFlex1 = /\bflex-1\b/.test(className);
+
   return (
-    <div className="relative inline-flex items-center">
+    <div
+      className={`relative items-center ${needsFullWidth ? "flex w-full" : "inline-flex"} ${
+        needsFlex1 ? "flex-1 min-w-0" : ""
+      }`}
+    >
       <button
         ref={triggerRef}
         type="button"
@@ -126,9 +133,11 @@ export const StyledSelect: React.FC<StyledSelectProps> = ({
         onClick={() => {
           if (!disabled) setOpen((prev) => !prev);
         }}
-        className={`flex items-center justify-between gap-2 text-left ${className}`}
+        className={`flex items-center justify-between gap-2 text-left ${
+          needsFullWidth || needsFlex1 ? "w-full" : ""
+        } ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"} ${className}`}
       >
-        <span className="truncate !text-xs !font-bold !text-[#0F172A] dark:!text-slate-100">{selectedOption?.label ?? ""}</span>
+        <span className="truncate !text-xs !leading-4 !font-bold !text-[#0F172A] dark:!text-slate-100">{selectedOption?.label ?? ""}</span>
         <svg
           className={`pointer-events-none h-4 w-4 shrink-0 text-[#2563EB] dark:text-indigo-400 transition-transform duration-150 ${open ? "rotate-180" : ""
             }`}
