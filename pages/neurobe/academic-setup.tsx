@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useDispatch } from "react-redux";
 import { useRouter } from "next/router";
-import { Settings, Building2, GraduationCap, Calendar, BookOpen, Target } from "lucide-react";
+import { Settings, Building2, GraduationCap, Calendar, BookOpen, Target, RefreshCw } from "lucide-react";
 import { setPageTitle } from "@/store/themeConfigSlice";
 import { useSetState, Success, Failure, showDeleteAlert, getOrganizationId } from "@/utils/function.utils";
 import IconSearch from "@/components/Icon/IconSearch";
@@ -30,8 +30,7 @@ import {
 } from "@/components/academic-setup/AddModals";
 import PrivateRouter from "@/hook/privateRouter";
 import TableComponent from "@/components/common-components/TableComponent";
-import CustomSelect from "@/components/FormFields/CustomSelect.component";
-import TextInput from "@/components/FormFields/TextInput.component";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 import Models from "@/imports/models.import";
 import useDebounce from "@/hook/useDebounce";
 
@@ -753,19 +752,69 @@ const AcademicSetup = () => {
 
   const current = TAB_CONFIG[state.activeTab];
 
+  const activeTabMeta = TABS.find((t) => t.key === state.activeTab);
+  const ActiveTabIcon = activeTabMeta?.icon;
+
+  const handleTabChange = (tabKey: string) => {
+    setState({
+      activeTab: tabKey,
+      search: "",
+      statusFilter: { value: "all_status", label: "All Statuses" },
+      deptFilter: "All Departments",
+    });
+  };
+
+  const handleRefresh = () => {
+    statCount();
+    if (state.activeTab === "departments") {
+      getDepartmentList();
+    } else if (state.activeTab === "programmes") {
+      getProgrammeList();
+    } else if (state.activeTab === "batches") {
+      getBatchList();
+    } else if (state.activeTab === "courses") {
+      getCourseList();
+    } else if (state.activeTab === "psos") {
+      getPsoList();
+    }
+  };
+
   return (
     <div className="min-h-screen">
       {/* Header */}
       <PageHeader
+        className="ui-hero-card-curve-bottom"
         title="Academic Setup"
-        subtitle="Manage core academic master data including Departments, Programmes, Batches, Courses, and Programme Specific Outcomes (PSOs)."
         icon={<Settings className="text-color2 h-5 w-5" />}
-        // actionBtn1={{
-        //   label: ADD_LABELS[state.activeTab],
-        //   icon: <IconPlus className="h-4 w-4" />,
-        //   onClick: openCreate,
-        // }}
         records={`${current.records.length} Records`}
+        record3={activeTabMeta?.label}
+        actionBtn2={{
+          label: ADD_LABELS[state.activeTab],
+          icon: <IconPlus className="h-4 w-4" />,
+          onClick: openCreate,
+        }}
+        actionBtn1={{
+          label: "Refresh",
+          icon: <RefreshCw className={`h-4 w-4 ${state.loading ? "animate-spin" : ""}`} />,
+          onClick: handleRefresh,
+          outline: true,
+        }}
+        tabs={TABS.map((tab) => {
+          const TabIcon = tab.icon;
+          return {
+            key: tab.key,
+            label: tab.label,
+            icon: (
+              <TabIcon
+                className={`${
+                  state.activeTab === tab.key ? "text-white" : "text-tabicon"
+                } h-4 w-4 shrink-0`}
+              />
+            ),
+          };
+        })}
+        activeTab={state.activeTab}
+        onTabChange={handleTabChange}
       />
 
       {/* Modals — open for create (editRow=null) or edit (editRow=row) */}
@@ -776,6 +825,7 @@ const AcademicSetup = () => {
         onSubmit={handleSaveCourse}
         submitting={state.submitting}
         departmentOptions={departmentOptions}
+        hideIcon
       />
       <CreateDepartmentModal
         open={state.showModal && state.activeTab === "departments"}
@@ -783,6 +833,7 @@ const AcademicSetup = () => {
         initialData={state.editRow}
         onSubmit={handleSaveDepartment}
         submitting={state.submitting}
+        hideIcon
       />
       <CreateProgrammeModal
         open={state.showModal && state.activeTab === "programmes"}
@@ -790,6 +841,7 @@ const AcademicSetup = () => {
         initialData={state.editRow}
         onSubmit={handleSaveProgramme}
         submitting={state.submitting}
+        hideIcon
       />
       <CreateBatchModal
         open={state.showModal && state.activeTab === "batches"}
@@ -798,6 +850,7 @@ const AcademicSetup = () => {
         onSubmit={handleSaveBatch}
         submitting={state.submitting}
         programmeOptions={programmeOptions}
+        hideIcon
       />
       <CreatePSOModal
         open={state.showModal && state.activeTab === "psos"}
@@ -807,6 +860,7 @@ const AcademicSetup = () => {
         submitting={state.submitting}
         departmentOptions={departmentOptions}
         programmeOptions={programmeOptions}
+        hideIcon
       />
 
       {/* Stat Tab Cards */}
@@ -857,14 +911,7 @@ const AcademicSetup = () => {
               count={count}
               colorTheme={tab.colorTheme}
               active={state.activeTab === tab.key}
-              onClick={() =>
-                setState({
-                  activeTab: tab.key,
-                  search: "",
-                  statusFilter: { value: "all_status", label: "All Statuses" },
-                  deptFilter: "All Departments",
-                })
-              }
+              onClick={() => handleTabChange(tab.key)}
             />
           );
         })}
@@ -873,44 +920,64 @@ const AcademicSetup = () => {
       {/* ── Toolbar Card (Search, Combobox Filters, Add Button) ── */}
       <div className="ui-card-compact mb-4 flex flex-wrap items-center justify-between gap-3">
         {/* Left: Search input */}
-        <div className="relative min-w-[240px] max-w-[340px] flex-1">
-          <TextInput
-            placeholder={`Search ${state.activeTab}...`}
+        <div className="ui-search-wrap w-full min-w-[240px] max-w-[340px] flex-1">
+          <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <input
             type="text"
+            placeholder={`Search ${state.activeTab}...`}
             value={state.search}
             onChange={(e) => setState({ search: e.target.value })}
-            icon={<IconSearch className="h-4 w-4 text-slate-400" />}
+            className="ui-search-input !h-9"
           />
+          {state.search && (
+            <button
+              type="button"
+              onClick={() => setState({ search: "" })}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+            >
+              ✕
+            </button>
+          )}
         </div>
 
-        {/* Right: Combobox Filters & Add Button */}
+        {/* Right: Pill Dropdown Filters & Add Button */}
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="min-w-[150px]">
-            <CustomSelect
-              options={STATUS_OPTIONS}
-              value={
-                STATUS_OPTIONS.find((o) => o.value === state.statusFilter.value) ?? null
-              }
-              onChange={(e) =>
-                setState({ statusFilter: e ?? { value: "all_status", label: "All Statuses" } })
-              }
-              className="filter-input"
-            />
+          <div className="flex items-center gap-1.5">
+            <span className="ui-label uppercase">Status:</span>
+            <StyledSelect
+              value={state.statusFilter?.value || "all_status"}
+              onChange={(e) => {
+                const matched = STATUS_OPTIONS.find((o) => o.value === e.target.value) ?? {
+                  value: "all_status",
+                  label: "All Statuses",
+                };
+                setState({ statusFilter: matched });
+              }}
+              className="ui-select cursor-pointer !pr-3.5 min-w-[150px]"
+            >
+              {STATUS_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </StyledSelect>
           </div>
 
           {state.activeTab === "courses" && (
-            <div className="min-w-[160px]">
-              <CustomSelect
-                options={[
-                  { value: "All Departments", label: "All Departments" },
-                  ...departmentOptions,
-                ]}
-                value={{ value: state.deptFilter, label: state.deptFilter }}
-                onChange={(e) =>
-                  setState({ deptFilter: e?.label ?? e?.value ?? "All Departments" })
-                }
-                className="filter-input"
-              />
+            <div className="flex items-center gap-1.5">
+              <span className="ui-label uppercase">Dept:</span>
+              <StyledSelect
+                value={state.deptFilter}
+                onChange={(e) => setState({ deptFilter: e.target.value || "All Departments" })}
+                className="ui-select cursor-pointer !pr-3.5 min-w-[175px]"
+              >
+                <option value="All Departments">All Departments</option>
+                {departmentOptions.map((dept: any) => (
+                  <option key={dept.value} value={dept.label}>
+                    {dept.label}
+                  </option>
+                ))}
+              </StyledSelect>
             </div>
           )}
 
@@ -926,6 +993,10 @@ const AcademicSetup = () => {
 
       {/* Table */}
       <TableComponent
+        variant="ui-table"
+        title={activeTabMeta?.label}
+        subtitle={`(${current.records.length} Records)`}
+        icon={ActiveTabIcon ? <ActiveTabIcon /> : undefined}
         records={current.records}
         columns={current.columns}
         pageSize={10}
