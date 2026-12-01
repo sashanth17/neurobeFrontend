@@ -23,9 +23,6 @@ import {
   Sparkles,
   ArrowRight,
   Lock,
-  Target,
-  FileSpreadsheet,
-  BookOpen,
   AlertTriangle,
 } from "lucide-react";
 
@@ -194,128 +191,88 @@ const LoginBoxed = () => {
   };
 
   return (
-    <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#F7F9FE] p-3 font-inter selection:bg-[#5C28CA] selection:text-white dark:bg-[#060818] sm:p-5 lg:p-6">
-      {/* Background ambient lighting effects */}
-      <div className="pointer-events-none absolute -left-40 -top-40 h-[480px] w-[480px] rounded-full bg-[#5C28CA]/10 blur-3xl filter dark:bg-[#5C28CA]/20" />
-      <div className="pointer-events-none absolute -bottom-40 -right-40 h-[480px] w-[480px] rounded-full bg-[#4361ee]/10 blur-3xl filter dark:bg-[#4361ee]/15" />
-      <div className="pointer-events-none absolute left-1/3 top-1/2 h-[350px] w-[350px] -translate-y-1/2 rounded-full bg-[#805dca]/5 blur-3xl filter" />
-
-      {/* Main Unified Split Card */}
-      <div className="relative z-10 flex w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-[#eceffb] bg-white shadow-[0_20px_50px_-15px_rgba(29,14,255,0.12)] dark:border-gray-800/80 dark:bg-[#0e1726] lg:flex-row">
-        
-        {/* LEFT PANEL: Brand Hero Showcase (Desktop) */}
+    <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-white font-inter selection:bg-[#5C28CA] selection:text-white dark:bg-[#0e1726] lg:flex-row">
+      {/* LEFT PANEL: Brand Hero Showcase (Desktop Full-Height) */}
+      <div
+        className="relative hidden min-h-screen w-full flex-col justify-between overflow-hidden p-10 text-white lg:flex lg:w-1/2 xl:w-7/12 xl:p-14"
+        style={{ background: "linear-gradient(145deg, #0b0736 0%, #170e68 50%, #5C28CA 100%)" }}
+      >
+        {/* Subtle Grid Pattern Overlay */}
         <div
-          className="relative hidden w-full flex-col justify-between overflow-hidden p-7 text-white lg:flex lg:w-1/2 xl:w-7/12 xl:p-9"
-          style={{ background: "linear-gradient(145deg, #0b0736 0%, #170e68 50%, #5C28CA 100%)" }}
-        >
-          {/* Subtle Grid Pattern Overlay */}
-          <div
-            className="pointer-events-none absolute inset-0 opacity-[0.08]"
-            style={{
-              backgroundImage:
-                "radial-gradient(rgba(255, 255, 255, 0.6) 1px, transparent 1px)",
-              backgroundSize: "28px 28px",
-            }}
-          />
+          className="pointer-events-none absolute inset-0 opacity-[0.08]"
+          style={{
+            backgroundImage:
+              "radial-gradient(rgba(255, 255, 255, 0.6) 1px, transparent 1px)",
+            backgroundSize: "28px 28px",
+          }}
+        />
 
-          {/* Decorative glowing gradient accents */}
-          <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#6E33F9]/40 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-[#1D0EFF]/30 blur-2xl" />
+        {/* Decorative glowing gradient accents */}
+        <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#6E33F9]/40 blur-2xl" />
+        <div className="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-[#1D0EFF]/30 blur-2xl" />
 
-          {/* Top Brand Pill & Logo */}
-          <div className="relative z-10">
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center rounded-xl bg-white px-3.5 py-1.5 shadow-md">
-                <img
-                  src="/assets/images/neurobe/logo.png"
-                  alt="Neurobe Logo"
-                  className="h-6 w-auto object-contain"
-                />
-              </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 !text-xs font-semibold tracking-wide !text-white/95 backdrop-blur-md">
-                <Sparkles className="h-3.5 w-3.5 text-amber-300 shrink-0" />
-                Higher Education OBE Platform
-              </span>
-            </div>
-
-            {/* Hero Copy */}
-            <div className="mt-6">
-              <h1 className="text-2xl font-extrabold leading-tight tracking-tight !text-white xl:text-[30px]">
-                Outcome-Based Academic &amp; Curriculum Intelligence
-              </h1>
-              <p className="mt-2.5 max-w-lg !text-[13px] xl:!text-sm !font-normal leading-relaxed !text-white/80">
-                Streamline direct and indirect CO-PO attainment, Bloom’s taxonomy-aligned pedagogy, automated CIA evaluations, and institutional accreditation.
-              </p>
-            </div>
-          </div>
-
-          {/* Middle: Feature Highlights & Academic Setup Visual */}
-          <div className="relative z-10 my-5 space-y-4">
-            {/* Feature Pills */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.08] p-3 backdrop-blur-sm transition hover:bg-white/[0.14]">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white">
-                  <Target className="h-4 w-4 text-amber-300" />
-                </div>
-                <div className="min-w-0">
-                  <p className="!text-sm font-bold !text-white leading-snug">CO-PO Attainment</p>
-                  <p className="truncate !text-xs !font-normal !text-white/75 leading-snug">
-                    Direct &amp; indirect targets
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.08] p-3 backdrop-blur-sm transition hover:bg-white/[0.14]">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white">
-                  <BookOpen className="h-4 w-4 text-[#AEEAD3]" />
-                </div>
-                <div className="min-w-0">
-                  <p className="!text-sm font-bold !text-white leading-snug">Pedagogy &amp; Topics</p>
-                  <p className="truncate !text-xs !font-normal !text-white/75 leading-snug">
-                    Bloom&apos;s level taxonomy
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Academic Asset Preview */}
-            <div className="relative flex items-center justify-center py-2">
-              <div className="absolute h-40 w-40 rounded-full bg-[#6E33F9]/35 blur-3xl filter" />
+        {/* Top Brand Logo */}
+        <div className="relative z-10">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="inline-flex items-center">
               <img
-                src="/assets/images/neurobe/Rectangle.png"
-                alt="Neurobe Academic Platform"
-                className="relative z-10 max-h-[170px] w-auto object-contain drop-shadow-[0_20px_35px_rgba(0,0,0,0.45)] transition-transform duration-500 hover:scale-105"
+                src="/assets/images/neurobe/white_logo.webp"
+                alt="Neurobe Logo"
+                className="h-12 w-auto object-contain xl:h-14"
               />
             </div>
           </div>
 
-          {/* Bottom Security / Accreditation Footer */}
-          <div className="relative z-10 flex items-center justify-between border-t border-white/15 pt-3.5 text-xs !text-white/80">
-            <div className="flex items-center gap-2 !text-xs !text-white/80">
-              <ShieldCheck className="h-4 w-4 text-[#10b981] shrink-0" />
-              <span>NBA, NAAC &amp; Washington Accord Aligned</span>
-            </div>
-            <span className="!text-xs font-semibold !text-white/95">Institutional Portal</span>
+          {/* Hero Copy */}
+          <div className="mt-8">
+            <h1 className="text-3xl font-bold leading-tight tracking-tight !text-white xl:text-[34px]">
+              Outcome-Based Academic &amp; Curriculum Intelligence
+            </h1>
+            <p className="mt-3 max-w-xl !text-sm !font-normal leading-relaxed !text-white/80">
+              Streamline direct and indirect CO-PO attainment, Bloom’s-aligned pedagogy, automated CIA evaluation, and institutional accreditation.
+            </p>
           </div>
         </div>
 
-        {/* RIGHT PANEL: Authentication Form */}
-        <div className="flex w-full flex-col justify-center bg-white px-6 py-8 dark:bg-[#0e1726] sm:px-10 md:px-12 lg:w-1/2 xl:w-5/12 xl:px-10">
-          {/* Mobile-Only Header with Logo */}
-          <div className="mb-5 flex flex-col items-center text-center lg:hidden">
-            <div className="mb-2.5 inline-flex items-center rounded-xl border border-[#eceffb] bg-white p-2.5 shadow-sm dark:border-gray-800 dark:bg-[#181f32]">
-              <img
-                src="/assets/images/neurobe/logo.png"
-                alt="Neurobe Logo"
-                className="h-7 w-auto object-contain"
-              />
-            </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#c7d2fe] bg-[#EEF2FF] px-3 py-1 !text-xs font-bold tracking-wide !text-[#1D0EFF] dark:border-indigo-800 dark:bg-[#5C28CA]/20 dark:!text-[#c4a6ff]">
-              <Sparkles className="h-3.5 w-3.5 shrink-0" /> OBE Academic Platform
-            </span>
+        {/* Middle: Platform Visual */}
+        <div className="relative z-10 my-6 flex flex-1 items-center justify-center">
+          <div className="relative flex items-center justify-center py-2">
+            <div className="pointer-events-none absolute h-72 w-72 rounded-full bg-[#6E33F9]/40 blur-3xl filter" />
+            <img
+              src="/assets/images/neurobe/singin_img.png"
+              alt="Neurobe Academic Platform"
+              className="relative z-10 max-h-[340px] w-auto object-contain drop-shadow-[0_20px_35px_rgba(0,0,0,0.45)] transition-transform duration-500 hover:scale-105 xl:max-h-[380px]"
+            />
           </div>
+        </div>
 
-          <div className="mx-auto w-full max-w-[380px]">
+        {/* Bottom Security / Accreditation Footer */}
+        <div className="relative z-10 flex items-center justify-between border-t border-white/15 pt-4 text-xs !text-white">
+          <div className="flex items-center gap-2 !text-xs !text-white">
+            <ShieldCheck className="h-4 w-4 text-[#10b981] shrink-0" />
+            <span className="!text-xs !text-white">NBA, NAAC &amp; Washington Accord Aligned</span>
+          </div>
+          <span className="!text-xs font-semibold !text-white">Institutional Portal</span>
+        </div>
+      </div>
+
+      {/* RIGHT PANEL: Authentication Form */}
+      <div className="flex min-h-screen w-full flex-col justify-center bg-white px-7 py-10 dark:bg-[#0e1726] sm:px-12 md:px-14 lg:w-1/2 xl:w-5/12 xl:px-16">
+        {/* Mobile-Only Header with Logo */}
+        <div className="mb-5 flex flex-col items-center text-center lg:hidden">
+          <div className="mb-2.5 inline-flex items-center rounded-xl border border-[#eceffb] bg-white p-2.5 shadow-sm dark:border-gray-800 dark:bg-[#181f32]">
+            <img
+              src="/assets/images/neurobe/logo.png"
+              alt="Neurobe Logo"
+              className="h-7 w-auto object-contain"
+            />
+          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#c7d2fe] bg-[#EEF2FF] px-3 py-1 !text-xs font-bold tracking-wide !text-[#1D0EFF] dark:border-indigo-800 dark:bg-[#5C28CA]/20 dark:!text-[#c4a6ff]">
+            <Sparkles className="h-3.5 w-3.5 shrink-0" /> OBE Academic Platform
+          </span>
+        </div>
+
+        <div className="mx-auto w-full max-w-[440px]">
             {/* Form Title & Subtitle */}
             <div className="mb-6">
               <div className="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-[#c7d2fe] bg-[#EEF2FF] px-3 py-1 !text-xs font-bold tracking-wide !text-[#1D0EFF] dark:border-indigo-800 dark:bg-[#5C28CA]/20 dark:!text-[#c4a6ff]">
@@ -414,7 +371,6 @@ const LoginBoxed = () => {
             </div>
           </div>
         </div>
-      </div>
 
       {/* Redesigned Restricted Applicant Modal */}
       {showApplicantModal && (

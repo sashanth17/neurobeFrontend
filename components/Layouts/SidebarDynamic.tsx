@@ -765,9 +765,26 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
     if (!href) return false;
     const [basePath, queryString] = href.split("?");
     if (queryString) {
-      if (router.pathname !== basePath) return false;
       const targetParams = new URLSearchParams(queryString);
       const currentParams = new URLSearchParams(router.asPath.split("?")[1] || "");
+      if (basePath === "/neurobe/my-assigned-courses" && targetParams.get("tab") === "courses") {
+        if (
+          router.pathname === "/neurobe/course-artifacts" ||
+          router.pathname.startsWith("/neurobe/course-instance")
+        ) {
+          return true;
+        }
+        if (router.pathname !== basePath) return false;
+        const currentTab = currentParams.get("tab") || "courses";
+        return currentTab === "courses";
+      }
+      if (basePath === "/neurobe/my-assigned-courses" && targetParams.get("tab") === "departments") {
+        if (router.pathname === "/neurobe/my-assigned-departments") return true;
+        if (router.pathname !== basePath) return false;
+        const currentTab = currentParams.get("tab");
+        return currentTab === "departments" || currentTab === "my-assigned-departments";
+      }
+      if (router.pathname !== basePath) return false;
       if (basePath === "/neurobe/academic-admin" && targetParams.get("tab") === "cia") {
         const currentTab = currentParams.get("tab") || "mcq";
         return currentTab === "cia" || currentTab === "mcq";
