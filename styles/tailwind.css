@@ -2022,7 +2022,7 @@ select:focus,
   }
 
   .ui-modal-backdrop {
-    @apply fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm;
+    @apply fixed inset-0 z-50 !m-0 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm;
   }
 
   .ui-modal {
@@ -2291,4 +2291,96 @@ select:focus,
     .animate-mic-bar {
       animation: none;
     }
+  }
+
+  /* Unified Neurobe Success / Failure / Warning Toast Notifications */
+  .ui-toast-container {
+    z-index: 99999 !important;
+  }
+
+  .swal2-container .swal2-popup.swal2-toast.ui-toast {
+    @apply !relative !flex !w-auto !items-start !overflow-hidden !rounded-2xl !border !bg-white !p-3.5 !shadow-[0_14px_34px_-8px_rgba(15,23,42,0.16)] dark:!bg-slate-900;
+    min-width: 300px !important;
+    max-width: min(440px, calc(100vw - 2rem)) !important;
+  }
+
+  .swal2-container .swal2-popup.swal2-toast.ui-toast.ui-toast-success {
+    @apply !border-emerald-200/90 dark:!border-emerald-800/70;
+  }
+
+  .swal2-container .swal2-popup.swal2-toast.ui-toast.ui-toast-error {
+    @apply !border-rose-200/90 dark:!border-rose-800/70;
+  }
+
+  .swal2-container .swal2-popup.swal2-toast.ui-toast.ui-toast-warning {
+    @apply !border-amber-200/90 dark:!border-amber-800/70;
+  }
+
+  .swal2-popup.ui-toast .swal2-html-container {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    color: inherit !important;
+    font-weight: 400 !important;
+    text-align: left !important;
+  }
+
+  .swal2-container .ui-toast .swal2-close {
+    @apply !absolute !top-2.5 !right-2.5 !m-0 !flex !h-6 !w-6 !items-center !justify-center !rounded-lg !text-base !font-normal !text-slate-400 transition hover:!bg-slate-100 hover:!text-slate-700 dark:hover:!bg-slate-800 dark:hover:!text-slate-200;
+  }
+
+  .ui-toast-body {
+    @apply flex items-start gap-3 pr-7;
+  }
+
+  .ui-toast-icon {
+    @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border;
+  }
+
+  .ui-toast-icon-success {
+    @apply border-emerald-200/80 bg-emerald-50 text-emerald-600 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-400;
+  }
+
+  .ui-toast-icon-error {
+    @apply border-rose-200/80 bg-rose-50 text-rose-600 dark:border-rose-800/60 dark:bg-rose-950/60 dark:text-rose-400;
+  }
+
+  .ui-toast-icon-warning {
+    @apply border-amber-200/80 bg-amber-50 text-amber-600 dark:border-amber-800/60 dark:bg-amber-950/60 dark:text-amber-400;
+  }
+
+  .ui-toast-content {
+    @apply min-w-0 flex-1;
+  }
+
+  .ui-toast-label {
+    @apply text-xs font-bold leading-4 tracking-tight;
+  }
+
+  .ui-toast-label-success {
+    @apply text-emerald-700 dark:text-emerald-400;
+  }
+
+  .ui-toast-label-error {
+    @apply text-rose-700 dark:text-rose-400;
+  }
+
+  .ui-toast-label-warning {
+    @apply text-amber-700 dark:text-amber-400;
+  }
+
+  .ui-toast-message {
+    @apply mt-0.5 break-words text-[13px] font-medium leading-snug text-slate-700 dark:text-slate-200;
+  }
+
+  .ui-toast-success .swal2-timer-progress-bar {
+    background: #10b981 !important;
+  }
+
+  .ui-toast-error .swal2-timer-progress-bar {
+    background: #f43f5e !important;
+  }
+
+  .ui-toast-warning .swal2-timer-progress-bar {
+    background: #f59e0b !important;
   }

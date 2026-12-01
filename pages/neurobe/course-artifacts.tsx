@@ -6196,10 +6196,11 @@ const InsCourseArtifacts = () => {
                   <button
                     type="button"
                     onClick={() => setMcqSubTab("generator")}
-                    className={` ${mcqSubTab === "generator"
-                        ? "ui-tab-pill-2 ui-tab-pill-2-active "
+                    className={`ui-tab-pill-2 ${
+                      mcqSubTab === "generator"
+                        ? "ui-tab-pill-2-active"
                         : "ui-tab-pill-2-idle"
-                      }`}
+                    }`}
                   >
                     <Sparkles className="h-4 w-4" />
                     <span>AI MCQ Generator</span>
