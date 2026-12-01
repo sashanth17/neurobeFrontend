@@ -19,6 +19,7 @@ import { setPageTitle } from "@/store/themeConfigSlice";
 import { Success, Failure, getAuthUser, useSetState } from "@/utils/function.utils";
 import PrivateRouter from "@/hook/privateRouter";
 import GenericTabs from "@/components/common-components/GenericTabs";
+import StatTabCard from "@/components/academic-setup/StatTabCard";
 import CustomSelect from "@/components/FormFields/CustomSelect.component";
 import MCQTestExecutionCard, {
   MCQTestExecutionItem,
@@ -829,153 +830,139 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
   const studentCount = activeCourse?.students_count ?? activeCourse?.student_count ?? 0;
 
   return (
-    <div className="min-h-screen pb-16">
-
-
-      {/* 3. Summary Stats Banner */}
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-xs dark:border-gray-800 dark:bg-gray-800/80">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-              Total Assessments
-            </span>
-            <div className="rounded-xl bg-purple-100 p-2 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300">
-              <Calendar className="h-4 w-4" />
-            </div>
-          </div>
-          <p className="mt-2 text-2xl font-black text-gray-900 dark:text-white">
-            {state.tests.length}
-          </p>
-          <p className="mt-0.5 text-xs text-gray-500">Configured test schedules</p>
-        </div>
-
-        <div className="rounded-2xl border border-emerald-200/80 bg-white p-4 shadow-xs dark:border-emerald-900/40 dark:bg-gray-800/80">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-              Live Assessments
-            </span>
-            <div className="rounded-xl bg-emerald-100 p-2 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
-              <Sparkles className="h-4 w-4" />
-            </div>
-          </div>
-          <p className="mt-2 text-2xl font-black text-emerald-600 dark:text-emerald-400">
-            {tabCounts.live}
-          </p>
-          <p className="mt-0.5 text-xs text-gray-500">Currently active sessions</p>
-        </div>
-
-        <div className="rounded-2xl border border-indigo-200/80 bg-white p-4 shadow-xs dark:border-indigo-900/40 dark:bg-gray-800/80">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
-              Question Sets
-            </span>
-            <div className="rounded-xl bg-indigo-100 p-2 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">
-              <Layers className="h-4 w-4" />
-            </div>
-          </div>
-          <p className="mt-2 text-2xl font-black text-indigo-600 dark:text-indigo-400">
-            {state.questionSets.length} {state.questionSets.length === 1 ? "Set" : "Sets"}
-          </p>
-          <p className="mt-0.5 text-xs text-gray-500">Available for assignment</p>
-        </div>
-
-        <div className="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-xs dark:border-gray-800 dark:bg-gray-800/80">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-              MCQ Pool Questions
-            </span>
-            <div className="rounded-xl bg-amber-100 p-2 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
-              <BookOpen className="h-4 w-4" />
-            </div>
-          </div>
-          <p className="mt-2 text-2xl font-black text-gray-900 dark:text-white">
-            {state.questionPool.length || activeCourse?.questions_count || 0}
-          </p>
-          <p className="mt-0.5 text-xs text-gray-500">Total approved question bank</p>
-        </div>
-      </div>
-
-      {/* 4. Controls, Search Bar, Unit and Status Filters */}
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        {/* Search */}
-        <div className="relative min-w-[260px] max-w-sm flex-1">
-          <Search className="absolute left-3.5 top-3 h-4 w-4 text-gray-400" />
-          <input
-            type="text"
-            value={state.search}
-            onChange={(e) => setState({ search: e.target.value })}
-            placeholder="Search test code, title, topics, sets..."
-            className="h-10 w-full rounded-xl border border-gray-200 bg-white pl-10 pr-4 text-xs text-gray-900 placeholder:text-gray-400 focus:border-purple-600 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-          />
-        </div>
-
-        {/* Dropdown Filters & Actions */}
-        <div className="flex flex-wrap items-center gap-3">
-          {/* Unit Filter Dropdown */}
-          <div className="w-48 shrink-0">
-            <CustomSelect
-              options={state.unitOptions}
-              value={state.unitOptions.find((o) => o.value === state.unitFilter) || state.unitOptions[0]}
-              onChange={(e) => setState({ unitFilter: e?.value || "all" })}
-              placeholder="Filter by Unit"
-              isClearable={false}
-              borderRadius={12}
-              className="w-full text-xs"
-            />
-          </div>
-
-          {/* Status Filter Dropdown */}
-          <div className="w-48 shrink-0">
-            <CustomSelect
-              options={STATUS_FILTER_OPTIONS}
-              value={STATUS_FILTER_OPTIONS.find((o) => o.value === state.statusFilter) || STATUS_FILTER_OPTIONS[0]}
-              onChange={(e) => setState({ statusFilter: e?.value || "all" })}
-              placeholder="Filter by Status"
-              isClearable={false}
-              borderRadius={12}
-              className="w-full text-xs"
-            />
-          </div>
-
-          {/* Action Button: Create Test */}
-          <button
-            type="button"
-            onClick={openCreateTest}
-            className="flex h-[38px] items-center gap-2 rounded-xl bg-color1 px-4 text-xs font-bold text-white shadow-sm hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer shrink-0 whitespace-nowrap"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Create Test</span>
-          </button>
-        </div>
-      </div>
-
-      {/* 5. Generic Tabs Filter */}
-      <div className="mt-4">
-        <GenericTabs
-          tabs={dynamicTabs}
-          activeKey={state.activeTab}
-          onChange={(tabKey) => setState({ activeTab: tabKey as string, statusFilter: tabKey as string })}
+    <div className="space-y-4 pb-16">
+      {/* 3. Summary Stats Banner - Standard Horizontal Pastel StatTabCards */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <StatTabCard
+          icon={<Calendar className="h-8 w-8 shrink-0 text-color2 dark:text-indigo-400" />}
+          label="Total Assessments"
+          subLabel="Configured test schedules"
+          count={state.tests.length}
+          colorTheme="indigo"
+        />
+        <StatTabCard
+          icon={<Sparkles className="h-8 w-8 shrink-0 text-emerald-600 dark:text-emerald-400" />}
+          label="Live Assessments"
+          subLabel="Currently active sessions"
+          count={tabCounts.live}
+          colorTheme="emerald"
+        />
+        <StatTabCard
+          icon={<Layers className="h-8 w-8 shrink-0 text-purple-600 dark:text-purple-400" />}
+          label="Question Sets"
+          subLabel="Available for assignment"
+          count={`${state.questionSets.length} ${state.questionSets.length === 1 ? "Set" : "Sets"}`}
+          colorTheme="purple"
+        />
+        <StatTabCard
+          icon={<BookOpen className="h-8 w-8 shrink-0 text-amber-500 dark:text-amber-400" />}
+          label="MCQ Pool Questions"
+          subLabel="Approved question bank"
+          count={state.questionPool.length || activeCourse?.questions_count || 0}
+          colorTheme="amber"
         />
       </div>
 
-      {/* 6. Test Cards List */}
-      <div className="mt-6 space-y-4">
+      {/* 4. Unified Control Card: Search, Dropdowns, Status Pills & Create Button */}
+      <div className="ui-card-compact space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* Search */}
+          <div className="relative min-w-[240px] max-w-sm flex-1">
+            <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+            <input
+              type="text"
+              value={state.search}
+              onChange={(e) => setState({ search: e.target.value })}
+              placeholder="Search test code, title, topics, sets..."
+              className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#1D0EFF] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            />
+          </div>
+
+          {/* Dropdown Filters & Actions */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="w-44 shrink-0">
+              <CustomSelect
+                options={state.unitOptions}
+                value={state.unitOptions.find((o) => o.value === state.unitFilter) || state.unitOptions[0]}
+                onChange={(e) => setState({ unitFilter: e?.value || "all" })}
+                placeholder="Filter by Unit"
+                isClearable={false}
+                borderRadius={12}
+                className="w-full text-xs"
+              />
+            </div>
+
+            <div className="w-44 shrink-0">
+              <CustomSelect
+                options={STATUS_FILTER_OPTIONS}
+                value={STATUS_FILTER_OPTIONS.find((o) => o.value === state.statusFilter) || STATUS_FILTER_OPTIONS[0]}
+                onChange={(e) => setState({ statusFilter: e?.value || "all" })}
+                placeholder="Filter by Status"
+                isClearable={false}
+                borderRadius={12}
+                className="w-full text-xs"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={openCreateTest}
+              className="ui-btn-primary cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Create Test</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Status Filter Pills Row */}
+        <div className="border-t border-slate-100 pt-2.5 dark:border-slate-800">
+          <GenericTabs
+            tabs={dynamicTabs}
+            activeKey={state.activeTab}
+            onChange={(tabKey) => setState({ activeTab: tabKey as string, statusFilter: tabKey as string })}
+          />
+        </div>
+      </div>
+
+      {/* 6. Test Cards List inside ui-card */}
+      <div className="ui-card space-y-4">
+        <div className="ui-card-header">
+          <div className="flex items-center gap-2.5">
+            <div className="ui-icon-badge">
+              <BookOpen className="h-4 w-4" />
+            </div>
+            <div>
+              <h3 className="section-ti">
+                MCQ Test Schedules &amp; Proctoring Sessions
+              </h3>
+              <p className="section-mini-cap">
+                Monitor live sessions, preview randomized question pools, and view student results.
+              </p>
+            </div>
+          </div>
+
+          <span className="ui-badge-code">
+            {filteredTests.length} {filteredTests.length === 1 ? "Assessment" : "Assessments"}
+          </span>
+        </div>
+
         {state.loadingTests ? (
           <div className="space-y-4">
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-40 animate-pulse rounded-2xl border border-gray-200 bg-gray-100 dark:border-gray-800 dark:bg-gray-800/40"
+                className="ui-subcard h-40 animate-pulse"
               />
             ))}
           </div>
         ) : filteredTests.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-200 bg-white p-12 text-center dark:border-gray-800 dark:bg-gray-900">
-            <BookOpen className="h-10 w-10 text-gray-300 dark:text-gray-600" />
-            <h4 className="mt-3 text-base font-bold text-gray-900 dark:text-white">
+          <div className="ui-empty-state">
+            <BookOpen className="h-10 w-10 text-slate-300 dark:text-slate-600" />
+            <h4 className="section-ti mt-3">
               No MCQ Tests Found
             </h4>
-            <p className="mt-1 max-w-sm text-xs text-gray-500 dark:text-gray-400">
+            <p className="section-mini-cap mt-1 max-w-sm">
               {state.search
                 ? `No tests match "${state.search}". Try clearing the search query.`
                 : "No assessments scheduled for this filter. Create and schedule a new test to get started."}
@@ -983,29 +970,31 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
             <button
               type="button"
               onClick={openCreateTest}
-              className="mt-4 flex items-center gap-2 rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-purple-700 transition-all"
+              className="ui-btn-primary mt-4 cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>Create New Test</span>
             </button>
           </div>
         ) : (
-          filteredTests.map((testItem) => (
-            <MCQTestExecutionCard
-              key={testItem.id}
-              test={testItem}
-              onPreviewQuestions={handlePreviewQuestions}
-              onEditSettings={(t) => setEditModal({ open: true, data: t })}
-              onConfigureTest={(t) => setEditModal({ open: true, data: t })}
-              onViewResults={handleViewReport}
-              onCopyCode={handleCopyCode}
-              onMonitorLive={handleMonitorLive}
-              onViewReport={handleViewReport}
-              onCancelTest={handleCancelTest}
-              onCompleteTest={handleCompleteTest}
-              onDeleteTest={handleDeleteTest}
-            />
-          ))
+          <div className="space-y-4">
+            {filteredTests.map((testItem) => (
+              <MCQTestExecutionCard
+                key={testItem.id}
+                test={testItem}
+                onPreviewQuestions={handlePreviewQuestions}
+                onEditSettings={(t) => setEditModal({ open: true, data: t })}
+                onConfigureTest={(t) => setEditModal({ open: true, data: t })}
+                onViewResults={handleViewReport}
+                onCopyCode={handleCopyCode}
+                onMonitorLive={handleMonitorLive}
+                onViewReport={handleViewReport}
+                onCancelTest={handleCancelTest}
+                onCompleteTest={handleCompleteTest}
+                onDeleteTest={handleDeleteTest}
+              />
+            ))}
+          </div>
         )}
       </div>
 

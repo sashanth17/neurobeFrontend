@@ -224,7 +224,7 @@ export const makeCourseOfferingColumns = (
             e.stopPropagation();
             onManageStudents?.(row);
           }}
-          className="flex items-center gap-1 rounded-lg border border-purple-200 bg-purple-50 px-2.5 py-1 text-xs font-semibold text-color2 hover:bg-purple-100 dark:border-purple-800 dark:bg-purple-950/30 dark:hover:bg-purple-900/40"
+          className="ui-btn-secondary-sm cursor-pointer"
           title="Manage Students"
         >
           <UserPlus className="h-3.5 w-3.5" />
@@ -236,10 +236,10 @@ export const makeCourseOfferingColumns = (
             e.stopPropagation();
             onToggleArchive?.(row);
           }}
-          className={`p-1.5 rounded-lg border text-xs transition ${
+          className={`ui-btn-icon !p-1.5 cursor-pointer ${
             row.is_archived
-              ? "border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-100"
-              : "border-gray-200 text-gray-500 hover:text-amber-600 hover:bg-amber-50"
+              ? "!border-amber-300 !bg-amber-50 !text-amber-700 hover:!bg-amber-100"
+              : "text-slate-500 hover:!text-amber-600 hover:!bg-amber-50"
           }`}
           title={row.is_archived ? "Unarchive Instance" : "Archive Instance"}
         >
@@ -251,10 +251,10 @@ export const makeCourseOfferingColumns = (
             e.stopPropagation();
             onEdit?.(row);
           }}
-          className="p-1.5 rounded-lg border border-gray-200 text-gray-600 hover:text-color2 dark:border-gray-700 dark:text-gray-300 dark:hover:text-purple-400"
+          className="ui-btn-icon-edit cursor-pointer"
           title="Edit Course Instance"
         >
-          <IconEdit className="h-3.5 w-3.5" />
+          <IconEdit className="h-4 w-4" />
         </button>
       </div>
     ),

@@ -123,8 +123,9 @@ const StudentDashboard = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCourseFilter, setSelectedCourseFilter] = useState<string>('ALL');
 
-  // Modal State
+  // Modal & Active Card State
   const [selectedTest, setSelectedTest] = useState<ScheduledTest | null>(null);
+  const [activeCardId, setActiveCardId] = useState<string | number | null>(null);
   const [completionReport, setCompletionReport] = useState<{
     title: string;
     answered: string;
@@ -527,8 +528,8 @@ const StudentDashboard = () => {
                   <span>{item.label}</span>
                   <span
                     className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${item.isActive
-                        ? 'bg-white/20 !text-white'
-                        : 'bg-[#E8EBFE] !text-[#281EFC] dark:bg-indigo-950/60 dark:!text-indigo-300'
+                      ? 'bg-white/20 !text-white'
+                      : 'bg-[#E8EBFE] !text-[#281EFC] dark:bg-indigo-950/60 dark:!text-indigo-300'
                       }`}
                   >
                     {item.count}
@@ -632,8 +633,8 @@ const StudentDashboard = () => {
                     <div
                       key={test.id}
                       className={`ui-card group flex flex-col justify-between transition-all hover:shadow-md ${isLive
-                          ? '!border-emerald-400 !ring-2 !ring-emerald-400/30'
-                          : ''
+                        ? '!border-emerald-400 !ring-2 !ring-emerald-400/30'
+                        : ''
                         }`}
                     >
                       <div>
@@ -1002,10 +1003,10 @@ const StudentDashboard = () => {
                 </span>
                 <p
                   className={`mt-0.5 text-lg font-black ${Number(completionReport.total) > 0
-                      ? Math.round((Number(completionReport.correct) / Number(completionReport.total)) * 100) >= 40
-                        ? 'text-emerald-600 dark:text-emerald-400'
-                        : 'text-rose-600 dark:text-rose-400'
-                      : 'text-slate-500'
+                    ? Math.round((Number(completionReport.correct) / Number(completionReport.total)) * 100) >= 40
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : 'text-rose-600 dark:text-rose-400'
+                    : 'text-slate-500'
                     }`}
                 >
                   {Number(completionReport.total) > 0
@@ -1029,8 +1030,8 @@ const StudentDashboard = () => {
                 </span>
                 <p
                   className={`mt-0.5 text-lg font-black ${Number(completionReport.switches) === 0
-                      ? 'text-emerald-600 dark:text-emerald-400'
-                      : 'text-amber-600 dark:text-amber-400'
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-amber-600 dark:text-amber-400'
                     }`}
                 >
                   {completionReport.switches}
