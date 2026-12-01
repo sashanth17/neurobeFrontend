@@ -2139,7 +2139,7 @@ export default function StudentMCQTestPage() {
 
         {/* Mobile Question Palette Drawer Modal (< lg screens) */}
         {mobilePaletteOpen && (
-          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-0 sm:p-4 animate-fadeIn lg:hidden">
+          <div className="fixed inset-0 z-50 !m-0 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-0 sm:p-4 animate-fadeIn lg:hidden">
             <div className="w-full sm:max-w-md max-h-[85vh] rounded-t-2xl sm:rounded-2xl bg-white shadow-2xl flex flex-col overflow-hidden text-slate-800">
               <div className="ui-modal-header">
                 <div className="flex items-center gap-2">
@@ -2404,7 +2404,8 @@ export default function StudentMCQTestPage() {
     const progressPercent = Math.min((vivaStats.asked / 5) * 100, 100);
 
     return (
-      <div className="space-y-4 pb-8 select-none">
+      <>
+        <div className="space-y-4 pb-8 select-none">
         <Head>
           <title>AI Viva Voice Session — {testDetails.title}</title>
         </Head>
@@ -2968,10 +2969,11 @@ export default function StudentMCQTestPage() {
             )}
           </div>
         </div>
+        </div>
 
         {/* Fullscreen Overlay when Concluding Viva & Generating Report */}
         {concludingViva && (
-          <div className="ui-modal-backdrop animate-fadeIn">
+          <div className="ui-modal-backdrop z-[100] animate-fadeIn">
             <div className="ui-modal text-center !p-7 space-y-3">
               <div className="w-12 h-12 mx-auto border-4 border-[#1D0EFF] border-t-transparent rounded-full animate-spin" />
               <h3 className="section-ti !text-lg">Concluding Viva Examination</h3>
@@ -2981,7 +2983,7 @@ export default function StudentMCQTestPage() {
             </div>
           </div>
         )}
-      </div>
+      </>
     );
   }
 
