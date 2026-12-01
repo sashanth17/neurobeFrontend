@@ -8,6 +8,7 @@ interface StatTabCardProps {
   active?: boolean;
   onClick?: () => void;
   colorTheme?: "indigo" | "cyan" | "amber" | "purple" | "emerald" | "rose" | string;
+  valueClassName?: string;
 }
 
 const THEME_CLASSES: Record<string, string> = {
@@ -27,6 +28,7 @@ const StatTabCard = ({
   active,
   onClick,
   colorTheme = "indigo",
+  valueClassName,
 }: StatTabCardProps) => {
   const themeClass =
     THEME_CLASSES[colorTheme] ||
@@ -51,7 +53,7 @@ const StatTabCard = ({
         </div>
       )}
       <div className="min-w-0 flex-1">
-        <p className="stat-value">{count}</p>
+        <p className={`stat-value truncate ${valueClassName || ""}`}>{count}</p>
         <p className="stat-label truncate">{label}</p>
         {subLabel && (
           <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
