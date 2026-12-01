@@ -161,7 +161,7 @@ const AcademicAdminPage = () => {
               {/* Left: Thumbnail + Page Heading + Workspace Badge */}
               <div className="flex min-w-0 items-center gap-3.5">
                 <img
-                  src="/assets/images/neurobe/pageHeader/course-img.png"
+                  src="/assets/images/neurobe-new/header/academic-admin-head.webp"
                   alt="Academic Administrator Workspace"
                   className="h-14 w-24 shrink-0 rounded-xl object-cover shadow-sm sm:h-24 sm:w-32"
                 />

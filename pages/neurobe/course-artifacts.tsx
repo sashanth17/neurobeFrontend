@@ -2928,7 +2928,7 @@ const InsCourseArtifacts = () => {
 
 
             <img
-              src="/assets/images/neurobe/pageHeader/course-img.png"
+              src="/assets/images/neurobe-new/header/course-artifacts.webp"
               alt={course.course_title ?? "Course"}
               className="h-14 w-24 shrink-0 rounded-xl object-cover shadow-sm sm:h-24 sm:w-32"
             />

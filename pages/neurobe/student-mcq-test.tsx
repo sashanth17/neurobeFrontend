@@ -2576,7 +2576,7 @@ export default function StudentMCQTestPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
               {/* LEFT COLUMN: AI Examiner */}
               <div
-                className={`rounded-2xl border border-[#eceffb] bg-white p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-5 transition-all duration-300 dark:border-slate-800 dark:bg-slate-900 ${isTransitioning ? "opacity-75" : "opacity-100"
+                className={`ui-card rounded-2xl border border-[#eceffb] bg-white p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-5 transition-all duration-300 dark:border-slate-800 dark:bg-slate-900 ${isTransitioning ? "opacity-75" : "opacity-100"
                   }`}
               >
                 {/* Header */}
@@ -2678,7 +2678,7 @@ export default function StudentMCQTestPage() {
               </div>
 
               {/* RIGHT COLUMN: Your Response */}
-              <div className="rounded-2xl border border-[#eceffb] bg-white p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4 dark:border-slate-800 dark:bg-slate-900">
+              <div className="ui-card rounded-2xl border border-[#eceffb] bg-white p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4 dark:border-slate-800 dark:bg-slate-900">
                 <div className="space-y-4">
                   {/* Header */}
                   <div className="flex items-center justify-between gap-2">
@@ -2740,7 +2740,7 @@ export default function StudentMCQTestPage() {
                         className={`relative flex h-32 w-32 sm:h-44 sm:w-44 items-center justify-center rounded-full cursor-pointer focus:outline-none ${
                           isRecordingSpeech
                             ? "animate-mic-glow"
-                            : "transition-all duration-200 hover:scale-105 hover:shadow-[0_0_24px_rgba(99,102,241,0.28)] active:scale-95"
+                            : "transition-all duration-200 hover:scale-105 hover:shadow-[0_0_16px_rgba(99,102,241,0.22)] active:scale-95"
                         }`}
                         title={isRecordingSpeech ? "Tap to stop speaking" : "Tap to start speaking"}
                       >
