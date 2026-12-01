@@ -18,9 +18,8 @@ import "flatpickr/dist/flatpickr.css";
 import { setPageTitle } from "@/store/themeConfigSlice";
 import { Success, Failure, getAuthUser, useSetState } from "@/utils/function.utils";
 import PrivateRouter from "@/hook/privateRouter";
-import GenericTabs from "@/components/common-components/GenericTabs";
 import StatTabCard from "@/components/academic-setup/StatTabCard";
-import CustomSelect from "@/components/FormFields/CustomSelect.component";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 import MCQTestExecutionCard, {
   MCQTestExecutionItem,
 } from "@/components/academic-setup/MCQTestExecutionCard";
@@ -864,66 +863,99 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
       </div>
 
       {/* 4. Unified Control Card: Search, Dropdowns, Status Pills & Create Button */}
-      <div className="ui-card-compact space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Search */}
-          <div className="relative min-w-[240px] max-w-sm flex-1">
-            <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
-            <input
-              type="text"
-              value={state.search}
-              onChange={(e) => setState({ search: e.target.value })}
-              placeholder="Search test code, title, topics, sets..."
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#1D0EFF] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-            />
-          </div>
-
-          {/* Dropdown Filters & Actions */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="w-44 shrink-0">
-              <CustomSelect
-                options={state.unitOptions}
-                value={state.unitOptions.find((o) => o.value === state.unitFilter) || state.unitOptions[0]}
-                onChange={(e) => setState({ unitFilter: e?.value || "all" })}
-                placeholder="Filter by Unit"
-                isClearable={false}
-                borderRadius={12}
-                className="w-full text-xs"
+      <div className="ui-card-bg space-y-4">
+        <div className="ui-card-compact space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {/* Search */}
+            <div className="ui-search-wrap w-full min-w-[240px] max-w-sm flex-1">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={state.search}
+                onChange={(e) => setState({ search: e.target.value })}
+                placeholder="Search test code, title, topics, sets..."
+                className="ui-search-input !h-9"
               />
+              {state.search && (
+                <button
+                  type="button"
+                  onClick={() => setState({ search: "" })}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
             </div>
 
-            <div className="w-44 shrink-0">
-              <CustomSelect
-                options={STATUS_FILTER_OPTIONS}
-                value={STATUS_FILTER_OPTIONS.find((o) => o.value === state.statusFilter) || STATUS_FILTER_OPTIONS[0]}
-                onChange={(e) => setState({ statusFilter: e?.value || "all" })}
-                placeholder="Filter by Status"
-                isClearable={false}
-                borderRadius={12}
-                className="w-full text-xs"
-              />
-            </div>
+            {/* Dropdown Filters & Actions */}
+            <div className="flex flex-wrap items-center gap-2.5">
+              <StyledSelect
+                value={state.unitFilter}
+                onChange={(e) => setState({ unitFilter: String(e.target.value || "all") })}
+                className="ui-select cursor-pointer !h-9 !py-1.5 !pr-3.5 min-w-[155px]"
+              >
+                {state.unitOptions.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </StyledSelect>
 
-            <button
-              type="button"
-              onClick={openCreateTest}
-              className="ui-btn-primary cursor-pointer"
-            >
-              <Plus className="h-4 w-4" />
-              <span>Create Test</span>
-            </button>
+              <StyledSelect
+                value={state.statusFilter}
+                onChange={(e) => setState({ statusFilter: String(e.target.value || "all") })}
+                className="ui-select cursor-pointer !h-9 !py-1.5 !pr-3.5 min-w-[150px]"
+              >
+                {STATUS_FILTER_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </StyledSelect>
+
+              <button
+                type="button"
+                onClick={openCreateTest}
+                className="ui-btn-primary !h-9 cursor-pointer"
+              >
+                <Plus className="h-4 w-4" />
+                <span>Create Test</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Status Filter Pills Row (.ui-tab-bar-in + .ui-tab-pill) */}
+          <div className="border-t border-slate-100 pt-2.5 dark:border-slate-800">
+            <div className="ui-tab-bar-in !flex-nowrap max-w-full overflow-x-auto scrollbar-thin">
+              {dynamicTabs.map((tab) => {
+                const active = state.activeTab === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() =>
+                      setState({ activeTab: tab.key as string, statusFilter: tab.key as string })
+                    }
+                    className={`ui-tab-pill !px-3 !py-1.5 cursor-pointer ${
+                      active ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
+                        active
+                          ? "bg-white/20 !text-white"
+                          : "bg-[#E8EBFE] !text-[#281EFC] dark:bg-indigo-950/60 dark:!text-indigo-300"
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
-
-        {/* Status Filter Pills Row */}
-        <div className="border-t border-slate-100 pt-2.5 dark:border-slate-800">
-          <GenericTabs
-            tabs={dynamicTabs}
-            activeKey={state.activeTab}
-            onChange={(tabKey) => setState({ activeTab: tabKey as string, statusFilter: tabKey as string })}
-          />
-        </div>
-      </div>
 
       {/* 6. Test Cards List inside ui-card */}
       <div className="ui-card space-y-4">
@@ -996,6 +1028,7 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
             ))}
           </div>
         )}
+        </div>
       </div>
 
       {/* 7. Preview Questions Modal */}
@@ -1042,120 +1075,130 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
             className="absolute inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
             onClick={() => setCreateModal((prev) => ({ ...prev, open: false }))}
           />
-          <div className="relative w-full max-w-2xl max-h-[90vh] flex flex-col rounded-3xl bg-white shadow-2xl dark:bg-gray-900 border border-gray-100 dark:border-gray-800 animate-slideUp">
+          <div className="relative w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden rounded-2xl border border-[#DDE3FA] bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 animate-slideUp">
             {/* Header */}
-            <div className="flex items-start justify-between border-b border-gray-100 px-6 py-4 dark:border-gray-800 shrink-0">
-              <div>
-                <span className="rounded-md bg-purple-100 px-2.5 py-0.5 font-mono text-xs font-bold text-purple-700 dark:bg-purple-900/40 dark:text-purple-300">
-                  {createModal.testCode}
-                </span>
-                <h3 className="mt-1 text-lg font-bold text-gray-900 dark:text-white">
-                  Create & Schedule MCQ Assessment
-                </h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
-                  Assign a Question Set, configure test window, and generate student passcode.
-                </p>
+            <div className="ui-modal-header !mb-0 !gap-4 shrink-0 border-b border-[#DDE3FA] bg-[#f9faff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <div className="ui-icon-badge !h-10 !w-10 shrink-0 rounded-xl bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-950/50 dark:text-indigo-400">
+                  <Calendar className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="section-ti !text-base">
+                      Create & Schedule MCQ Assessment
+                    </h3>
+                    <span className="ui-table-code">
+                      {createModal.testCode}
+                    </span>
+                  </div>
+                  <p className="ui-muted-text !text-xs truncate">
+                    Assign a Question Set, configure test window, and generate student passcode.
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setCreateModal((prev) => ({ ...prev, open: false }))}
-                className="rounded-full p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800 dark:hover:text-gray-200 transition-colors"
+                aria-label="Close modal"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#EEF2FF] hover:text-[#2E24F6] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:hover:text-slate-200 cursor-pointer"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Form Body */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-4 text-xs">
-              {/* Test Title */}
-              <div className="space-y-1">
-                <label className="font-bold text-gray-900 dark:text-white">
-                  Assessment Title <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={createModal.title}
-                  onChange={(e) => setCreateModal((p) => ({ ...p, title: e.target.value }))}
-                  placeholder="e.g. Unit 1 Physical Layer Quiz"
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-xs font-semibold text-gray-900 focus:border-purple-600 focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                />
-              </div>
-
-              {/* Course Instance / Section Selector (Fixed or Dropdown) */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-gray-900 dark:text-white">
-                    Course Classroom / Section <span className="text-red-500">*</span>
+            <div className="flex-1 overflow-y-auto bg-[#F8F9FD] p-6 space-y-4 text-xs dark:bg-slate-950/50">
+              <div className="ui-card !p-4 space-y-4">
+                {/* Test Title */}
+                <div>
+                  <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                    Assessment Title <span className="text-rose-500">*</span>
                   </label>
-                  {isFixedInstance && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-purple-100 px-2 py-0.5 text-[10px] font-bold text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
-                      <Lock className="h-2.5 w-2.5" />
-                      <span>Fixed to Classroom</span>
-                    </span>
-                  )}
+                  <input
+                    type="text"
+                    value={createModal.title}
+                    onChange={(e) => setCreateModal((p) => ({ ...p, title: e.target.value }))}
+                    placeholder="e.g. Unit 1 Physical Layer Quiz"
+                    className="ui-input !h-10 !text-xs !font-semibold"
+                  />
                 </div>
 
-                {isFixedInstance ? (
-                  <div className="flex items-center justify-between rounded-xl border border-purple-200/90 bg-purple-50/70 p-3 text-xs dark:border-purple-800/80 dark:bg-purple-950/30">
-                    <div className="flex items-center gap-2.5">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-purple-200/80 text-purple-800 dark:bg-purple-900 dark:text-purple-200 font-bold">
-                        <Layers className="h-4 w-4" />
-                      </div>
-                      <div>
-                        <p className="font-bold text-gray-900 dark:text-white text-xs">
-                          {fixedInstanceObj?.course_instance_name ||
-                            fixedInstanceObj?.name ||
-                            `Classroom #${effectiveInstanceId}`}
-                        </p>
-                        <p className="text-[11px] text-purple-700 dark:text-purple-300">
-                          {fixedInstanceObj?.course_code ? `${fixedInstanceObj.course_code} • ` : ""}
-                          {fixedInstanceObj?.semester
-                            ? `Semester ${fixedInstanceObj.semester}`
-                            : `Instance ID: ${effectiveInstanceId}`}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="rounded-md bg-white/90 dark:bg-gray-800 px-2.5 py-1 text-[10px] font-semibold text-purple-700 dark:text-purple-300 border border-purple-100 dark:border-purple-800 shadow-xs">
-                      Target Section
-                    </span>
+                {/* Course Instance / Section Selector (Fixed or Dropdown) */}
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                      Course Classroom / Section <span className="text-rose-500">*</span>
+                    </label>
+                    {isFixedInstance && (
+                      <span className="ui-badge-code !inline-flex !items-center !gap-1 !rounded-full !text-[10px]">
+                        <Lock className="h-2.5 w-2.5" />
+                        <span>Fixed to Classroom</span>
+                      </span>
+                    )}
                   </div>
-                ) : (
-                  <select
-                    value={createModal.courseInstanceId}
-                    onChange={(e) => setCreateModal((p) => ({ ...p, courseInstanceId: e.target.value }))}
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-xs font-semibold text-gray-900 focus:border-purple-600 focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white cursor-pointer"
-                  >
-                    <option value="">-- Select Course Instance / Section --</option>
-                    {(state.courseInstances || []).map((ci: any) => (
-                      <option key={ci.id} value={ci.id}>
-                        {ci.course_instance_name || ci.name || `Section #${ci.id}`} {ci.semester ? `(Semester ${ci.semester})` : ""}
-                      </option>
-                    ))}
-                  </select>
-                )}
-                {!isFixedInstance && state.courseInstances && state.courseInstances.length === 0 && (
-                  <p className="mt-1 text-[11px] text-amber-600 dark:text-amber-400">
-                    ⚠️ No Classrooms found for this course. Please create an Classroom first.
-                  </p>
-                )}
+
+                  {isFixedInstance ? (
+                    <div className="ui-subcard flex items-center justify-between !border-[#DDE3FA] !bg-[#EEF2FF]/60 !p-3 text-xs dark:!border-indigo-900/50 dark:!bg-indigo-950/30">
+                      <div className="flex items-center gap-2.5">
+                        <div className="ui-icon-badge !h-8 !w-8 shrink-0 rounded-lg bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-900 dark:text-indigo-200">
+                          <Layers className="h-4 w-4" />
+                        </div>
+                        <div>
+                          <p className="font-bold text-slate-900 dark:text-white text-xs">
+                            {fixedInstanceObj?.course_instance_name ||
+                              fixedInstanceObj?.name ||
+                              `Classroom #${effectiveInstanceId}`}
+                          </p>
+                          <p className="text-[11px] text-[#2E24F6] dark:text-indigo-300">
+                            {fixedInstanceObj?.course_code ? `${fixedInstanceObj.course_code} • ` : ""}
+                            {fixedInstanceObj?.semester
+                              ? `Semester ${fixedInstanceObj.semester}`
+                              : `Instance ID: ${effectiveInstanceId}`}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="ui-badge-neutral !rounded-full">
+                        Target Section
+                      </span>
+                    </div>
+                  ) : (
+                    <StyledSelect
+                      value={createModal.courseInstanceId}
+                      onChange={(e) => setCreateModal((p) => ({ ...p, courseInstanceId: e.target.value }))}
+                      className="ui-select cursor-pointer !h-10 !py-2 !pr-4 w-full"
+                    >
+                      <option value="">-- Select Course Instance / Section --</option>
+                      {(state.courseInstances || []).map((ci: any) => (
+                        <option key={ci.id} value={ci.id}>
+                          {ci.course_instance_name || ci.name || `Section #${ci.id}`} {ci.semester ? `(Semester ${ci.semester})` : ""}
+                        </option>
+                      ))}
+                    </StyledSelect>
+                  )}
+                  {!isFixedInstance && state.courseInstances && state.courseInstances.length === 0 && (
+                    <p className="mt-1.5 text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                      ⚠️ No Classrooms found for this course. Please create an Classroom first.
+                    </p>
+                  )}
+                </div>
               </div>
 
               {/* Question Set Assignment Selector */}
-              <div className="space-y-1 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4 dark:border-indigo-900/40 dark:bg-indigo-950/20">
+              <div className="ui-card !p-4 space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="flex items-center gap-1.5 font-bold text-indigo-900 dark:text-indigo-200">
-                    <Layers className="h-4 w-4 text-indigo-600" />
-                    <span>Assign Question Set <span className="text-red-500">*</span></span>
+                  <label className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                    <Layers className="h-4 w-4 text-[#2E24F6]" />
+                    <span>Assign Question Set <span className="text-rose-500">*</span></span>
                   </label>
-                  <span className="text-[11px] text-indigo-600 font-semibold">
+                  <span className="ui-badge-code !rounded-full !text-[10px]">
                     {state.questionSets.length} sets available
                   </span>
                 </div>
-                <p className="text-[11px] text-indigo-700/80 dark:text-indigo-300/80">
+                <p className="ui-muted-text !text-[11px]">
                   Select an approved Question Set from the course pool to link to this test.
                 </p>
 
-                <select
+                <StyledSelect
                   value={createModal.questionSetId}
                   onChange={(e) => {
                     const setId = e.target.value;
@@ -1167,7 +1210,7 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
                       unitLabel: matchedSet?.unit_number ? `Unit ${matchedSet.unit_number}` : p.unitLabel,
                     }));
                   }}
-                  className="mt-2 w-full rounded-xl border border-indigo-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-gray-900 focus:border-indigo-600 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white cursor-pointer"
+                  className="ui-select cursor-pointer !h-10 !py-2 !pr-4 w-full"
                 >
                   <option value="">-- Select Question Set from Course Pool --</option>
                   {state.questionSets.map((qs) => (
@@ -1175,105 +1218,113 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
                       {qs.name} ({qs.total_count || qs.total_questions || qs.questions?.length || 0} Questions • Unit {qs.unit_number || 1})
                     </option>
                   ))}
-                </select>
+                </StyledSelect>
 
                 {state.questionSets.length === 0 && (
-                  <p className="mt-1 text-[11px] text-amber-600 dark:text-amber-400">
+                  <p className="mt-1 text-[11px] font-medium text-amber-600 dark:text-amber-400">
                     ⚠️ No Question Sets found for this course. Please create a Question Set in MCQ Question Bank first.
                   </p>
                 )}
               </div>
 
-              {/* Schedule Date & Time */}
-              <div className="grid grid-cols-3 gap-3">
-                <div className="space-y-1">
-                  <label className="font-bold text-gray-900 dark:text-white">Test Date</label>
-                  <Flatpickr
-                    value={createModal.testDate}
-                    options={{ dateFormat: "d/m/Y" }}
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-xs font-semibold text-gray-900 focus:border-purple-600 focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white cursor-pointer"
-                    onChange={(_, dateStr) =>
-                      setCreateModal((p) => ({ ...p, testDate: dateStr }))
-                    }
-                  />
+              {/* Schedule Date & Time + Passcode */}
+              <div className="ui-card !p-4 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                      Test Date
+                    </label>
+                    <Flatpickr
+                      value={createModal.testDate}
+                      options={{ dateFormat: "d/m/Y" }}
+                      className="ui-input !h-10 !text-xs !font-semibold cursor-pointer"
+                      onChange={(_, dateStr) =>
+                        setCreateModal((p) => ({ ...p, testDate: dateStr }))
+                      }
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                      Start Time
+                    </label>
+                    <Flatpickr
+                      value={createModal.startTime}
+                      options={{ noCalendar: true, enableTime: true, dateFormat: "h:i K" }}
+                      className="ui-input !h-10 !text-xs !font-semibold cursor-pointer"
+                      onChange={(_, timeStr) =>
+                        setCreateModal((p) => ({ ...p, startTime: timeStr }))
+                      }
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                      End Time
+                    </label>
+                    <Flatpickr
+                      value={createModal.endTime}
+                      options={{ noCalendar: true, enableTime: true, dateFormat: "h:i K" }}
+                      className="ui-input !h-10 !text-xs !font-semibold cursor-pointer"
+                      onChange={(_, timeStr) =>
+                        setCreateModal((p) => ({ ...p, endTime: timeStr }))
+                      }
+                    />
+                  </div>
                 </div>
 
-                <div className="space-y-1">
-                  <label className="font-bold text-gray-900 dark:text-white">Start Time</label>
-                  <Flatpickr
-                    value={createModal.startTime}
-                    options={{ noCalendar: true, enableTime: true, dateFormat: "h:i K" }}
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-xs font-semibold text-gray-900 focus:border-purple-600 focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white cursor-pointer"
-                    onChange={(_, timeStr) =>
-                      setCreateModal((p) => ({ ...p, startTime: timeStr }))
-                    }
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="font-bold text-gray-900 dark:text-white">End Time</label>
-                  <Flatpickr
-                    value={createModal.endTime}
-                    options={{ noCalendar: true, enableTime: true, dateFormat: "h:i K" }}
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-xs font-semibold text-gray-900 focus:border-purple-600 focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white cursor-pointer"
-                    onChange={(_, timeStr) =>
-                      setCreateModal((p) => ({ ...p, endTime: timeStr }))
-                    }
-                  />
-                </div>
-              </div>
-
-              {/* Passcode & Enrolled Students */}
-              <div className="space-y-1">
-                <div className="flex items-center justify-between">
-                  <label className="font-bold text-gray-900 dark:text-white">
-                    Secure Test Passcode <span className="text-red-500">*</span>
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const prefix = courseCode.slice(0, 2).toUpperCase() || "CN";
-                      const rand = `${prefix}-${Math.floor(1000 + Math.random() * 9000).toString(36).toUpperCase().slice(0, 4)}`;
-                      setCreateModal((p) => ({ ...p, secureCode: rand }));
-                    }}
-                    className="text-[11px] font-bold text-purple-600 hover:underline"
-                  >
-                    Generate New Code
-                  </button>
-                </div>
-                <div className="relative">
-                  <Key className="absolute left-3.5 top-3 h-4 w-4 text-gray-400" />
-                  <input
-                    type="text"
-                    value={createModal.secureCode}
-                    onChange={(e) =>
-                      setCreateModal((p) => ({ ...p, secureCode: e.target.value.toUpperCase() }))
-                    }
-                    placeholder="e.g. CN-9J2R"
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 pl-10 pr-4 py-2.5 font-mono text-xs font-bold text-purple-700 focus:border-purple-600 focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-purple-300"
-                  />
-                </div>
-                <div className="mt-1 flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-400">
-                  <span>Students enter this passcode to join the proctored test environment.</span>
-                  <span className="font-semibold text-indigo-600 dark:text-indigo-400">
-                    👥 {state.enrolledStudents.length} Students Enrolled
-                  </span>
+                {/* Passcode & Enrolled Students */}
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                      Secure Test Passcode <span className="text-rose-500">*</span>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const prefix = courseCode.slice(0, 2).toUpperCase() || "CN";
+                        const rand = `${prefix}-${Math.floor(1000 + Math.random() * 9000).toString(36).toUpperCase().slice(0, 4)}`;
+                        setCreateModal((p) => ({ ...p, secureCode: rand }));
+                      }}
+                      className="text-[11px] font-bold text-[#2E24F6] hover:underline cursor-pointer"
+                    >
+                      Generate New Code
+                    </button>
+                  </div>
+                  <div className="relative">
+                    <Key className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="text"
+                      value={createModal.secureCode}
+                      onChange={(e) =>
+                        setCreateModal((p) => ({ ...p, secureCode: e.target.value.toUpperCase() }))
+                      }
+                      placeholder="e.g. CN-9J2R"
+                      className="ui-input !h-10 !pl-10 font-mono !text-xs !font-bold text-[#2E24F6] dark:text-indigo-300"
+                    />
+                  </div>
+                  <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                    <span>Students enter this passcode to join the proctored test environment.</span>
+                    <span className="ui-badge-info !text-[10px]">
+                      👥 {state.enrolledStudents.length} Students Enrolled
+                    </span>
+                  </div>
                 </div>
               </div>
 
               {/* Proctoring Settings */}
-              <div className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-3">
+              <div className="ui-card !p-4 !border-emerald-200/80 dark:!border-emerald-900/40 space-y-3">
                 <div className="flex items-center justify-between">
-                  <label className="flex items-center gap-1.5 font-bold text-emerald-900 dark:text-emerald-200">
+                  <label className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
                     <Lock className="h-4 w-4 text-emerald-600" />
                     <span>Strict Proctoring Controls</span>
                   </label>
-                  <span className="text-[11px] text-emerald-700 font-semibold">Active Monitoring</span>
+                  <span className="ui-badge-success !rounded-full !text-[10px]">Active Monitoring</span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="space-y-1">
-                    <label className="block text-[11px] font-bold text-gray-700 dark:text-gray-300">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                  <div>
+                    <label className="mb-1.5 block text-[11px] font-bold text-slate-700 dark:text-slate-300">
                       Max Tab Switches (0 = unltd)
                     </label>
                     <input
@@ -1282,43 +1333,43 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
                       max={20}
                       value={createModal.maxTabSwitches}
                       onChange={(e) => setCreateModal((p) => ({ ...p, maxTabSwitches: Math.max(0, parseInt(e.target.value) || 0) }))}
-                      className="w-full rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs font-semibold text-gray-900 focus:border-emerald-600 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                      className="ui-input !h-9 !text-xs !font-semibold"
                     />
                   </div>
 
-                  <div className="flex items-center justify-between sm:justify-start gap-2 pt-4">
+                  <label htmlFor="randomize_q" className="ui-subcard flex items-center gap-2 !bg-[#f9faff] !px-3 !py-2 cursor-pointer">
                     <input
                       type="checkbox"
                       id="randomize_q"
                       checked={createModal.randomizeQuestions}
                       onChange={(e) => setCreateModal((p) => ({ ...p, randomizeQuestions: e.target.checked }))}
-                      className="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                      className="h-4 w-4 rounded text-[#1D0EFF] focus:ring-[#1D0EFF] cursor-pointer"
                     />
-                    <label htmlFor="randomize_q" className="text-xs font-semibold text-gray-800 dark:text-gray-200 cursor-pointer">
+                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                       Shuffle Questions
-                    </label>
-                  </div>
+                    </span>
+                  </label>
 
-                  <div className="flex items-center justify-between sm:justify-start gap-2 pt-4">
+                  <label htmlFor="randomize_opt" className="ui-subcard flex items-center gap-2 !bg-[#f9faff] !px-3 !py-2 cursor-pointer">
                     <input
                       type="checkbox"
                       id="randomize_opt"
                       checked={createModal.randomizeOptions}
                       onChange={(e) => setCreateModal((p) => ({ ...p, randomizeOptions: e.target.checked }))}
-                      className="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                      className="h-4 w-4 rounded text-[#1D0EFF] focus:ring-[#1D0EFF] cursor-pointer"
                     />
-                    <label htmlFor="randomize_opt" className="text-xs font-semibold text-gray-800 dark:text-gray-200 cursor-pointer">
+                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                       Shuffle Options
-                    </label>
-                  </div>
+                    </span>
+                  </label>
                 </div>
               </div>
 
               {/* Viva Settings */}
-              <div className="rounded-2xl border border-purple-100 bg-purple-50/50 p-4 dark:border-purple-900/40 dark:bg-purple-950/20 space-y-3">
+              <div className="ui-card !p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <label className="flex items-center gap-1.5 font-bold text-purple-900 dark:text-purple-200">
-                    <Sparkles className="h-4 w-4 text-purple-600" />
+                  <label className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                    <Sparkles className="h-4 w-4 text-[#2E24F6]" />
                     <span>AI Viva Voce Integration</span>
                   </label>
                   <label className="relative inline-flex items-center cursor-pointer">
@@ -1328,13 +1379,13 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
                       onChange={(e) => setCreateModal((p) => ({ ...p, haveViva: e.target.checked }))}
                       className="sr-only peer"
                     />
-                    <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-purple-600"></div>
+                    <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1D0EFF]"></div>
                   </label>
                 </div>
 
                 {createModal.haveViva && (
-                  <div className="flex items-center gap-3 pt-1">
-                    <label className="text-xs font-semibold text-purple-900 dark:text-purple-300">
+                  <div className="ui-subcard flex items-center gap-3 !bg-[#EEF2FF]/50 !p-3">
+                    <label className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                       Viva Score Threshold (% to trigger viva):
                     </label>
                     <input
@@ -1343,20 +1394,20 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
                       max={100}
                       value={createModal.vivaThreshold}
                       onChange={(e) => setCreateModal((p) => ({ ...p, vivaThreshold: Number(e.target.value) || 50 }))}
-                      className="w-20 rounded-xl border border-purple-200 bg-white px-3 py-1.5 text-xs font-bold text-purple-700 focus:border-purple-600 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-purple-300"
+                      className="ui-input !h-8 !w-20 text-center font-bold text-[#2E24F6]"
                     />
-                    <span className="text-xs text-gray-500 dark:text-gray-400">% minimum</span>
+                    <span className="ui-muted-text !text-xs">% minimum</span>
                   </div>
                 )}
               </div>
             </div>
 
             {/* Footer */}
-            <div className="flex items-center justify-between border-t border-gray-100 px-6 py-3.5 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50 shrink-0">
+            <div className="ui-modal-footer !mt-0 !justify-between shrink-0 bg-[#f9faff] px-6 py-4 dark:bg-slate-900">
               <button
                 type="button"
                 onClick={() => setCreateModal((prev) => ({ ...prev, open: false }))}
-                className="text-xs font-bold text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white cursor-pointer"
+                className="ui-btn-secondary"
               >
                 Cancel
               </button>
@@ -1364,7 +1415,7 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
                 type="button"
                 disabled={createModal.submitting}
                 onClick={handleSaveNewTest}
-                className="flex items-center gap-2 rounded-xl bg-color1 px-5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
+                className="ui-btn-primary disabled:opacity-50"
               >
                 {createModal.submitting ? (
                   <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />

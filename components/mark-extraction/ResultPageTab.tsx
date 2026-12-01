@@ -848,43 +848,43 @@ export default function ResultPageTab({
 
       {/* ── 5. Answer Sheet & Result Viewer Modal ───────────────────────────────── */}
       {viewingStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-gray-850 border border-gray-200 dark:border-gray-750 w-full max-w-6xl h-[92vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs">
+          <div className="bg-white dark:bg-slate-900 border border-[#DDE3FA] dark:border-slate-800 w-full max-w-6xl h-[92vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             
             {/* Modal Header */}
-            <div className="px-6 py-4 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-violet-50 dark:bg-violet-950/60 border border-violet-200 dark:border-violet-800 flex items-center justify-center text-violet-600">
+            <div className="ui-modal-header !mb-0 !gap-3 shrink-0 border-b border-[#DDE3FA] bg-[#f9faff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40 flex-wrap">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <div className="ui-icon-badge !h-10 !w-10 shrink-0 rounded-xl bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-950/60 dark:text-indigo-400">
                   <FileText className="w-5 h-5" />
                 </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-base font-bold text-gray-900 dark:text-white">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="section-ti !text-base truncate">
                       {viewingStudent.student_name || 'Student Answer Sheet'}
                     </h3>
-                    <span className="px-2 py-0.5 rounded-md font-mono text-xs font-bold bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300">
+                    <span className="ui-table-code">
                       {viewingStudent.register_number}
                     </span>
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                    <span className="ui-badge-success !inline-flex !items-center !gap-1 !rounded-full !text-[10px]">
                       <CheckCircle2 className="w-3 h-3" />
                       Verified
                     </span>
                   </div>
-                  <p className="text-xs text-gray-400 mt-0.5">
-                    Final Approved Answer Sheet & Question Mark Verification
+                  <p className="ui-muted-text !text-xs mt-0.5 truncate">
+                    Final Approved Answer Sheet &amp; Question Mark Verification
                   </p>
                 </div>
               </div>
 
               {/* Header Right: Score Badge & Actions */}
-              <div className="flex items-center gap-3">
+              <div className="flex shrink-0 items-center gap-2.5">
                 {/* Total Marks Pill */}
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gray-50 dark:bg-gray-750 border border-gray-200 dark:border-gray-700">
-                  <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">Total:</span>
-                  <span className="font-mono font-black text-base text-gray-900 dark:text-white">
+                <div className="ui-badge-neutral !flex !items-center !gap-1.5 !rounded-full !px-3.5 !py-1.5">
+                  <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Total:</span>
+                  <span className="font-mono font-black text-sm text-[#1D0EFF] dark:text-indigo-300">
                     {viewingStudent.total_mark}
                   </span>
-                  <span className="font-mono text-xs text-gray-400">
+                  <span className="font-mono text-xs text-slate-400">
                     / {viewingStudent.max_mark || maxMark}
                   </span>
                 </div>
@@ -893,9 +893,9 @@ export default function ResultPageTab({
                 <button
                   type="button"
                   onClick={() => setStudentToUnlock(viewingStudent)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800 transition shadow-2xs cursor-pointer"
+                  className="ui-btn-secondary-sm !border-amber-300 !bg-amber-50 !text-amber-800 hover:!bg-amber-100"
                 >
-                  <Unlock className="w-3.5 h-3.5" />
+                  <Unlock className="w-3.5 h-3.5 text-amber-700" />
                   <span>Unlock to Edit</span>
                 </button>
 
@@ -903,9 +903,10 @@ export default function ResultPageTab({
                 <button
                   type="button"
                   onClick={handleCloseSheetViewer}
-                  className="p-2 rounded-xl text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-750 transition cursor-pointer"
+                  aria-label="Close modal"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#EEF2FF] hover:text-[#2E24F6] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:hover:text-slate-200 cursor-pointer"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
@@ -1141,73 +1142,75 @@ export default function ResultPageTab({
                   )}
 
                   {/* Individual Question Marks Table */}
-                  <div className="border border-gray-200 dark:border-gray-750 rounded-xl overflow-hidden shadow-2xs">
-                    <table className="w-full text-left text-xs">
-                      <thead className="bg-gray-50 dark:bg-gray-750 text-gray-500 dark:text-gray-400 font-bold uppercase text-[10px]">
-                        <tr>
-                          <th className="py-2.5 px-3">Q.No</th>
-                          <th className="py-2.5 px-2">CO</th>
-                          {hasDistinctSections && <th className="py-2.5 px-2">Section</th>}
-                          <th className="py-2.5 px-3 text-right">Awarded Mark</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-100 dark:divide-gray-750 bg-white dark:bg-gray-800 font-mono">
-                        {(canonicalViewingQuestions || []).map((qm, i) => (
-                          <tr key={qm.q_no || i} className="hover:bg-gray-50/50 dark:hover:bg-gray-750/30">
-                            <td className="py-2.5 px-3 font-bold text-gray-900 dark:text-white">
-                              {qm.q_no}
-                            </td>
-                            <td className="py-2.5 px-2">
-                              <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-mono">
-                                {qm.target_co || questionCoMap[qm.q_no] || 'CO1'}
-                              </span>
-                            </td>
-                            {hasDistinctSections && (
-                              <td className="py-2.5 px-2 text-gray-500 dark:text-gray-400 text-[11px]">
-                                {qm.section || '—'}
-                              </td>
-                            )}
-                            <td className="py-2 px-3 text-right">
-                              {isEditingStudent ? (
-                                <input
-                                  type="number"
-                                  step="0.5"
-                                  min={0}
-                                  max={qm.max_mark || 100}
-                                  value={editedMarks[qm.q_no] ?? qm.mark}
-                                  onChange={(e) => {
-                                    const val = parseFloat(e.target.value);
-                                    setEditedMarks(prev => ({
-                                      ...prev,
-                                      [qm.q_no]: isNaN(val) ? 0 : val
-                                    }));
-                                  }}
-                                  className="w-20 px-2 py-1 text-right font-mono font-black text-sm rounded-lg border border-violet-400 dark:border-violet-600 bg-white dark:bg-gray-700 text-violet-700 dark:text-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-500"
-                                />
-                              ) : (
-                                <span className="font-black text-violet-700 dark:text-violet-400 text-sm">
-                                  {qm.mark}
-                                </span>
-                              )}
-                            </td>
+                  <div className="ui-subcard !p-0 overflow-hidden">
+                    <div className="overflow-x-auto">
+                      <table className="ui-table !mt-0 text-left">
+                        <thead>
+                          <tr>
+                            <th className="whitespace-nowrap">Q.No</th>
+                            <th className="whitespace-nowrap text-center">CO</th>
+                            {hasDistinctSections && <th className="whitespace-nowrap text-center">Section</th>}
+                            <th className="whitespace-nowrap text-right">Awarded Mark</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody className="font-mono">
+                          {(canonicalViewingQuestions || []).map((qm, i) => (
+                            <tr key={qm.q_no || i}>
+                              <td className="font-bold text-slate-900 dark:text-white">
+                                {qm.q_no}
+                              </td>
+                              <td className="text-center">
+                                <span className="ui-badge-success !text-[10px] font-mono">
+                                  {qm.target_co || questionCoMap[qm.q_no] || 'CO1'}
+                                </span>
+                              </td>
+                              {hasDistinctSections && (
+                                <td className="text-center text-slate-500 dark:text-gray-400 text-[11px]">
+                                  {qm.section || '—'}
+                                </td>
+                              )}
+                              <td className="text-right">
+                                {isEditingStudent ? (
+                                  <input
+                                    type="number"
+                                    step="0.5"
+                                    min={0}
+                                    max={qm.max_mark || 100}
+                                    value={editedMarks[qm.q_no] ?? qm.mark}
+                                    onChange={(e) => {
+                                      const val = parseFloat(e.target.value);
+                                      setEditedMarks(prev => ({
+                                        ...prev,
+                                        [qm.q_no]: isNaN(val) ? 0 : val
+                                      }));
+                                    }}
+                                    className="ui-input !h-8 !w-20 text-right font-mono font-black text-sm text-[#2E24F6]"
+                                  />
+                                ) : (
+                                  <span className="font-black text-[#2E24F6] dark:text-indigo-400 text-sm">
+                                    {qm.mark}
+                                  </span>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
 
                   {/* Final Total Summary Card */}
-                  <div className="p-4 bg-gray-50 dark:bg-gray-750 rounded-xl border border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                  <div className="ui-subcard !bg-[#f9faff] !p-4 flex items-center justify-between dark:!bg-slate-800/60">
                     <div>
-                      <span className="text-xs font-bold text-gray-700 dark:text-gray-300">
+                      <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
                         {isEditingStudent ? "Calculated Grand Total" : "Grand Total"}
                       </span>
-                      <p className="text-[11px] text-gray-400">Sum of all awarded marks</p>
+                      <p className="ui-muted-text !text-[11px]">Sum of all awarded marks</p>
                     </div>
                     <div className="text-right">
-                      <div className="text-xl font-black font-mono text-gray-900 dark:text-white">
+                      <div className="text-xl font-black font-mono text-[#1D0EFF] dark:text-indigo-400">
                         {editedGrandTotal}{' '}
-                        <span className="text-xs font-normal text-gray-400">
+                        <span className="text-xs font-normal text-slate-400">
                           / {viewingStudent.max_mark || maxMark}
                         </span>
                       </div>
@@ -1216,9 +1219,9 @@ export default function ResultPageTab({
 
                   {/* Helpful Note about Editing */}
                   {isEditingStudent ? (
-                    <div className="p-3 bg-violet-50/80 dark:bg-violet-950/30 border border-violet-200/80 dark:border-violet-800/80 rounded-xl text-xs text-violet-800 dark:text-violet-300 space-y-1">
-                      <p className="font-bold flex items-center gap-1.5">
-                        <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0 text-violet-600" />
+                    <div className="ui-subcard !border-[#DDE3FA] !bg-[#EEF2FF]/60 !p-3 text-xs text-slate-800 dark:!border-indigo-900/50 dark:!bg-indigo-950/30 dark:text-indigo-200 space-y-1">
+                      <p className="font-bold flex items-center gap-1.5 text-[#2E24F6] dark:text-indigo-300">
+                        <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />
                         <span>Editing in Place</span>
                       </p>
                       <p className="text-[11px] leading-relaxed">
@@ -1226,7 +1229,7 @@ export default function ResultPageTab({
                       </p>
                     </div>
                   ) : (
-                    <div className="p-3 bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/80 rounded-xl text-xs text-amber-800 dark:text-amber-300 space-y-1">
+                    <div className="ui-subcard !border-amber-200/80 !bg-amber-50/70 !p-3 text-xs text-amber-800 dark:!border-amber-800/80 dark:!bg-amber-950/30 dark:text-amber-300 space-y-1">
                       <p className="font-bold flex items-center gap-1.5">
                         <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
                         <span>Need to make changes?</span>
@@ -1240,7 +1243,7 @@ export default function ResultPageTab({
                 </div>
 
                 {/* Modal Footer with Actions */}
-                <div className="p-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50/80 dark:bg-gray-800 flex items-center justify-between gap-3">
+                <div className="ui-modal-footer !mt-0 !justify-between shrink-0 bg-[#f9faff] px-4 py-3 dark:bg-slate-900 gap-2">
                   {isEditingStudent ? (
                     <>
                       <div className="flex items-center gap-2">
@@ -1248,7 +1251,7 @@ export default function ResultPageTab({
                           type="button"
                           onClick={() => handleRemoveFromFinalResults(viewingStudent)}
                           disabled={isUnlocking || isSavingMarks}
-                          className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 border border-red-200 dark:border-red-900/60 transition cursor-pointer disabled:opacity-50"
+                          className="ui-btn-danger !py-1.5 !px-3 !text-xs disabled:opacity-50"
                         >
                           <Unlock className="w-3.5 h-3.5" />
                           <span>Remove from Final</span>
@@ -1257,7 +1260,7 @@ export default function ResultPageTab({
                           type="button"
                           onClick={() => setIsEditingStudent(false)}
                           disabled={isSavingMarks}
-                          className="px-3 py-2 rounded-xl text-xs font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-750 transition cursor-pointer"
+                          className="ui-btn-secondary-sm"
                         >
                           Cancel
                         </button>
@@ -1267,16 +1270,16 @@ export default function ResultPageTab({
                         type="button"
                         onClick={handleSaveEditedMarks}
                         disabled={isSavingMarks}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition cursor-pointer disabled:opacity-50"
+                        className="ui-btn-success disabled:opacity-50"
                       >
                         {isSavingMarks ? (
                           <>
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
                             <span>Saving...</span>
                           </>
                         ) : (
                           <>
-                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <CheckCircle2 className="w-3.5 h-3.5 text-white" />
                             <span>Save &amp; Re-Lock</span>
                           </>
                         )}
@@ -1287,16 +1290,16 @@ export default function ResultPageTab({
                       <button
                         type="button"
                         onClick={() => setIsEditingStudent(true)}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800 transition cursor-pointer"
+                        className="ui-btn-secondary-sm !border-amber-300 !bg-amber-50 !text-amber-800 hover:!bg-amber-100"
                       >
-                        <Unlock className="w-3.5 h-3.5" />
+                        <Unlock className="w-3.5 h-3.5 text-amber-700" />
                         <span>Unlock This Student</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={handleCloseSheetViewer}
-                        className="px-4 py-2 rounded-xl text-xs font-bold bg-gray-900 hover:bg-black dark:bg-white dark:text-gray-900 text-white transition cursor-pointer"
+                        className="ui-btn-primary"
                       >
                         Close
                       </button>
@@ -1314,24 +1317,25 @@ export default function ResultPageTab({
 
       {/* ── 6. Unlock Confirmation Dialog ─────────────────────────────────────── */}
       {studentToUnlock && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-gray-850 border border-gray-200 dark:border-gray-750 w-full max-w-md rounded-2xl shadow-2xl p-6 space-y-4 animate-in fade-in zoom-in-95 duration-150">
+        <div className="ui-modal-backdrop !z-[120]">
+          <div className="absolute inset-0" onClick={() => !isUnlocking && setStudentToUnlock(null)} />
+          <div className="relative ui-card !max-w-md w-full !p-6 space-y-4 shadow-2xl animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-600 flex items-center justify-center flex-shrink-0">
+              <div className="ui-icon-badge !h-10 !w-10 rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400 shrink-0">
                 <Unlock className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-base font-bold text-gray-900 dark:text-white">
+                <h4 className="section-ti !text-base">
                   Unlock Student Marks?
                 </h4>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 leading-relaxed">
+                <p className="ui-muted-text !text-xs mt-1 leading-relaxed">
                   Are you sure you want to unlock{' '}
-                  <strong className="text-gray-800 dark:text-gray-200">
+                  <strong className="font-bold text-slate-900 dark:text-white">
                     {studentToUnlock.student_name || studentToUnlock.register_number}
                   </strong>
                   ?
                 </p>
-                <div className="mt-3 p-3 bg-gray-50 dark:bg-gray-750 rounded-xl border border-gray-200 dark:border-gray-700 text-[11px] text-gray-600 dark:text-gray-300 space-y-1">
+                <div className="ui-subcard mt-3 !bg-[#f9faff] !p-3 text-[11px] text-slate-600 dark:!bg-slate-800/60 dark:text-slate-300 space-y-1">
                   <p>• Removes this record from the verified results list immediately.</p>
                   <p>• Unlocks question inputs in Extracted View for mark corrections.</p>
                   <p>• Can be re-verified and republished at any time.</p>
@@ -1339,12 +1343,12 @@ export default function ResultPageTab({
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2.5 pt-2">
+            <div className="ui-modal-footer !mt-2 !flex-wrap">
               <button
                 type="button"
                 onClick={() => setStudentToUnlock(null)}
                 disabled={isUnlocking}
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-750 transition"
+                className="ui-btn-secondary"
               >
                 Cancel
               </button>
@@ -1356,7 +1360,7 @@ export default function ResultPageTab({
                   handleOpenSheetViewer(target, true);
                 }}
                 disabled={isUnlocking}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white transition shadow-2xs cursor-pointer"
+                className="ui-btn-primary"
               >
                 <Eye className="w-3.5 h-3.5" />
                 <span>Edit Marks in Place</span>
@@ -1365,17 +1369,17 @@ export default function ResultPageTab({
                 type="button"
                 onClick={() => handleRemoveFromFinalResults(studentToUnlock)}
                 disabled={isUnlocking}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white transition shadow-2xs disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-amber-600 hover:bg-amber-700 px-4 py-2 text-xs font-bold !text-white transition shadow-xs disabled:opacity-50 cursor-pointer"
               >
                 {isUnlocking ? (
                   <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Unlocking...</span>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin !text-white" />
+                    <span className="!text-white">Unlocking...</span>
                   </>
                 ) : (
                   <>
-                    <Unlock className="w-3.5 h-3.5" />
-                    <span>Remove from Final</span>
+                    <Unlock className="w-3.5 h-3.5 !text-white" />
+                    <span className="!text-white">Remove from Final</span>
                   </>
                 )}
               </button>

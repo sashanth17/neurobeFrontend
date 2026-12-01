@@ -48,6 +48,7 @@ interface ModalShellProps {
   open: boolean;
   onClose: () => void;
   children: React.ReactNode;
+  footer?: React.ReactNode;
   icon?: any;
   code?: string;
   maxWidth?: string;
@@ -59,6 +60,7 @@ export const ModalShell = ({
   open,
   onClose,
   children,
+  footer,
   icon,
   code,
   maxWidth = "max-w-xl",
@@ -75,10 +77,10 @@ export const ModalShell = ({
       {/* backdrop */}
       <div className="absolute inset-0" onClick={onClose} />
       <div
-        className={`relative w-full ${maxWidth} overflow-hidden rounded-2xl border border-[#DDE3FA] bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900`}
+        className={`relative flex max-h-[90vh] w-full ${maxWidth} flex-col overflow-hidden rounded-2xl border border-[#DDE3FA] bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900`}
         style={{ animation: closing ? "slideDown 0.22s ease forwards" : "slideUp 0.22s ease" }}
       >
-        <div className="ui-modal-header">
+        <div className="ui-modal-header shrink-0">
           <div className="flex items-center gap-3">
             {icon && <div className="ui-icon-badge">{icon}</div>}
             <div>
@@ -99,9 +101,14 @@ export const ModalShell = ({
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="max-h-[80vh] overflow-y-auto bg-white px-6 py-5 dark:bg-slate-900">
+        <div className="flex-1 overflow-y-auto bg-white px-6 py-5 dark:bg-slate-900">
           {children}
         </div>
+        {footer && (
+          <div className="ui-modal-footer !mt-0 shrink-0 bg-[#f9faff] px-6 py-4 dark:bg-slate-900/95">
+            {footer}
+          </div>
+        )}
       </div>
     </div>
   );

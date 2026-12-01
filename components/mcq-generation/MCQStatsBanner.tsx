@@ -1,6 +1,7 @@
 import React from "react";
 import { BarChart3, CheckCircle2, Archive, Clock, FileCheck2 } from "lucide-react";
 import { MCQQuestion } from "./types";
+import StatTabCard from "@/components/academic-setup/StatTabCard";
 
 interface MCQStatsBannerProps {
   questions: MCQQuestion[];
@@ -31,84 +32,56 @@ export const MCQStatsBanner: React.FC<MCQStatsBannerProps> = ({
       id: "all" as const,
       label: "Total Questions",
       count: questions.length,
-      icon: BarChart3,
-      iconBg: "bg-indigo-600 text-white",
-      textColor: "text-indigo-700 dark:text-indigo-300",
-      activeBg: "border-indigo-500 bg-indigo-50/90 ring-1 ring-indigo-500/30 dark:bg-indigo-950/50",
-      defaultBg: "border-slate-200/90 bg-white dark:border-slate-800 dark:bg-slate-900",
+      colorTheme: "indigo" as const,
+      icon: <BarChart3 className="h-7 w-7 text-indigo-600 dark:text-indigo-400" />,
     },
     {
       id: "approved" as const,
       label: "Approved",
       count: approvedCount,
-      icon: CheckCircle2,
-      iconBg: "bg-emerald-600 text-white",
-      textColor: "text-emerald-700 dark:text-emerald-300",
-      activeBg: "border-emerald-500 bg-emerald-50/90 ring-1 ring-emerald-500/30 dark:bg-emerald-950/50",
-      defaultBg: "border-slate-200/90 bg-white dark:border-slate-800 dark:bg-slate-900",
+      colorTheme: "emerald" as const,
+      icon: <CheckCircle2 className="h-7 w-7 text-emerald-600 dark:text-emerald-400" />,
     },
     {
       id: "archived" as const,
       label: "Archived",
       count: archivedCount,
-      icon: Archive,
-      iconBg: "bg-purple-600 text-white",
-      textColor: "text-purple-700 dark:text-purple-300",
-      activeBg: "border-purple-600 bg-purple-50 ring-1 ring-purple-600/30 dark:bg-purple-950/50",
-      defaultBg: "border-slate-200/90 bg-white dark:border-slate-800 dark:bg-slate-900",
+      colorTheme: "purple" as const,
+      icon: <Archive className="h-7 w-7 text-purple-600 dark:text-purple-400" />,
     },
     {
       id: "review" as const,
       label: "Need Review",
       count: reviewCount,
-      icon: Clock,
-      iconBg: "bg-amber-500 text-white",
-      textColor: "text-amber-700 dark:text-amber-300",
-      activeBg: "border-amber-500 bg-amber-50/90 ring-1 ring-amber-500/30 dark:bg-amber-950/50",
-      defaultBg: "border-slate-200/90 bg-white dark:border-slate-800 dark:bg-slate-900",
+      colorTheme: "amber" as const,
+      icon: <Clock className="h-7 w-7 text-amber-600 dark:text-amber-400" />,
     },
     {
       id: "drafted" as const,
       label: "Drafted",
       count: draftedCount,
-      icon: FileCheck2,
-      iconBg: "bg-slate-600 text-white",
-      textColor: "text-slate-700 dark:text-slate-300",
-      activeBg: "border-slate-500 bg-slate-100 ring-1 ring-slate-500/30 dark:bg-slate-800",
-      defaultBg: "border-slate-200/90 bg-white dark:border-slate-800 dark:bg-slate-900",
+      colorTheme: "cyan" as const,
+      icon: <FileCheck2 className="h-7 w-7 text-cyan-600 dark:text-cyan-400" />,
     },
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
       {stats.map((stat) => {
-        const Icon = stat.icon;
         const isSelected = selectedFilter === stat.id;
         return (
-          <button
+          <StatTabCard
             key={stat.id}
-            type="button"
+            icon={stat.icon}
+            label={stat.label}
+            count={stat.count}
+            colorTheme={stat.colorTheme}
+            active={isSelected}
             onClick={() => {
               onSelectFilter(isSelected && stat.id !== "all" ? "all" : stat.id);
               scrollToQuestions();
             }}
-            className={`group flex items-center gap-2.5 rounded-xl border p-2 text-left shadow-2xs transition hover:shadow-xs active:scale-[0.99] cursor-pointer ${
-              isSelected ? stat.activeBg : stat.defaultBg
-            }`}
-          >
-            <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg shadow-2xs ${stat.iconBg}`}>
-              <Icon className="h-4 w-4" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-baseline justify-between gap-1">
-                <span className={`text-base font-black tracking-tight ${stat.textColor}`}>{stat.count}</span>
-                {isSelected && (
-                  <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">Active</span>
-                )}
-              </div>
-              <p className="truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">{stat.label}</p>
-            </div>
-          </button>
+          />
         );
       })}
     </div>

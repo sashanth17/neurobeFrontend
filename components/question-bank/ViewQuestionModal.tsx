@@ -1,34 +1,37 @@
-import { useEffect } from "react";
-import { X, Check, SquarePen } from "lucide-react";
+import React, { useEffect } from "react";
+import { X, Check, SquarePen, Eye, Sparkles, BookOpen, Target, Zap } from "lucide-react";
 import { renderMathInHtml } from "@/components/common-components/katexLoader";
+
+export interface ViewQuestionData {
+  id: string | number;
+  code?: string;
+  status?: string;
+  aiVersion?: string;
+  unit?: string;
+  topic?: string;
+  subtopic?: string;
+  co?: string;
+  level?: string;
+  questionType?: string;
+  marks?: string | number;
+  difficulty?: string;
+  question?: string;
+  text?: string;
+  optionA?: string;
+  optionB?: string;
+  optionC?: string;
+  optionD?: string;
+  correctAnswer?: string; // "A" | "B" | "C" | "D"
+  explanation?: string;
+  course?: string;
+  approvedBy?: string;
+  approvedDate?: string;
+}
 
 interface ViewQuestionModalProps {
   open: boolean;
   onClose: () => void;
-  question: {
-    id: string;
-    code?: string;
-    status: "approved" | "reviewed" | "pending";
-    aiVersion?: string;
-    unit: string;
-    topic: string;
-    subtopic?: string;
-    co?: string;
-    level?: string;
-    questionType?: string;
-    marks?: string | number;
-    difficulty?: string;
-    question: string;
-    optionA?: string;
-    optionB?: string;
-    optionC?: string;
-    optionD?: string;
-    correctAnswer?: string; // "A" | "B" | "C" | "D"
-    explanation?: string;
-    course?: string;
-    approvedBy?: string;
-    approvedDate?: string;
-  };
+  question: ViewQuestionData | null;
   onCreateDraft?: () => void;
 }
 
@@ -58,32 +61,42 @@ const OptionCell = ({
   isCorrect: boolean;
 }) => (
   <div
-    className={`flex items-center gap-3 rounded-xl border px-4 py-3 ${
-      isCorrect ? "border-green-300 bg-green-50" : "border-gray-200 bg-white"
+    className={`flex items-center gap-3 rounded-xl border p-3.5 transition-all ${
+      isCorrect
+        ? "border-2 border-emerald-500 bg-gradient-to-r from-emerald-50 to-teal-50/50 shadow-xs dark:border-emerald-500 dark:from-emerald-950/40 dark:to-teal-950/20"
+        : "border-[#DDE3FA] bg-[#f9faff] dark:border-slate-800 dark:bg-slate-800/40"
     }`}
   >
     <span
-      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
-        isCorrect ? "bg-green-700 text-white" : "bg-gray-100 text-[#000]"
+      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black ${
+        isCorrect
+          ? "bg-emerald-600 text-white shadow-xs"
+          : "border border-[#DDE3FA] bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
       }`}
     >
       {letter}
     </span>
     <span
-      className={`rich-text-content katex-rendered text-sm font-medium ${
-        isCorrect ? "text-green-800 font-semibold" : "text-[#000]"
+      className={`rich-text-content katex-rendered flex-1 text-xs sm:text-sm leading-snug ${
+        isCorrect ? "font-bold text-emerald-950 dark:text-emerald-100" : "font-medium text-slate-700 dark:text-slate-300"
       }`}
       dangerouslySetInnerHTML={{ __html: renderMathInHtml(text || "") }}
     />
+    {isCorrect && (
+      <span className="!inline-flex !items-center !gap-1 rounded-full border border-emerald-600 bg-emerald-600 px-2.5 py-0.5 text-[11px] font-bold !text-white shadow-xs shrink-0">
+        <Check className="h-3 w-3 stroke-[3] !text-white" />
+        <span className="!text-white">Correct</span>
+      </span>
+    )}
   </div>
 );
 
-const ViewQuestionModal = ({
+const ViewQuestionModal: React.FC<ViewQuestionModalProps> = ({
   open,
   onClose,
   question,
   onCreateDraft,
-}: ViewQuestionModalProps) => {
+}) => {
   useEffect(() => {
     if (open) {
       document.body.style.overflow = "hidden";
@@ -93,7 +106,10 @@ const ViewQuestionModal = ({
     return () => { document.body.style.overflow = ""; };
   }, [open]);
 
-  if (!open) return null;
+  if (!open || !question) return null;
+
+  const questionHtml = question.question || question.text || "";
+  const isApproved = (question.status || "").toLowerCase() === "approved";
 
   const options: Record<string, string | undefined> = {
     A: question.optionA,
@@ -103,97 +119,123 @@ const ViewQuestionModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div
-        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl dark:bg-gray-900"
-        style={{ scrollbarWidth: "none" }}
-      >
-        <div className="p-6">
-          {/* Top bar */}
-          <div className="mb-4 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="border-color2 text-color2 rounded-lg border px-3 py-1 text-xs font-bold font-mono">
-                {question.code || question.id}
-              </span>
-              {question.status === "approved" && (
-                <span className="flex items-center gap-1 rounded-lg border border-green-400 bg-white px-3 py-1 text-xs font-semibold text-green-600">
-                  <Check className="h-3 w-3" /> Approved
+    <div className="ui-modal-backdrop animate-in fade-in duration-200">
+      <div className="absolute inset-0" onClick={onClose} />
+      <div className="relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[#DDE3FA] bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+        {/* Sticky Modal Header */}
+        <div className="ui-modal-header shrink-0 !mb-0 border-b border-[#DDE3FA] bg-[#f9faff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <div className="ui-icon-badge !h-10 !w-10 shrink-0 rounded-xl bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-950/50 dark:text-indigo-400">
+              <Eye className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="section-ti !text-base">Question Details</h2>
+                <span className="ui-table-code">
+                  {question.code || question.id}
+                </span>
+                {isApproved && (
+                  <span className="ui-badge-success !inline-flex !items-center !gap-1 !rounded-full">
+                    <Check className="h-3 w-3" /> Approved
+                  </span>
+                )}
+                {question.aiVersion && (
+                  <span className="ui-badge-neutral !rounded-full">
+                    {question.aiVersion}
+                  </span>
+                )}
+              </div>
+              <p className="mt-0.5 truncate text-xs font-semibold text-[#2E24F6] dark:text-indigo-400">
+                {question.unit}
+                {question.topic && (
+                  <>
+                    {" "}
+                    › <span>{question.topic}</span>
+                  </>
+                )}
+                {question.subtopic && (
+                  <>
+                    {" "}
+                    › <span>{question.subtopic}</span>
+                  </>
+                )}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close modal"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#EEF2FF] hover:text-[#2E24F6] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:hover:text-slate-200"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Scrollable Body */}
+        <div className="flex-1 overflow-y-auto bg-[#F8F9FD] p-6 space-y-4 dark:bg-slate-950/50">
+          {/* Summary & Meta Badges */}
+          <div className="ui-card !p-4 space-y-3">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
+              {getCleanQuestionTitle(questionHtml)}
+            </h3>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {question.co && (
+                <span className="ui-badge-code !inline-flex !items-center !gap-1 !rounded-full">
+                  <Target className="h-3 w-3" />
+                  Outcome: {question.co}
                 </span>
               )}
-              {question.aiVersion && (
-                <span className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-semibold text-pri">
-                  {question.aiVersion}
+              {question.level && (
+                <span className="ui-badge-code !inline-flex !items-center !gap-1 !rounded-full !bg-purple-50 !text-purple-700 !border-purple-200 dark:!bg-purple-950/40 dark:!text-purple-300">
+                  <Zap className="h-3 w-3" />
+                  Level: {question.level}
+                </span>
+              )}
+              {question.questionType && (
+                <span className="ui-badge-info !rounded-full">
+                  {question.questionType}
+                </span>
+              )}
+              {question.marks && (
+                <span className="ui-badge-neutral !rounded-full">
+                  {question.marks} Marks
+                </span>
+              )}
+              {question.difficulty && (
+                <span
+                  className={`!rounded-full ${
+                    question.difficulty.toLowerCase() === "easy"
+                      ? "ui-badge-success"
+                      : question.difficulty.toLowerCase() === "hard"
+                      ? "ui-badge-danger"
+                      : "ui-badge-warning"
+                  }`}
+                >
+                  Difficulty: {question.difficulty}
                 </span>
               )}
             </div>
-            <button
-            onClick={onClose}
-            className="text-pri mt-0.5 rounded-full border border-gray-500 p-0.5 hover:text-[#000] dark:hover:text-gray-200"
-          >
-            <X className="h-3 w-3" />
-          </button>
-          </div>
-
-          {/* Breadcrumb + Title */}
-          <div className="mb-3">
-            <p className="text-color2 mb-1 text-xs font-semibold">
-              {question.unit}
-              {question.topic && (
-                <>
-                  {" "}
-                  › <span>{question.topic}</span>
-                </>
-              )}
-              {question.subtopic && (
-                <>
-                  {" "}
-                  › <span>{question.subtopic}</span>
-                </>
-              )}
-            </p>
-            <h2 className="text-base font-bold text-[#000] dark:text-white leading-snug">
-              {getCleanQuestionTitle(question.question)}
-            </h2>
-          </div>
-
-          {/* Meta tags */}
-          <div className="mb-5 flex flex-wrap items-center gap-2">
-            {question.co && (
-              <span className="rounded-full border border-gray-200 px-3 py-1 text-xs font-semibold text-[#000]">
-                Outcome: {question.co}
-              </span>
-            )}
-            {question.level && (
-              <span className="rounded-full border border-gray-200 px-3 py-1 text-xs font-semibold text-[#000]">
-                Level: {question.level}
-              </span>
-            )}
-            {question.questionType && (
-              <span className="border-color2 text-color2 rounded-full border bg-purple-50 px-3 py-1 text-xs font-bold">
-                {question.questionType}
-              </span>
-            )}
-            {question.marks && (
-              <span className="rounded-full border border-gray-200 px-3 py-1 text-xs font-semibold text-[#000]">
-                {question.marks} Marks
-              </span>
-            )}
-            {question.difficulty && (
-              <span className="rounded-full border border-gray-200 px-3 py-1 text-xs font-semibold text-[#000]">
-                Difficulty: {question.difficulty}
-              </span>
-            )}
           </div>
 
           {/* Question Statement */}
-          <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[#000]">
-            Question Statement
-          </p>
-          <div className="mb-5 rounded-xl border border-gray-200 bg-gray-50 px-4 py-4 text-sm font-semibold text-[#000] dark:bg-gray-800 dark:text-gray-200">
-            <div
-              className="rich-text-content katex-rendered"
-              dangerouslySetInnerHTML={{ __html: renderMathInHtml(question.question || "") }}
-            />
+          <div className="ui-card !p-4 space-y-2.5">
+            <div className="flex items-center gap-2">
+              <span className="ui-icon-badge !h-6 !w-6 rounded-md bg-[#D9DDFF] text-[#2E24F6]">
+                <BookOpen className="h-3.5 w-3.5" />
+              </span>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                Question Statement
+              </p>
+            </div>
+            <div className="ui-subcard !bg-[#f9faff] !p-4 text-sm font-semibold text-slate-900 dark:!bg-slate-800/70 dark:text-slate-100">
+              <div
+                className="rich-text-content katex-rendered leading-relaxed"
+                dangerouslySetInnerHTML={{ __html: renderMathInHtml(questionHtml) }}
+              />
+            </div>
           </div>
 
           {/* Answer Options */}
@@ -201,11 +243,11 @@ const ViewQuestionModal = ({
             question.optionB ||
             question.optionC ||
             question.optionD) && (
-            <>
-              <p className="mb-3 text-xs font-bold uppercase tracking-wide text-[#000]">
+            <div className="ui-card !p-4 space-y-3">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                 Answer Options & Key
               </p>
-              <div className="mb-5 grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {OPTION_KEYS.map((key) =>
                   options[key] ? (
                     <OptionCell
@@ -217,30 +259,37 @@ const ViewQuestionModal = ({
                   ) : null
                 )}
               </div>
-            </>
+            </div>
           )}
 
           {/* Explanation */}
           {question.explanation && (
-            <>
-              <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[#000]">
-                Solution & Explanation
-              </p>
-              <div className="mb-5 rounded-xl border border-gray-200 bg-gray-50 px-4 py-4 text-sm text-[#000] dark:bg-gray-800 dark:text-gray-300">
+            <div className="ui-card !p-4 space-y-2.5">
+              <div className="flex items-center gap-2">
+                <span className="ui-icon-badge !h-6 !w-6 rounded-md bg-[#D9DDFF] text-[#2E24F6]">
+                  <Sparkles className="h-3.5 w-3.5" />
+                </span>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#2E24F6] dark:text-indigo-400">
+                  Solution & Explanation
+                </p>
+              </div>
+              <div className="ui-subcard !border-[#DDE3FA] !bg-[#EEF2FF]/55 !p-4 text-sm text-slate-800 dark:!border-indigo-900/50 dark:!bg-indigo-950/20 dark:text-slate-200">
                 <div
-                  className="rich-text-content katex-rendered"
+                  className="rich-text-content katex-rendered leading-relaxed"
                   dangerouslySetInnerHTML={{ __html: renderMathInHtml(question.explanation || "") }}
                 />
               </div>
-            </>
+            </div>
           )}
+        </div>
 
-          {/* Footer meta */}
-          <div className="mb-5 flex items-center justify-between text-xs text-[#000]">
+        {/* Fixed Modal Footer */}
+        <div className="ui-modal-footer !mt-0 !justify-between shrink-0 bg-[#f9faff] px-6 py-4 dark:bg-slate-900">
+          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
             {question.course && (
               <span>
                 Course:{" "}
-                <strong className="text-[#000] dark:text-gray-300">
+                <strong className="font-bold text-slate-800 dark:text-slate-200">
                   {question.course}
                 </strong>
               </span>
@@ -248,26 +297,28 @@ const ViewQuestionModal = ({
             {question.approvedBy && (
               <span>
                 Approved by:{" "}
-                <strong className="text-[#000] dark:text-gray-300">
+                <strong className="font-bold text-slate-800 dark:text-slate-200">
                   {question.approvedBy} {question.approvedDate}
                 </strong>
               </span>
             )}
           </div>
 
-          {/* Actions */}
-          <div className="flex justify-end gap-3 border-t border-gray-100 pt-4 dark:border-gray-700">
+          <div className="flex items-center gap-2.5">
             {onCreateDraft && (
               <button
+                type="button"
                 onClick={onCreateDraft}
-                className="flex items-center gap-1.5 rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-[#000] hover:bg-gray-50"
+                className="ui-btn-secondary"
               >
-                <SquarePen className="h-4 w-4" /> Create New Draft Version
+                <SquarePen className="h-4 w-4" />
+                <span>Create New Draft Version</span>
               </button>
             )}
             <button
+              type="button"
               onClick={onClose}
-              className="rounded-lg bg-gray-900 px-6 py-2 text-sm font-semibold text-white hover:opacity-90"
+              className="ui-btn-primary"
             >
               Close
             </button>

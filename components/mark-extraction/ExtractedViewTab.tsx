@@ -14,6 +14,7 @@ import {
 } from '@/services/markExtraction.service';
 import { Success, Failure } from '@/utils/function.utils';
 import instance from '@/utils/axios.utils';
+import StyledSelect from '@/components/academic-admin/StyledSelect';
 
 interface ExtractedViewTabProps {
   ciaTestId: number;
@@ -1024,41 +1025,38 @@ export default function ExtractedViewTab({ ciaTestId, instanceId, onGoToExtracti
       {/* ── 0. Job Selector Bar (Switch between multiple extraction jobs) ── */}
       {availableJobs.length > 0 && (
         <div className="ui-card-compact flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 flex-wrap">
             <Layers className="w-4 h-4 text-[#1D0EFF] dark:text-indigo-400 shrink-0" />
-            <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Extraction Job:</span>
-            <div className="relative">
-              <select
-                value={selectedJobId ?? results?.job_id ?? ''}
-                onChange={(e) => {
-                  const newJobId = Number(e.target.value);
-                  setSelectedJobId(newJobId);
-                  fetchResults(newJobId);
-                }}
-                className="ui-select cursor-pointer appearance-none !pr-8"
-              >
-                {availableJobs.map((j, idx) => {
-                  const dateStr = j.created_at ? new Date(j.created_at).toLocaleString('en-US', {
-                    month: 'short',
-                    day: 'numeric',
-                    hour: 'numeric',
-                    minute: '2-digit',
-                    hour12: true,
-                  }) : 'Unknown date';
-                  const effectiveStatus = (j.status === 'FAILED' && j.student_count > 0) ? 'PARTIAL' : j.status;
-                  return (
-                    <option key={j.id} value={j.id}>
-                      Job #{j.id} — {dateStr} ({j.student_count} students, {effectiveStatus}) {idx === 0 ? '★ Latest' : ''}
-                    </option>
-                  );
-                })}
-              </select>
-              <ChevronDown className="w-3.5 h-3.5 text-gray-400 absolute right-2.5 top-2.5 pointer-events-none" />
-            </div>
+            <span className="ui-label uppercase">Extraction Job:</span>
+            <StyledSelect
+              value={String(selectedJobId ?? results?.job_id ?? '')}
+              onChange={(e) => {
+                const newJobId = Number(e.target.value);
+                setSelectedJobId(newJobId);
+                fetchResults(newJobId);
+              }}
+              className="ui-select cursor-pointer !h-9 !py-1.5 !pr-3.5 min-w-[240px]"
+            >
+              {availableJobs.map((j, idx) => {
+                const dateStr = j.created_at ? new Date(j.created_at).toLocaleString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  hour: 'numeric',
+                  minute: '2-digit',
+                  hour12: true,
+                }) : 'Unknown date';
+                const effectiveStatus = (j.status === 'FAILED' && j.student_count > 0) ? 'PARTIAL' : j.status;
+                return (
+                  <option key={j.id} value={j.id}>
+                    Job #{j.id} — {dateStr} ({j.student_count} students, {effectiveStatus}) {idx === 0 ? '★ Latest' : ''}
+                  </option>
+                );
+              })}
+            </StyledSelect>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-mono text-gray-400">
+            <span className="ui-badge-pill !py-1 !px-2.5 font-mono text-[11px]">
               {availableJobs.length} {availableJobs.length === 1 ? 'batch job' : 'batch jobs'} recorded
             </span>
             <button
@@ -1067,7 +1065,7 @@ export default function ExtractedViewTab({ ciaTestId, instanceId, onGoToExtracti
                 fetchJobs();
                 fetchResults(selectedJobId ?? undefined);
               }}
-              className="p-1.5 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-750 transition"
+              className="ui-btn-secondary-sm !h-9 !px-2.5 cursor-pointer"
               title="Refresh job list & results"
             >
               <RefreshCw className="w-3.5 h-3.5" />
@@ -1078,16 +1076,25 @@ export default function ExtractedViewTab({ ciaTestId, instanceId, onGoToExtracti
 
       {/* ── 1. Filter Bar & Share Task Action (ui-card-compact) ──────────────── */}
       <div className="ui-card-compact flex flex-wrap items-center justify-between gap-3 flex-shrink-0">
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="ui-tab-bar-in !flex-nowrap max-w-full overflow-x-auto scrollbar-thin">
           {/* All */}
           <button
             type="button"
             onClick={() => setActiveFilter('ALL')}
-            className={`ui-tab-pill-2 cursor-pointer ${
-              activeFilter === 'ALL' ? 'ui-tab-pill-2-active' : 'ui-tab-pill-2-idle'
+            className={`ui-tab-pill !px-3 !py-1.5 cursor-pointer ${
+              activeFilter === 'ALL' ? 'ui-tab-pill-active' : 'ui-tab-pill-idle'
             }`}
           >
-            <span>All ({filterCounts.ALL})</span>
+            <span>All</span>
+            <span
+              className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
+                activeFilter === 'ALL'
+                  ? 'bg-white/20 !text-white'
+                  : 'bg-[#E8EBFE] !text-[#281EFC]'
+              }`}
+            >
+              {filterCounts.ALL}
+            </span>
           </button>
 
           {/* Flagged / Mismatch — only when subsection marks sum != paper total */}
@@ -1095,39 +1102,64 @@ export default function ExtractedViewTab({ ciaTestId, instanceId, onGoToExtracti
             <button
               type="button"
               onClick={() => setActiveFilter('FLAGGED')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition shadow-2xs cursor-pointer ${activeFilter === 'FLAGGED'
-                ? 'bg-amber-500 text-white'
-                : 'bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800'
-                }`}
+              className={`ui-tab-pill !px-3 !py-1.5 cursor-pointer ${
+                activeFilter === 'FLAGGED' ? '!bg-amber-500 !text-white shadow-sm' : 'ui-tab-pill-idle'
+              }`}
               title="Students where sum of subsection marks does not equal total paper mark"
             >
-              <AlertTriangle className="w-3.5 h-3.5" />
-              <span>Flagged ({filterCounts.FLAGGED})</span>
+              <AlertTriangle className={`w-3.5 h-3.5 ${activeFilter === 'FLAGGED' ? 'text-white' : 'text-amber-500'}`} />
+              <span>Flagged</span>
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
+                  activeFilter === 'FLAGGED'
+                    ? 'bg-white/20 !text-white'
+                    : 'bg-amber-100 !text-amber-800'
+                }`}
+              >
+                {filterCounts.FLAGGED}
+              </span>
             </button>
           )}
 
-          {/* Pending — otherwise students are here awaiting verification */}
+          {/* Pending */}
           <button
             type="button"
             onClick={() => setActiveFilter('PENDING')}
-            className={`ui-tab-pill-2 cursor-pointer ${
-              activeFilter === 'PENDING' ? 'ui-tab-pill-2-active' : 'ui-tab-pill-2-idle'
+            className={`ui-tab-pill !px-3 !py-1.5 cursor-pointer ${
+              activeFilter === 'PENDING' ? 'ui-tab-pill-active' : 'ui-tab-pill-idle'
             }`}
             title="Mapped students awaiting review"
           >
-            <span>Pending ({filterCounts.PENDING})</span>
+            <span>Pending</span>
+            <span
+              className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
+                activeFilter === 'PENDING'
+                  ? 'bg-white/20 !text-white'
+                  : 'bg-[#E8EBFE] !text-[#281EFC]'
+              }`}
+            >
+              {filterCounts.PENDING}
+            </span>
           </button>
 
           {/* Confirmed */}
           <button
             type="button"
             onClick={() => setActiveFilter('CONFIRMED')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition shadow-2xs cursor-pointer ${activeFilter === 'CONFIRMED'
-              ? 'bg-emerald-600 text-white'
-              : 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
-              }`}
+            className={`ui-tab-pill !px-3 !py-1.5 cursor-pointer ${
+              activeFilter === 'CONFIRMED' ? '!bg-emerald-600 !text-white shadow-sm' : 'ui-tab-pill-idle'
+            }`}
           >
-            <span>Confirmed ({filterCounts.CONFIRMED})</span>
+            <span>Confirmed</span>
+            <span
+              className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
+                activeFilter === 'CONFIRMED'
+                  ? 'bg-white/20 !text-white'
+                  : 'bg-emerald-100 !text-emerald-700'
+              }`}
+            >
+              {filterCounts.CONFIRMED}
+            </span>
           </button>
 
           {/* Unmapped (if any) */}
@@ -1135,25 +1167,34 @@ export default function ExtractedViewTab({ ciaTestId, instanceId, onGoToExtracti
             <button
               type="button"
               onClick={() => setActiveFilter('UNMAPPED')}
-              className={`ui-tab-pill-2 cursor-pointer ${
-                activeFilter === 'UNMAPPED' ? 'ui-tab-pill-2-active' : 'ui-tab-pill-2-idle'
+              className={`ui-tab-pill !px-3 !py-1.5 cursor-pointer ${
+                activeFilter === 'UNMAPPED' ? 'ui-tab-pill-active' : 'ui-tab-pill-idle'
               }`}
             >
-              <span>Unmapped ({filterCounts.UNMAPPED})</span>
+              <span>Unmapped</span>
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
+                  activeFilter === 'UNMAPPED'
+                    ? 'bg-white/20 !text-white'
+                    : 'bg-[#E8EBFE] !text-[#281EFC]'
+                }`}
+              >
+                {filterCounts.UNMAPPED}
+              </span>
             </button>
           )}
         </div>
 
         {/* Share Button, Delete Job & Search */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative">
-            <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
+          <div className="ui-search-wrap w-56">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               placeholder="Search student or reg no..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-9 pl-8 pr-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#1D0EFF] w-52 shadow-2xs"
+              className="ui-search-input !h-9"
             />
           </div>
 
@@ -1743,18 +1784,19 @@ export default function ExtractedViewTab({ ciaTestId, instanceId, onGoToExtracti
 
                   {/* Table Structure */}
                   <div className="ui-subcard !p-0 overflow-hidden">
-                    <table className="ui-table !mt-0 text-left">
-                      <thead>
-                        <tr>
-                          <th>QUESTION</th>
-                          <th className="text-center">CO</th>
-                          <th className="text-center">MAX MARK</th>
-                          <th className="text-center">SYSTEM READ</th>
-                          <th className="text-center">FINAL MARK</th>
-                          <th className="text-center">CONF.</th>
-                          <th className="text-right">STATUS</th>
-                        </tr>
-                      </thead>
+                    <div className="overflow-x-auto scrollbar-thin">
+                      <table className="ui-table !mt-0 min-w-[660px] text-left">
+                        <thead>
+                          <tr>
+                            <th className="whitespace-nowrap">QUESTION</th>
+                            <th className="whitespace-nowrap text-center">CO</th>
+                            <th className="whitespace-nowrap text-center">MAX MARK</th>
+                            <th className="whitespace-nowrap text-center">SYSTEM READ</th>
+                            <th className="whitespace-nowrap text-center">FINAL MARK</th>
+                            <th className="whitespace-nowrap text-center">CONF.</th>
+                            <th className="whitespace-nowrap text-right">STATUS</th>
+                          </tr>
+                        </thead>
                       <tbody>
                         {selectedStudent.marks && selectedStudent.marks.length > 0 ? (
                           selectedStudent.marks
@@ -1872,7 +1914,8 @@ export default function ExtractedViewTab({ ciaTestId, instanceId, onGoToExtracti
                           </td>
                         </tr>
                       </tfoot>
-                    </table>
+                      </table>
+                    </div>
                   </div>
                 </div>
 
@@ -1916,18 +1959,18 @@ export default function ExtractedViewTab({ ciaTestId, instanceId, onGoToExtracti
                   )}
                 </div>
 
-                <div className="flex items-center space-x-2.5">
+                <div className="flex flex-wrap items-center gap-2.5">
                   {selectedStudent.is_locked ? (
                     <button
                       type="button"
                       onClick={handleUnlockStudent}
                       disabled={isUnlocking}
-                      className="inline-flex items-center gap-2 py-2.5 px-5 rounded-xl font-bold text-xs bg-amber-600 hover:bg-amber-700 text-white transition disabled:opacity-50 shadow-sm cursor-pointer"
+                      className="inline-flex items-center gap-2 rounded-full bg-amber-600 hover:bg-amber-700 px-5 py-2 text-xs font-bold !text-white shadow-xs transition active:scale-[0.98] disabled:opacity-50 cursor-pointer"
                     >
                       {isUnlocking ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin text-white" />
+                        <Loader2 className="h-3.5 w-3.5 animate-spin !text-white" />
                       ) : (
-                        <Unlock className="h-3.5 w-3.5 text-white" />
+                        <Unlock className="h-3.5 w-3.5 !text-white" />
                       )}
                       <span className="!text-white font-semibold">Unlock to Edit Marks</span>
                     </button>
@@ -1972,24 +2015,24 @@ export default function ExtractedViewTab({ ciaTestId, instanceId, onGoToExtracti
                   )}
 
                   {/* Next / Previous student quick navigation */}
-                  <div className="flex items-center gap-1.5 ml-1 border-l border-slate-200 dark:border-gray-700 pl-2.5">
+                  <div className="flex items-center gap-1.5 border-l border-[#DDE3FA] dark:border-slate-700 pl-3">
                     <button
                       type="button"
                       onClick={handleGoToPrevStudent}
                       disabled={currentStudentIndex <= 0}
-                      className="ui-btn-icon disabled:opacity-30"
+                      className="flex h-8 w-8 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-600 shadow-2xs transition hover:bg-[#EEF2FF] hover:text-[#2E24F6] disabled:opacity-40 disabled:cursor-not-allowed dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 cursor-pointer"
                       title="Previous Student"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
-                    <span className="text-[11px] font-mono text-slate-500 px-1">
-                      {currentStudentIndex + 1}/{filteredStudents.length}
+                    <span className="ui-badge-neutral !rounded-full !px-2.5 !py-1 font-mono text-[11px] font-bold">
+                      {currentStudentIndex + 1} / {filteredStudents.length}
                     </span>
                     <button
                       type="button"
                       onClick={handleGoToNextStudent}
                       disabled={currentStudentIndex < 0 || currentStudentIndex >= filteredStudents.length - 1}
-                      className="ui-btn-icon disabled:opacity-30"
+                      className="flex h-8 w-8 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-600 shadow-2xs transition hover:bg-[#EEF2FF] hover:text-[#2E24F6] disabled:opacity-40 disabled:cursor-not-allowed dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 cursor-pointer"
                       title="Next Student"
                     >
                       <ChevronRight className="w-4 h-4" />

@@ -125,7 +125,13 @@ const TableComponent = ({
                 {columns.map((col, idx) => (
                   <th
                     key={col.accessor ?? idx}
-                    className={col.textAlignment === "center" ? "text-center" : undefined}
+                    className={
+                      col.textAlignment === "center"
+                        ? "text-center"
+                        : col.textAlignment === "right"
+                          ? "text-right"
+                          : undefined
+                    }
                     style={col.width ? { width: col.width } : undefined}
                   >
                     {col.title}
@@ -163,7 +169,13 @@ const TableComponent = ({
                       {columns.map((col, colIndex) => (
                         <td
                           key={`${col.accessor ?? colIndex}`}
-                          className={col.textAlignment === "center" ? "text-center" : undefined}
+                          className={
+                            col.textAlignment === "center"
+                              ? "text-center"
+                              : col.textAlignment === "right"
+                                ? "text-right"
+                                : undefined
+                          }
                         >
                           {col.render ? col.render(row, rowIndex) : row?.[col.accessor] ?? "—"}
                         </td>

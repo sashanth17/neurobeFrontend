@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from "react";
-import { X, Plus, Search, Check, Filter, Layers, Zap, Target } from "lucide-react";
+import { X, Plus, Search, Check, Layers, Zap } from "lucide-react";
 import { QuestionSetItem } from "./QuestionSetsList";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 
 interface AddQuestionsToSetModalProps {
   open: boolean;
@@ -94,73 +95,76 @@ export const AddQuestionsToSetModal: React.FC<AddQuestionsToSetModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-      <div className="relative flex flex-col w-full max-w-3xl max-h-[85vh] rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 transition-all">
+    <div className="ui-modal-backdrop animate-in fade-in duration-200">
+      <div className="absolute inset-0" onClick={onClose} />
+      <div className="relative flex w-full max-w-4xl max-h-[88vh] flex-col overflow-hidden rounded-2xl border border-[#DDE3FA] bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 transition-all">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-slate-100 dark:border-slate-800 shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400">
+        <div className="ui-modal-header !mb-0 !gap-4 shrink-0 border-b border-[#DDE3FA] bg-[#f9faff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <div className="ui-icon-badge !h-10 !w-10 shrink-0 rounded-xl bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-950/50 dark:text-indigo-400">
               <Plus className="h-5 w-5" />
             </div>
-            <div>
-              <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+            <div className="min-w-0">
+              <h3 className="section-ti !text-base truncate">
                 Add Questions to "{set.name || set.title}"
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="ui-muted-text !text-xs truncate">
                 Pick approved or drafted questions from the question bank to append to this set.
               </p>
             </div>
           </div>
+
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 transition"
+            aria-label="Close modal"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#EEF2FF] hover:text-[#2E24F6] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:hover:text-slate-200"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Filter Controls */}
-        <div className="p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex flex-wrap items-center justify-between gap-3 shrink-0">
-          <div className="relative flex-1 min-w-[200px]">
-            <Search className="absolute left-3.5 top-2.5 h-4 w-4 text-slate-400" />
+        <div className="flex flex-wrap items-center justify-between gap-3 shrink-0 border-b border-[#DDE3FA] bg-white px-6 py-3.5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="ui-search-wrap flex-1 min-w-[200px]">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search question code or text..."
-              className="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3.5 py-2 text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="ui-search-input !h-9 !pl-9 !text-xs"
             />
           </div>
 
-          <div className="flex items-center gap-2">
-            <select
+          <div className="flex flex-wrap items-center gap-2">
+            <StyledSelect
               value={levelFilter}
               onChange={(e) => setLevelFilter(e.target.value)}
-              className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+              className="ui-select cursor-pointer !h-9 !py-1.5 !pr-3.5"
             >
               <option value="all">All Levels</option>
               <option value="K1">K1 Remember</option>
               <option value="K2">K2 Understand</option>
               <option value="K3">K3 Apply</option>
               <option value="K4">K4 Analyze</option>
-            </select>
+            </StyledSelect>
 
-            <select
+            <StyledSelect
               value={difficultyFilter}
               onChange={(e) => setDifficultyFilter(e.target.value)}
-              className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+              className="ui-select cursor-pointer !h-9 !py-1.5 !pr-3.5"
             >
               <option value="all">All Difficulties</option>
               <option value="easy">Easy</option>
               <option value="medium">Medium</option>
               <option value="hard">Hard</option>
-            </select>
+            </StyledSelect>
 
             <button
               type="button"
               onClick={selectAllFiltered}
-              className="rounded-xl border border-indigo-200 bg-indigo-50/80 px-3 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition"
+              className="ui-btn-secondary-sm"
             >
               Toggle Page
             </button>
@@ -168,14 +172,14 @@ export const AddQuestionsToSetModal: React.FC<AddQuestionsToSetModalProps> = ({
         </div>
 
         {/* Questions Candidate List */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
+        <div className="flex-1 overflow-y-auto bg-[#F8F9FD] p-5 space-y-2.5 dark:bg-slate-950/50">
           {filteredCandidates.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 text-center">
-              <Layers className="h-10 w-10 text-slate-300 mb-2" />
+            <div className="ui-empty-state">
+              <Layers className="mb-2 h-9 w-9 text-slate-300 dark:text-slate-600" />
               <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
                 No available questions to add
               </p>
-              <p className="text-xs text-slate-500">
+              <p className="ui-muted-text mt-1 !text-xs">
                 All questions in this course are either already in this set or match no filter.
               </p>
             </div>
@@ -183,44 +187,62 @@ export const AddQuestionsToSetModal: React.FC<AddQuestionsToSetModalProps> = ({
             filteredCandidates.map((q, idx) => {
               const qId = String(q.id);
               const isSelected = selectedIds.includes(qId);
+              const difficulty = (q.difficulty || "Medium").toLowerCase();
               return (
                 <div
                   key={qId}
                   onClick={() => toggleSelect(qId)}
-                  className={`flex items-start gap-3 rounded-2xl border p-4 cursor-pointer transition-all ${
+                  className={`ui-subcard flex items-start gap-3.5 !p-4 cursor-pointer transition-all ${
                     isSelected
-                      ? "border-indigo-500 bg-indigo-50/40 ring-1 ring-indigo-500/30 dark:bg-indigo-950/20"
-                      : "border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900"
+                      ? "!border-2 !border-[#1D0EFF] !bg-[#EEF2FF]/45 shadow-xs dark:!border-indigo-500 dark:!bg-indigo-950/25"
+                      : "hover:!border-[#8472FF]/50"
                   }`}
                 >
-                  <input
-                    type="checkbox"
-                    checked={isSelected}
-                    onChange={() => toggleSelect(qId)}
-                    className="mt-1 h-4 w-4 rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500"
-                  />
-                  <div className="flex-1">
-                    <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span className="font-mono text-xs font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md dark:bg-slate-800 dark:text-slate-300">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleSelect(qId);
+                    }}
+                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors cursor-pointer ${
+                      isSelected
+                        ? "border-[#1D0EFF] bg-[#1D0EFF] text-white"
+                        : "border-slate-300 bg-white hover:border-[#2E24F6] dark:border-slate-700 dark:bg-slate-800"
+                    }`}
+                  >
+                    {isSelected && <Check className="h-3.5 w-3.5 stroke-[3]" />}
+                  </button>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                      <span className="ui-table-code">
                         {q.code || q.question_code || `#${idx + 1}`}
                       </span>
-                      <span className="rounded-md bg-purple-50 px-2 py-0.5 text-[10px] font-bold text-purple-700 dark:bg-purple-950/40 dark:text-purple-300">
+                      <span className="ui-badge-code !inline-flex !items-center !gap-1 !rounded-full !bg-purple-50 !text-purple-700 !border-purple-200 dark:!bg-purple-950/40 dark:!text-purple-300">
+                        <Zap className="h-2.5 w-2.5" />
                         {q.level || q.knowledge_level || "K2"}
                       </span>
-                      <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                      <span
+                        className={`!rounded-full ${
+                          difficulty === "easy"
+                            ? "ui-badge-success"
+                            : difficulty === "hard"
+                            ? "ui-badge-danger"
+                            : "ui-badge-warning"
+                        }`}
+                      >
                         {q.difficulty || "Medium"}
                       </span>
-                      <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                      <span className="ui-badge-neutral !rounded-full">
                         {q.marks || "2"} Marks
                       </span>
                     </div>
                     {(q.question || q.text || "").includes("<") ? (
                       <div
-                        className="rich-text-content block text-xs font-medium text-slate-800 dark:text-slate-200 leading-relaxed"
+                        className="rich-text-content block text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 leading-relaxed"
                         dangerouslySetInnerHTML={{ __html: q.question || q.text }}
                       />
                     ) : (
-                      <p className="text-xs font-medium text-slate-800 dark:text-slate-200 leading-relaxed">
+                      <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 leading-relaxed">
                         {q.question || q.text}
                       </p>
                     )}
@@ -232,15 +254,17 @@ export const AddQuestionsToSetModal: React.FC<AddQuestionsToSetModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between p-4 border-t border-slate-100 dark:border-slate-800 shrink-0 bg-white dark:bg-slate-900 rounded-b-3xl">
-          <div className="text-xs font-bold text-slate-600 dark:text-slate-300">
-            <span className="text-indigo-600 font-extrabold">{selectedIds.length}</span> Questions Selected
-          </div>
+        <div className="ui-modal-footer !mt-0 !justify-between shrink-0 bg-[#f9faff] px-6 py-4 dark:bg-slate-900">
           <div className="flex items-center gap-2">
+            <span className="ui-badge-code !rounded-full !px-3 !py-1 !text-xs !font-bold">
+              {selectedIds.length} Questions Selected
+            </span>
+          </div>
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
+              className="ui-btn-secondary"
             >
               Cancel
             </button>
@@ -248,7 +272,7 @@ export const AddQuestionsToSetModal: React.FC<AddQuestionsToSetModalProps> = ({
               type="button"
               onClick={handleConfirm}
               disabled={selectedIds.length === 0 || submitting}
-              className="flex items-center gap-1.5 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-bold text-white shadow-xs hover:bg-indigo-700 transition active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="ui-btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Check className="h-4 w-4" />
               <span>{submitting ? "Adding..." : `Add ${selectedIds.length} to Set`}</span>

@@ -28,6 +28,7 @@ import CourseBanner from "@/components/academic-setup/CourseBanner";
 import StepHeader from "@/components/academic-setup/StepHeader";
 import GenericTabs from "@/components/common-components/GenericTabs";
 import CustomSelect from "@/components/FormFields/CustomSelect.component";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 import MCQTestExecutionCard, {
   MCQTestExecutionItem,
 } from "@/components/academic-setup/MCQTestExecutionCard";
@@ -833,61 +834,68 @@ const MCQTestExecution = () => {
             className="absolute inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
             onClick={() => setCreateModal((prev) => ({ ...prev, open: false }))}
           />
-          <div className="relative w-full max-w-2xl max-h-[90vh] flex flex-col rounded-3xl bg-white shadow-2xl dark:bg-gray-900 border border-gray-100 dark:border-gray-800 animate-slideUp">
+          <div className="relative w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden rounded-2xl border border-[#DDE3FA] bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 animate-slideUp">
             {/* Header */}
-            <div className="flex items-start justify-between border-b border-gray-100 px-6 py-4 dark:border-gray-800 shrink-0">
-              <div>
-                <span className="rounded-md bg-purple-100 px-2.5 py-0.5 font-mono text-xs font-bold text-purple-700 dark:bg-purple-900/40 dark:text-purple-300">
-                  {createModal.testCode}
-                </span>
-                <h3 className="mt-1 text-lg font-bold text-gray-900 dark:text-white">
-                  Create & Schedule MCQ Assessment
-                </h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
-                  Assign a Question Set, configure test window, and generate student passcode.
-                </p>
+            <div className="ui-modal-header !mb-0 !gap-4 shrink-0 border-b border-[#DDE3FA] bg-[#f9faff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <div className="ui-icon-badge !h-10 !w-10 shrink-0 rounded-xl bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-950/50 dark:text-indigo-400">
+                  <Calendar className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="section-ti !text-base">
+                      Create & Schedule MCQ Assessment
+                    </h3>
+                    <span className="ui-table-code">
+                      {createModal.testCode}
+                    </span>
+                  </div>
+                  <p className="ui-muted-text !text-xs truncate">
+                    Assign a Question Set, configure test window, and generate student passcode.
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setCreateModal((prev) => ({ ...prev, open: false }))}
-                className="rounded-full p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800 dark:hover:text-gray-200 transition-colors"
+                aria-label="Close modal"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#EEF2FF] hover:text-[#2E24F6] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:hover:text-slate-200 cursor-pointer"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Form Body */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-4 text-xs">
-              {/* Test Title */}
-              <div className="space-y-1">
-                <label className="font-bold text-gray-900 dark:text-white">
-                  Assessment Title <span className="text-red-500">*</span>
+            <div className="flex-1 overflow-y-auto bg-[#F8F9FD] p-6 space-y-4 text-xs dark:bg-slate-950/50">
+              <div className="ui-card !p-4">
+                <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  Assessment Title <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
                   value={createModal.title}
                   onChange={(e) => setCreateModal((p) => ({ ...p, title: e.target.value }))}
                   placeholder="e.g. Unit 1 Physical Layer Quiz"
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-xs font-semibold text-gray-900 focus:border-purple-600 focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="ui-input !h-10 !text-xs !font-semibold"
                 />
               </div>
 
               {/* Question Set Assignment Selector */}
-              <div className="space-y-1 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4 dark:border-indigo-900/40 dark:bg-indigo-950/20">
+              <div className="ui-card !p-4 space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="flex items-center gap-1.5 font-bold text-indigo-900 dark:text-indigo-200">
-                    <Layers className="h-4 w-4 text-indigo-600" />
-                    <span>Assign Question Set <span className="text-red-500">*</span></span>
+                  <label className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                    <Layers className="h-4 w-4 text-[#2E24F6]" />
+                    <span>Assign Question Set <span className="text-rose-500">*</span></span>
                   </label>
-                  <span className="text-[11px] text-indigo-600 font-semibold">
+                  <span className="ui-badge-code !rounded-full !text-[10px]">
                     {state.questionSets.length} sets available
                   </span>
                 </div>
-                <p className="text-[11px] text-indigo-700/80 dark:text-indigo-300/80">
+                <p className="ui-muted-text !text-[11px]">
                   Select an approved Question Set from the course pool to link to this test.
                 </p>
 
-                <select
+                <StyledSelect
                   value={createModal.questionSetId}
                   onChange={(e) => {
                     const setId = e.target.value;
@@ -899,7 +907,7 @@ const MCQTestExecution = () => {
                       unitLabel: matchedSet?.unit_number ? `Unit ${matchedSet.unit_number}` : p.unitLabel,
                     }));
                   }}
-                  className="mt-2 w-full rounded-xl border border-indigo-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-gray-900 focus:border-indigo-600 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white cursor-pointer"
+                  className="ui-select cursor-pointer !h-10 !py-2 !pr-4 w-full"
                 >
                   <option value="">-- Select Question Set from Pool --</option>
                   {state.questionSets.map((qs) => (
@@ -910,159 +918,172 @@ const MCQTestExecution = () => {
                   <option value="custom-pool">
                     All Approved Questions Pool ({state.questionPool.length || 0} Available)
                   </option>
-                </select>
+                </StyledSelect>
               </div>
 
-              {/* Unit & Questions Count */}
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="font-bold text-gray-900 dark:text-white">Unit</label>
-                  <select
-                    value={createModal.unitLabel}
-                    onChange={(e) => setCreateModal((p) => ({ ...p, unitLabel: e.target.value }))}
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-xs font-semibold text-gray-900 focus:border-purple-600 focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white cursor-pointer"
-                  >
-                    {state.unitOptions
-                      .filter((u) => u.value !== "all")
-                      .map((u) => (
-                        <option key={u.value} value={u.value}>
-                          {u.label}
+              {/* Unit, Questions Count, Duration, Topics */}
+              <div className="ui-card !p-4 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                      Unit
+                    </label>
+                    <StyledSelect
+                      value={createModal.unitLabel}
+                      onChange={(e) => setCreateModal((p) => ({ ...p, unitLabel: e.target.value }))}
+                      className="ui-select cursor-pointer !h-10 !py-2 !pr-4 w-full"
+                    >
+                      {state.unitOptions
+                        .filter((u) => u.value !== "all")
+                        .map((u) => (
+                          <option key={u.value} value={u.value}>
+                            {u.label}
+                          </option>
+                        ))}
+                    </StyledSelect>
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                      Questions Count
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={50}
+                      value={createModal.questionsCount}
+                      onChange={(e) =>
+                        setCreateModal((p) => ({ ...p, questionsCount: Number(e.target.value) || 1 }))
+                      }
+                      className="ui-input !h-10 !text-xs !font-semibold"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                      Test Duration
+                    </label>
+                    <StyledSelect
+                      value={createModal.duration}
+                      onChange={(e) => setCreateModal((p) => ({ ...p, duration: e.target.value }))}
+                      className="ui-select cursor-pointer !h-10 !py-2 !pr-4 w-full"
+                    >
+                      {DURATION_OPTIONS.map((d) => (
+                        <option key={d.value} value={d.value}>
+                          {d.label}
                         </option>
                       ))}
-                  </select>
+                    </StyledSelect>
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                      Topics Covered
+                    </label>
+                    <input
+                      type="text"
+                      value={createModal.topics}
+                      onChange={(e) => setCreateModal((p) => ({ ...p, topics: e.target.value }))}
+                      placeholder="e.g. 1.2 Protocol Stack, 1.4 Physical Media"
+                      className="ui-input !h-10 !text-xs !font-semibold"
+                    />
+                  </div>
                 </div>
 
-                <div className="space-y-1">
-                  <label className="font-bold text-gray-900 dark:text-white">
-                    Questions Count
-                  </label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={50}
-                    value={createModal.questionsCount}
-                    onChange={(e) =>
-                      setCreateModal((p) => ({ ...p, questionsCount: Number(e.target.value) || 1 }))
-                    }
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-xs font-semibold text-gray-900 focus:border-purple-600 focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                  />
-                </div>
-              </div>
+                {/* Schedule Date & Time */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                      Test Date
+                    </label>
+                    <Flatpickr
+                      value={createModal.testDate}
+                      options={{ dateFormat: "d/m/Y" }}
+                      className="ui-input !h-10 !text-xs !font-semibold cursor-pointer"
+                      onChange={(_, dateStr) =>
+                        setCreateModal((p) => ({ ...p, testDate: dateStr }))
+                      }
+                    />
+                  </div>
 
-              {/* Duration & Topics */}
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="font-bold text-gray-900 dark:text-white">Test Duration</label>
-                  <select
-                    value={createModal.duration}
-                    onChange={(e) => setCreateModal((p) => ({ ...p, duration: e.target.value }))}
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-xs font-semibold text-gray-900 focus:border-purple-600 focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white cursor-pointer"
-                  >
-                    {DURATION_OPTIONS.map((d) => (
-                      <option key={d.value} value={d.value}>
-                        {d.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                  <div>
+                    <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                      Start Time
+                    </label>
+                    <Flatpickr
+                      value={createModal.startTime}
+                      options={{ noCalendar: true, enableTime: true, dateFormat: "h:i K" }}
+                      className="ui-input !h-10 !text-xs !font-semibold cursor-pointer"
+                      onChange={(_, timeStr) =>
+                        setCreateModal((p) => ({ ...p, startTime: timeStr }))
+                      }
+                    />
+                  </div>
 
-                <div className="space-y-1">
-                  <label className="font-bold text-gray-900 dark:text-white">Topics Covered</label>
-                  <input
-                    type="text"
-                    value={createModal.topics}
-                    onChange={(e) => setCreateModal((p) => ({ ...p, topics: e.target.value }))}
-                    placeholder="e.g. 1.2 Protocol Stack, 1.4 Physical Media"
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-xs font-semibold text-gray-900 focus:border-purple-600 focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                  />
-                </div>
-              </div>
-
-              {/* Schedule Date & Time */}
-              <div className="grid grid-cols-3 gap-3">
-                <div className="space-y-1">
-                  <label className="font-bold text-gray-900 dark:text-white">Test Date</label>
-                  <Flatpickr
-                    value={createModal.testDate}
-                    options={{ dateFormat: "d/m/Y" }}
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-xs font-semibold text-gray-900 focus:border-purple-600 focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white cursor-pointer"
-                    onChange={(_, dateStr) =>
-                      setCreateModal((p) => ({ ...p, testDate: dateStr }))
-                    }
-                  />
+                  <div>
+                    <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                      End Time
+                    </label>
+                    <Flatpickr
+                      value={createModal.endTime}
+                      options={{ noCalendar: true, enableTime: true, dateFormat: "h:i K" }}
+                      className="ui-input !h-10 !text-xs !font-semibold cursor-pointer"
+                      onChange={(_, timeStr) =>
+                        setCreateModal((p) => ({ ...p, endTime: timeStr }))
+                      }
+                    />
+                  </div>
                 </div>
 
-                <div className="space-y-1">
-                  <label className="font-bold text-gray-900 dark:text-white">Start Time</label>
-                  <Flatpickr
-                    value={createModal.startTime}
-                    options={{ noCalendar: true, enableTime: true, dateFormat: "h:i K" }}
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-xs font-semibold text-gray-900 focus:border-purple-600 focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white cursor-pointer"
-                    onChange={(_, timeStr) =>
-                      setCreateModal((p) => ({ ...p, startTime: timeStr }))
-                    }
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="font-bold text-gray-900 dark:text-white">End Time</label>
-                  <Flatpickr
-                    value={createModal.endTime}
-                    options={{ noCalendar: true, enableTime: true, dateFormat: "h:i K" }}
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-xs font-semibold text-gray-900 focus:border-purple-600 focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white cursor-pointer"
-                    onChange={(_, timeStr) =>
-                      setCreateModal((p) => ({ ...p, endTime: timeStr }))
-                    }
-                  />
-                </div>
-              </div>
-
-              {/* Passcode */}
-              <div className="space-y-1">
-                <div className="flex items-center justify-between">
-                  <label className="font-bold text-gray-900 dark:text-white">
-                    Secure Test Passcode <span className="text-red-500">*</span>
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const prefix = courseCode.slice(0, 2).toUpperCase() || "CN";
-                      const rand = `${prefix}-${Math.floor(1000 + Math.random() * 9000).toString(36).toUpperCase().slice(0, 4)}`;
-                      setCreateModal((p) => ({ ...p, secureCode: rand }));
-                    }}
-                    className="text-[11px] font-bold text-purple-600 hover:underline"
-                  >
-                    Generate New Code
-                  </button>
-                </div>
-                <div className="relative">
-                  <Key className="absolute left-3.5 top-3 h-4 w-4 text-gray-400" />
-                  <input
-                    type="text"
-                    value={createModal.secureCode}
-                    onChange={(e) =>
-                      setCreateModal((p) => ({ ...p, secureCode: e.target.value.toUpperCase() }))
-                    }
-                    placeholder="e.g. CN-9J2R"
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 pl-10 pr-4 py-2.5 font-mono text-xs font-bold text-purple-700 focus:border-purple-600 focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-purple-300"
-                  />
+                {/* Passcode */}
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                      Secure Test Passcode <span className="text-rose-500">*</span>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const prefix = courseCode.slice(0, 2).toUpperCase() || "CN";
+                        const rand = `${prefix}-${Math.floor(1000 + Math.random() * 9000).toString(36).toUpperCase().slice(0, 4)}`;
+                        setCreateModal((p) => ({ ...p, secureCode: rand }));
+                      }}
+                      className="text-[11px] font-bold text-[#2E24F6] hover:underline cursor-pointer"
+                    >
+                      Generate New Code
+                    </button>
+                  </div>
+                  <div className="relative">
+                    <Key className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="text"
+                      value={createModal.secureCode}
+                      onChange={(e) =>
+                        setCreateModal((p) => ({ ...p, secureCode: e.target.value.toUpperCase() }))
+                      }
+                      placeholder="e.g. CN-9J2R"
+                      className="ui-input !h-10 !pl-10 font-mono !text-xs !font-bold text-[#2E24F6] dark:text-indigo-300"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* Footer */}
-            <div className="flex items-center justify-between border-t border-gray-100 px-6 py-3.5 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50 shrink-0">
+            <div className="ui-modal-footer !mt-0 !justify-between shrink-0 bg-[#f9faff] px-6 py-4 dark:bg-slate-900">
               <button
                 type="button"
                 onClick={() => setCreateModal((prev) => ({ ...prev, open: false }))}
-                className="text-xs font-bold text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white cursor-pointer"
+                className="ui-btn-secondary"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleSaveNewTest}
-                className="flex items-center gap-2 rounded-xl bg-color1 px-5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer"
+                className="ui-btn-primary"
               >
                 <Check className="h-4 w-4" />
                 <span>Save & Schedule Assessment</span>

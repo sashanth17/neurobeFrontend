@@ -33,6 +33,7 @@ import {
   X,
 } from "lucide-react";
 import Models from "@/imports/models.import";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 import { Success, Failure, getErrorMessage } from "@/utils/function.utils";
 import StatTabCard from "@/components/academic-setup/StatTabCard";
 
@@ -1180,25 +1181,25 @@ export default function ClassroomDashboard({
       <div className="ui-card space-y-4">
         {/* Tab Toggle Header */}
         <div className="ui-card-header">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="ui-tab-bar-in !flex-nowrap">
             <button
               type="button"
               onClick={() => setAnalyticsTab("insights")}
-              className={`ui-tab-pill-2 cursor-pointer ${
-                analyticsTab === "insights" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
+              className={`ui-tab-pill !px-3 !py-1.5 cursor-pointer ${
+                analyticsTab === "insights" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
               }`}
             >
-              <Lightbulb className="w-3.5 h-3.5" />
+              <Lightbulb className={`w-3.5 h-3.5 ${analyticsTab === "insights" ? "text-white" : "text-tabicon"}`} />
               <span>Key Insights ({keyInsights.length})</span>
             </button>
             <button
               type="button"
               onClick={() => setAnalyticsTab("remedies")}
-              className={`ui-tab-pill-2 cursor-pointer ${
-                analyticsTab === "remedies" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
+              className={`ui-tab-pill !px-3 !py-1.5 cursor-pointer ${
+                analyticsTab === "remedies" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <Sparkles className={`w-3.5 h-3.5 ${analyticsTab === "remedies" ? "text-white" : "text-amber-500"}`} />
               <span>Suggestions &amp; Remedies ({aiRemedies.length})</span>
             </button>
           </div>
@@ -1368,11 +1369,11 @@ export default function ClassroomDashboard({
               {/* Filters */}
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex items-center gap-1.5 text-xs">
-                  <span className="font-semibold text-slate-600 dark:text-slate-400">K-Level:</span>
-                  <select
+                  <span className="ui-label uppercase">K-Level:</span>
+                  <StyledSelect
                     value={selectedCiaKFilter}
                     onChange={(e) => setSelectedCiaKFilter(e.target.value)}
-                    className="ui-select cursor-pointer"
+                    className="ui-select cursor-pointer !h-9 !py-1.5 !pr-3.5 min-w-[160px]"
                   >
                     <option value="ALL">All K-Levels (K1-K6)</option>
                     <option value="K1">K1 - Remember</option>
@@ -1381,15 +1382,15 @@ export default function ClassroomDashboard({
                     <option value="K4">K4 - Analyze</option>
                     <option value="K5">K5 - Evaluate</option>
                     <option value="K6">K6 - Create</option>
-                  </select>
+                  </StyledSelect>
                 </div>
 
                 <div className="flex items-center gap-1.5 text-xs">
-                  <span className="font-semibold text-slate-600 dark:text-slate-400">Classroom Test:</span>
-                  <select
+                  <span className="ui-label uppercase">Classroom Test:</span>
+                  <StyledSelect
                     value={selectedCiaTestId}
                     onChange={(e) => setSelectedCiaTestId(e.target.value)}
-                    className="ui-select cursor-pointer"
+                    className="ui-select cursor-pointer !h-9 !py-1.5 !pr-3.5 min-w-[190px]"
                   >
                     <option value="ALL">All Available Assessments</option>
                     {cia.historical_tests?.map((t: any) => (
@@ -1397,30 +1398,30 @@ export default function ClassroomDashboard({
                         {t.test_name} ({t.average_score_pct}%)
                       </option>
                     ))}
-                  </select>
+                  </StyledSelect>
                 </div>
               </div>
 
               {/* Interchangeable Bar and Line Graph Toggle */}
-              <div className="flex items-center gap-1.5">
+              <div className="ui-tab-bar-in !flex-nowrap">
                 <button
                   type="button"
                   onClick={() => setCiaChartType("bar")}
-                  className={`ui-tab-pill-2 cursor-pointer ${
-                    ciaChartType === "bar" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
+                  className={`ui-tab-pill !px-3 !py-1.5 cursor-pointer ${
+                    ciaChartType === "bar" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
                   }`}
                 >
-                  <BarChart3 className="w-3.5 h-3.5" />
+                  <BarChart3 className={`w-3.5 h-3.5 ${ciaChartType === "bar" ? "text-white" : "text-tabicon"}`} />
                   <span>Bar Graph</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setCiaChartType("line")}
-                  className={`ui-tab-pill-2 cursor-pointer ${
-                    ciaChartType === "line" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
+                  className={`ui-tab-pill !px-3 !py-1.5 cursor-pointer ${
+                    ciaChartType === "line" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
                   }`}
                 >
-                  <LineChart className="w-3.5 h-3.5" />
+                  <LineChart className={`w-3.5 h-3.5 ${ciaChartType === "line" ? "text-white" : "text-tabicon"}`} />
                   <span>Line Graph</span>
                 </button>
               </div>
@@ -1449,11 +1450,11 @@ export default function ClassroomDashboard({
                       <thead>
                         <tr>
                           <th>Test Name</th>
-                          <th>Date</th>
-                          <th>Avg Score</th>
-                          <th>Pass Rate</th>
-                          <th>Highest</th>
-                          <th>Lowest</th>
+                          <th className="text-center">Date</th>
+                          <th className="text-center">Avg Score</th>
+                          <th className="text-center">Pass Rate</th>
+                          <th className="text-center">Highest</th>
+                          <th className="text-center">Lowest</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -1463,11 +1464,11 @@ export default function ClassroomDashboard({
                               <td className="font-semibold text-slate-900 dark:text-white">
                                 {t.test_name}
                               </td>
-                              <td className="text-slate-500">{t.date || "Recent"}</td>
-                              <td className="font-bold text-[#1D0EFF]">{t.average_score_pct}%</td>
-                              <td className="font-bold text-emerald-600">{t.pass_rate_pct}%</td>
-                              <td className="text-slate-600">{t.highest_score_pct}%</td>
-                              <td className="text-slate-600">{t.lowest_score_pct}%</td>
+                              <td className="text-center text-slate-500 whitespace-nowrap">{t.date || "Recent"}</td>
+                              <td className="text-center font-bold text-[#1D0EFF] whitespace-nowrap">{t.average_score_pct}%</td>
+                              <td className="text-center font-bold text-emerald-600 whitespace-nowrap">{t.pass_rate_pct}%</td>
+                              <td className="text-center text-slate-600 whitespace-nowrap">{t.highest_score_pct}%</td>
+                              <td className="text-center text-slate-600 whitespace-nowrap">{t.lowest_score_pct}%</td>
                             </tr>
                           ))
                         ) : (
@@ -1513,41 +1514,41 @@ export default function ClassroomDashboard({
             <div className="ui-card-compact flex flex-wrap items-center justify-between gap-3 mb-4">
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5 text-xs">
-                  <span className="font-semibold text-slate-600 dark:text-slate-400">Score Tier:</span>
-                  <select
+                  <span className="ui-label uppercase">Score Tier:</span>
+                  <StyledSelect
                     value={selectedMcqTierFilter}
                     onChange={(e) => setSelectedMcqTierFilter(e.target.value)}
-                    className="ui-select cursor-pointer"
+                    className="ui-select cursor-pointer !h-9 !py-1.5 !pr-3.5 min-w-[165px]"
                   >
                     <option value="ALL">All Cohort Tiers</option>
                     <option value="HIGH">High (&gt; 80%)</option>
                     <option value="GOOD">Good (60-80%)</option>
                     <option value="AVERAGE">Average (40-60%)</option>
                     <option value="REMEDIAL">Needs Remedy (&lt; 40%)</option>
-                  </select>
+                  </StyledSelect>
                 </div>
               </div>
 
               {/* Interchangeable Bar and Line Graph Toggle */}
-              <div className="flex items-center gap-1.5">
+              <div className="ui-tab-bar-in !flex-nowrap">
                 <button
                   type="button"
                   onClick={() => setMcqChartType("bar")}
-                  className={`ui-tab-pill-2 cursor-pointer ${
-                    mcqChartType === "bar" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
+                  className={`ui-tab-pill !px-3 !py-1.5 cursor-pointer ${
+                    mcqChartType === "bar" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
                   }`}
                 >
-                  <BarChart3 className="w-3.5 h-3.5" />
+                  <BarChart3 className={`w-3.5 h-3.5 ${mcqChartType === "bar" ? "text-white" : "text-tabicon"}`} />
                   <span>Bar Graph</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setMcqChartType("line")}
-                  className={`ui-tab-pill-2 cursor-pointer ${
-                    mcqChartType === "line" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
+                  className={`ui-tab-pill !px-3 !py-1.5 cursor-pointer ${
+                    mcqChartType === "line" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
                   }`}
                 >
-                  <LineChart className="w-3.5 h-3.5" />
+                  <LineChart className={`w-3.5 h-3.5 ${mcqChartType === "line" ? "text-white" : "text-tabicon"}`} />
                   <span>Line Graph</span>
                 </button>
               </div>
@@ -1576,8 +1577,8 @@ export default function ClassroomDashboard({
                       <thead>
                         <tr>
                           <th>Quiz Name</th>
-                          <th>Avg Score</th>
-                          <th>Status</th>
+                          <th className="text-center">Avg Score</th>
+                          <th className="text-center">Status</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -1587,8 +1588,8 @@ export default function ClassroomDashboard({
                               <td className="font-semibold text-slate-900 dark:text-white">
                                 {h.title || h.test_name || `Quiz #${h.test_id}`}
                               </td>
-                              <td className="font-bold text-amber-600">{h.average_score_pct}%</td>
-                              <td>
+                              <td className="text-center font-bold text-amber-600 whitespace-nowrap">{h.average_score_pct}%</td>
+                              <td className="text-center whitespace-nowrap">
                                 <span className={(h.average_score_pct || 0) >= 70 ? "ui-badge-success" : "ui-badge-warning"}>
                                   {(h.average_score_pct || 0) >= 70 ? "Target Met" : "Below Target"}
                                 </span>
