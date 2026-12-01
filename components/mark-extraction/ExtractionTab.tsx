@@ -664,25 +664,46 @@ export default function ExtractionTab({
 
       {/* ── 5. CANCEL CONFIRMATION MODAL ────────────────────────────────────── */}
       {showCancelModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 max-w-md w-full p-6 shadow-2xl space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/60 flex items-center justify-center text-amber-600">
-              <ShieldAlert className="w-6 h-6" />
+        <div className="ui-modal-backdrop !z-[120] animate-in fade-in duration-150">
+          <div className="absolute inset-0" onClick={() => !isCancelling && setShowCancelModal(false)} />
+          <div className="relative ui-card !max-w-md w-full !p-0 overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-150">
+            <div className="ui-modal-header !mb-0 border-b border-[#DDE3FA] bg-[#f9faff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+              <div className="flex items-center gap-3">
+                <div className="ui-icon-badge !h-10 !w-10 rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
+                  <ShieldAlert className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="section-ti !text-base">
+                      Cancel Active Extraction?
+                    </h3>
+                    {jobId && <span className="ui-table-code">Job #{jobId}</span>}
+                  </div>
+                  <p className="ui-muted-text !text-xs">Confirm interruption of background processing</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => !isCancelling && setShowCancelModal(false)}
+                aria-label="Close modal"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#EEF2FF] hover:text-[#2E24F6] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
-            <div>
-              <h3 className="text-base font-bold text-gray-900 dark:text-white">
-                Cancel Active Extraction?
-              </h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                Are you sure you want to cancel Job #{jobId}? The ongoing page parsing will be halted immediately.
-              </p>
+
+            <div className="bg-white p-6 dark:bg-slate-900">
+              <div className="ui-subcard !border-amber-200/80 !bg-amber-50/70 !p-4 text-xs leading-relaxed text-amber-900 dark:!border-amber-900/50 dark:!bg-amber-950/25 dark:text-amber-200">
+                Are you sure you want to cancel <strong className="font-bold">Job #{jobId}</strong>? The ongoing page parsing will be halted immediately.
+              </div>
             </div>
-            <div className="flex items-center justify-end gap-2 pt-2">
+
+            <div className="ui-modal-footer !mt-0 bg-[#f9faff] px-6 py-4 dark:bg-slate-900">
               <button
                 type="button"
                 onClick={() => setShowCancelModal(false)}
                 disabled={isCancelling}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                className="ui-btn-secondary cursor-pointer"
               >
                 Keep Running
               </button>
@@ -690,10 +711,10 @@ export default function ExtractionTab({
                 type="button"
                 onClick={handleCancelJob}
                 disabled={isCancelling}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white transition"
+                className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 hover:bg-rose-700 px-4 py-2 text-xs font-bold !text-white shadow-xs transition active:scale-[0.98] disabled:opacity-50 cursor-pointer"
               >
-                {isCancelling ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
-                <span>Yes, Cancel Job</span>
+                {isCancelling ? <Loader2 className="w-3.5 h-3.5 animate-spin !text-white" /> : <StopCircle className="w-3.5 h-3.5 !text-white" />}
+                <span className="!text-white">{isCancelling ? "Cancelling..." : "Yes, Cancel Job"}</span>
               </button>
             </div>
           </div>
@@ -702,25 +723,46 @@ export default function ExtractionTab({
 
       {/* ── 6. DELETE CONFIRMATION MODAL ────────────────────────────────────── */}
       {showDeleteModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 max-w-md w-full p-6 shadow-2xl space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-red-50 dark:bg-red-950/60 flex items-center justify-center text-red-600">
-              <Trash2 className="w-6 h-6" />
+        <div className="ui-modal-backdrop !z-[120] animate-in fade-in duration-150">
+          <div className="absolute inset-0" onClick={() => !isDeleting && setShowDeleteModal(false)} />
+          <div className="relative ui-card !max-w-md w-full !p-0 overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-150">
+            <div className="ui-modal-header !mb-0 border-b border-[#DDE3FA] bg-[#f9faff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+              <div className="flex items-center gap-3">
+                <div className="ui-icon-badge !h-10 !w-10 rounded-xl bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
+                  <Trash2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="section-ti !text-base">
+                      Delete Extraction Job &amp; Files?
+                    </h3>
+                    {jobId && <span className="ui-table-code">Job #{jobId}</span>}
+                  </div>
+                  <p className="ui-muted-text !text-xs">Permanent removal of batch records</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => !isDeleting && setShowDeleteModal(false)}
+                aria-label="Close modal"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#EEF2FF] hover:text-[#2E24F6] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
-            <div>
-              <h3 className="text-base font-bold text-gray-900 dark:text-white">
-                Delete Extraction Job & Files?
-              </h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                This will permanently delete Job #{jobId}, including all extracted marks, answer sheets, and rendered page images for this batch. This action cannot be undone.
-              </p>
+
+            <div className="bg-white p-6 dark:bg-slate-900">
+              <div className="ui-subcard !border-rose-200/80 !bg-rose-50/60 !p-4 text-xs leading-relaxed text-rose-900 dark:!border-rose-900/50 dark:!bg-rose-950/25 dark:text-rose-200">
+                This will permanently delete <strong className="font-bold">Job #{jobId}</strong>, including all extracted marks, answer sheets, and rendered page images for this batch. This action cannot be undone.
+              </div>
             </div>
-            <div className="flex items-center justify-end gap-2 pt-2">
+
+            <div className="ui-modal-footer !mt-0 bg-[#f9faff] px-6 py-4 dark:bg-slate-900">
               <button
                 type="button"
                 onClick={() => setShowDeleteModal(false)}
                 disabled={isDeleting}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                className="ui-btn-secondary cursor-pointer"
               >
                 Cancel
               </button>
@@ -728,10 +770,10 @@ export default function ExtractionTab({
                 type="button"
                 onClick={handleScheduleDeleteJob}
                 disabled={isDeleting}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 hover:bg-rose-700 px-4 py-2 text-xs font-bold !text-white shadow-xs transition active:scale-[0.98] disabled:opacity-50 cursor-pointer"
               >
-                {isDeleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
-                <span>Delete Everything</span>
+                {isDeleting ? <Loader2 className="w-3.5 h-3.5 animate-spin !text-white" /> : <Trash2 className="w-3.5 h-3.5 !text-white" />}
+                <span className="!text-white">{isDeleting ? "Deleting..." : "Delete Everything"}</span>
               </button>
             </div>
           </div>

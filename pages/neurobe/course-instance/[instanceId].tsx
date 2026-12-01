@@ -213,8 +213,8 @@ function InstanceDashboardPage() {
         {/* Assessment selector bar — only shown for CIA-dependent tabs */}
         {!isCiaIndependent && (
           <div className="ui-card-compact flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <label className="ui-label uppercase whitespace-nowrap">
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="ui-label !mb-0 inline-flex items-center uppercase leading-none whitespace-nowrap">
                 Assessment:
               </label>
               {loadingTests ? (

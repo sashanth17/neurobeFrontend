@@ -151,7 +151,7 @@ export const EditTestScheduleModal: React.FC<EditTestScheduleModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+      className="ui-modal-backdrop !z-[100]"
       style={{
         animation: closing
           ? "fadeOut 0.22s ease forwards"
@@ -160,13 +160,13 @@ export const EditTestScheduleModal: React.FC<EditTestScheduleModalProps> = ({
     >
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
+        className="absolute inset-0"
         onClick={onClose}
       />
 
       {/* Modal Dialog Card */}
       <div
-        className="relative w-full max-w-2xl overflow-hidden rounded-3xl bg-white shadow-2xl dark:bg-gray-900 border border-gray-100 dark:border-gray-800"
+        className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#DDE3FA] bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
         style={{
           animation: closing
             ? "slideDown 0.22s ease forwards"
@@ -174,88 +174,96 @@ export const EditTestScheduleModal: React.FC<EditTestScheduleModalProps> = ({
         }}
       >
         {/* Modal Header */}
-        <div className="flex items-start justify-between border-b border-gray-100 px-6 py-4 dark:border-gray-800">
-          <div>
-            <h3 className="text-xl font-bold text-[#000] dark:text-white">
-              Edit Test Schedule & Access
-            </h3>
-            <p className="mt-0.5 text-xs font-semibold text-pri dark:text-gray-400">
-              <span className="text-[#6D28D9] dark:text-purple-400 font-bold">
-                {code}
-              </span>{" "}
-              • {course}
-            </p>
+        <div className="ui-modal-header !mb-0 !gap-4 shrink-0 border-b border-[#DDE3FA] bg-[#f9faff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <div className="ui-icon-badge !h-10 !w-10 shrink-0 rounded-xl bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-950/50 dark:text-indigo-400">
+              <CalendarIcon className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="section-ti !text-base">
+                  Edit Test Schedule &amp; Access
+                </h3>
+                <span className="ui-table-code">{code}</span>
+              </div>
+              <p className="ui-muted-text !text-xs truncate">
+                {course}
+              </p>
+            </div>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-1 text-[#000] hover:bg-gray-100 hover:text-[#000] dark:hover:bg-gray-800 dark:hover:text-gray-200 transition-colors"
+            aria-label="Close modal"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#EEF2FF] hover:text-[#2E24F6] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:hover:text-slate-200 cursor-pointer"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Modal Body */}
-        <div className="max-h-[78vh] overflow-y-auto p-4 space-y-6">
+        <div className="flex-1 overflow-y-auto bg-[#F8F9FD] p-6 space-y-4 dark:bg-slate-950/50">
           {/* SECTION 1: READ-ONLY COORDINATOR DETAILS */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-pri dark:text-gray-400">
-                <Lock className="h-3.5 w-3.5" />
-                <span>READ-ONLY COORDINATOR DETAILS</span>
+          <div className="ui-card !p-4 space-y-3">
+            <div className="ui-card-header !pb-2.5">
+              <div className="flex items-center gap-2">
+                <span className="ui-icon-badge !h-7 !w-7 rounded-lg bg-[#D9DDFF] text-[#2E24F6]">
+                  <Lock className="h-3.5 w-3.5" />
+                </span>
+                <span className="section-ti-sec uppercase tracking-wider !text-xs">
+                  Read-Only Coordinator Details
+                </span>
               </div>
-              <span className="rounded-md bg-[#F3E8FF] px-2.5 py-1 text-xs font-bold text-[#7E22CE] dark:bg-purple-950/60 dark:text-purple-300">
-                {code}
-              </span>
+              <span className="ui-badge-code !rounded-full">{code}</span>
             </div>
 
             {/* Readonly Metadata Rows */}
-            <div className="divide-y divide-gray-100 rounded-2xl border border-gray-100 bg-[#F9FAFB]/60 px-4 text-xs md:text-sm dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-800/40">
-              <div className="grid grid-cols-3 py-3 items-center">
-                <span className="text-pri dark:text-gray-400 font-medium">
+            <div className="ui-subcard !p-0 divide-y divide-[#DDE3FA]/70 !bg-[#f9faff] px-4 text-xs dark:divide-slate-800 dark:!bg-slate-800/40">
+              <div className="grid grid-cols-3 px-4 py-2.5 items-center gap-2">
+                <span className="text-slate-500 dark:text-slate-400 font-semibold">
                   Test Name
                 </span>
-                <span className="col-span-2 font-bold text-[#000] dark:text-white">
+                <span className="col-span-2 font-bold text-slate-900 dark:text-white">
                   {name}
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 py-3 items-center">
-                <span className="text-pri dark:text-gray-400 font-medium">
+              <div className="grid grid-cols-3 px-4 py-2.5 items-center gap-2">
+                <span className="text-slate-500 dark:text-slate-400 font-semibold">
                   Unit
                 </span>
-                <span className="col-span-2 font-bold text-[#000] dark:text-white">
+                <span className="col-span-2 font-bold text-slate-900 dark:text-white">
                   {unit}
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 py-3 items-start">
-                <span className="text-pri dark:text-gray-400 font-medium pt-0.5">
+              <div className="grid grid-cols-3 px-4 py-2.5 items-start gap-2">
+                <span className="text-slate-500 dark:text-slate-400 font-semibold pt-0.5">
                   Topics
                 </span>
-                <span className="col-span-2 font-bold text-[#000] dark:text-white leading-relaxed">
+                <span className="col-span-2 font-bold text-slate-900 dark:text-white leading-relaxed">
                   {topics}
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 py-3 items-center">
-                <span className="text-pri dark:text-gray-400 font-medium">
+              <div className="grid grid-cols-3 px-4 py-2.5 items-center gap-2">
+                <span className="text-slate-500 dark:text-slate-400 font-semibold">
                   Question Count
                 </span>
-                <span className="col-span-2 font-bold text-[#000] dark:text-white">
+                <span className="col-span-2 font-bold text-slate-900 dark:text-white">
                   {questionsCount}
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 py-3 items-center">
-                <span className="text-pri dark:text-gray-400 font-medium">
+              <div className="grid grid-cols-3 px-4 py-2.5 items-center gap-2">
+                <span className="text-slate-500 dark:text-slate-400 font-semibold">
                   Test Duration
                 </span>
                 <div className="col-span-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-color2-l px-3 py-1 text-xs  text-color2 dark:bg-purple-950/60 dark:text-purple-300">
-                    <Clock className="h-3.5 w-3.5 font-bold" />
-                    <span className="font-bold">{duration}</span>
+                  <span className="ui-badge-code !inline-flex !items-center !gap-1.5 !rounded-full">
+                    <Clock className="h-3 w-3" />
+                    <span>{duration}</span>
                   </span>
                 </div>
               </div>
@@ -263,25 +271,30 @@ export const EditTestScheduleModal: React.FC<EditTestScheduleModalProps> = ({
           </div>
 
           {/* SECTION 2: INSTRUCTOR EXECUTION SETTINGS */}
-          <div className="space-y-4 pt-1">
-            <div>
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#7E22CE] dark:text-purple-400">
-                <Settings className="h-4 w-4 text-sm font-bold" />
-                <span className="text-sm font-bold">INSTRUCTOR EXECUTION SETTINGS</span>
+          <div className="ui-card !p-4 space-y-4">
+            <div className="ui-card-header !pb-2.5">
+              <div className="flex items-center gap-2">
+                <span className="ui-icon-badge !h-7 !w-7 rounded-lg bg-[#D9DDFF] text-[#2E24F6]">
+                  <Settings className="h-3.5 w-3.5" />
+                </span>
+                <div>
+                  <span className="section-ti-sec uppercase tracking-wider !text-xs block">
+                    Instructor Execution Settings
+                  </span>
+                  <p className="ui-muted-text !text-[11px]">
+                    Configure test schedule and secure entry passcode for students.
+                  </p>
+                </div>
               </div>
-              <p className="mt-1 text-md text-pri dark:text-gray-400">
-                Configure the test schedule and generate the secure entry
-                passcode for students.
-              </p>
             </div>
 
             {/* Test Date */}
-            <div className="">
-              <div className="flex items-center justify-between text-xs">
-                <label className="font-bold text-sm dark:text-white">
-                  Test Date <span className="text-red-500">*</span>
+            <div>
+              <div className="mb-1.5 flex items-center justify-between text-xs">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  Test Date <span className="text-rose-500">*</span>
                 </label>
-                <span className="text-pri text-xs">
+                <span className="ui-muted-text !text-[11px]">
                   Date students will attempt the test
                 </span>
               </div>
@@ -291,19 +304,19 @@ export const EditTestScheduleModal: React.FC<EditTestScheduleModalProps> = ({
                   options={{
                     dateFormat: "d/m/Y",
                   }}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#000] shadow-2xs focus:border-[#6D28D9] focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white cursor-pointer"
+                  className="ui-input !h-10 !pr-10 !text-xs !font-semibold cursor-pointer"
                   onChange={(_, dateStr) => setTestDate(dateStr)}
                 />
-                <CalendarIcon className="absolute right-3.5 top-3 h-4 w-4 text-[#000] pointer-events-none" />
+                <CalendarIcon className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               </div>
             </div>
 
             {/* Start Time & End Time */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {/* Start Time */}
-              <div className="space-y-1.5">
-                <label className="font-bold text-sm dark:text-white">
-                  Start Time <span className="text-red-500">*</span>
+              <div>
+                <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  Start Time <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
                   <Flatpickr
@@ -313,17 +326,17 @@ export const EditTestScheduleModal: React.FC<EditTestScheduleModalProps> = ({
                       enableTime: true,
                       dateFormat: "h:i K",
                     }}
-                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#000] shadow-2xs focus:border-[#6D28D9] focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white cursor-pointer"
+                    className="ui-input !h-10 !pr-10 !text-xs !font-semibold cursor-pointer"
                     onChange={(_, dateStr) => setStartTime(dateStr)}
                   />
-                  <Clock className="absolute right-3.5 top-3 h-4 w-4 text-[#000] pointer-events-none" />
+                  <Clock className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 </div>
               </div>
 
               {/* End Time */}
-              <div className="space-y-1.5">
-                <label className="font-bold text-sm dark:text-white">
-                  End Time <span className="text-red-500">*</span>
+              <div>
+                <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  End Time <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
                   <Flatpickr
@@ -333,34 +346,34 @@ export const EditTestScheduleModal: React.FC<EditTestScheduleModalProps> = ({
                       enableTime: true,
                       dateFormat: "h:i K",
                     }}
-                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#000] shadow-2xs focus:border-[#6D28D9] focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white cursor-pointer"
+                    className="ui-input !h-10 !pr-10 !text-xs !font-semibold cursor-pointer"
                     onChange={(_, dateStr) => setEndTime(dateStr)}
                   />
-                  <Clock className="absolute right-3.5 top-3 h-4 w-4 text-[#000] pointer-events-none" />
+                  <Clock className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 </div>
               </div>
             </div>
 
             {/* Secure Test Code */}
-            <div className="">
-              <div className="flex items-center justify-between text-xs">
-                <label className="font-bold text-sm dark:text-white">
-                  Secure Test Code <span className="text-red-500">*</span>
+            <div>
+              <div className="mb-1.5 flex items-center justify-between text-xs">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  Secure Test Code <span className="text-rose-500">*</span>
                 </label>
-                <span className="text-pri text-xs">
+                <span className="ui-muted-text !text-[11px]">
                   Student authorization passcode
                 </span>
               </div>
 
-              <div className="flex flex-wrap sm:flex-nowrap items-center gap-3">
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
                 {/* Input box */}
-                <div className="relative flex-1">
-                  <Key className="absolute left-3.5 top-3 h-4 w-4 text-[#000]" />
+                <div className="relative flex-1 min-w-[160px]">
+                  <Key className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <input
                     type="text"
                     value={secureCode}
-                    onChange={(e) => setSecureCode(e.target.value)}
-                    className="w-full rounded-xl border border-gray-200 bg-white pl-10 pr-4 py-2.5 text-sm font-bold text-[#000] shadow-2xs focus:border-[#6D28D9] focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    onChange={(e) => setSecureCode(e.target.value.toUpperCase())}
+                    className="ui-input !h-10 !pl-10 font-mono !text-xs !font-bold text-[#2E24F6] dark:text-indigo-300"
                     placeholder="CN-XXXX"
                   />
                 </div>
@@ -369,45 +382,44 @@ export const EditTestScheduleModal: React.FC<EditTestScheduleModalProps> = ({
                 <button
                   type="button"
                   onClick={handleGenerateCode}
-                  className="rounded-xl bg-color2-l px-4 py-2 text-md font-bold text-color2 shadow-2xs hover:bg-[#E9D5FF] active:scale-[0.99] transition-all dark:bg-purple-950/60 dark:text-purple-300 dark:hover:bg-purple-900/60"
+                  className="ui-btn-secondary-sm !h-10 cursor-pointer whitespace-nowrap"
                 >
-                  Generate Code
+                  <span>Generate Code</span>
                 </button>
 
                 {/* Copy Button */}
                 <button
                   type="button"
                   onClick={handleCopyCode}
-                  className="inline-flex items-center gap-1.5  rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 text-sm font-bold text-[#000] shadow-2xs hover:bg-gray-100 active:scale-[0.99] transition-all dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+                  className="ui-btn-secondary-sm !h-10 cursor-pointer whitespace-nowrap"
                 >
                   {copied ? (
                     <>
-                      <Check className="h-4 w-4 text-emerald-600" />
+                      <Check className="h-3.5 w-3.5 text-emerald-600" />
                       <span>Copied!</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="h-4 w-4 text-pri" />
+                      <Copy className="h-3.5 w-3.5" />
                       <span>Copy Code</span>
                     </>
                   )}
                 </button>
               </div>
 
-              <span className="text-pri text-xs">
-                Students must enter this passcode to launch the test during the
-                scheduled window.
-              </span>
+              <p className="ui-muted-text mt-1.5 !text-[11px]">
+                Students must enter this passcode to launch the test during the scheduled window.
+              </p>
             </div>
           </div>
         </div>
 
         {/* Modal Footer */}
-        <div className="flex items-center justify-between border-t border-gray-100 px-6 py-4 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50">
+        <div className="ui-modal-footer !mt-0 !justify-between shrink-0 bg-[#f9faff] px-6 py-4 dark:bg-slate-900">
           <button
             type="button"
             onClick={onClose}
-            className="text-sm font-semibold text-[#000] hover:text-[#000] dark:text-gray-400 dark:hover:text-white transition-colors"
+            className="ui-btn-secondary cursor-pointer"
           >
             Cancel
           </button>
@@ -415,7 +427,7 @@ export const EditTestScheduleModal: React.FC<EditTestScheduleModalProps> = ({
           <button
             type="button"
             onClick={handleSave}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#6D28D9] px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#5B21B6] active:scale-[0.99] transition-all dark:bg-purple-600 dark:hover:bg-purple-700"
+            className="ui-btn-primary cursor-pointer"
           >
             <Check className="h-4 w-4" />
             <span>Save Test Settings</span>

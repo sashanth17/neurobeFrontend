@@ -472,10 +472,11 @@ export const QuestionReviewPool: React.FC<QuestionReviewPoolProps> = ({
                           <button
                             type="button"
                             onClick={() => onDeleteQuestion?.(question.id)}
-                            className="ui-btn-danger !py-1.5 !px-3 !text-xs"
+                            className="ui-btn-icon-danger cursor-pointer"
+                            title="Delete Question"
+                            aria-label="Delete Question"
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
-                            <span>Delete</span>
+                            <Trash2 className="h-4 w-4 text-rose-600" />
                           </button>
                         </div>
                       </div>
