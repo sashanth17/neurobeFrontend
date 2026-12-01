@@ -585,6 +585,7 @@ const InsCourseArtifacts = () => {
       | "mcq_viva",
     forceRefresh = false,
     coordOverride?: boolean,
+    ignoreSelectedVersion = false,
   ) => {
     if (!courseIdParam) return;
     if (tab === "dashboard") return;
@@ -619,7 +620,7 @@ const InsCourseArtifacts = () => {
             syllabi: Array.isArray(syllabiRes) ? syllabiRes : [],
           }));
 
-          const targetVer = selectedVersionData.syllabus?.extractions_id
+          const targetVer = !ignoreSelectedVersion && selectedVersionData.syllabus?.extractions_id
             ? sortedExts.find(
               (e: any) =>
                 e.extractions_id ===
@@ -632,7 +633,7 @@ const InsCourseArtifacts = () => {
               const full = await Models.syllabus.get_extraction(
                 targetVer.extractions_id,
               );
-              if (selectedVersionData.syllabus) {
+              if (!ignoreSelectedVersion && selectedVersionData.syllabus) {
                 setSelectedVersionData((prev) => ({ ...prev, syllabus: full }));
               }
               setSectionData((prev) => ({ ...prev, syllabus: full }));
@@ -651,7 +652,7 @@ const InsCourseArtifacts = () => {
             copo: rawCopos,
           }));
 
-          const targetVer = selectedVersionData.copo?.copo_id
+          const targetVer = !ignoreSelectedVersion && selectedVersionData.copo?.copo_id
             ? sortedCopos.find(
               (c: any) => c.copo_id === selectedVersionData.copo.copo_id,
             )
@@ -660,7 +661,7 @@ const InsCourseArtifacts = () => {
           if (targetVer?.copo_id) {
             try {
               const full = await Models.copo.get(targetVer.copo_id);
-              if (selectedVersionData.copo) {
+              if (!ignoreSelectedVersion && selectedVersionData.copo) {
                 setSelectedVersionData((prev) => ({ ...prev, copo: full }));
               }
               setSectionData((prev) => ({ ...prev, copo: full }));
@@ -683,7 +684,7 @@ const InsCourseArtifacts = () => {
             extractions: Array.isArray(extractionsRes) ? extractionsRes : [],
           }));
 
-          const targetVer = selectedVersionData.pedagogy?.pedagogy_id
+          const targetVer = !ignoreSelectedVersion && selectedVersionData.pedagogy?.pedagogy_id
             ? sortedPeds.find(
               (p: any) =>
                 p.pedagogy_id === selectedVersionData.pedagogy.pedagogy_id,
@@ -695,7 +696,7 @@ const InsCourseArtifacts = () => {
               const full: any = await Models.pedagogy.get(
                 targetVer.pedagogy_id,
               );
-              if (selectedVersionData.pedagogy) {
+              if (!ignoreSelectedVersion && selectedVersionData.pedagogy) {
                 setSelectedVersionData((prev) => ({ ...prev, pedagogy: full }));
               }
               setSectionData((prev) => ({ ...prev, pedagogy: full }));
@@ -733,7 +734,7 @@ const InsCourseArtifacts = () => {
             pedagogies: Array.isArray(pedRes) ? pedRes : [],
           }));
 
-          const targetVer = selectedVersionData.lesson_plan?.lesson_plan_id
+          const targetVer = !ignoreSelectedVersion && selectedVersionData.lesson_plan?.lesson_plan_id
             ? sortedLps.find(
               (l: any) =>
                 l.lesson_plan_id ===
@@ -746,7 +747,7 @@ const InsCourseArtifacts = () => {
               const full = await Models.lession_plan.get(
                 targetVer.lesson_plan_id,
               );
-              if (selectedVersionData.lesson_plan) {
+              if (!ignoreSelectedVersion && selectedVersionData.lesson_plan) {
                 setSelectedVersionData((prev) => ({
                   ...prev,
                   lesson_plan: full,
@@ -1819,7 +1820,7 @@ const InsCourseArtifacts = () => {
                       ...prev,
                       [tabType]: undefined,
                     }));
-                    loadSectionData(tabType, true);
+                    loadSectionData(tabType, true, undefined, true);
                   } else {
                     handleSelectVersionCard(tabType, targetVer, idKey);
                   }
@@ -1868,7 +1869,7 @@ const InsCourseArtifacts = () => {
                         ...prev,
                         [tabType]: undefined,
                       }));
-                      loadSectionData(tabType, true);
+                      loadSectionData(tabType, true, undefined, true);
                     }}
                     className="ui-btn-secondary-sm"
                     title="Return to the active live version"
@@ -2072,7 +2073,7 @@ const InsCourseArtifacts = () => {
                                 ...prev,
                                 [tabType]: undefined,
                               }));
-                              loadSectionData(tabType, true);
+                              loadSectionData(tabType, true, undefined, true);
                             } else {
                               handleSelectVersionCard(tabType, ver, idKey);
                             }
@@ -3194,11 +3195,11 @@ const InsCourseArtifacts = () => {
             {activeTab === "syllabus" && (
               <div className="space-y-4">
                 {/* Syllabus Version & Active File Strip */}
-                <div className="ui-card-compact grid grid-cols-12 flex-wrap items-center justify-between gap-2">
-                  <div className="col-span-12 md:col-span-8 flex flex-wrap items-center justify-between gap-2">
+                <div className="ui-card-compact flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
 
-                    <div className="flex items-center gap-4">
-                      <div className="flex gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <div className="flex items-center gap-2.5">
                         <Layers className="ui-icon-badge !text-[#2C49FF] !w-6 !h-6" />
                         <span className="section-ti">Syllabus</span>
                       </div>
@@ -3222,7 +3223,7 @@ const InsCourseArtifacts = () => {
                                 ...prev,
                                 syllabus: undefined,
                               }));
-                              loadSectionData("syllabus", true);
+                              loadSectionData("syllabus", true, undefined, true);
                             } else {
                               handleSelectVersionCard(
                                 "syllabus",
@@ -3259,7 +3260,7 @@ const InsCourseArtifacts = () => {
                                 ...prev,
                                 syllabus: undefined,
                               }));
-                              loadSectionData("syllabus", true);
+                              loadSectionData("syllabus", true, undefined, true);
                             }}
                             className="ui-btn-secondary-sm"
                             title="Return to the active live version"
@@ -3308,7 +3309,7 @@ const InsCourseArtifacts = () => {
                     </div>
                   </div>
 
-                  <div className="col-span-12 md:col-span-4 flex flex-wrap items-center gap-2 md:justify-end">
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
                     {isCoord && currentExt && !currentExt.is_approved && (
                       <button
                         type="button"
@@ -3390,6 +3391,29 @@ const InsCourseArtifacts = () => {
                       >
                         <Edit2 className="h-4 w-4" />
                         <span>Edit Hours</span>
+                      </button>
+                    )}
+
+                    {isCoord && versionsExtractions.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedVersionHistory((prev) => ({
+                            ...prev,
+                            syllabus: !prev.syllabus,
+                          }))
+                        }
+                        className={`ui-btn-secondary-sm ${expandedVersionHistory.syllabus
+                          ? "!border-indigo-400 !bg-indigo-50/70 !text-indigo-700 dark:!bg-indigo-950/60 dark:!text-indigo-300"
+                          : ""
+                          }`}
+                        title="Toggle version history card drawer"
+                      >
+                        <span>All Versions ({versionsExtractions.length})</span>
+                        <ChevronDown
+                          className={`h-4 w-4 transition-transform duration-200 ${expandedVersionHistory.syllabus ? "rotate-180" : ""
+                            }`}
+                        />
                       </button>
                     )}
                   </div>
