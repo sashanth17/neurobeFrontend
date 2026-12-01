@@ -55,7 +55,7 @@ const RecoverIdBox = () => {
 
       Success(
         res?.message ||
-          "Password reset link sent successfully! Please check your email.",
+        "Password reset link sent successfully! Please check your email.",
       );
 
       router.push("/auth/signin");
@@ -111,15 +111,18 @@ const RecoverIdBox = () => {
 
       <div className="relative z-10 w-full max-w-[460px]">
         {/* NeuroBE Brand Logo */}
-        <div className="mb-6 flex items-center justify-center">
-          <div className="inline-flex items-center rounded-2xl border border-[#eceffb] bg-white px-5 py-2.5 shadow-sm dark:border-gray-800 dark:bg-[#0e1726]">
+        {/* <div className="mb-6 flex items-center justify-center">
+          <div
+            className="inline-flex items-center rounded-2xl px-5 py-2.5 shadow-md"
+            style={{ background: "linear-gradient(145deg, #0b0736 0%, #170e68 50%, #5C28CA 100%)" }}
+          >
             <img
-              src="/assets/images/neurobe/logo.png"
+              src="/assets/images/neurobe/white_logo.webp"
               alt="Neurobe Logo"
-              className="h-8 w-auto object-contain"
+              className="h-10 w-auto object-contain"
             />
           </div>
-        </div>
+        </div> */}
 
         <div className="rounded-3xl border border-[#eceffb] bg-white px-6 py-8 shadow-[0_20px_50px_-15px_rgba(29,14,255,0.12)] dark:border-gray-800 dark:bg-[#0e1726] sm:px-9 sm:py-9">
           <div className="mx-auto w-full">
