@@ -508,7 +508,18 @@ const Icons: Record<string, () => JSX.Element> = {
       <path d="M3 20h18" />
     </svg>
   ),
+  "Teaching Learning Effectiveness": () => (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M18 20V10M12 20V4M6 20v-6" />
+      <path d="M3 20h18" />
+    </svg>
+  ),
   "Attainment": () => (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 15l-2 5l9-11h-7l2-5l-9 11h7z" />
+    </svg>
+  ),
+  "Attainment Analysis": () => (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d="M12 15l-2 5l9-11h-7l2-5l-9 11h7z" />
     </svg>
@@ -729,6 +740,20 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
 
   const isActive = (href?: string) => {
     if (!href) return false;
+    const [basePath, queryString] = href.split("?");
+    if (queryString) {
+      if (router.pathname !== basePath) return false;
+      const targetParams = new URLSearchParams(queryString);
+      const currentParams = new URLSearchParams(router.asPath.split("?")[1] || "");
+      if (basePath === "/neurobe/academic-admin" && targetParams.get("tab") === "cia") {
+        const currentTab = currentParams.get("tab") || "mcq";
+        return currentTab === "cia" || currentTab === "mcq";
+      }
+      for (const [k, v] of Array.from(targetParams.entries())) {
+        if (currentParams.get(k) !== v) return false;
+      }
+      return true;
+    }
     if (router.pathname === href || router.pathname.startsWith(href + "/")) return true;
     if (
       href === "/neurobe/my-assigned-courses" &&
@@ -761,7 +786,7 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
     <div className={semidark ? "dark" : ""}>
       <nav
         className="sidebar neurobe-sidebar fixed bottom-0 top-0 z-50 flex h-screen flex-col overflow-hidden transition-[width] duration-300 ease-in-out"
-        style={{ width: showLabels ? "260px" : "60px" }}
+        style={{ width: showLabels ? "270px" : "60px" }}
         onMouseEnter={() => {
           if (!isMobile) setHovered(true);
         }}
@@ -918,12 +943,12 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
                 >
                   <span
                     className="flex shrink-0 items-center justify-center group-hover:!text-[#000E3B]"
-                    style={{ width: 28, color: "#fff", }}
+                    style={{ width: 20, color: "#fff" }}
                   >
                     <Icon />
                   </span>
                   {showLabels && (
-                    <span className="ml-3 whitespace-nowrap text-[14px] font-semibold leading-none group-hover:!text-[#000E3B]" style={{ color: "#fff", }}>
+                    <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold leading-snug group-hover:!text-[#000E3B]" style={{ color: "#fff" }}>
                       {item.label}
                     </span>
                   )}

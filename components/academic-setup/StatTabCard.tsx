@@ -39,8 +39,10 @@ const StatTabCard = ({
         onClick ? "cursor-pointer" : ""
       } ${
         active
-          ? "!border-indigo-600 ring-2 ring-indigo-600 shadow-md scale-[1.02]"
-          : "hover:shadow-md hover:scale-[1.01]"
+          ? "stat-card-active"
+          : onClick
+          ? "hover:shadow-sm"
+          : ""
       } transition-all duration-200 select-none`}
     >
       {icon && (

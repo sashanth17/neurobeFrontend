@@ -1718,6 +1718,12 @@ select:focus,
     background-repeat: no-repeat;
   }
 
+  .ui-hero-card.ui-hero-card-curve-bottom,
+  .dark .ui-hero-card.ui-hero-card-curve-bottom {
+    background-size: 62% 68%;
+    background-position: right bottom -6px;
+  }
+
   .ui-empty-state {
     @apply flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-10 text-center dark:border-slate-800 dark:bg-slate-900;
   }
@@ -1744,7 +1750,11 @@ select:focus,
 
   /* Stat Cards */
   .stat-card {
-    @apply flex min-h-[76px] items-center gap-4 rounded-xl border-2 border-[#fff] px-4 py-4 transition hover:shadow-sm xl:gap-5;
+    @apply relative flex min-h-[76px] items-center gap-4 rounded-xl border-2 border-[#fff] px-4 py-4 transition hover:shadow-sm xl:gap-5;
+  }
+
+  .stat-card-active {
+    @apply !ring-2 !ring-indigo-400/50 shadow-sm;
   }
 
   .stat-card-indigo { @apply bg-gradient-to-r from-[#e6f0ff] to-[#d8d6fd] dark:border-indigo-900/50 dark:bg-indigo-950/30; }
@@ -1870,6 +1880,10 @@ select:focus,
     @apply inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300;
   }
 
+  .ui-badge-danger {
+    @apply inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300;
+  }
+
   .ui-badge-purple {
     @apply inline-flex items-center gap-1 rounded-full border border-purple-200 bg-purple-50 px-2.5 py-0.5 text-[11px] font-semibold text-purple-700 dark:border-purple-800 dark:bg-purple-950/50 dark:text-purple-300;
   }
@@ -1972,7 +1986,11 @@ select:focus,
   }
 
   .ui-modal-footer {
-    @apply mt-5 flex items-center justify-end gap-2 border-t border-slate-100 pt-4 dark:border-slate-800;
+    @apply mt-5 flex items-center justify-end gap-2.5 border-t border-slate-100 pt-4 dark:border-slate-800;
+  }
+
+  .ui-modal-header {
+    @apply flex items-center justify-between rounded-t-2xl border-b border-indigo-100/80 bg-gradient-to-r from-[#f3f5fb] to-[#f9f8fd] px-6 py-4 dark:border-slate-800 dark:from-slate-900 dark:to-slate-900;
   }
 
   /* Unit Accordion Gradient Header */

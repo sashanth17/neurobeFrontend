@@ -76,7 +76,7 @@ const AcademicAdminPage = () => {
         `}</style>
       )}
 
-      <div className={`w-full ${activeTab === "suggestions" ? "h-[calc(100vh-140px)] flex flex-col overflow-hidden space-y-1.5" : "space-y-4 pb-10"}`}>
+      <div className={`w-full ${activeTab === "suggestions" ? "h-[calc(100vh-148px)] flex flex-col overflow-hidden space-y-1.5" : "space-y-4 pb-10"}`}>
         {/* ── Top Navigation Shell: Replicates course-artifacts?tab=cia Hero + ui-tab-bar ── */}
         {activeTab === "suggestions" ? (
           <div className="ui-card-compact flex flex-wrap items-center justify-between gap-2 !py-2 shrink-0">

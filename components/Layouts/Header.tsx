@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useDispatch, useSelector } from "react-redux";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -278,13 +279,14 @@ const Header = () => {
   };
 
   return (
+    <>
     <header
-      className={`z-40 ${
+      className={`z-40 bg-[#faf9fe]/90 px-4 pt-3 backdrop-blur-sm dark:bg-[#060818]/90 lg:px-5 lg:pt-4 ${
         themeConfig.semidark && themeConfig.menu === "horizontal" ? "dark" : ""
       }`}
     >
       <div className="neurobe-header-bar dark:bg-black dark:border-slate-800">
-        <div className="relative flex w-full items-center justify-between gap-3 px-4 py-2.5 lg:px-6">
+        <div className="relative flex w-full items-center justify-between gap-3 px-4 py-2.5 lg:px-5">
 
           {/* Left: Mobile toggle + greeting */}
           <div className="flex items-center gap-3 min-w-0">
@@ -314,7 +316,7 @@ const Header = () => {
                   router.push(`/neurobe/my-assigned-courses?search=${encodeURIComponent(q)}`);
                 }
               }}
-              className="neurobe-header-search hidden md:flex items-center gap-2 px-3.5 py-1.5 w-60 lg:w-72 xl:w-80"
+              className="neurobe-header-search hidden md:flex items-center gap-2 h-9 px-3.5 w-60 lg:w-72 xl:w-80"
             >
               <IconSearch className="h-4 w-4 shrink-0 text-slate-400" />
               <input
@@ -928,9 +930,12 @@ const Header = () => {
         </ul>
       </div>
 
-      {/* Logout Confirmation Modal */}
-      {showLogoutModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+      {/* Logout Confirmation Modal & Full Page Loader rendered at document.body so header backdrop-blur never traps fixed positioning */}
+    </header>
+    {typeof document !== "undefined" &&
+      showLogoutModal &&
+      createPortal(
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
           <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-gray-100 bg-white p-7 text-center shadow-2xl dark:border-gray-800 dark:bg-[#0e1726]">
             {/* Red Warning/Logout Icon */}
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-500 dark:bg-red-950/40 dark:text-red-400">
@@ -989,11 +994,13 @@ const Header = () => {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
-      {/* Full Page Loader on Logout */}
-      {loggingOut && (
+    {typeof document !== "undefined" &&
+      loggingOut &&
+      createPortal(
         <div className="screen_loader animate__animated animate__fadeIn fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-[#fafafa]/95 dark:bg-[#060818]/95 backdrop-blur-sm">
           <div className="flex flex-col items-center justify-center space-y-4 text-center">
             <svg
@@ -1033,9 +1040,10 @@ const Header = () => {
               </p>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
-    </header>
+    </>
   );
 };
 

@@ -153,7 +153,7 @@ const DefaultLayout = ({ children }: PropsWithChildren) => {
                         {/* END TOP NAVBAR */}
 
                         {/* BEGIN CONTENT AREA */}
-                        <div className={`${animation} animate__animated p-4 lg:p-5 flex-1`}>{children}</div>
+                        <div className={`${animation} animate__animated px-4 pb-4 pt-3 lg:px-5 lg:pb-5 lg:pt-3.5 flex-1`}>{children}</div>
                         {/* END CONTENT AREA */}
 
                         {/* BEGIN FOOTER */}
