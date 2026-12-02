@@ -8,8 +8,7 @@ import IconPlus from "@/components/Icon/IconPlus";
 import IconSearch from "@/components/Icon/IconSearch";
 import PageHeader from "@/components/common-components/PageHeader";
 import TableComponent from "@/components/common-components/TableComponent";
-import CustomSelect from "@/components/FormFields/CustomSelect.component";
-import TextInput from "@/components/FormFields/TextInput.component";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 import PrivateRouter from "@/hook/privateRouter";
 import { EnrollStudentsModal, EnrollableStudent } from "@/components/academic-setup/AddModals";
 import { BulkEnrollmentUploadModal } from "@/components/course-offering/BulkEnrollmentUploadModal";
@@ -206,7 +205,7 @@ const StudentEnrollment = () => {
           Failure(typeof error === "string" ? error : error?.message || "Failed to remove enrollment");
         }
       },
-      () => {},
+      () => { },
       `Remove ${row.student_name || row.name || row.student_id || "Student"} from this course offering?`
     );
   };
@@ -217,8 +216,8 @@ const StudentEnrollment = () => {
       accessor: "regNo",
       title: "REGISTER NUMBER",
       render: (row: any) => (
-        <span className="font-bold text-[#000] dark:text-white">
-          {row.student_id || row.register_number || row.regNo || "-"}
+        <span className="ui-table-code whitespace-nowrap">
+          {row.student_id || row.register_number || row.regNo || "—"}
         </span>
       ),
     },
@@ -226,8 +225,8 @@ const StudentEnrollment = () => {
       accessor: "name",
       title: "STUDENT NAME",
       render: (row: any) => (
-        <span className="font-semibold text-[#000] dark:text-white">
-          {row.student_name || row.name || "-"}
+        <span className="font-semibold text-[#111044] dark:text-white whitespace-nowrap">
+          {row.student_name || row.name || "—"}
         </span>
       ),
     },
@@ -235,35 +234,31 @@ const StudentEnrollment = () => {
       accessor: "email",
       title: "EMAIL",
       render: (row: any) => (
-        <span className="text-sm text-pri">{row.email || row.student_email || "-"}</span>
+        <span className="text-xs text-slate-600 dark:text-slate-300">
+          {row.email || row.student_email || "—"}
+        </span>
       ),
     },
     {
       accessor: "enrolledOn",
       title: "ENROLLED ON",
+      textAlignment: "center",
       render: (row: any) => (
-        <span className="text-sm text-[#000] dark:text-white">
-          {row.enrolled_on ? new Date(row.enrolled_on).toLocaleDateString() : row.enrolledOn || "-"}
+        <span className="whitespace-nowrap text-xs font-medium text-slate-700 dark:text-slate-200">
+          {row.enrolled_on ? new Date(row.enrolled_on).toLocaleDateString() : row.enrolledOn || "—"}
         </span>
       ),
     },
     {
       accessor: "status",
       title: "ENROLLMENT STATUS",
+      textAlignment: "center",
       render: (row: any) => {
         const isDropped = (row.enrollment_status || row.status || "Active") === "Dropped";
         return (
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
-              isDropped
-                ? "border-red-200 bg-red-50 text-red-700"
-                : "border-green-200 bg-green-50 text-green-700"
-            }`}
-          >
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${isDropped ? "bg-red-500" : "bg-green-500"}`}
-            />
-            {isDropped ? "Dropped" : "Active"}
+          <span className={isDropped ? "ui-badge-danger whitespace-nowrap" : "ui-badge-success whitespace-nowrap"}>
+            <span className={`h-1.5 w-1.5 rounded-full ${isDropped ? "bg-rose-500" : "bg-emerald-500"}`} />
+            <span>{isDropped ? "Dropped" : "Active"}</span>
           </span>
         );
       },
@@ -271,23 +266,26 @@ const StudentEnrollment = () => {
     {
       accessor: "actions",
       title: "ACTIONS",
+      textAlignment: "center",
       render: (row: any) => {
         const isDropped = (row.enrollment_status || row.status || "Active") === "Dropped";
         return (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-center gap-2 whitespace-nowrap">
             <button
+              type="button"
               onClick={() => handleToggleStatus(row)}
-              className="text-xs font-semibold text-color2 hover:underline"
+              className="ui-btn-secondary-sm cursor-pointer"
               title={isDropped ? "Re-activate student" : "Drop student"}
             >
-              {isDropped ? "Activate" : "Drop"}
+              <span>{isDropped ? "Activate" : "Drop"}</span>
             </button>
             <button
+              type="button"
               onClick={() => handleDeleteEnrollment(row)}
-              className="text-[#000] hover:text-red-500"
+              className="ui-btn-icon-danger cursor-pointer"
               title="Remove enrollment"
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash2 className="h-3.5 w-3.5" />
             </button>
           </div>
         );
@@ -311,7 +309,7 @@ const StudentEnrollment = () => {
   });
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen space-y-4 pb-8">
       {/* Hidden Excel File Input */}
       <input
         type="file"
@@ -323,9 +321,10 @@ const StudentEnrollment = () => {
 
       {/* Header */}
       <PageHeader
+        className="ui-hero-card-curve-bottom !mb-0"
         title="Student Enrollment"
         subtitle="Manage student roster and course offering enrollments."
-        icon={<Users className="h-5 w-5 text-color2" />}
+        icon={<Users className="h-6 w-6 text-[#2E24F6]" />}
         records={`${filteredRecords.length} Students`}
         actionBtn1={{
           label: "Enroll Students",
@@ -334,58 +333,81 @@ const StudentEnrollment = () => {
         }}
       />
 
-      {/* Offering Selector & Controls */}
-      <div className="panel mb-5 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="min-w-[280px] flex-1">
-            <CustomSelect
-              title="Select Course Offering (Section)"
-              options={state.courseInstances}
-              value={state.selectedInstance}
-              onChange={(v) => setState({ selectedInstance: v })}
-              placeholder="Select Course Offering..."
-            />
-          </div>
-          <div className="flex items-center gap-2 pt-5">
+      <div className="ui-card-bg space-y-4">
+        {/* Offering Selector, Search & Filters */}
+        <div className="ui-card-compact flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
+              <span className="ui-label uppercase whitespace-nowrap">Classroom:</span>
+              <StyledSelect
+                value={state.selectedInstance?.value ?? ""}
+                onChange={(e) => {
+                  const found = state.courseInstances.find(
+                    (o: any) => String(o.value) === String(e.target.value)
+                  );
+                  setState({ selectedInstance: found || null });
+                }}
+                className="ui-select cursor-pointer !h-9 !py-1.5 !pr-3.5 min-w-[240px] max-w-[420px]"
+              >
+                {state.courseInstances.length === 0 ? (
+                  <option value="">Select Course Offering...</option>
+                ) : (
+                  state.courseInstances.map((opt: any) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))
+                )}
+              </StyledSelect>
+            </div>
+
             <button
               type="button"
               onClick={() => setBulkModalOpen(true)}
               disabled={!state.selectedInstance?.value}
-              className="flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-[#000] hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200"
+              className="ui-btn-secondary-sm !h-9 cursor-pointer disabled:opacity-50"
             >
-              <Upload className="h-4 w-4 text-color2" />
-              Import Excel / CSV
+              <Upload className="h-3.5 w-3.5" />
+              <span>Import Excel / CSV</span>
             </button>
           </div>
-        </div>
-      </div>
 
-      {/* Filters */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 py-2">
-        <div className="relative max-w-[340px] flex-1">
-          <TextInput
-            placeholder="Search by student name, register number or email"
-            type="text"
-            value={state.search}
-            onChange={(e) => setState({ search: e.target.value })}
-            icon={<IconSearch className="h-4 w-4" />}
-          />
-        </div>
-        <div className="flex gap-3">
-          <CustomSelect
-            options={STATUS_OPTIONS}
-            value={STATUS_OPTIONS.find((o) => o.value === state.statusFilter) ?? null}
-            onChange={(e) => setState({ statusFilter: e?.value ?? "all" })}
-            placeholder="All Statuses"
-            className="filter-input"
-            isClearable
-          />
-        </div>
-      </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+            <div className="ui-search-wrap w-full max-w-[360px] flex-1">
+              <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Search by student name, register number or email..."
+                value={state.search}
+                onChange={(e) => setState({ search: e.target.value })}
+                className="ui-search-input !h-9"
+              />
+            </div>
 
-      {/* Table */}
-      <div className="panel">
+            <div className="flex items-center gap-2">
+              <span className="ui-label uppercase">Status:</span>
+              <StyledSelect
+                value={state.statusFilter}
+                onChange={(e) => setState({ statusFilter: String(e.target.value || "all") })}
+                className="ui-select cursor-pointer !h-9 !py-1.5 !pr-3.5 min-w-[140px]"
+              >
+                {STATUS_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </StyledSelect>
+            </div>
+          </div>
+        </div>
+
+        {/* Table */}
         <TableComponent
+          variant="ui-table"
+          title="Enrolled Student Roster"
+          subtitle={`(${filteredRecords.length} ${filteredRecords.length === 1 ? "Student" : "Students"})`}
+          icon={<Users className="h-4 w-4" />}
+          badgeText={state.selectedInstance?.data?.course_code || undefined}
           records={filteredRecords}
           columns={COLUMNS}
           loading={state.loading}
@@ -394,7 +416,7 @@ const StudentEnrollment = () => {
               ? "No students enrolled in this offering yet."
               : "Please select a course offering above."
           }
-          showPagination
+          showPagination={filteredRecords.length > 10}
           pageSize={10}
           paginationLabel="students"
         />

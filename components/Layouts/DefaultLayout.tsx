@@ -17,6 +17,7 @@ const DefaultLayout = ({ children }: PropsWithChildren) => {
     const [showLoader, setShowLoader] = useState(true);
     const [showTopButton, setShowTopButton] = useState(false);
     const [tourRun, setTourRun] = useState(false);
+    const [sidebarHovered, setSidebarHovered] = useState(false);
     const themeConfig = useSelector((state: IRootState) => state.themeConfig);
     const [animation, setAnimation] = useState(themeConfig.animation);
     const dispatch = useDispatch();
@@ -139,19 +140,20 @@ const DefaultLayout = ({ children }: PropsWithChildren) => {
                 {/* BEGIN APP SETTING LAUNCHER */}
                 {/* <Setting /> */}
                 {/* END APP SETTING LAUNCHER */}
-                <div className={`${themeConfig.navbar} main-container min-h-screen text-black dark:text-white-dark`}>
+                <div className={`${themeConfig.navbar} main-container ${sidebarHovered ? 'sidebar-hovered' : ''} min-h-screen text-black dark:text-white-dark`}>
                     {/* BEGIN SIDEBAR */}
                     <AppTour run={tourRun} onFinish={() => setTourRun(false)} />
-                    <SidebarDynamic />
-                    <Header />
+                    <SidebarDynamic onHoverChange={setSidebarHovered} />
+                    {/* <Header /> */}
+                    {/* <SidebarDynamic /> */}
                     {/* END SIDEBAR */}
                     <div className="main-content flex flex-col min-h-screen">
                         {/* BEGIN TOP NAVBAR */}
-                        
+                        <Header />
                         {/* END TOP NAVBAR */}
 
                         {/* BEGIN CONTENT AREA */}
-                        <div className={`${animation} animate__animated p-6 flex-1`}>{children}</div>
+                        <div className={`${animation} animate__animated px-4 pb-4 pt-3 lg:px-5 lg:pb-5 lg:pt-3.5 flex-1`}>{children}</div>
                         {/* END CONTENT AREA */}
 
                         {/* BEGIN FOOTER */}

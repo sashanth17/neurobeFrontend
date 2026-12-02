@@ -27,7 +27,8 @@ interface SelectProps {
   loading?:boolean
   onSearch?:any
   menuPortalTarget?: HTMLElement | null;
-  position?: "top" | "bottom" 
+  position?: "top" | "bottom";
+  variant?: "default" | "ui";
 }
 
 const CustomSelect = (props: SelectProps) => {
@@ -50,8 +51,11 @@ const CustomSelect = (props: SelectProps) => {
     leftIcon,
     loading,
     onSearch,
-    position
+    position,
+    variant = "default",
   } = props;
+
+  const isUiVariant = variant === "ui";
 
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -67,46 +71,86 @@ const CustomSelect = (props: SelectProps) => {
   }, [onSearch]);
 
   const isFilterInput = className?.includes("filter-input");
-  const focusColor = isFilterInput ? "#7c3aed" : "#7c3aed";
+  const focusColor = isUiVariant ? "#6366f1" : isFilterInput ? "#7c3aed" : "#7c3aed";
 
   const customStyles = {
     control: (provided: any, state: any) => ({
       ...provided,
-      borderColor: error ? "red" : state.isFocused ? focusColor : "#d1d5db",
-      boxShadow: error ? "0 0 0 0.9px red" : state.isFocused ? `0 0 0 0px ${focusColor}` : "none",
+      borderColor: error
+        ? "#ef4444"
+        : state.isFocused
+        ? focusColor
+        : isUiVariant
+        ? "#DDE3FA"
+        : "#d1d5db",
+      boxShadow: error
+        ? "0 0 0 1px #ef4444"
+        : state.isFocused
+        ? isUiVariant
+          ? "0 0 0 3px rgba(99, 102, 241, 0.12)"
+          : `0 0 0 0px ${focusColor}`
+        : isUiVariant
+        ? "0 1px 2px 0 rgba(15, 23, 42, 0.03)"
+        : "none",
       "&:hover": {
-        borderColor: error ? "red" : state.isFocused ? focusColor : "#d1d5db",
+        borderColor: error
+          ? "#ef4444"
+          : state.isFocused
+          ? focusColor
+          : isUiVariant
+          ? "#a5b4fc"
+          : "#d1d5db",
       },
-      borderRadius: borderRadius ? borderRadius : "6px",
-      paddingLeft: leftIcon ? "40px" : "12px",
-      minHeight: "38px",
-      
+      borderRadius: borderRadius ? borderRadius : isUiVariant ? "12px" : "6px",
+      paddingLeft: leftIcon ? "40px" : isUiVariant ? "14px" : "12px",
+      minHeight: isUiVariant ? "40px" : "38px",
+      backgroundColor: "#ffffff",
+      transition: "border-color 0.15s ease, box-shadow 0.15s ease",
     }),
     valueContainer: (provided: any) => ({
       ...provided,
       paddingLeft: "0px",
     }),
     menuPortal: (base: any) => ({ ...base, zIndex: 99999 }),
-    menu: (base: any) => ({ ...base, zIndex: 99999 }),
+    menu: (base: any) => ({
+      ...base,
+      zIndex: 99999,
+      ...(isUiVariant
+        ? {
+            borderRadius: "16px",
+            border: "1px solid #bfdbfe",
+            padding: "6px",
+            boxShadow:
+              "0 20px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.08)",
+            marginTop: "6px",
+          }
+        : {}),
+    }),
     menuList: (base: any) => ({
       ...base,
-      maxHeight: 160, 
+      maxHeight: isUiVariant ? 210 : 160,
       paddingTop: 0,
       paddingBottom: 0,
     }),
     option: (base: any, state: any) => ({
       ...base,
-      fontSize: "14px",
+      fontSize: isUiVariant ? "12px" : "14px",
       padding: "8px 12px",
+      borderRadius: isUiVariant ? "10px" : "0px",
+      marginBottom: isUiVariant ? "2px" : "0px",
       minHeight: "36px",
       cursor: "pointer",
       backgroundColor: state.isSelected
-        ? "#d8c7fc"
+        ? isUiVariant
+          ? "#DED1FF"
+          : "#d8c7fc"
         : state.isFocused
-        ? "#f5f3ff"
+        ? isUiVariant
+          ? "#EEEAFC"
+          : "#f5f3ff"
         : "transparent",
-      color: state.isSelected ? "#000" : "#000",
-      fontWeight: state.isSelected ? "600" : "400",
+      color: "#0F172A",
+      fontWeight: state.isSelected ? "700" : isUiVariant ? "500" : "400",
       "&:active": {
         backgroundColor: "#ECE3FC",
       },
@@ -121,22 +165,24 @@ const CustomSelect = (props: SelectProps) => {
     }),
     placeholder: (base: any) => ({
       ...base,
-      fontSize: "14px",
-      fontWeight:"600",
-      color:"#6b7280"
+      fontSize: isUiVariant ? "12px" : "14px",
+      fontWeight: isUiVariant ? "500" : "600",
+      color: isUiVariant ? "#94a3b8" : "#6b7280",
     }),
     singleValue: (base: any) => ({
       ...base,
-      fontSize: "14px",
-      fontWeight:"600",
-
+      fontSize: isUiVariant ? "12px" : "14px",
+      fontWeight: "600",
+      color: "#0F172A",
     }),
   };
 
   const CustomDropdownIndicator = (props: any) => {
     return (
       <div {...props.innerProps} className="px-2">
-        <ChevronDown className="h-4 w-4 text-[#000]" />
+        <ChevronDown
+          className={`h-4 w-4 ${isUiVariant ? "text-[#2563EB]" : "text-[#000]"}`}
+        />
       </div>
     );
   };
@@ -144,9 +190,13 @@ const CustomSelect = (props: SelectProps) => {
   return (
     <div className={` ${className ||'w-full'}`}>
       {title && (
-        <label className="block text-sm font-bold text-[#000] mb-1">
-          
-
+        <label
+          className={
+            isUiVariant
+              ? "ui-label mb-1.5 block"
+              : "block text-sm font-bold text-[#000] mb-1"
+          }
+        >
           {title} {required && <span className="text-red-500">*</span>}
         </label>
       )}

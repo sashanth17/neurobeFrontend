@@ -1,23 +1,23 @@
 import { useState, useEffect, useMemo } from "react";
-import { Edit, Info, PlusIcon, X, Eye, EyeOff } from "lucide-react";
+import { Edit, Info, Loader2, PlusIcon, X, Eye, EyeOff } from "lucide-react";
 import TextInput from "@/components/FormFields/TextInput.component";
 import CustomSelect from "@/components/FormFields/CustomSelect.component";
 import { Failure, getOrganizationId } from "@/utils/function.utils";
 import Models from "@/imports/models.import";
 
 const toOpts = (arr: string[]) => arr.map((v) => ({ value: v, label: v }));
-const toOpt  = (v: string | null | undefined) => v ? { value: v, label: v } : null;
+const toOpt = (v: string | null | undefined) => v ? { value: v, label: v } : null;
 
-const ROLE_OPTS   = toOpts(["ERP Admin", "Faculty", "Student"]);
-const DEPT_OPTS   = toOpts(["Computer Science & Engineering", "Electronics & Communication", "Artificial Intelligence", "Information Technology", "Mechanical Engineering"]);
-const PROG_OPTS   = toOpts(["B.E. Computer Science and Engineering", "B.Tech Electronics & Communication", "D.Tech Artificial Intelligence", "D.Tech Information Technology", "MBA"]);
-const BATCH_OPTS  = toOpts(["2024-2028", "2023-2027", "2022-2026", "2021-2025", "Faculty / Staff"]);
+const ROLE_OPTS = toOpts(["ERP Admin", "Faculty", "Student"]);
+const DEPT_OPTS = toOpts(["Computer Science & Engineering", "Electronics & Communication", "Artificial Intelligence", "Information Technology", "Mechanical Engineering"]);
+const PROG_OPTS = toOpts(["B.E. Computer Science and Engineering", "B.Tech Electronics & Communication", "D.Tech Artificial Intelligence", "D.Tech Information Technology", "MBA"]);
+const BATCH_OPTS = toOpts(["2024-2028", "2023-2027", "2022-2026", "2021-2025", "Faculty / Staff"]);
 const STATUS_OPTS = toOpts(["Active", "Inactive", "Locked"]);
 
 const useLockBodyScroll = (active: boolean) => {
   useEffect(() => {
     if (active) document.body.style.overflow = "hidden";
-    else        document.body.style.overflow = "";
+    else document.body.style.overflow = "";
     return () => { document.body.style.overflow = ""; };
   }, [active]);
 };
@@ -188,16 +188,16 @@ const AddUserModal = ({
         toOpt(normRole);
 
       setForm({
-        firstName:  first,
-        lastName:   last,
-        email:      initialData.email  ?? "",
-        password:   "",
-        regNo:      initialData.register_number ?? initialData.regNo ?? (initialData.id ? `USR-${String(initialData.id).padStart(4, "0")}` : ""),
-        role:       roleMatch,
+        firstName: first,
+        lastName: last,
+        email: initialData.email ?? "",
+        password: "",
+        regNo: initialData.register_number ?? initialData.regNo ?? (initialData.id ? `USR-${String(initialData.id).padStart(4, "0")}` : ""),
+        role: roleMatch,
         department: deptMatch,
-        programme:  progMatch,
-        batch:      batchMatch,
-        status:     toOpt(initialData.is_active === false || initialData.status?.toLowerCase() === "inactive" ? "Inactive" : "Active"),
+        programme: progMatch,
+        batch: batchMatch,
+        status: toOpt(initialData.is_active === false || initialData.status?.toLowerCase() === "inactive" ? "Inactive" : "Active"),
       });
     } else {
       setForm({
@@ -287,56 +287,58 @@ const AddUserModal = ({
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 z-40 bg-black/30"
+        className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm"
         style={{ animation: closing ? "fadeOut 0.22s ease forwards" : "fadeIn 0.22s ease" }}
         onClick={onClose}
       />
 
       {/* Right-side drawer */}
       <div
-        className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col bg-white shadow-2xl dark:bg-gray-900"
+        className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-[#DDE3FA] bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
         style={{ animation: closing ? "slideOutRight 0.22s ease forwards" : "slideInRight 0.22s ease" }}
       >
 
         {/* Header */}
-        <div className="flex items-start justify-between border-b border-gray-100 px-6 py-5 dark:border-gray-700">
+        <div className="ui-modal-header !rounded-none">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-gray-200 text-color2">
+            <div className="ui-icon-badge">
               {isEdit
                 ? <Edit className="h-4 w-4" />
                 : <PlusIcon className="h-4 w-4" />
               }
             </div>
             <div>
-              <h3 className="text-base font-semibold text-[#000] dark:text-white">
+              <h3 className="section-ti !text-base">
                 {isEdit ? "Edit User" : "Add New User"}
               </h3>
-              <p className="mt-0.5 text-xs text-[#000]">
+              <p className="ui-muted-text mt-0.5">
                 Fill in user details: role, department, programme and batch.
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="mt-0.5 rounded-full border border-gray-400 p-0.5 text-[#000] hover:text-[#000] dark:hover:text-gray-200"
+            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-500 shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
           >
-            <X className="h-3 w-3" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Scrollable body */}
-        <div className="flex-1 overflow-y-auto px-6 py-5">
+        <div className="flex-1 overflow-y-auto bg-white px-6 py-5 dark:bg-slate-900">
           <form id="user-form" onSubmit={handleSubmit}>
             <div className="space-y-4">
 
               <div className="grid grid-cols-2 gap-4">
-                <TextInput title="First Name" required placeholder="e.g. Arun"  value={form.firstName} onChange={(e) => set("firstName", e.target.value)} />
-                <TextInput title="Last Name"  required placeholder="e.g. Kumar" value={form.lastName}  onChange={(e) => set("lastName",  e.target.value)} />
+                <TextInput variant="ui" title="First Name" required placeholder="e.g. Arun" value={form.firstName} onChange={(e) => set("firstName", e.target.value)} />
+                <TextInput variant="ui" title="Last Name" required placeholder="e.g. Kumar" value={form.lastName} onChange={(e) => set("lastName", e.target.value)} />
               </div>
 
-              <TextInput title="Email" required type="email" placeholder="e.g. arun@karpagam.edu" value={form.email} onChange={(e) => set("email", e.target.value)} />
+              <TextInput variant="ui" title="Email" required type="email" placeholder="e.g. arun@karpagam.edu" value={form.email} onChange={(e) => set("email", e.target.value)} />
 
               <TextInput
+                variant="ui"
                 title={isEdit ? "Password (leave blank to keep current)" : "Password"}
                 required={!isEdit}
                 type={showPassword ? "text" : "password"}
@@ -345,32 +347,34 @@ const AddUserModal = ({
                 onChange={(e) => set("password", e.target.value)}
                 rightIcon={
                   showPassword ? (
-                    <EyeOff className="h-4 w-4 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300" />
+                    <EyeOff className="h-4 w-4 text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400" />
                   ) : (
-                    <Eye className="h-4 w-4 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300" />
+                    <Eye className="h-4 w-4 text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400" />
                   )
                 }
                 rightIconOnlick={() => setShowPassword((prev) => !prev)}
               />
 
-              <CustomSelect title="Role"       required options={roleOpts}   value={form.role}       onChange={(v) => set("role",       v)} placeholder="Select role..." />
+              <CustomSelect variant="ui" title="Role" required options={roleOpts} value={form.role} onChange={(v) => set("role", v)} placeholder="Select role..." />
 
               <TextInput
-                title={isCurrentFaculty ? "staff-id" : "Register Number"}
+                variant="ui"
+                title={isCurrentFaculty ? "Staff ID" : "Register Number"}
                 required={isCurrentRegNoRequired}
                 placeholder={
                   isCurrentStudent
                     ? "e.g. 2026BE0101"
                     : isCurrentErpAdmin
-                    ? "e.g. ADM-001"
-                    : "e.g. FAC-CSE-038"
+                      ? "e.g. ADM-001"
+                      : "e.g. FAC-CSE-038"
                 }
                 value={form.regNo}
                 onChange={(e) => set("regNo", e.target.value)}
               />
-              <CustomSelect title="Department" options={deptOpts}   value={form.department} onChange={(v) => set("department", v)} placeholder="Select department..." isClearable />
-              <CustomSelect title="Programme"  options={progOpts}   value={form.programme}  onChange={handleProgrammeChange} placeholder="Select programme..." isClearable />
+              <CustomSelect variant="ui" title="Department" options={deptOpts} value={form.department} onChange={(v) => set("department", v)} placeholder="Select department..." isClearable />
+              <CustomSelect variant="ui" title="Programme" options={progOpts} value={form.programme} onChange={handleProgrammeChange} placeholder="Select programme..." isClearable />
               <CustomSelect
+                variant="ui"
                 title="Batch"
                 options={filteredBatchOpts}
                 value={form.batch}
@@ -379,12 +383,12 @@ const AddUserModal = ({
                 disabled={!form.programme}
                 isClearable
               />
-              <CustomSelect title="Status"     options={statusOpts} value={form.status}     onChange={(v) => set("status",     v)} placeholder="Active" />
+              <CustomSelect variant="ui" title="Status" options={statusOpts} value={form.status} onChange={(v) => set("status", v)} placeholder="Active" />
 
               {/* Info notice */}
-              <div className="flex items-start gap-2.5 rounded-xl bg-blue-50 px-4 py-3 dark:bg-blue-900/20">
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-500" />
-                <p className="text-xs text-blue-700 dark:text-blue-300">
+              <div className="flex items-start gap-2.5 rounded-2xl border border-indigo-200/80 bg-[#EEF2FF]/60 px-4 py-3 dark:border-indigo-900/50 dark:bg-indigo-950/30">
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#2E24F6] dark:text-indigo-400" />
+                <p className="text-xs font-medium leading-relaxed text-[#111044] dark:text-indigo-200">
                   Upon saving, an automated welcome email with initial temporary access credentials and OBC clearance will be queued for immediate delivery.
                 </p>
               </div>
@@ -394,28 +398,23 @@ const AddUserModal = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-3 border-t border-gray-100 px-6 py-4 dark:border-gray-700">
+        <div className="ui-modal-footer !mt-0 bg-white px-6 py-4 dark:bg-slate-900">
           <button
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-lg border border-gray-200 px-5 py-2 text-sm text-[#000] hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
+            className="ui-btn-secondary disabled:opacity-50"
           >
-            Cancel
+            <span>Cancel</span>
           </button>
           <button
             type="submit"
             form="user-form"
             disabled={submitting}
-            className="bg-color2 flex items-center gap-2 rounded-lg px-6 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
+            className="ui-btn-primary disabled:opacity-60"
           >
-            {submitting && (
-              <svg className="h-3.5 w-3.5 animate-spin" viewBox="0 0 24 24" fill="none">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-              </svg>
-            )}
-            {submitting ? "Saving…" : isEdit ? "Update User" : "Create User"}
+            {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin text-white" />}
+            <span>{submitting ? "Saving…" : isEdit ? "Update User" : "Create User"}</span>
           </button>
         </div>
       </div>

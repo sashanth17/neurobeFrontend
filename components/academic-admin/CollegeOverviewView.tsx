@@ -64,7 +64,7 @@ export const CollegeOverviewView: React.FC<CollegeOverviewViewProps> = ({
           },
         },
       },
-      colors: ["#3b82f6", "#06b6d4", "#10b981", "#f59e0b", "#f97316", "#8b5cf6"],
+      colors: ["#714AFF", "#76F6A6", "#72E8FE", "#FEBFAE", "#FFBDFA", "#714AFF"],
       legend: { show: false },
       dataLabels: {
         enabled: true,
@@ -152,7 +152,7 @@ export const CollegeOverviewView: React.FC<CollegeOverviewViewProps> = ({
           dataLabels: { position: "top" },
         },
       },
-      colors: ["#0284c7", "#10b981"],
+      colors: ["#714AFF", "#76F6A6"],
       dataLabels: {
         enabled: true,
         formatter: (val: number) => `${val}%`,

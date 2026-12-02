@@ -195,17 +195,17 @@ const QuestionAssemblyStudioPage = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
-        <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
-        <p className="text-xs font-semibold text-gray-500">
-          Loading Question Assembly Studio & Blueprint...
+      <div className="ui-card flex min-h-[60vh] flex-col items-center justify-center gap-3">
+        <Loader2 className="h-8 w-8 animate-spin text-tabicon" />
+        <p className="ui-muted-text">
+          Loading Question Assembly Studio &amp; Blueprint...
         </p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen space-y-4 pb-10">
       {/* Assembly Studio Header & Progress */}
       <AssemblyHeader
         courseId={validCourseId}
@@ -219,16 +219,16 @@ const QuestionAssemblyStudioPage = () => {
 
       {/* CO Finalization Guard Banner */}
       {!isCoFinalized && (
-        <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900 shadow-sm dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+        <div className="ui-card flex flex-col justify-between gap-3 border-amber-300 !bg-amber-50/80 text-xs text-amber-900 sm:flex-row sm:items-center dark:border-amber-800 dark:!bg-amber-950/40 dark:text-amber-200">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-amber-200/80 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">
+            <div className="ui-icon-badge shrink-0 rounded-xl bg-amber-200/80 !text-amber-800 dark:bg-amber-900/60 dark:!text-amber-300">
               <AlertCircle className="h-5 w-5" />
             </div>
             <div>
-              <div className="text-sm font-bold text-amber-900 dark:text-amber-100">
+              <div className="section-ti-sec text-amber-900 dark:text-amber-100">
                 Course Outcome (CO) Finalization Required
               </div>
-              <p className="mt-0.5 text-xs text-amber-800 dark:text-amber-300">
+              <p className="section-mini-cap mt-0.5 text-amber-800 dark:text-amber-300">
                 You must finalize the Course Outcome (CO) of each question in the question paper template before assembling questions.
               </p>
             </div>
@@ -236,7 +236,7 @@ const QuestionAssemblyStudioPage = () => {
           <button
             type="button"
             onClick={() => router.push(`/neurobe/question-bank/${validCourseId}?tab=templates`)}
-            className="flex-shrink-0 rounded-xl bg-amber-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-amber-700 transition-all"
+            className="ui-btn-secondary-sm shrink-0"
           >
             Go to Template Blueprint
           </button>
@@ -245,22 +245,20 @@ const QuestionAssemblyStudioPage = () => {
 
       {/* Live AI Question Generation Banner (Non-blocking & Persistent) */}
       {isGenerating && (
-        <div className="mb-6 overflow-hidden rounded-2xl border border-purple-200 bg-gradient-to-r from-purple-50/90 via-indigo-50/70 to-purple-50/90 p-4 shadow-sm dark:border-purple-800 dark:bg-purple-950/40">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="ui-card overflow-hidden border-indigo-200 dark:border-indigo-800">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-purple-600 text-white shadow-md shadow-purple-600/20">
+              <div className="ui-icon-badge shrink-0 rounded-xl bg-indigo-100 dark:bg-indigo-900/60">
                 <Loader2 className="h-5 w-5 animate-spin" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300">
+                  <span className="section-ti-sec uppercase tracking-wider text-tabicon">
                     AI Question Synthesis in Progress
                   </span>
-                  <span className="rounded-full bg-purple-200 px-2 py-0.5 text-[10px] font-bold text-purple-800 dark:bg-purple-800 dark:text-purple-200">
-                    {jobProgress}%
-                  </span>
+                  <span className="ui-badge-code">{jobProgress}%</span>
                 </div>
-                <p className="text-xs font-medium text-gray-700 dark:text-gray-300">
+                <p className="ui-muted-text mt-0.5">
                   {statusMessage || "AI is synthesizing candidate questions strictly focused on selected topics..."}
                 </p>
               </div>
@@ -269,38 +267,41 @@ const QuestionAssemblyStudioPage = () => {
               <button
                 type="button"
                 onClick={() => setIsAiDrawerOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-purple-300 bg-white px-3 py-1.5 text-xs font-bold text-purple-700 shadow-sm hover:bg-purple-50 dark:border-purple-700 dark:bg-gray-800 dark:text-purple-300 transition-all"
+                className="ui-btn-secondary-sm"
               >
-                <Sparkles className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />
+                <Sparkles className="h-3.5 w-3.5" />
                 <span>View Details</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleCancelGeneration()}
                 disabled={cancellingJob}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 shadow-sm hover:bg-red-100 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300 transition-all disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 shadow-sm transition-all hover:bg-rose-100 disabled:opacity-60 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300"
               >
                 {cancellingJob ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <XCircle className="h-3.5 w-3.5 text-red-600 dark:text-red-400" />
+                  <XCircle className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
                 )}
                 <span>{cancellingJob ? "Cancelling..." : "Cancel Generation"}</span>
               </button>
             </div>
           </div>
           {/* Progress bar */}
-          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-purple-200 dark:bg-purple-900">
+          <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-indigo-100 dark:bg-slate-800">
             <div
-              className="h-full bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-600 transition-all duration-300"
-              style={{ width: `${Math.max(5, jobProgress)}%` }}
+              className="h-full rounded-full transition-all duration-300"
+              style={{
+                width: `${Math.max(5, jobProgress)}%`,
+                background: "linear-gradient(90deg, #1D0EFF 0%, #6E33F9 100%)",
+              }}
             />
           </div>
         </div>
       )}
 
       {/* Main Dual-Pane Assembly Workspace */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         {/* LEFT PANE: Blueprint Slots (5 Columns on Desktop) */}
         <div className="lg:col-span-5">
           <BlueprintSlotsPane

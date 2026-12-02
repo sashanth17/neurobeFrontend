@@ -237,208 +237,204 @@ export default function AssignmentUploadTab({
   };
 
   return (
-    <div className="h-full flex flex-col overflow-y-auto p-6 bg-slate-50/50 dark:bg-gray-900/50">
-      <div className="max-w-4xl w-full mx-auto space-y-6">
-
-        {/* Header Banner */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-5 rounded-2xl bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 shadow-xs">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300">
-                <FileSpreadsheet className="h-5 w-5" />
+    <div className="ui-card-bg space-y-4">
+      {/* Header Banner */}
+      <div className="ui-card-compact flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="ui-icon-badge !h-10 !w-10 shrink-0 rounded-xl bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-950/50 dark:text-indigo-400">
+            <FileSpreadsheet className="h-5 w-5" />
+          </span>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="section-ti !text-base">
+                Upload Assignment Marks (Direct CO Marks)
+              </h2>
+              <span className="ui-badge-code !inline-flex !items-center !gap-1 !rounded-full">
+                <Layers className="h-3 w-3" />
+                Instance #{instanceId || 1}
               </span>
-              <div>
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                  Upload Assignment Marks (Direct CO Marks)
-                </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Upload student assignment scores and direct CO marks using the standard template
-                </p>
-              </div>
             </div>
+            <p className="ui-muted-text !text-xs mt-0.5">
+              Upload student assignment scores and direct CO marks using the standard template
+            </p>
           </div>
+        </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={handleDownloadTemplate}
+            className="ui-btn-secondary cursor-pointer whitespace-nowrap"
+          >
+            <Download className="h-4 w-4" />
+            <span>Download Template (.xlsx)</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Success Alert Banner */}
+      {responseMessage && (
+        <div className="ui-subcard !border-emerald-200 !bg-emerald-50/90 !p-4 dark:!border-emerald-800 dark:!bg-emerald-950/40 animate-fadeIn">
+          <div className="flex items-start gap-3">
+            <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+            <div className="flex-1 min-w-0">
+              <h4 className="text-sm font-bold text-emerald-900 dark:text-emerald-200">
+                Upload Succeeded
+              </h4>
+              <p className="mt-1 text-xs sm:text-sm font-medium text-emerald-800 dark:text-emerald-300">
+                {responseMessage}
+              </p>
+
+              {responseData && typeof responseData === 'object' && Object.keys(responseData).length > 1 && (
+                <details className="mt-2 text-xs text-emerald-700 dark:text-emerald-400">
+                  <summary className="cursor-pointer font-semibold hover:underline">
+                    View details
+                  </summary>
+                  <pre className="mt-2 p-2.5 rounded-lg bg-emerald-100/60 dark:bg-emerald-900/50 font-mono text-[11px] overflow-x-auto text-emerald-900 dark:text-emerald-200">
+                    {JSON.stringify(responseData, null, 2)}
+                  </pre>
+                </details>
+              )}
+            </div>
             <button
               type="button"
-              onClick={handleDownloadTemplate}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800 transition shadow-xs"
+              onClick={() => setResponseMessage(null)}
+              className="text-emerald-600 hover:text-emerald-800 dark:text-emerald-400 p-1 cursor-pointer"
+              title="Dismiss"
             >
-              <Download className="h-3.5 w-3.5" />
-              Download Template (.xlsx)
+              <X className="h-4 w-4" />
             </button>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-violet-50 text-violet-700 border border-violet-200 dark:bg-violet-950/30 dark:text-violet-300 dark:border-violet-800">
-              <Layers className="h-3.5 w-3.5" />
-              Instance ID: {instanceId || 1}
-            </span>
           </div>
         </div>
+      )}
 
-        {/* Success Alert Banner */}
-        {responseMessage && (
-          <div className="p-4 rounded-2xl border border-emerald-200 bg-emerald-50/90 dark:border-emerald-800 dark:bg-emerald-950/40 animate-fadeIn">
-            <div className="flex items-start gap-3">
-              <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-              <div className="flex-1 min-w-0">
-                <h4 className="text-sm font-bold text-emerald-900 dark:text-emerald-200">
-                  Upload Succeeded
-                </h4>
-                <p className="mt-1 text-sm font-medium text-emerald-800 dark:text-emerald-300">
-                  {responseMessage}
-                </p>
-
-                {responseData && typeof responseData === 'object' && Object.keys(responseData).length > 1 && (
-                  <details className="mt-2 text-xs text-emerald-700 dark:text-emerald-400">
-                    <summary className="cursor-pointer font-semibold hover:underline">
-                      View details
-                    </summary>
-                    <pre className="mt-2 p-2.5 rounded-lg bg-emerald-100/60 dark:bg-emerald-900/50 font-mono text-[11px] overflow-x-auto text-emerald-900 dark:text-emerald-200">
-                      {JSON.stringify(responseData, null, 2)}
-                    </pre>
-                  </details>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => setResponseMessage(null)}
-                className="text-emerald-600 hover:text-emerald-800 dark:text-emerald-400 p-1"
-                title="Dismiss"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Error Alert Banner */}
-        {errorMessage && (
-          <div className="p-4 rounded-2xl border border-rose-200 bg-rose-50/90 dark:border-rose-800 dark:bg-rose-950/40 animate-fadeIn">
-            <div className="flex items-start gap-3">
-              <AlertCircle className="h-5 w-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
-              <div className="flex-1 min-w-0">
-                <h4 className="text-sm font-bold text-rose-900 dark:text-rose-200">
-                  Upload Failed
-                </h4>
-                <p className="mt-1 text-sm font-medium text-rose-800 dark:text-rose-300 break-words">
-                  {errorMessage}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setErrorMessage(null)}
-                className="text-rose-600 hover:text-rose-800 dark:text-rose-400 p-1"
-                title="Dismiss"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Main Upload Box */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-slate-200 dark:border-gray-700 p-6 shadow-xs">
-          <input
-            ref={fileInputRef}
-            type="file"
-            name="file"
-            accept=".xlsx,.xls,.csv"
-            onChange={handleFileSelect}
-            className="hidden"
-            id="assignment-file-input"
-          />
-
-          {!file ? (
-            /* Dropzone */
-            <div
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-              onDrop={handleDrop}
-              onClick={() => fileInputRef.current?.click()}
-              className={`flex flex-col items-center justify-center p-10 border-2 border-dashed rounded-2xl cursor-pointer transition-all ${dragOver
-                ? 'border-violet-500 bg-violet-50/50 dark:bg-violet-950/20'
-                : 'border-slate-300 dark:border-gray-600 hover:border-violet-400 hover:bg-slate-50 dark:hover:bg-gray-700/50'
-                }`}
-            >
-              <div className="p-4 rounded-2xl bg-violet-50 dark:bg-violet-950/40 text-violet-600 dark:text-violet-400 mb-3 shadow-xs">
-                <Upload className="h-8 w-8" />
-              </div>
-              <h3 className="text-base font-bold text-slate-800 dark:text-white">
-                Choose a file or drag & drop it here
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Supports Excel (.xlsx, .xls) or CSV (.csv) matching the direct assessment template
+      {/* Error Alert Banner */}
+      {errorMessage && (
+        <div className="ui-subcard !border-rose-200 !bg-rose-50/90 !p-4 dark:!border-rose-800 dark:!bg-rose-950/40 animate-fadeIn">
+          <div className="flex items-start gap-3">
+            <AlertCircle className="h-5 w-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+            <div className="flex-1 min-w-0">
+              <h4 className="text-sm font-bold text-rose-900 dark:text-rose-200">
+                Upload Failed
+              </h4>
+              <p className="mt-1 text-xs sm:text-sm font-medium text-rose-800 dark:text-rose-300 break-words">
+                {errorMessage}
               </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setErrorMessage(null)}
+              className="text-rose-600 hover:text-rose-800 dark:text-rose-400 p-1 cursor-pointer"
+              title="Dismiss"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Main Upload Box */}
+      <div className="ui-card !p-5">
+        <input
+          ref={fileInputRef}
+          type="file"
+          name="file"
+          accept=".xlsx,.xls,.csv"
+          onChange={handleFileSelect}
+          className="hidden"
+          id="assignment-file-input"
+        />
+
+        {!file ? (
+          /* Dropzone */
+          <div
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            onClick={() => fileInputRef.current?.click()}
+            className={`flex flex-col items-center justify-center p-10 border-2 border-dashed rounded-2xl cursor-pointer transition-all ${dragOver
+              ? 'border-[#1D0EFF] bg-[#EEF2FF]/70 dark:bg-indigo-950/20'
+              : 'border-[#DDE3FA] dark:border-slate-700 bg-[#f9faff] hover:border-[#8472FF] hover:bg-[#EEF2FF]/35 dark:bg-slate-800/30 dark:hover:bg-slate-800/50'
+              }`}
+          >
+            <div className="ui-icon-badge !h-12 !w-12 rounded-2xl bg-[#D9DDFF] text-[#2E24F6] mb-3">
+              <Upload className="h-6 w-6" />
+            </div>
+            <h3 className="section-ti !text-sm sm:!text-base">
+              Choose a file or drag &amp; drop it here
+            </h3>
+            <p className="ui-muted-text !text-xs mt-1 text-center">
+              Supports Excel (.xlsx, .xls) or CSV (.csv) matching the direct assessment template
+            </p>
+            <button
+              type="button"
+              className="ui-btn-primary mt-4 cursor-pointer"
+            >
+              <Upload className="h-4 w-4" />
+              <span>Browse Files</span>
+            </button>
+          </div>
+        ) : (
+          /* Selected File Preview */
+          <div className="space-y-4">
+            <div className="ui-subcard flex items-center justify-between !bg-[#f9faff] !p-4 dark:!bg-slate-800/40">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="ui-icon-badge !h-10 !w-10 rounded-xl bg-[#D9DDFF] text-[#2E24F6] shrink-0">
+                  <FileText className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                    {file.name}
+                  </p>
+                  <p className="ui-muted-text !text-xs mt-0.5">
+                    {formatFileSize(file.size)} • {file.type || 'Spreadsheet'}
+                  </p>
+                </div>
+              </div>
+
+              {!isUploading && (
+                <button
+                  type="button"
+                  onClick={handleRemoveFile}
+                  className="ui-btn-icon-danger cursor-pointer"
+                  title="Remove file"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+
+            {/* Upload Actions */}
+            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#DDE3FA]/70 dark:border-slate-800">
               <button
                 type="button"
-                className="mt-4 px-4 py-2 rounded-xl text-xs font-semibold bg-violet-600 text-white hover:bg-violet-700 transition shadow-sm"
+                onClick={handleReset}
+                disabled={isUploading}
+                className="ui-btn-secondary cursor-pointer"
               >
-                Browse Files
+                <span>Clear</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleUpload}
+                disabled={isUploading}
+                className="ui-btn-primary cursor-pointer"
+              >
+                {isUploading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Uploading &amp; Processing...</span>
+                  </>
+                ) : (
+                  <>
+                    <Upload className="h-4 w-4" />
+                    <span>Upload Assignment Marks</span>
+                  </>
+                )}
               </button>
             </div>
-          ) : (
-            /* Selected File Preview */
-            <div className="space-y-4">
-              <div className="flex items-center justify-between p-4 rounded-xl border border-slate-200 dark:border-gray-700 bg-slate-50/80 dark:bg-gray-700/40">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="p-2.5 rounded-xl bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-300 shrink-0">
-                    <FileText className="h-6 w-6" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                      {file.name}
-                    </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      {formatFileSize(file.size)} • {file.type || 'Spreadsheet'}
-                    </p>
-                  </div>
-                </div>
-
-                {!isUploading && (
-                  <button
-                    type="button"
-                    onClick={handleRemoveFile}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition"
-                    title="Remove file"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                )}
-              </div>
-
-              {/* Upload Actions */}
-              <div className="flex items-center justify-end gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={handleReset}
-                  disabled={isUploading}
-                  className="px-4 py-2 text-xs font-semibold rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-gray-700 transition disabled:opacity-50"
-                >
-                  Clear
-                </button>
-                <button
-                  type="button"
-                  onClick={handleUpload}
-                  disabled={isUploading}
-                  className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-violet-600 hover:bg-violet-700 shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {isUploading ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Uploading & Processing...
-                    </>
-                  ) : (
-                    <>
-                      <Upload className="h-4 w-4" />
-                      Upload Assignment Marks
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-
-
+          </div>
+        )}
       </div>
     </div>
   );

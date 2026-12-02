@@ -38,12 +38,21 @@ export const AssemblyHeader: React.FC<AssemblyHeaderProps> = ({
   onBack,
 }) => {
   const router = useRouter();
+  const remainingSlots = Math.max(
+    0,
+    assemblyStats.totalSlots - assemblyStats.assignedSlots,
+  );
+  const clampedPercentage = Math.min(100, Math.max(0, assemblyStats.percentage));
+  const isComplete =
+    assemblyStats.totalSlots > 0 &&
+    assemblyStats.assignedSlots >= assemblyStats.totalSlots;
 
   return (
-    <div className="mb-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+    <div className="ui-card space-y-4">
       {/* Top Navigation Row */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 dark:border-gray-700 pb-4">
+      <div className="ui-card-header pb-3">
         <button
+          type="button"
           onClick={() => {
             if (onBack) {
               onBack();
@@ -51,23 +60,21 @@ export const AssemblyHeader: React.FC<AssemblyHeaderProps> = ({
               router.push(`/neurobe/question-bank/${courseId}`);
             }
           }}
-          className="inline-flex items-center gap-2 text-xs font-bold text-gray-500 hover:text-purple-600 dark:text-gray-400 dark:hover:text-purple-400 transition-colors cursor-pointer"
+          className="ui-btn-ghost"
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>Back to Course Blueprints & Assessments</span>
+          <span>Back to Course Blueprints &amp; Assessments</span>
         </button>
 
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 px-3 py-1 text-xs font-bold text-purple-700 border border-purple-200 dark:bg-purple-900/30 dark:text-purple-300 dark:border-purple-800">
-            <Award className="h-3.5 w-3.5" />
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="ui-badge-code">
+            <Award className="mr-1 h-3.5 w-3.5" />
             Target: {template?.total_maximum_marks || 0} Marks
           </span>
 
           <span
-            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${
-              template?.status === "verified"
-                ? "bg-green-50 text-green-700 border border-green-200 dark:bg-green-900/30 dark:text-green-300"
-                : "bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-900/30 dark:text-amber-300"
+            className={`uppercase tracking-wider ${
+              template?.status === "verified" ? "ui-badge-success" : "ui-badge-warning"
             }`}
           >
             {template?.status || "Draft"}
@@ -76,38 +83,44 @@ export const AssemblyHeader: React.FC<AssemblyHeaderProps> = ({
       </div>
 
       {/* Main Title & Action Row */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-purple-600 dark:text-purple-400 mb-1">
-            <span>{courseCode}</span>
-            <span>•</span>
-            <span>{courseTitle}</span>
+      <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+        <div className="flex items-start gap-3">
+          <div className="ui-icon-badge shrink-0">
+            <FileCheck />
           </div>
+          <div className="min-w-0">
+            <div className="mb-1 flex flex-wrap items-center gap-2">
+              <span className="ui-badge-code">{courseCode}</span>
+              <span className="ui-muted-text truncate">{courseTitle}</span>
+            </div>
 
-          <h1 className="text-xl font-extrabold text-gray-900 dark:text-white flex items-center gap-2">
-            <span>Question Assembly Studio:</span>
-            <span className="text-purple-600 dark:text-purple-400">
-              {template?.template_name || "Blueprint"}
-            </span>
-          </h1>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-            Map candidate pool questions and AI-generated prompts into question paper blueprint slots.
-          </p>
+            <h1 className="section-ti flex flex-wrap items-center gap-1.5">
+              <span>Question Assembly Studio:</span>
+              <span className="text-tabicon">
+                {template?.template_name || "Blueprint"}
+              </span>
+            </h1>
+            <p className="section-mini-cap mt-0.5">
+              Map candidate pool questions and AI-generated prompts into question paper blueprint slots.
+            </p>
+          </div>
         </div>
 
         {/* Action CTAs */}
         <div className="flex flex-wrap items-center gap-2.5">
           <button
+            type="button"
             onClick={onOpenPreview}
-            className="inline-flex items-center gap-2 rounded-xl border border-purple-200 bg-purple-50 px-4 py-2.5 text-xs font-bold text-purple-700 shadow-sm transition-all hover:bg-purple-100 hover:shadow dark:border-purple-800 dark:bg-purple-900/40 dark:text-purple-300 dark:hover:bg-purple-900/60"
+            className="ui-btn-secondary w-full sm:w-auto"
           >
             <Eye className="h-4 w-4" />
             <span>Live Exam Paper Preview</span>
           </button>
 
           <button
+            type="button"
             onClick={onOpenUploadPdf}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-purple-500/20 transition-all hover:from-purple-700 hover:to-indigo-700 hover:shadow-lg"
+            className="ui-btn-primary w-full sm:w-auto"
           >
             <UploadCloud className="h-4 w-4" />
             <span>Store Final Paper PDF</span>
@@ -116,22 +129,70 @@ export const AssemblyHeader: React.FC<AssemblyHeaderProps> = ({
       </div>
 
       {/* Assembly Progress Bar */}
-      <div className="mt-5 rounded-xl bg-gray-50 p-3.5 dark:bg-gray-700/50 border border-gray-100 dark:border-gray-700">
-        <div className="flex items-center justify-between text-xs font-bold mb-2">
-          <span className="flex items-center gap-1.5 text-gray-700 dark:text-gray-200">
-            <CheckCircle2 className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-            Blueprint Slot Allocation Progress
-          </span>
-          <span className="text-purple-600 dark:text-purple-400">
-            {assemblyStats.assignedSlots} of {assemblyStats.totalSlots} Slots Assigned ({assemblyStats.percentage}%)
-          </span>
+      <div className="ui-subcard space-y-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="ui-icon-badge shrink-0 rounded-xl bg-indigo-50 dark:bg-indigo-950/60">
+              <CheckCircle2 className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="section-ti-sec">Blueprint Slot Allocation Progress</h2>
+              <p className="section-mini-cap mt-0.5">
+                Track assigned question paper slots and remaining blueprint requirements before finalizing.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 sm:justify-end">
+            <span
+              className={
+                isComplete
+                  ? "ui-badge-success"
+                  : "ui-badge-code"
+              }
+            >
+              {assemblyStats.assignedSlots} / {assemblyStats.totalSlots} Assigned
+            </span>
+            <span
+              className={
+                isComplete
+                  ? "ui-badge-success"
+                  : "ui-badge-warning"
+              }
+            >
+              {isComplete ? "Ready to Finalize" : `${remainingSlots} Remaining`}
+            </span>
+            <span className="stat-value">
+              {clampedPercentage}%
+            </span>
+          </div>
         </div>
 
-        <div className="h-2.5 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-600">
-          <div
-            className="h-full bg-gradient-to-r from-purple-600 to-indigo-500 transition-all duration-500 ease-out"
-            style={{ width: `${assemblyStats.percentage}%` }}
-          />
+        <div className="space-y-2">
+          <div className="h-3.5 w-full overflow-hidden rounded-full bg-slate-200/80 p-0.5 dark:bg-slate-700/80">
+            <div
+              className="h-full rounded-full transition-all duration-500 ease-out"
+              style={{
+                width: `${clampedPercentage}%`,
+                background: isComplete
+                  ? "linear-gradient(90deg, #059669 0%, #10b981 100%)"
+                  : "linear-gradient(90deg, #1D0EFF 0%, #6E33F9 100%)",
+              }}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+            <span className="ui-muted-text">
+              {assemblyStats.totalSlots === 0
+                ? "No blueprint slots configured yet."
+                : isComplete
+                  ? "All blueprint slots are mapped. You can preview or store the final exam paper PDF."
+                  : `${remainingSlots} slot${remainingSlots === 1 ? "" : "s"} remaining to complete this blueprint.`}
+            </span>
+            <span className="ui-muted-text tabular-nums">
+              {assemblyStats.assignedSlots} of {assemblyStats.totalSlots} slots filled
+            </span>
+          </div>
         </div>
       </div>
     </div>

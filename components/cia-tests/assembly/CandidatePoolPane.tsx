@@ -32,6 +32,7 @@ import FormattedMathText from "@/components/common-components/FormattedMathText"
 import QuestionPaperStudioService from "@/services/questionPaperStudioService";
 import { toast } from "react-toastify";
 import { useCourseOutcomes } from "@/hook/useCourseOutcomes";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 
 interface CandidatePoolPaneProps {
   courseId?: string | number;
@@ -395,43 +396,44 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
   ];
 
   return (
-    <div className="relative flex flex-col h-[calc(100vh-180px)] rounded-3xl border border-gray-200/80 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 transition-all">
+    <div className="ui-card relative flex flex-col transition-all lg:h-[calc(100vh-180px)]">
       {/* ── 1. Pane Header & Creation Actions ───────────────────────────────── */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-4 dark:border-gray-800">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
-              <Layers className="h-5 w-5 text-purple-600 dark:text-purple-400" />
-              Candidate Question Pool
-            </h2>
-            <span className="rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-extrabold text-purple-700 dark:bg-purple-900/50 dark:text-purple-300">
-              {displayedCandidates.length} Items
-            </span>
+      <div className="ui-card-header mb-3 !pb-3">
+        <div className="flex items-start gap-2.5">
+          <div className="ui-icon-badge shrink-0">
+            <Layers />
           </div>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-            Group, tag, and match authored & AI-generated questions into university exam blueprint slots.
-          </p>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="section-ti">
+                Candidate Question Pool
+              </h2>
+              <span className="ui-badge-code">
+                {displayedCandidates.length} Items
+              </span>
+            </div>
+            <p className="section-mini-cap mt-0.5">
+              Group, tag, and match authored &amp; AI-generated questions into university exam blueprint slots.
+            </p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
-
-          {/* AI Generator */}
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <button
             type="button"
             onClick={onOpenAiGenerator}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm shadow-purple-500/20 transition-all hover:from-purple-700 hover:to-indigo-700 hover:shadow"
+            className="ui-btn-primary-sm flex-1 sm:flex-none"
           >
-            <Sparkles className="h-4 w-4" />
+            <Sparkles className="h-3.5 w-3.5" />
             <span>Generate with AI</span>
           </button>
 
-          {/* Manual Authoring */}
           <button
             type="button"
             onClick={onOpenManualAuthor}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-bold text-gray-700 shadow-sm transition-all hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+            className="ui-btn-secondary-sm flex-1 sm:flex-none"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-3.5 w-3.5" />
             <span>Author Manually</span>
           </button>
         </div>
@@ -439,15 +441,15 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
 
       {/* ── 2. Active Slot Target Banner ────────────────────────────────────── */}
       {activeSlot && (
-        <div className="mb-4 flex items-center justify-between rounded-2xl border border-purple-200 bg-purple-50/80 px-4 py-2.5 dark:border-purple-800 dark:bg-purple-950/40">
-          <div className="flex items-center gap-2 text-xs">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-purple-600 text-xs font-black text-white">
+        <div className="ui-subcard mb-3 flex flex-wrap items-center justify-between gap-2 border-indigo-200 bg-[#EEF2FF]/70 px-3.5 py-2.5 dark:border-indigo-800 dark:bg-indigo-950/40">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="ui-badge-code font-extrabold">
               Q{activeSlot.question_number}
             </span>
-            <span className="font-bold text-purple-900 dark:text-purple-200">
+            <span className="section-ti-sec !text-xs">
               Target Slot: Q{activeSlot.question_number} ({activeSlot.section_name})
             </span>
-            <span className="rounded-md bg-purple-200/80 px-2 py-0.5 font-extrabold text-purple-800 dark:bg-purple-900 dark:text-purple-300">
+            <span className="ui-badge-purple">
               Required: {activeSlot.max_marks} Marks
             </span>
           </div>
@@ -455,7 +457,7 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
           <button
             type="button"
             onClick={onClearActiveSlot}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-purple-700 hover:text-purple-900 dark:text-purple-300 dark:hover:text-purple-100"
+            className="ui-btn-ghost"
           >
             <X className="h-3.5 w-3.5" />
             <span>Clear Target</span>
@@ -464,43 +466,43 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
       )}
 
       {/* ── 3. Search & Multi-Tag Grouping Toolbar ──────────────────────────── */}
-      <div className="mb-4 space-y-2.5">
+      <div className="mb-3 space-y-2.5">
         <div className="flex flex-wrap items-center gap-2">
           {/* Keyword Search */}
-          <div className="relative min-w-[200px] flex-1">
-            <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-gray-400" />
+          <div className="ui-search-wrap min-w-[200px] flex-1">
+            <Search className="pointer-events-none absolute left-3.5 h-3.5 w-3.5 text-[#2563EB] dark:text-indigo-400" />
             <input
               type="text"
               placeholder="Search concepts, equations, tags..."
               value={filters.search}
               onChange={(e) => onFilterChange({ ...filters, search: e.target.value })}
-              className="w-full rounded-xl border border-gray-200 bg-gray-50 py-2 pl-9 pr-3 text-xs text-gray-800 focus:border-purple-500 focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+              className="ui-search-input"
             />
           </div>
 
           {/* Grouping Mode Selector */}
-          <div className="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-xs dark:border-gray-700 dark:bg-gray-900">
-            <SlidersHorizontal className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />
-            <span className="text-[11px] font-bold text-gray-500 dark:text-gray-400">Group By:</span>
-            <select
+          <div className="flex items-center gap-1.5 rounded-full border border-[#DDE3FA] bg-white px-3 py-1.5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+            <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-tabicon" />
+            <span className="ui-label !text-[11px] shrink-0">Group By:</span>
+            <StyledSelect
               value={groupBy}
               onChange={(e) => setGroupBy(e.target.value as any)}
-              className="bg-transparent font-bold text-purple-700 dark:text-purple-300 focus:outline-none cursor-pointer"
+              className="!border-0 !bg-transparent !p-0 text-xs font-bold text-color2 focus:outline-none dark:text-indigo-300"
             >
               <option value="group_tag">Custom Group Tag</option>
-              <option value="knowledge_level">Bloom's K-Level</option>
+              <option value="knowledge_level">Bloom&apos;s K-Level</option>
               <option value="topic">Syllabus Topic</option>
               <option value="marks">Marks Allocation</option>
               <option value="question_type">Question Type</option>
               <option value="none">Flat List (No Groups)</option>
-            </select>
+            </StyledSelect>
           </div>
 
           {/* Topic Filter */}
-          <select
+          <StyledSelect
             value={selectedTopicFilter}
             onChange={(e) => setSelectedTopicFilter(e.target.value)}
-            className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-700 focus:border-purple-500 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 max-w-[180px]"
+            className="ui-select max-w-full sm:max-w-[180px]"
           >
             <option value="">All Topics</option>
             {distinctTopics.map((top) => (
@@ -508,10 +510,10 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                 {top}
               </option>
             ))}
-          </select>
+          </StyledSelect>
 
           {/* Marks Filter */}
-          <select
+          <StyledSelect
             value={filters.marks !== null ? String(filters.marks) : ""}
             onChange={(e) =>
               onFilterChange({
@@ -519,7 +521,7 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                 marks: e.target.value ? Number(e.target.value) : null,
               })
             }
-            className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-700 focus:border-purple-500 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+            className="ui-select"
           >
             <option value="">All Marks</option>
             <option value="2">2 Marks</option>
@@ -530,30 +532,30 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
             <option value="15">15 Marks</option>
             <option value="16">16 Marks</option>
             <option value="20">20 Marks</option>
-          </select>
+          </StyledSelect>
 
           {/* Bloom's K-Level */}
-          <select
+          <StyledSelect
             value={filters.bloom_level}
             onChange={(e) => onFilterChange({ ...filters, bloom_level: e.target.value })}
-            className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-700 focus:border-purple-500 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+            className="ui-select"
           >
             {bloomOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>
             ))}
-          </select>
+          </StyledSelect>
 
           {/* Unassigned Only */}
-          <label className="flex items-center gap-1.5 cursor-pointer rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#DDE3FA] bg-white px-3.5 py-2 text-xs font-bold text-[#0F172A] shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
             <input
               type="checkbox"
               checked={filters.unassigned_only}
               onChange={(e) =>
                 onFilterChange({ ...filters, unassigned_only: e.target.checked })
               }
-              className="rounded text-purple-600 focus:ring-purple-500"
+              className="rounded text-indigo-600 focus:ring-indigo-500"
             />
             <span>Unassigned only</span>
           </label>
@@ -562,25 +564,29 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
 
       {/* ── 4. Questions List Grouped by Facets ──────────────────────────────── */}
       {displayedCandidates.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-300 py-16 text-center dark:border-gray-700 flex-1">
-          <HelpCircle className="h-10 w-10 text-gray-400 mb-2" />
-          <h3 className="text-sm font-bold text-gray-700 dark:text-gray-300">
+        <div className="ui-empty-state flex-1">
+          <div className="ui-icon-badge !h-12 !w-12 mb-3">
+            <HelpCircle className="h-6 w-6" />
+          </div>
+          <h3 className="section-ti">
             No Candidate Questions Found
           </h3>
-          <p className="max-w-sm text-xs text-gray-400 mt-1 mb-4">
+          <p className="section-mini-cap mb-4 mt-1 max-w-sm">
             Try adjusting filters or generate candidate questions with AI based on syllabus topics.
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap justify-center gap-2">
             <button
+              type="button"
               onClick={onOpenAiGenerator}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-purple-600 px-3.5 py-1.5 text-xs font-bold text-white shadow hover:bg-purple-700"
+              className="ui-btn-primary-sm"
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>Generate with AI</span>
             </button>
             <button
+              type="button"
               onClick={onOpenManualAuthor}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-gray-300 bg-white px-3.5 py-1.5 text-xs font-bold text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200"
+              className="ui-btn-secondary-sm"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Author Question</span>
@@ -588,7 +594,7 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
           </div>
         </div>
       ) : (
-        <div className="space-y-5 overflow-y-auto flex-1 pr-1">
+        <div className="flex-1 space-y-5 overflow-y-auto pr-1 scrollbar-thin">
           {groupedQuestions.map((group) => {
             const isCollapsed = !!collapsedGroups[group.key];
             const allSelectedInGroup = group.questions.every((q) =>
@@ -599,12 +605,12 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
               <div key={group.key} className="space-y-3">
                 {/* Group Header Badge (Accordion Style) */}
                 {groupBy !== "none" && (
-                  <div className="flex items-center justify-between rounded-xl bg-gray-50/90 px-3.5 py-2 border border-gray-200/80 dark:border-gray-800 dark:bg-gray-800/60">
-                    <div className="flex items-center gap-2">
+                  <div className="ui-subcard flex items-center justify-between bg-[#f9faff] !px-3.5 !py-2 dark:bg-slate-800/60">
+                    <div className="flex items-center gap-2 min-w-0">
                       <button
                         type="button"
                         onClick={() => toggleGroupCollapse(group.key)}
-                        className="text-gray-500 hover:text-purple-600"
+                        className="text-slate-500 transition hover:text-color2"
                       >
                         {isCollapsed ? (
                           <ChevronRight className="h-4 w-4" />
@@ -616,23 +622,23 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                       <button
                         type="button"
                         onClick={() => handleSelectAllInGroup(group.questions)}
-                        className="text-gray-400 hover:text-purple-600"
+                        className="text-slate-400 transition hover:text-color2"
                         title={allSelectedInGroup ? "Deselect group" : "Select all in group"}
                       >
                         {allSelectedInGroup ? (
-                          <CheckSquare className="h-4 w-4 text-purple-600" />
+                          <CheckSquare className="h-4 w-4 text-color2" />
                         ) : (
                           <Square className="h-4 w-4" />
                         )}
                       </button>
 
-                      <span className="text-xs font-bold text-gray-900 dark:text-gray-100 flex items-center gap-1.5">
-                        <span className="h-2 w-2 rounded-full bg-purple-600" />
-                        {group.label}
+                      <span className="section-ti-sec flex items-center gap-1.5 truncate !text-xs">
+                        <span className="h-2 w-2 shrink-0 rounded-full bg-color2" />
+                        <span className="truncate">{group.label}</span>
                       </span>
                     </div>
 
-                    <span className="rounded-full bg-purple-100 px-2.5 py-0.5 text-[11px] font-extrabold text-purple-700 dark:bg-purple-900/50 dark:text-purple-300">
+                    <span className="ui-badge-code shrink-0">
                       {group.count}
                     </span>
                   </div>
@@ -640,7 +646,7 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
 
                 {/* Question Cards inside Group */}
                 {!isCollapsed && (
-                  <div className="space-y-3 pl-1">
+                  <div className="space-y-3 pl-0.5 sm:pl-1">
                     {group.questions.map((q) => {
                       const isAssigned = !!q.is_assigned;
                       const marksMatch = activeSlot ? q.max_marks === activeSlot.max_marks : false;
@@ -668,16 +674,17 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                           onDragEnd={() => {
                             setDraggedQuestionId(null);
                           }}
-                          className={`relative rounded-2xl border p-4 transition-all duration-150 ${draggedQuestionId === q.id
-                            ? "opacity-50 ring-2 ring-purple-500 scale-[0.98]"
-                            : isSelected
-                              ? "border-purple-500 bg-purple-50/20 ring-1 ring-purple-500/30 dark:border-purple-600 dark:bg-purple-950/20"
+                          className={`ui-subcard relative p-3.5 transition-all duration-150 sm:p-4 ${
+                            draggedQuestionId === q.id
+                              ? "scale-[0.98] opacity-50 ring-2 ring-indigo-500"
+                              : isSelected
+                              ? "!border-indigo-500 !bg-[#EEF2FF]/30 ring-1 ring-indigo-500/30 dark:!border-indigo-500 dark:!bg-indigo-950/20"
                               : isAssigned
-                                ? "border-gray-200 bg-gray-50/70 dark:border-gray-800 dark:bg-gray-900/40"
-                                : canAssign
-                                  ? "border-purple-300 bg-purple-50/10 shadow-sm hover:border-purple-500 hover:shadow-md dark:border-purple-800 cursor-grab"
-                                  : "border-gray-200/90 bg-white hover:border-gray-300 dark:border-gray-800 dark:bg-gray-850 cursor-grab"
-                            }`}
+                              ? "!bg-[#f9faff] opacity-90 dark:!bg-slate-900/40"
+                              : canAssign
+                              ? "cursor-grab !border-indigo-300 hover:!border-indigo-500 hover:shadow-md dark:!border-indigo-700"
+                              : "cursor-grab hover:border-indigo-200 dark:hover:border-slate-700"
+                          }`}
                         >
                           {/* Card Header row: Checkbox, Badges, and Action Popover */}
                           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -685,7 +692,7 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                               {/* Drag Handle */}
                               {!isAssigned && (
                                 <div
-                                  className="cursor-grab active:cursor-grabbing text-gray-400 hover:text-purple-600 transition-colors mr-0.5"
+                                  className="mr-0.5 cursor-grab text-slate-400 transition-colors hover:text-color2 active:cursor-grabbing"
                                   title="Drag and drop onto a blueprint slot to assign"
                                 >
                                   <GripVertical className="h-4 w-4" />
@@ -696,30 +703,30 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleToggleSelectQuestion(q.id)}
-                                className="mr-1 text-gray-400 hover:text-purple-600 transition-colors"
+                                className="mr-1 text-slate-400 transition-colors hover:text-color2"
                               >
                                 {isSelected ? (
-                                  <CheckSquare className="h-4 w-4 text-purple-600" />
+                                  <CheckSquare className="h-4 w-4 text-color2" />
                                 ) : (
                                   <Square className="h-4 w-4" />
                                 )}
                               </button>
 
                               {/* Marks Badge */}
-                              <span className="rounded-lg bg-purple-100 px-2 py-0.5 text-xs font-extrabold text-purple-800 dark:bg-purple-900/50 dark:text-purple-300">
+                              <span className="ui-badge-code">
                                 {q.max_marks} Marks
                               </span>
 
                               {/* Bloom's Level Badge */}
                               {(q.bloom_level || q.knowledge_level) && (
-                                <span className="rounded-lg bg-pink-50 px-2 py-0.5 text-[11px] font-bold text-pink-700 border border-pink-200 dark:bg-pink-900/30 dark:text-pink-300 dark:border-pink-800">
+                                <span className="ui-badge-purple">
                                   {q.bloom_level || q.knowledge_level}
                                 </span>
                               )}
 
                               {/* Static CO Badge only when assigned */}
                               {isAssigned && (q.co_level || q.course_outcome) && (
-                                <span className="inline-flex items-center rounded-lg border border-indigo-200 bg-indigo-50/80 px-2 py-0.5 text-[11px] font-bold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300">
+                                <span className="ui-badge-info">
                                   CO: {q.co_level || q.course_outcome}
                                 </span>
                               )}
@@ -731,9 +738,9 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                                 return (
                                   <span
                                     title={`Topic: ${topicName}`}
-                                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-800 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800 max-w-[260px]"
+                                    className="ui-badge-success max-w-[220px] sm:max-w-[260px]"
                                   >
-                                    <Bookmark className="h-3 w-3 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                                    <Bookmark className="h-3 w-3 shrink-0" />
                                     <span className="truncate">Topic: {topicName}</span>
                                   </span>
                                 );
@@ -747,7 +754,7 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                                     setSingleTagInput(q.group_tag || "");
                                   }}
                                   title="Click to edit group tag"
-                                  className="inline-flex items-center gap-1 cursor-pointer rounded-lg bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-800 border border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800"
+                                  className="ui-badge-info cursor-pointer"
                                 >
                                   <Tag className="h-3 w-3" />
                                   <span>{q.group_tag}</span>
@@ -759,7 +766,7 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                                     setEditingTagQuestionId(q.id);
                                     setSingleTagInput("");
                                   }}
-                                  className="inline-flex items-center gap-0.5 rounded-lg border border-dashed border-gray-300 px-1.5 py-0.5 text-[10px] font-semibold text-gray-500 hover:border-purple-400 hover:text-purple-600 dark:border-gray-700"
+                                  className="inline-flex items-center gap-0.5 rounded-lg border border-dashed border-slate-300 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 transition hover:border-indigo-400 hover:text-color2 dark:border-slate-700"
                                 >
                                   <Plus className="h-2.5 w-2.5" /> Tag
                                 </button>
@@ -767,7 +774,7 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
 
                               {/* Question Type */}
                               {q.question_type && (
-                                <span className="rounded-md bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                                <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                                   {q.question_type.replace(/_/g, " ").toLowerCase()}
                                 </span>
                               )}
@@ -776,7 +783,7 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                               {isAssigned && (
                                 <span
                                   title="Assigned to blueprint slot. Locked from editing and deletion."
-                                  className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700 border border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800"
+                                  className="ui-badge-warning"
                                 >
                                   <Lock className="h-3 w-3" />
                                   <span>Assigned</span>
@@ -787,7 +794,7 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                             {/* Slot Assignment Actions */}
                             {!isAssigned && (
                               <div className="relative">
-                                <div className="flex items-center gap-1.5">
+                                <div className="flex flex-wrap items-center gap-1.5">
                                   {/* Quick 1-Click Assign if Active Slot Matches Marks */}
                                   {activeSlot && marksMatch && (
                                     <button
@@ -802,7 +809,7 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                                           activeSlot.sub_id ? `-${activeSlot.sub_id}` : ""
                                         }`
                                       }
-                                      className="inline-flex items-center gap-1 rounded-xl bg-purple-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-purple-700 transition-all active:scale-95"
+                                      className="ui-btn-primary-sm"
                                     >
                                       <Check className="h-3.5 w-3.5" />
                                       <span>
@@ -818,12 +825,9 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                                       setOpenSlotMenuId(openSlotMenuId === q.id ? null : q.id)
                                     }
                                     disabled={actionLoadingId !== null}
-                                    className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold transition-all ${activeSlot && marksMatch
-                                      ? "border border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                                      : "bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 dark:bg-purple-900/40 dark:text-purple-300 dark:border-purple-800"
-                                      }`}
+                                    className="ui-btn-secondary-sm"
                                   >
-                                    <Layers className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />
+                                    <Layers className="h-3.5 w-3.5" />
                                     <span>
                                       {activeSlot && marksMatch ? "Other Slots" : "Assign to Slot"}
                                     </span>
@@ -838,19 +842,19 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                                       className="fixed inset-0 z-20"
                                       onClick={() => setOpenSlotMenuId(null)}
                                     />
-                                    <div className="absolute right-0 top-full z-30 mt-1.5 w-72 rounded-2xl border border-gray-200 bg-white p-2 shadow-xl dark:border-gray-700 dark:bg-gray-800 animate-in fade-in zoom-in-95 duration-100">
-                                      <div className="mb-2 border-b border-gray-100 px-2 py-1 dark:border-gray-700">
-                                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-gray-400">
+                                    <div className="ui-subcard absolute right-0 top-full z-30 mt-1.5 w-72 max-w-[calc(100vw-2rem)] p-2 shadow-xl">
+                                      <div className="mb-2 border-b border-slate-100 px-2 py-1 dark:border-slate-700">
+                                        <span className="ui-muted-text !text-[10px] font-bold uppercase tracking-wider">
                                           Select Blueprint Slot ({q.max_marks} Marks)
                                         </span>
                                       </div>
 
                                       {allSlots.length === 0 ? (
-                                        <div className="p-3 text-center text-xs text-gray-400">
+                                        <div className="no-content-text p-3 text-center">
                                           No blueprint slots found in template.
                                         </div>
                                       ) : (
-                                        <div className="max-h-56 overflow-y-auto space-y-1">
+                                        <div className="max-h-56 space-y-1 overflow-y-auto scrollbar-thin">
                                           {allSlots.flatMap((slot) => {
                                             const isEitherOr =
                                               slot.question_type === "either_or" ||
@@ -935,7 +939,7 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                                                 return (
                                                   <div
                                                     key={target.key}
-                                                    className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs text-gray-300 dark:text-gray-600 cursor-not-allowed"
+                                                    className="flex cursor-not-allowed items-center justify-between rounded-lg px-2.5 py-1.5 text-xs text-slate-300 dark:text-slate-600"
                                                     title={`Slot requires ${target.marks} marks.`}
                                                   >
                                                     <div className="flex items-center gap-1.5">
@@ -957,14 +961,14 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                                                     setOpenSlotMenuId(null);
                                                     slot.id && onAssignToSlot(slot.id, q.id, target.subId);
                                                   }}
-                                                  className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-purple-50 hover:text-purple-700 dark:text-gray-200 dark:hover:bg-purple-950/40 dark:hover:text-purple-300 transition-colors"
+                                                  className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-[#EEF2FF] hover:text-color2 dark:text-slate-200 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-300"
                                                 >
                                                   <div className="flex items-center gap-1.5">
-                                                    <span className="flex h-5 items-center justify-center rounded bg-purple-100 px-1.5 text-[11px] font-bold text-purple-800 dark:bg-purple-900/60 dark:text-purple-300">
+                                                    <span className="ui-badge-code !px-1.5 !py-0 !text-[11px]">
                                                       {target.label}
                                                     </span>
-                                                    <span className="truncate max-w-[90px]">{slot.section_name || "Section"}</span>
-                                                    <span className="rounded bg-gray-100 px-1 text-[10px] text-gray-500 dark:bg-gray-700 dark:text-gray-300">
+                                                    <span className="max-w-[90px] truncate">{slot.section_name || "Section"}</span>
+                                                    <span className="rounded bg-slate-100 px-1 text-[10px] text-slate-500 dark:bg-slate-700 dark:text-slate-300">
                                                       {target.marks}M
                                                     </span>
                                                   </div>
@@ -973,7 +977,7 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                                                     className={`text-[10px] font-bold ${
                                                       target.isAssigned
                                                         ? "text-amber-600 dark:text-amber-400"
-                                                        : "text-green-600 dark:text-green-400"
+                                                        : "text-emerald-600 dark:text-emerald-400"
                                                     }`}
                                                   >
                                                     {target.isAssigned ? "Replace" : "Empty"}
@@ -993,27 +997,27 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
 
                           {/* Inline Single Tag Quick Editor Popover */}
                           {editingTagQuestionId === q.id && (
-                            <div className="mb-3 flex items-center gap-2 rounded-xl border border-purple-200 bg-purple-50/60 p-2 text-xs dark:border-purple-800 dark:bg-purple-950/30">
-                              <Tag className="h-3.5 w-3.5 text-purple-600" />
+                            <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-indigo-200 bg-[#EEF2FF]/60 p-2 text-xs dark:border-indigo-800 dark:bg-indigo-950/30">
+                              <Tag className="h-3.5 w-3.5 text-tabicon" />
                               <input
                                 type="text"
                                 placeholder="Enter group tag (e.g. Numerical, Derivation)..."
                                 value={singleTagInput}
                                 onChange={(e) => setSingleTagInput(e.target.value)}
                                 onKeyDown={(e) => e.key === "Enter" && handleApplySingleTag(q.id)}
-                                className="flex-1 rounded-lg border border-purple-300 bg-white px-2 py-1 text-xs text-gray-800 focus:outline-none dark:bg-gray-900 dark:text-gray-200"
+                                className="ui-input-sm min-w-[160px] flex-1"
                               />
                               <button
                                 type="button"
                                 onClick={() => handleApplySingleTag(q.id)}
-                                className="rounded-lg bg-purple-600 px-2.5 py-1 font-bold text-white hover:bg-purple-700"
+                                className="ui-btn-primary-sm"
                               >
-                                Save
+                                <span>Save</span>
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setEditingTagQuestionId(null)}
-                                className="text-gray-400 hover:text-gray-600"
+                                className="ui-btn-icon !p-1"
                               >
                                 <X className="h-3.5 w-3.5" />
                               </button>
@@ -1021,30 +1025,29 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                           )}
 
                           {/* Main Question Text with LaTeX & Math Formatting */}
-                          <div className="text-xs font-medium text-gray-800 dark:text-gray-200">
+                          <div className="ui-body-text !text-xs">
                             <FormattedMathText
                               text={q.question_text}
-                              className="leading-relaxed whitespace-pre-wrap block"
+                              className="block whitespace-pre-wrap leading-relaxed"
                             />
                           </div>
 
-
                           {/* Sub Questions List with Math Formatting */}
                           {q.sub_questions && q.sub_questions.length > 0 && (
-                            <div className="mt-2.5 space-y-1.5 rounded-xl bg-gray-50 p-2.5 dark:bg-gray-900/60 border border-gray-100 dark:border-gray-800">
-                              <span className="text-[10px] font-extrabold uppercase tracking-wider text-gray-400">
+                            <div className="mt-2.5 space-y-1.5 rounded-xl border border-slate-100 bg-[#f9faff] p-2.5 dark:border-slate-800 dark:bg-slate-900/60">
+                              <span className="ui-muted-text !text-[10px] font-bold uppercase tracking-wider">
                                 Sub-Questions Breakdown:
                               </span>
                               {q.sub_questions.map((sub, idx) => (
                                 <div
                                   key={idx}
-                                  className="flex items-start justify-between gap-2 text-xs text-gray-700 dark:text-gray-300"
+                                  className="flex items-start justify-between gap-2 text-xs text-slate-700 dark:text-slate-300"
                                 >
                                   <span className="leading-tight">
                                     <strong>({sub.sub_label || String.fromCharCode(97 + idx)})</strong>{" "}
                                     <FormattedMathText text={sub.text || sub.sub_text} />
                                   </span>
-                                  <span className="rounded bg-white px-1.5 py-0.5 font-bold text-purple-700 shadow-sm dark:bg-gray-800 dark:text-purple-300 flex-shrink-0 text-[11px]">
+                                  <span className="ui-badge-code shrink-0 !text-[11px]">
                                     {sub.marks} Marks
                                   </span>
                                 </div>
@@ -1055,7 +1058,7 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                           {/* Choice / Either-Or Preview with Math Formatting */}
                           {(q.option_a || q.either_or_content?.option_a) &&
                             (q.option_b || q.either_or_content?.option_b) && (
-                              <div className="mt-2.5 space-y-2 rounded-xl bg-gray-50 p-2.5 dark:bg-gray-900/60 border border-gray-100 dark:border-gray-800 text-xs">
+                              <div className="mt-2.5 space-y-2 rounded-xl border border-slate-100 bg-[#f9faff] p-2.5 text-xs dark:border-slate-800 dark:bg-slate-900/60">
                                 <div className="flex items-start justify-between gap-2">
                                   <span>
                                     <strong>Option A:</strong>{" "}
@@ -1063,11 +1066,11 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                                       text={q.option_a?.text || q.either_or_content?.option_a.text}
                                     />
                                   </span>
-                                  <span className="font-bold text-purple-700 dark:text-purple-300">
+                                  <span className="ui-badge-code shrink-0">
                                     {q.option_a?.marks || q.either_or_content?.option_a.marks}M
                                   </span>
                                 </div>
-                                <div className="text-center font-bold text-purple-600 dark:text-purple-400 text-[11px]">
+                                <div className="text-center text-[11px] font-bold text-tabicon">
                                   — OR —
                                 </div>
                                 <div className="flex items-start justify-between gap-2">
@@ -1077,23 +1080,22 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                                       text={q.option_b?.text || q.either_or_content?.option_b.text}
                                     />
                                   </span>
-                                  <span className="font-bold text-purple-700 dark:text-purple-300">
+                                  <span className="ui-badge-code shrink-0">
                                     {q.option_b?.marks || q.either_or_content?.option_b.marks}M
                                   </span>
                                 </div>
                               </div>
                             )}
 
-                          {/* Card Footer: Metadata, Diagram Add, Edit & Delete */}
-                          <div className="mt-3 flex items-center justify-between border-t border-gray-100 pt-2.5 dark:border-gray-800">
-                            <div className="flex items-center gap-2 text-[11px] text-gray-400">
+                          {/* Card Footer: Metadata, Edit & Delete */}
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                            <div className="ui-muted-text flex flex-wrap items-center gap-2 !text-[11px]">
                               <span>ID #{q.id}</span>
                               {q.topics?.length ? <span>• {q.topics.join(", ")}</span> : null}
                               {q.origin && <span>• {q.origin}</span>}
                             </div>
 
                             <div className="flex items-center gap-1.5">
-
                               {/* Edit Question */}
                               <button
                                 type="button"
@@ -1104,16 +1106,17 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                                     ? "Cannot edit an assigned question. Unassign from slot first."
                                     : "Edit Question"
                                 }
-                                className={`inline-flex items-center gap-1 rounded-lg p-1.5 text-xs transition-colors ${isAssigned
-                                  ? "text-gray-300 cursor-not-allowed dark:text-gray-600"
-                                  : "text-gray-600 hover:bg-gray-100 hover:text-purple-600 dark:text-gray-300 dark:hover:bg-gray-700"
-                                  }`}
+                                className={
+                                  isAssigned
+                                    ? "rounded-full p-1.5 text-slate-300 cursor-not-allowed dark:text-slate-600"
+                                    : "ui-btn-icon-edit"
+                                }
                               >
                                 <Edit className="h-3.5 w-3.5" />
                                 <span className="sr-only">Edit</span>
                               </button>
 
-                              {/* Delete button (No confirm modal; 5-second Undo for unassigned questions) */}
+                              {/* Delete button */}
                               <button
                                 type="button"
                                 onClick={() => handleDeleteClick(q)}
@@ -1123,10 +1126,11 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                                     ? "Cannot delete an assigned question. Unassign from slot first."
                                     : "Delete Question (Undo available for 5s)"
                                 }
-                                className={`inline-flex items-center gap-1 rounded-lg p-1.5 text-xs transition-colors ${isAssigned
-                                  ? "text-gray-300 cursor-not-allowed dark:text-gray-600"
-                                  : "text-red-500 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-900/30"
-                                  }`}
+                                className={
+                                  isAssigned
+                                    ? "rounded-full p-1.5 text-slate-300 cursor-not-allowed dark:text-slate-600"
+                                    : "ui-btn-icon-danger !p-1.5"
+                                }
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                                 <span className="sr-only">Delete</span>
@@ -1146,21 +1150,21 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
 
       {/* ── 5. Floating Action Dock for Multi-Selection ──────────────────────── */}
       {selectedQuestionIds.length > 0 && (
-        <div className="fixed bottom-6 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-2xl border border-gray-700 bg-gray-900/95 px-5 py-3 text-white shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-bottom-5">
+        <div className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:bottom-6 sm:left-1/2 z-40 flex flex-wrap items-center justify-between sm:justify-center gap-3 sm:-translate-x-1/2 rounded-2xl border border-slate-700 bg-slate-900/95 px-4 sm:px-5 py-3 text-white shadow-2xl backdrop-blur-md">
           <div className="flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-purple-600 text-xs font-black text-white">
+            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#1D0EFF] text-xs font-black !text-white">
               {selectedQuestionIds.length}
             </span>
-            <span className="text-xs font-bold text-gray-200">
+            <span className="text-xs font-bold !text-slate-100">
               Questions Selected
             </span>
           </div>
 
-          <div className="flex items-center gap-2 border-l border-gray-700 pl-3">
+          <div className="flex items-center gap-2 border-l border-slate-700 pl-3">
             <button
               type="button"
               onClick={() => setIsBulkTagModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-purple-600 px-3.5 py-1.5 text-xs font-bold text-white shadow hover:bg-purple-700 transition-all"
+              className="ui-btn-primary-sm"
             >
               <Tag className="h-3.5 w-3.5" />
               <span>Categorize / Assign Tag</span>
@@ -1169,7 +1173,7 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
             <button
               type="button"
               onClick={() => setSelectedQuestionIds([])}
-              className="rounded-xl px-2.5 py-1.5 text-xs font-semibold text-gray-400 hover:bg-gray-800 hover:text-white"
+              className="rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white"
             >
               Clear
             </button>
@@ -1179,22 +1183,23 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
 
       {/* ── 6. Bulk Tag Modal ────────────────────────────────────────────────── */}
       {isBulkTagModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="w-full max-w-sm rounded-3xl border border-gray-200 bg-white p-6 shadow-2xl dark:border-gray-800 dark:bg-gray-900 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                <Tag className="h-4 w-4 text-purple-600" />
-                Categorize {selectedQuestionIds.length} Questions
+        <div className="ui-modal-backdrop" onClick={() => setIsBulkTagModalOpen(false)}>
+          <div className="ui-modal space-y-4" onClick={(e) => e.stopPropagation()}>
+            <div className="ui-card-header">
+              <h3 className="section-ti flex items-center gap-2">
+                <Tag className="h-4 w-4 text-tabicon" />
+                <span>Categorize {selectedQuestionIds.length} Questions</span>
               </h3>
               <button
+                type="button"
                 onClick={() => setIsBulkTagModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600"
+                className="ui-btn-icon"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <p className="text-xs text-gray-500">
+            <p className="section-mini-cap">
               Apply a category tag to classify these questions in the pool (e.g. Numerical, Derivation, Case Study).
             </p>
 
@@ -1206,9 +1211,9 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                     key={tag}
                     type="button"
                     onClick={() => setBulkTagInput(tag)}
-                    className="rounded-lg bg-gray-100 px-2 py-1 text-[11px] font-semibold text-gray-700 hover:bg-purple-100 hover:text-purple-700 dark:bg-gray-800 dark:text-gray-300"
+                    className="ui-btn-pill-soft"
                   >
-                    {tag}
+                    <span>{tag}</span>
                   </button>
                 ))}
               </div>
@@ -1220,24 +1225,24 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
               value={bulkTagInput}
               onChange={(e) => setBulkTagInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleApplyBulkTag()}
-              className="w-full rounded-xl border border-gray-300 p-2.5 text-xs text-gray-800 focus:border-purple-500 focus:outline-none dark:border-gray-700 dark:bg-gray-950 dark:text-gray-200"
+              className="ui-input"
             />
 
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="ui-modal-footer">
               <button
                 type="button"
                 onClick={() => setIsBulkTagModalOpen(false)}
-                className="rounded-xl border border-gray-200 px-3.5 py-1.5 text-xs font-semibold text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
+                className="ui-btn-secondary-sm"
               >
-                Cancel
+                <span>Cancel</span>
               </button>
               <button
                 type="button"
                 onClick={handleApplyBulkTag}
                 disabled={bulkTagLoading || !bulkTagInput.trim()}
-                className="rounded-xl bg-purple-600 px-4 py-1.5 text-xs font-bold text-white shadow hover:bg-purple-700 disabled:opacity-50"
+                className="ui-btn-primary-sm"
               >
-                {bulkTagLoading ? "Applying..." : "Apply Tag"}
+                <span>{bulkTagLoading ? "Applying..." : "Apply Tag"}</span>
               </button>
             </div>
           </div>
@@ -1246,28 +1251,30 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
 
       {/* ── 7. 5-Second Undo Floating Notification ───────────────────────────── */}
       {pendingDelete && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-2xl border border-gray-700 bg-gray-900/95 backdrop-blur-md px-4 py-3 text-white shadow-2xl dark:border-gray-600 dark:bg-gray-800/95">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-red-500/20 text-red-400 flex-shrink-0">
-            <Trash2 className="h-4 w-4" />
-          </div>
-          <div className="flex flex-col text-xs pr-1">
-            <span className="font-bold text-white">
-              Question #{pendingDelete.id} deleted
-            </span>
-            <span className="text-gray-400 line-clamp-1 max-w-[200px] text-[11px]">
-              {pendingDelete.question.question_text}
-            </span>
+        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-700 bg-slate-900/95 px-4 py-3 text-white shadow-2xl backdrop-blur-md">
+          <div className="flex items-center gap-3">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-500/20 text-rose-400">
+              <Trash2 className="h-4 w-4" />
+            </div>
+            <div className="flex flex-col text-xs pr-1">
+              <span className="font-bold !text-white">
+                Question #{pendingDelete.id} deleted
+              </span>
+              <span className="max-w-[200px] truncate text-[11px] !text-slate-300">
+                {pendingDelete.question.question_text}
+              </span>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2 pl-2 border-l border-gray-700 dark:border-gray-600">
+          <div className="flex items-center gap-2 border-l border-slate-700 pl-2">
             <button
               type="button"
               onClick={handleUndoDelete}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-purple-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-purple-700 active:scale-95 transition-all"
+              className="ui-btn-primary-sm"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Undo</span>
-              <span className="rounded-md bg-purple-800/80 px-1.5 py-0.5 text-[10px] font-mono font-black">
+              <span className="rounded bg-white/20 px-1.5 py-0.5 font-mono text-[10px] font-black">
                 {pendingDelete.secondsLeft}s
               </span>
             </button>
@@ -1276,7 +1283,7 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
               type="button"
               onClick={() => commitDeletion(pendingDelete.id)}
               title="Delete immediately without waiting"
-              className="rounded-lg p-1 text-gray-400 hover:bg-gray-800 hover:text-white"
+              className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
             >
               <X className="h-3.5 w-3.5" />
             </button>

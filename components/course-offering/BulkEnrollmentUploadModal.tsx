@@ -153,9 +153,79 @@ export const BulkEnrollmentUploadModal: React.FC<BulkEnrollmentUploadModalProps>
     <ModalShell
       title={step === "upload" ? "Bulk Student Enrollment" : "Enrollment Validation Results"}
       subtitle={courseName ? `Course: ${courseName}` : "Upload register numbers to validate and enroll"}
-      icon={<FileSpreadsheet className="h-4 w-4 text-color2" />}
+      icon={<FileSpreadsheet className="h-4 w-4 text-[#2E24F6]" />}
       open={open}
       onClose={handleClose}
+      maxWidth="max-w-2xl"
+      footer={
+        step === "upload" ? (
+          <div className="flex w-full items-center justify-end gap-2.5">
+            <button
+              type="button"
+              onClick={handleClose}
+              className="ui-btn-secondary"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleValidate}
+              disabled={!selectedFile || validating}
+              className="ui-btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {validating ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Validating Roster...</span>
+                </>
+              ) : (
+                <>
+                  <CheckCircle2 className="h-4 w-4" />
+                  <span>Validate Roster</span>
+                </>
+              )}
+            </button>
+          </div>
+        ) : (
+          <div className="flex w-full flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setStep("upload")}
+              className="ui-btn-secondary-sm"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Back to Upload</span>
+            </button>
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={handleClose}
+                className="ui-btn-secondary"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmEnrollment}
+                disabled={summary.valid === 0 || enrolling}
+                className="ui-btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {enrolling ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Enrolling...</span>
+                  </>
+                ) : (
+                  <>
+                    <Users className="h-4 w-4" />
+                    <span>Confirm &amp; Enroll ({summary.valid} Students)</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        )
+      }
     >
       <div className="space-y-4">
         {step === "upload" ? (
@@ -168,12 +238,12 @@ export const BulkEnrollmentUploadModal: React.FC<BulkEnrollmentUploadModalProps>
               onDragLeave={() => setIsDragging(false)}
               onDrop={handleDrop}
               onClick={() => fileInputRef.current?.click()}
-              className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed p-8 text-center cursor-pointer transition ${
+              className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center cursor-pointer transition ${
                 isDragging
-                  ? "border-color2 bg-color2-l/20"
+                  ? "border-[#1D0EFF] bg-[#EEF2FF]/60"
                   : selectedFile
-                  ? "border-emerald-400 bg-emerald-50/30 dark:bg-emerald-950/20"
-                  : "border-gray-300 hover:border-color2 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+                  ? "border-emerald-400 bg-emerald-50/40 dark:bg-emerald-950/20"
+                  : "border-[#DDE3FA] bg-[#f9faff] hover:border-[#8472FF] hover:bg-[#EEF2FF]/35 dark:border-slate-700 dark:bg-slate-800/40 dark:hover:bg-slate-800"
               }`}
             >
               <input
@@ -183,7 +253,7 @@ export const BulkEnrollmentUploadModal: React.FC<BulkEnrollmentUploadModalProps>
                 onChange={handleFileChange}
                 className="hidden"
               />
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-purple-50 text-color2 dark:bg-purple-950/40">
+              <div className="ui-icon-badge !h-12 !w-12 rounded-2xl bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-950/50 dark:text-indigo-400">
                 <Upload className="h-6 w-6" />
               </div>
 
@@ -192,174 +262,111 @@ export const BulkEnrollmentUploadModal: React.FC<BulkEnrollmentUploadModalProps>
                   <p className="text-sm font-bold text-emerald-700 dark:text-emerald-400">
                     {selectedFile.name}
                   </p>
-                  <p className="mt-1 text-xs text-gray-500">
+                  <p className="ui-muted-text mt-1 !text-xs">
                     {(selectedFile.size / 1024).toFixed(1)} KB — Click to change file
                   </p>
                 </div>
               ) : (
                 <div className="mt-3">
-                  <p className="text-sm font-semibold text-[#000] dark:text-white">
+                  <p className="text-sm font-bold text-slate-900 dark:text-white">
                     Click to browse or drag and drop Excel/CSV file
                   </p>
-                  <p className="mt-1 text-xs text-pri">
+                  <p className="ui-muted-text mt-1 !text-xs">
                     Supports .xlsx, .xls, .csv (at most 60 student enrollments per file)
                   </p>
                 </div>
               )}
             </div>
 
-            <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-3.5 text-xs text-blue-900 dark:border-blue-900/40 dark:bg-blue-950/20 dark:text-blue-300">
-              <p className="font-bold mb-1">Expected Format:</p>
+            <div className="ui-subcard !border-[#DDE3FA] !bg-[#EEF2FF]/60 !p-4 text-xs text-slate-700 dark:!border-indigo-900/40 dark:!bg-indigo-950/20 dark:text-indigo-200">
+              <p className="font-bold text-[#2E24F6] dark:text-indigo-300 mb-1">Expected Format:</p>
               <p>
                 The file must include a column containing student register numbers with header{" "}
-                <code className="bg-white/80 dark:bg-black/30 px-1 py-0.5 rounded font-mono font-semibold">register_number</code> or{" "}
-                <code className="bg-white/80 dark:bg-black/30 px-1 py-0.5 rounded font-mono font-semibold">student_id</code>.
+                <code className="ui-table-code">register_number</code> or{" "}
+                <code className="ui-table-code">student_id</code>.
               </p>
-            </div>
-
-            <div className="flex justify-end gap-3 pt-2">
-              <button
-                type="button"
-                onClick={handleClose}
-                className="rounded-lg border border-gray-200 px-5 py-2 text-sm text-[#000] hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleValidate}
-                disabled={!selectedFile || validating}
-                className="bg-color2 flex items-center gap-1.5 rounded-lg px-6 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
-              >
-                {validating ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    <span>Validating Roster...</span>
-                  </>
-                ) : (
-                  <>
-                    <CheckCircle2 className="h-4 w-4" />
-                    <span>Validate Roster</span>
-                  </>
-                )}
-              </button>
             </div>
           </>
         ) : (
           <>
             {/* Step 2: Results View */}
-            <div className="grid grid-cols-4 gap-2">
-              <div className="rounded-lg border border-gray-200 bg-gray-50 p-2.5 text-center dark:border-gray-700 dark:bg-gray-800">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Total Rows</span>
-                <p className="text-lg font-extrabold text-[#000] dark:text-white">{summary.total}</p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div className="ui-subcard !p-3 text-center">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Rows</span>
+                <p className="mt-0.5 text-lg font-black text-slate-900 dark:text-white">{summary.total}</p>
               </div>
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-2.5 text-center dark:border-emerald-800 dark:bg-emerald-950/20">
+              <div className="ui-subcard !border-emerald-200 !bg-emerald-50/60 !p-3 text-center dark:!border-emerald-800 dark:!bg-emerald-950/20">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Ready to Enroll</span>
-                <p className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">{summary.valid}</p>
+                <p className="mt-0.5 text-lg font-black text-emerald-600 dark:text-emerald-400">{summary.valid}</p>
               </div>
-              <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-2.5 text-center dark:border-amber-800 dark:bg-amber-950/20">
+              <div className="ui-subcard !border-amber-200 !bg-amber-50/60 !p-3 text-center dark:!border-amber-800 dark:!bg-amber-950/20">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">Already Enrolled</span>
-                <p className="text-lg font-extrabold text-amber-600 dark:text-amber-400">{summary.alreadyEnrolled}</p>
+                <p className="mt-0.5 text-lg font-black text-amber-600 dark:text-amber-400">{summary.alreadyEnrolled}</p>
               </div>
-              <div className="rounded-lg border border-red-200 bg-red-50/60 p-2.5 text-center dark:border-red-800 dark:bg-red-950/20">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-red-700 dark:text-red-300">Not Found</span>
-                <p className="text-lg font-extrabold text-red-600 dark:text-red-400">{summary.doesNotExist}</p>
+              <div className="ui-subcard !border-rose-200 !bg-rose-50/60 !p-3 text-center dark:!border-rose-800 dark:!bg-rose-950/20">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">Not Found</span>
+                <p className="mt-0.5 text-lg font-black text-rose-600 dark:text-rose-400">{summary.doesNotExist}</p>
               </div>
             </div>
 
             {/* Validation Table */}
-            <div className="max-h-[320px] overflow-y-auto rounded-xl border border-gray-200 dark:border-gray-700">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-gray-50 sticky top-0 border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-                  <tr>
-                    <th className="px-3 py-2 font-bold text-[#000] dark:text-gray-200">#</th>
-                    <th className="px-3 py-2 font-bold text-[#000] dark:text-gray-200">Register Number</th>
-                    <th className="px-3 py-2 font-bold text-[#000] dark:text-gray-200">Student Name</th>
-                    <th className="px-3 py-2 font-bold text-[#000] dark:text-gray-200">Validation Status</th>
-                    <th className="px-3 py-2 font-bold text-[#000] dark:text-gray-200">Remarks</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-                  {validationResults.map((row, idx) => {
-                    const isValid = row.status === "valid";
-                    const isEnrolled = row.status === "already_enrolled";
-                    return (
-                      <tr
-                        key={`${row.register_number}-${idx}`}
-                        className={
-                          isValid
-                            ? "hover:bg-emerald-50/40"
-                            : isEnrolled
-                            ? "bg-amber-50/20 hover:bg-amber-50/40"
-                            : "bg-red-50/20 hover:bg-red-50/40"
-                        }
-                      >
-                        <td className="px-3 py-2 text-gray-500">{idx + 1}</td>
-                        <td className="px-3 py-2 font-bold text-[#000] dark:text-white font-mono">
-                          {row.register_number}
-                        </td>
-                        <td className="px-3 py-2 font-medium text-[#000] dark:text-gray-300">
-                          {row.student_name || "-"}
-                        </td>
-                        <td className="px-3 py-2">
-                          {isValid ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
-                              <CheckCircle2 className="h-3 w-3" /> Valid
-                            </span>
-                          ) : isEnrolled ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
-                              <AlertTriangle className="h-3 w-3" /> Already Enrolled
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-bold text-red-800 dark:bg-red-900/40 dark:text-red-300">
-                              <XCircle className="h-3 w-3" /> Does Not Exist
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-3 py-2 text-gray-600 dark:text-gray-400">
-                          {row.message}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="flex items-center justify-between pt-2">
-              <button
-                type="button"
-                onClick={() => setStep("upload")}
-                className="flex items-center gap-1 text-xs font-semibold text-color2 hover:underline"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" /> Back to Upload
-              </button>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={handleClose}
-                  className="rounded-lg border border-gray-200 px-4 py-2 text-sm text-[#000] hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleConfirmEnrollment}
-                  disabled={summary.valid === 0 || enrolling}
-                  className="bg-color2 flex items-center gap-1.5 rounded-lg px-6 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
-                >
-                  {enrolling ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Enrolling...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Users className="h-4 w-4" />
-                      <span>Confirm & Enroll ({summary.valid} Students)</span>
-                    </>
-                  )}
-                </button>
+            <div className="ui-subcard !p-0 overflow-hidden">
+              <div className="max-h-[320px] overflow-x-auto overflow-y-auto">
+                <table className="ui-table !mt-0 text-left">
+                  <thead className="sticky top-0 z-10">
+                    <tr>
+                      <th className="w-10 text-center">#</th>
+                      <th className="whitespace-nowrap">Register Number</th>
+                      <th className="whitespace-nowrap">Student Name</th>
+                      <th className="whitespace-nowrap">Validation Status</th>
+                      <th className="whitespace-nowrap">Remarks</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {validationResults.map((row, idx) => {
+                      const isValid = row.status === "valid";
+                      const isEnrolled = row.status === "already_enrolled";
+                      return (
+                        <tr
+                          key={`${row.register_number}-${idx}`}
+                          className={
+                            isValid
+                              ? ""
+                              : isEnrolled
+                              ? "!bg-amber-50/30 dark:!bg-amber-950/10"
+                              : "!bg-rose-50/30 dark:!bg-rose-950/10"
+                          }
+                        >
+                          <td className="text-center font-semibold text-slate-400">{idx + 1}</td>
+                          <td>
+                            <span className="ui-table-code">{row.register_number}</span>
+                          </td>
+                          <td className="font-semibold text-slate-900 dark:text-white">
+                            {row.student_name || "-"}
+                          </td>
+                          <td>
+                            {isValid ? (
+                              <span className="ui-badge-success !inline-flex !items-center !gap-1 !rounded-full">
+                                <CheckCircle2 className="h-3 w-3" /> Valid
+                              </span>
+                            ) : isEnrolled ? (
+                              <span className="ui-badge-warning !inline-flex !items-center !gap-1 !rounded-full">
+                                <AlertTriangle className="h-3 w-3" /> Already Enrolled
+                              </span>
+                            ) : (
+                              <span className="ui-badge-danger !inline-flex !items-center !gap-1 !rounded-full">
+                                <XCircle className="h-3 w-3" /> Does Not Exist
+                              </span>
+                            )}
+                          </td>
+                          <td className="text-slate-600 dark:text-slate-400">
+                            {row.message}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             </div>
           </>

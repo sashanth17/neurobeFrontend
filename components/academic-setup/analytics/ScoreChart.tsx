@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { BinnedSeriesResult } from "./binning";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 
 const Chart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
@@ -274,29 +275,31 @@ const ScoreChart: React.FC<ScoreChartProps> = ({
 
   if (binnedData.series.length === 0) {
     return (
-      <div className="flex h-80 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50 text-slate-400">
-        No marks data available for selected tests and instances.
+      <div className="ui-empty-state h-80">
+        <p className="no-content-text">
+          No marks data available for selected tests and instances.
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="relative w-full rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="ui-card relative w-full">
       {/* Pie instance picker if Pie chart is active and multiple instances exist */}
       {chartType === "pie" && binnedData.series.length > 1 && (
-        <div className="mb-3 flex items-center justify-end gap-2 text-xs">
-          <span className="font-semibold text-slate-500">Instance View:</span>
-          <select
-            value={activePieSeries?.id}
+        <div className="mb-3 flex items-center justify-end gap-2">
+          <span className="ui-label">Instance View:</span>
+          <StyledSelect
+            value={activePieSeries?.id ?? ""}
             onChange={(e) => setSelectedPieInstanceId(Number(e.target.value))}
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-sm focus:border-indigo-500 focus:outline-none"
+            className="ui-select !py-1.5"
           >
             {binnedData.series.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
               </option>
             ))}
-          </select>
+          </StyledSelect>
         </div>
       )}
 

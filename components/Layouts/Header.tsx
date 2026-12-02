@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useDispatch, useSelector } from "react-redux";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -63,6 +64,7 @@ const Header = () => {
   const users = useSelector((state: any) => state.userData);
 
   const [flag, setFlag] = useState("");
+  const [headerSearch, setHeaderSearch] = useState("");
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -277,82 +279,110 @@ const Header = () => {
   };
 
   return (
+    <>
     <header
-      className={`z-40 ${
+      className={`z-40 bg-[#faf9fe]/90 px-4 pt-3 backdrop-blur-sm dark:bg-[#060818]/90 lg:px-5 lg:pt-4 ${
         themeConfig.semidark && themeConfig.menu === "horizontal" ? "dark" : ""
       }`}
     >
-      <div className="bg-[#fff]">
-        <div className="bg-lblue border-lblue z-2 relative flex w-full items-center border-b  dark:bg-black">
+      <div className="neurobe-header-bar dark:bg-black dark:border-slate-800">
+        <div className="relative flex w-full items-center justify-between gap-3 px-4 py-2.5 lg:px-5">
 
-          {/* logo */}
-          <div className="  px-1  py-1 logo-bg-parent">
-            <div className="horizontal-logo flex items-center justify-between px-5 py-4  bg-[#fff] rounded-md logo-bg">
-              <Link href="/" className="main-logo flex shrink-0 items-center">
-                <img
-                  className="inline h-[30px] w-auto ltr:-ml-1 rtl:-mr-1"
-                  src="/assets/images/neurobe/logo.png"
-                  alt="logo"
-                />
-                {/* <span className="hidden align-middle text-2xl  font-semibold  transition-all duration-300 dark:text-white-light md:inline ltr:ml-1.5 rtl:mr-1.5">
-                Faculty Pro
-              </span> */}
-              </Link>
-              <button
-                type="button"
-                className="side-arrow-icon collapse-icon flex hidden h-8 w-8 items-center rounded-full transition duration-300 hover:bg-color2-l dark:text-white-light dark:hover:bg-dark-light/10 lg:block ltr:ml-2 rtl:mr-2 rtl:rotate-180"
-                onClick={() => dispatch(toggleSidebar())}
-              >
-                <IconCaretsDown className="m-auto rotate-90 text-color2" />
-              </button>
-              <button
-                type="button"
-                className="collapse-icon flex flex-none rounded-full bg-color2-l text-color2 p-2 hover:bg-white hover:border hover:border-color2-l hover:text-color2 dark:bg-dark/40 dark:text-[#d0d2d6] dark:hover:bg-dark/60 dark:hover:text-primary lg:hidden ltr:ml-2 rtl:mr-2"
-                onClick={() => dispatch(toggleSidebar())}
-              >
-                <IconMenu className="h-5 w-5" />
-              </button>
-            </div>
-          </div>
+          {/* Left: Mobile toggle + greeting */}
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              className="collapse-icon flex flex-none rounded-full bg-[#f5f7fc] p-2 text-slate-700 hover:bg-slate-200/70 dark:bg-dark/40 dark:text-[#d0d2d6] lg:hidden"
+              onClick={() => dispatch(toggleSidebar())}
+              title="Toggle menu"
+            >
+              <IconMenu className="h-5 w-5" />
+            </button>
 
-          {/* greeting */}
-          <div className="ltr:ml-6 rtl:mr-6 hidden lg:block flex-1">
-            <p className="text-xl font-bold text-[#000] dark:text-white flex gap-4 items-center">
-              {getGreeting()}, {state.name} <IconHandWave />
+            <p className="neurobe-header-greeting flex items-center gap-2 truncate capitalize">
+              <span className="truncate">{getGreeting()}, {state.name}</span>
+              <span className="shrink-0"><IconHandWave /></span>
             </p>
           </div>
 
-          {/* right actions */}
-          <div className="ms-auto pr-4 flex items-center gap-4 ltr:mr-5 rtl:ml-4">
-            {/* notification bell */}
+          {/* Right: Search bar, Notification bell, User profile dropdown */}
+          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+            {/* Search pill */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const q = headerSearch.trim();
+                if (q) {
+                  router.push(`/neurobe/my-assigned-courses?search=${encodeURIComponent(q)}`);
+                }
+              }}
+              className="neurobe-header-search hidden md:flex items-center gap-2 h-9 px-3.5 w-60 lg:w-72 xl:w-80"
+            >
+              <IconSearch className="h-4 w-4 shrink-0 text-slate-400" />
+              <input
+                type="text"
+                value={headerSearch}
+                onChange={(e) => setHeaderSearch(e.target.value)}
+                placeholder="Search courses, units, topics, COs..."
+                className="w-full bg-transparent text-xs font-medium text-slate-700 placeholder:text-slate-400 focus:outline-none dark:text-slate-200"
+              />
+            </form>
+
+            {/* Notification bell */}
             <button
               type="button"
-              className="me-3  relative flex h-12 w-12 items-center justify-center rounded-full bg-[#ECE3FC] text-[#000] hover:bg-[#e0e3ff]"
+              className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f5f7fc] text-slate-700 transition hover:bg-slate-200/70 dark:bg-slate-800 dark:text-slate-200"
+              title="Notifications"
             >
-              <IconBellBing className="h-6 w-6" />
-              <span className="absolute right-3.5 top-3 h-2 w-2 rounded-full bg-red-600 border border-[#fff]"></span>
+              <IconBellBing className="h-[18px] w-[18px]" />
+              <span className="absolute right-2 top-2 h-2 w-2 rounded-full border border-white bg-rose-500"></span>
             </button>
 
-            {/* user info + avatar */}
-            <div className="flex items-center gap-3 border-l px-5">
-              <div className="tour-profile bg-color1 text-lg flex h-12 w-12 items-center justify-center rounded-full font-bold text-white shadow-lg">
-                {(state.name || "U").trim().charAt(0).toUpperCase()}
-              </div>
-              <div className="text-left sm:block">
-                <p className="text-md font-bold text-[#000] dark:text-white">{state.name || "User"}</p>
-                <p className="text-xs text-color2 capitalize">{state.user_type || "ERP Admin"}</p>
-              </div>
+            {/* User info + avatar + dropdown */}
+            <div className="dropdown shrink-0">
+              <Dropdown
+                offset={[0, 8]}
+                placement={`${isRtl ? "bottom-start" : "bottom-end"}`}
+                btnClassName="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-2 transition hover:bg-slate-100/80 dark:hover:bg-slate-800/80"
+                button={
+                  <div className="flex items-center gap-2.5">
+                    <div className="tour-profile flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1D0EFF] text-sm font-bold text-white shadow-xs">
+                      {(state.name || "U").trim().charAt(0).toUpperCase()}
+                    </div>
+                    <div className="hidden text-left sm:block">
+                      <p className="neurobe-header-username truncate capitalize">
+                        {state.name || "User"}
+                      </p>
+                      <p className="neurobe-header-role truncate capitalize">
+                        {state.user_type || "ERP Admin"}
+                      </p>
+                    </div>
+                    <IconCaretDown className="h-3.5 w-3.5 text-slate-500" />
+                  </div>
+                }
+              >
+                <ul className="w-[210px] !py-1.5 font-semibold text-dark dark:text-white-dark">
+                  <li className="border-b border-slate-100 px-4 py-2.5 dark:border-slate-800">
+                    <p className="truncate text-xs font-bold text-slate-900 dark:text-white capitalize">
+                      {state.name || "User"}
+                    </p>
+                    <p className="truncate text-[11px] font-medium text-slate-500">
+                      {state.email || state.user_type}
+                    </p>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => setShowLogoutModal(true)}
+                      className="flex w-full items-center gap-2 px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                    >
+                      <IconLogout className="h-4 w-4 rotate-90 shrink-0" />
+                      <span>Sign Out</span>
+                    </button>
+                  </li>
+                </ul>
+              </Dropdown>
             </div>
-
-            {/* logout */}
-            <button
-              type="button"
-              onClick={() => setShowLogoutModal(true)}
-              title="Sign Out"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-[#000] text-[#fff] transition hover:bg-red-600 hover:scale-105"
-            >
-              <IconLogout className="h-4.5 w-4.5 rotate-90 text-[#fff] ms-1" />
-            </button>
           </div>
         </div>
 
@@ -900,9 +930,12 @@ const Header = () => {
         </ul>
       </div>
 
-      {/* Logout Confirmation Modal */}
-      {showLogoutModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+      {/* Logout Confirmation Modal & Full Page Loader rendered at document.body so header backdrop-blur never traps fixed positioning */}
+    </header>
+    {typeof document !== "undefined" &&
+      showLogoutModal &&
+      createPortal(
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
           <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-gray-100 bg-white p-7 text-center shadow-2xl dark:border-gray-800 dark:bg-[#0e1726]">
             {/* Red Warning/Logout Icon */}
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-500 dark:bg-red-950/40 dark:text-red-400">
@@ -961,11 +994,13 @@ const Header = () => {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
-      {/* Full Page Loader on Logout */}
-      {loggingOut && (
+    {typeof document !== "undefined" &&
+      loggingOut &&
+      createPortal(
         <div className="screen_loader animate__animated animate__fadeIn fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-[#fafafa]/95 dark:bg-[#060818]/95 backdrop-blur-sm">
           <div className="flex flex-col items-center justify-center space-y-4 text-center">
             <svg
@@ -1005,9 +1040,10 @@ const Header = () => {
               </p>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
-    </header>
+    </>
   );
 };
 

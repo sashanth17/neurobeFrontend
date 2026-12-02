@@ -154,13 +154,13 @@ OwnmenuConfig.FACULTY = [
     type: "link",
     icon: "IconMenuDashboard",
     label: "My Courses",
-    href: "/neurobe/my-assigned-courses",
+    href: "/neurobe/my-assigned-courses?tab=courses",
   },
   {
     type: "link",
     icon: "IconMenuUsers",
     label: "My Assigned Departments",
-    href: "/neurobe/my-assigned-departments",
+    href: "/neurobe/my-assigned-courses?tab=departments",
   },
   {
     type: "link",

@@ -398,9 +398,45 @@ const Icons: Record<string, () => JSX.Element> = {
     </svg>
   ),
   "My Courses": () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+    <svg width="20" height="20" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M60 12h-2v34a3 3 0 0 1-3 3H42.72a17 17 0 0 0-7.6 1.8l-1.78.88A2.9 2.9 0 0 1 32 52a4.2 4.2 0 0 1-2-.65c-.27-.15-.59-.32-1-.51h-.1a17 17 0 0 0-7.6-1.8H9a3 3 0 0 1-3-3V12H4a1 1 0 0 0-1 1v40a1 1 0 0 0 1 1h56a1 1 0 0 0 1-1V13a1 1 0 0 0-1-1Z" />
+      <path d="M30.67 10.22A21.1 21.1 0 0 0 22 8v23a1 1 0 0 1-1.55.83L18 30.2l-2.45 1.63A1 1 0 0 1 14 31V8H9a1 1 0 0 0-1 1v37a1 1 0 0 0 1 1h12.28a19 19 0 0 1 8.5 2c.52.22.9.43 1.22.6V10.38ZM55 8H42.72a21.1 21.1 0 0 0-9.39 2.22l-.33.16v39.24l1.22-.62a19 19 0 0 1 8.5-2H55a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1Z" />
+      <path d="M38 26h8.13M38 34h8.13M38 40h12M38 32h12M38 24h12" />
+    </svg>
+  ),
+  "My Assigned Departments": () => (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 512 511"
+      fill="currentColor"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path
+        fillRule="nonzero"
+        d="M216.984 377.945c0 21.504 17.512 39.016 39.016 39.016s39.016-17.512 39.016-39.016S277.504 338.93 256 338.93s-39.016 17.511-39.016 39.015M283.137 421.363c-2.254-.511-4.61-.101-6.555 1.332-6.144 4.301-13.004 6.555-20.379 6.555-7.371 0-14.23-2.152-20.375-6.555-1.945-1.332-4.2-1.843-6.555-1.332-24.882 5.836-42.906 28.57-42.906 54.067v5.222c0 4.508 3.586 8.707 8.09 8.707h123.188c4.503 0 8.09-4.199 8.09-8.707v-5.222c-.102-25.496-17.923-48.23-42.598-54.067M403.148 377.945c0 21.504 17.512 39.016 39.016 39.016s39.016-17.512 39.016-39.016-17.512-39.015-39.016-39.015-39.016 17.511-39.016 39.015M469.402 421.363c-2.254-.511-4.71-.101-6.656 1.332-6.144 4.301-13.004 6.555-20.379 6.555-7.37 0-14.234-2.152-20.375-6.555-1.945-1.332-4.199-1.843-6.453-1.332-24.883 5.836-42.805 28.57-42.805 54.067v5.222c0 4.508 3.38 8.707 7.887 8.707H503.81c4.503 0 8.191-4.199 8.191-8.707v-5.222c0-25.496-17.922-48.23-42.598-54.067M69.734 417.063c21.504 0 39.016-17.508 39.016-39.016 0-21.504-17.512-39.012-39.016-39.012s-39.015 17.406-39.015 38.91c0 21.606 17.511 39.118 39.015 39.118M96.77 421.363c-2.254-.511-4.61-.101-6.555 1.332-6.145 4.301-12.903 6.555-20.38 6.555-7.37 0-14.23-2.152-20.374-6.555-1.945-1.332-4.3-1.843-6.555-1.332C18.023 427.2 0 449.933 0 475.43v5.222c0 4.504 3.688 8.703 8.191 8.703H131.38c4.504 0 7.887-4.199 7.887-8.703v-5.222c0-25.496-17.82-48.23-42.496-54.067M63.488 317.121c4.504 0 8.192-3.687 8.192-8.191v-45.875h176.129v45.875c0 4.504 3.687 8.191 8.191 8.191 4.508 0 8.191-3.687 8.191-8.191v-45.875h176.13v45.875c0 4.504 3.687 8.191 8.19 8.191 4.509 0 8.192-3.687 8.192-8.191v-54.582c0-4.504-3.683-7.68-8.191-7.68h-184.32v-43.52c0-4.503-3.688-8.191-8.192-8.191-4.508 0-8.191 3.688-8.191 8.191v43.52H63.489c-4.505 0-8.192 3.176-8.192 7.68v54.582c0 4.605 3.687 8.191 8.191 8.191M256 88.973c24.371 0 44.238-19.864 44.238-44.235S280.371.5 256 .5s-44.238 19.867-44.238 44.238S231.629 88.973 256 88.973M184.012 172.941h143.87c4.509 0 7.888-3.789 7.888-8.293v-6.144c0-14.336-4.813-28.469-13.723-39.629-8.805-11.059-21.094-18.945-34.715-22.121-2.25-.512-4.605-.102-6.55 1.332-7.27 5.121-15.77 7.887-24.579 7.887-8.805 0-17.305-2.766-24.574-7.887-1.945-1.332-4.2-1.844-6.453-1.332-28.465 6.656-48.946 32.668-48.946 61.75v6.144c-.101 4.504 3.278 8.293 7.782 8.293m0 0"
+      />
+    </svg>
+  ),
+
+  "Classrooms": () => (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 512 512"
+      fill="currentColor"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M484.119 343.741V48.195H88.187V159.89c30.976 11.39 53.132 41.189 53.132 76.068 0 20.254-7.489 38.781-19.82 53h95.968l86.5-42.555 13.243 26.919-81.283 39.988v22.65a67.38 67.38 0 0 1-11.537 37.781H512v-30Z" />
+      <path d="M368.562 107.005v30H203.743v-30M177.861 200.574v-30h216.583v30" />
+      <circle cx="60.305" cy="235.957" r="51.013" />
+      <path d="M205.926 335.96v-17.003H60.305C27 318.957 0 345.957 0 379.262v84.543h120.611s-.021-89.704-.028-90.077h47.574c20.859 0 37.769-16.909 37.769-37.768Z" />
     </svg>
   ),
   Coordinator: () => (
@@ -472,7 +508,18 @@ const Icons: Record<string, () => JSX.Element> = {
       <path d="M3 20h18" />
     </svg>
   ),
+  "Teaching Learning Effectiveness": () => (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M18 20V10M12 20V4M6 20v-6" />
+      <path d="M3 20h18" />
+    </svg>
+  ),
   "Attainment": () => (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 15l-2 5l9-11h-7l2-5l-9 11h7z" />
+    </svg>
+  ),
+  "Attainment Analysis": () => (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d="M12 15l-2 5l9-11h-7l2-5l-9 11h7z" />
     </svg>
@@ -486,6 +533,29 @@ const Icons: Record<string, () => JSX.Element> = {
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d="M18 20V10M12 20V4M6 20v-6" />
       <path d="M3 20h18" />
+    </svg>
+  ),
+  "Student Dashboard": () => (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="3" width="7" height="9" rx="1.5" />
+      <rect x="14" y="3" width="7" height="5" rx="1.5" />
+      <rect x="14" y="12" width="7" height="9" rx="1.5" />
+      <rect x="3" y="16" width="7" height="5" rx="1.5" />
+    </svg>
+  ),
+  "Scheduled Tests": () => (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="4" width="18" height="18" rx="2" />
+      <line x1="16" y1="2" x2="16" y2="6" />
+      <line x1="8" y1="2" x2="8" y2="6" />
+      <line x1="3" y1="10" x2="21" y2="10" />
+      <path d="M9 16l2 2 4-4" />
+    </svg>
+  ),
+  "Enrolled Courses": () => (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
     </svg>
   ),
 };
@@ -507,9 +577,13 @@ const FallbackIcon = () => (
   </svg>
 );
 
-const ACTIVE_BG = "#5C28CA";
+const ACTIVE_BG = "linear-gradient(to right, #e1f1fd, #c1e2f9)";
 
-const SidebarDynamic = () => {
+interface SidebarDynamicProps {
+  onHoverChange?: (hovered: boolean) => void;
+}
+
+const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
   const router = useRouter();
   const dispatch = useDispatch();
   const [group, setGroup] = useState<string>("");
@@ -549,7 +623,7 @@ const SidebarDynamic = () => {
     "/faculty/ins_application",
   ];
 
-  // on mobile always show labels; on desktop only when hovered
+  // on mobile always show labels; on desktop collapse to icons until hovered
   const showLabels = isMobile || hovered;
 
   useEffect(() => {
@@ -581,11 +655,21 @@ const SidebarDynamic = () => {
   }, [router.pathname]);
 
   useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < 1024);
+    const check = () => {
+      const mobile = window.innerWidth < 1024;
+      setIsMobile(mobile);
+      if (mobile) {
+        setHovered(false);
+      }
+    };
     check();
     window.addEventListener("resize", check);
     return () => window.removeEventListener("resize", check);
   }, []);
+
+  useEffect(() => {
+    onHoverChange?.(!isMobile && hovered);
+  }, [hovered, isMobile, onHoverChange]);
 
   useEffect(() => {
     pathnameRef.current = router.pathname;
@@ -677,10 +761,49 @@ const SidebarDynamic = () => {
 
   const menu = getOwnMenu() || [];
 
-  const isActive = (href?: string) =>
-    href
-      ? router.pathname === href || router.pathname.startsWith(href + "/")
-      : false;
+  const isActive = (href?: string) => {
+    if (!href) return false;
+    const [basePath, queryString] = href.split("?");
+    if (queryString) {
+      const targetParams = new URLSearchParams(queryString);
+      const currentParams = new URLSearchParams(router.asPath.split("?")[1] || "");
+      if (basePath === "/neurobe/my-assigned-courses" && targetParams.get("tab") === "courses") {
+        if (
+          router.pathname === "/neurobe/course-artifacts" ||
+          router.pathname.startsWith("/neurobe/course-instance")
+        ) {
+          return true;
+        }
+        if (router.pathname !== basePath) return false;
+        const currentTab = currentParams.get("tab") || "courses";
+        return currentTab === "courses";
+      }
+      if (basePath === "/neurobe/my-assigned-courses" && targetParams.get("tab") === "departments") {
+        if (router.pathname === "/neurobe/my-assigned-departments") return true;
+        if (router.pathname !== basePath) return false;
+        const currentTab = currentParams.get("tab");
+        return currentTab === "departments" || currentTab === "my-assigned-departments";
+      }
+      if (router.pathname !== basePath) return false;
+      if (basePath === "/neurobe/academic-admin" && targetParams.get("tab") === "cia") {
+        const currentTab = currentParams.get("tab") || "mcq";
+        return currentTab === "cia" || currentTab === "mcq";
+      }
+      for (const [k, v] of Array.from(targetParams.entries())) {
+        if (currentParams.get(k) !== v) return false;
+      }
+      return true;
+    }
+    if (router.pathname === href || router.pathname.startsWith(href + "/")) return true;
+    if (
+      href === "/neurobe/my-assigned-courses" &&
+      (router.pathname === "/neurobe/course-artifacts" ||
+        router.pathname.startsWith("/neurobe/course-instance"))
+    ) {
+      return true;
+    }
+    return false;
+  };
 
   const isAnyDescendantActive = (item: any): boolean => {
     if (item.href && isActive(item.href)) return true;
@@ -702,73 +825,91 @@ const SidebarDynamic = () => {
   return (
     <div className={semidark ? "dark" : ""}>
       <nav
-        className="sidebar bg-color1 fixed bottom-0 top-0 z-50 h-full overflow-hidden transition-[width] duration-300 ease-in-out lg:top-[72px] lg:max-h-[calc(100vh-72px)]"
-        style={{ width: showLabels ? "270px" : "58px" }}
+        className="sidebar neurobe-sidebar fixed bottom-0 top-0 z-50 flex h-screen flex-col overflow-hidden transition-[width] duration-300 ease-in-out"
+        style={{ width: showLabels ? "270px" : "60px" }}
         onMouseEnter={() => {
           if (!isMobile) setHovered(true);
         }}
         onMouseLeave={() => {
-          if (!isMobile) {
-            setHovered(false);
-          }
+          if (!isMobile) setHovered(false);
         }}
       >
-        {/* Mobile header: logo + close — only below lg */}
-        <div className="flex items-center justify-between px-4 py-3 lg:hidden" style={{ borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
-          <Link href="/">
-            <img src="/assets/images/neurobe/logo.png" alt="logo" className="h-[28px] w-auto" />
+        {/* Top Brand Logo + Mobile Close */}
+        <div
+          className={`flex shrink-0 items-center pb-4 pt-5 ${showLabels ? "justify-between px-4" : "justify-center px-2"
+            }`}
+        >
+          <Link href="/" className="flex items-center overflow-hidden">
+            {showLabels ? (
+              <img
+                src="/assets/images/neurobe-new/image 28.png"
+                alt="NEUROBE Academic Curriculum Intelligence"
+                className="h-[46px] w-auto object-contain"
+              />
+            ) : (
+              <img
+                src="/assets/images/neurobe-new/image 28.png"
+                alt="NEUROBE"
+                className="h-[36px] w-[36px] rounded-full object-cover object-left"
+              />
+            )}
           </Link>
-          <button
-            type="button"
-            className="flex items-center justify-center rounded-full transition-colors duration-150"
-            style={{ width: 32, height: 32, background: "rgba(255,255,255,0.1)" }}
-            onClick={() => dispatch(toggleSidebar())}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
+          {showLabels && (
+            <button
+              type="button"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 transition-colors duration-150 lg:hidden"
+              onClick={() => dispatch(toggleSidebar())}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          )}
         </div>
 
         {/* User card — top */}
-        <div className="px-2 pb-3 pt-4">
+        <div className={`shrink-0 pb-4 pt-1 ${showLabels ? "px-3.5" : "px-2"}`}>
           <div
-            className="flex items-center overflow-hidden rounded-[12px] transition-all duration-300"
-            style={{
-              background: showLabels ? "#000" : "transparent",
-              border: showLabels ? "0.2px solid #fff" : "1px solid transparent",
-              padding: showLabels ? "10px 12px" : "8px 0",
-              justifyContent: showLabels ? "flex-start" : "center",
-              minHeight: 56,
-            }}
+            className={`flex items-center transition-all duration-300 ${showLabels
+              ? "neurobe-sidebar-usercard gap-3 px-3.5 py-3"
+              : "justify-center py-1.5"
+              }`}
           >
-            <div
-              className="flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-lg font-bold text-black"
-              style={{
-                width: 38,
-                height: 38,
-                border: "2px solid rgba(255,255,255,0.25)",
-              }}
-            >
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[15px] font-bold text-[#011b66] shadow-xs">
               {userProfile.avatar}
             </div>
             {showLabels && (
-              <div className="ml-3 min-w-0">
-                <p className="truncate text-[15px] font-bold text-[#fff]">
-                  {userProfile.name}
-                </p>
-                <p className="truncate pt-1 text-[13px] text-white/80">
-                  {userProfile.role}
-                </p>
-              </div>
+              <>
+                <div className="min-w-0 flex-1">
+                  <p className="neurobe-sidebar-username truncate">
+                    {userProfile.name}
+                  </p>
+                  <p className="neurobe-sidebar-role mt-0.5 truncate">
+                    {userProfile.role}
+                  </p>
+                </div>
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="shrink-0 text-white/75"
+                >
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </>
             )}
           </div>
         </div>
 
         {/* Menu list */}
         <div
-          className="sidebar-menu-scroll flex flex-col space-y-1 overflow-y-auto overflow-x-hidden py-4"
-          style={{ maxHeight: "calc(100% - 100px)" }}
+          className={`sidebar-menu-scroll flex flex-1 flex-col space-y-2 overflow-y-auto overflow-x-hidden py-1 ${showLabels ? "px-3.5" : "px-1.5"
+            }`}
         >
           {menu.map((item: any, idx: number) => {
             if (item.type === "heading") {
@@ -789,9 +930,9 @@ const SidebarDynamic = () => {
                   <p
                     key={idx}
                     id={anchorId}
-                    className={`whitespace-nowrap px-[14px] pb-1 pt-4 text-[10px] uppercase tracking-[1.8px] ${disabled ? "select-none opacity-30" : ""
+                    className={`whitespace-nowrap px-2 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[1.6px] ${disabled ? "select-none opacity-30" : ""
                       }`}
-                    style={{ color: "rgba(191,208,244,0.6)" }}
+                    style={{ color: "rgba(191,208,244,0.62)" }}
                   >
                     {item.label}
                   </p>
@@ -801,13 +942,7 @@ const SidebarDynamic = () => {
                 <div
                   key={idx}
                   id={anchorId}
-                  className="mx-auto my-2"
-                  style={{
-                    width: 4,
-                    height: 4,
-                    borderRadius: "50%",
-                    background: "rgba(255,255,255,0.15)",
-                  }}
+                  className="mx-auto my-2 h-1 w-1 rounded-full bg-white/20"
                 />
               );
             }
@@ -824,15 +959,9 @@ const SidebarDynamic = () => {
                 <Link
                   key={idx}
                   href={disabled ? "#" : item.href || "#"}
-                  className={`mx-[8px] flex items-center transition-colors duration-150 ${disabledClass}`}
-                  style={{
-                    minHeight: 40,
-                    borderRadius: "9999px",
-                    padding: showLabels ? "9px 14px" : "9px 0",
-                    justifyContent: showLabels ? "flex-start" : "center",
-                    background: active ? ACTIVE_BG : "transparent",
-                    color: "#fff",
-                  }}
+                  title={!showLabels ? item.label : undefined}
+                  className={`neurobe-sidebar-item neurobe-sidebar-label flex items-center ${showLabels ? "gap-3 px-3.5 py-2.5" : "justify-center px-0 py-2.5"
+                    } ${active ? "neurobe-sidebar-item-active" : ""} ${disabledClass}`}
                   onClick={(e) => {
                     if (disabled) {
                       e.preventDefault();
@@ -851,25 +980,15 @@ const SidebarDynamic = () => {
                       }));
                     }
                   }}
-                  onMouseEnter={(e) => {
-                    if (!disabled)
-                      (e.currentTarget as HTMLElement).style.background =
-                        ACTIVE_BG;
-                  }}
-                  onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLElement).style.background = active
-                      ? ACTIVE_BG
-                      : "transparent";
-                  }}
                 >
                   <span
-                    className="flex shrink-0 items-center justify-center"
-                    style={{ width: 28 }}
+                    className="flex shrink-0 items-center justify-center group-hover:!text-[#000E3B]"
+                    style={{ width: 20, color: "#fff" }}
                   >
                     <Icon />
                   </span>
                   {showLabels && (
-                    <span className="ml-3 whitespace-nowrap text-[14px] font-medium leading-none">
+                    <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold leading-snug group-hover:!text-[#000E3B]" style={{ color: "#fff" }}>
                       {item.label}
                     </span>
                   )}
@@ -901,45 +1020,26 @@ const SidebarDynamic = () => {
                     <button
                       type="button"
                       disabled={disabled}
-                      className={`flex items-center transition-colors duration-150 cursor-pointer ${
-                        level === 1 ? "mx-[8px] rounded-full" : "rounded-full px-3 py-[7px] text-[13px]"
-                      }`}
+                      title={!showLabels ? subItem.label : undefined}
+                      className={`neurobe-sidebar-item flex w-full items-center cursor-pointer ${level === 1
+                        ? showLabels
+                          ? "gap-2.5 px-3.5 py-2.5 text-[13.5px] font-semibold"
+                          : "justify-center px-0 py-2.5"
+                        : "gap-2.5 px-3 py-2 text-[12.5px] font-medium"
+                        } ${isHighlighted && level === 1 ? "neurobe-sidebar-item-active" : ""}`}
                       style={{
-                        minHeight: level === 1 ? 40 : 34,
-                        width: level === 1 ? "calc(100% - 16px)" : "100%",
-                        borderRadius: "9999px",
-                        padding: level === 1 ? (showLabels ? "9px 12px" : "9px 0") : "7px 10px",
-                        justifyContent: showLabels ? "flex-start" : "center",
-                        background: isHighlighted ? (level === 1 ? ACTIVE_BG : "rgba(255, 255, 255, 0.12)") : "transparent",
-                        color: "#fff",
+                        background: isHighlighted && level > 1 ? "rgba(255, 255, 255, 0.12)" : undefined,
                       }}
                       onClick={() => {
                         if (!disabled && showLabels) toggleKey(key);
                       }}
-                      onMouseEnter={(e) => {
-                        if (!disabled)
-                          (e.currentTarget as HTMLElement).style.background =
-                            level === 1 ? ACTIVE_BG : "rgba(255, 255, 255, 0.18)";
-                      }}
-                      onMouseLeave={(e) => {
-                        (e.currentTarget as HTMLElement).style.background = isHighlighted
-                          ? (level === 1 ? ACTIVE_BG : "rgba(255, 255, 255, 0.12)")
-                          : "transparent";
-                      }}
                     >
-                      <span
-                        className="flex shrink-0 items-center justify-center"
-                        style={{ width: level === 1 ? 28 : 20 }}
-                      >
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center">
                         <Icon />
                       </span>
                       {showLabels && (
                         <>
-                          <span
-                            className={`flex-1 whitespace-nowrap text-left font-medium ${
-                              level === 1 ? "ml-3 text-[14px]" : "ml-2 text-[13px]"
-                            }`}
-                          >
+                          <span className="flex-1 truncate text-left">
                             {subItem.label}
                           </span>
                           <svg
@@ -954,7 +1054,6 @@ const SidebarDynamic = () => {
                               transform: open ? "rotate(180deg)" : "rotate(0deg)",
                               transition: "transform 0.2s",
                               flexShrink: 0,
-                              marginRight: 2,
                             }}
                           >
                             <polyline points="6 9 12 15 18 9" />
@@ -965,11 +1064,10 @@ const SidebarDynamic = () => {
 
                     {showLabels && open && subItem.children && (
                       <div
-                        className={`${
-                          level === 1
-                            ? "ml-[34px] mr-[8px] mt-[4px]"
-                            : "ml-[18px] mr-[4px] mt-[2px]"
-                        } flex flex-col gap-[3px]`}
+                        className={`${level === 1
+                          ? "ml-6 mt-1"
+                          : "ml-4 mt-1"
+                          } flex flex-col gap-1`}
                       >
                         {subItem.children.map((child: any, ci: number) => {
                           if (child.type === "submenu" || (child.children && child.children.length > 0)) {
@@ -981,19 +1079,10 @@ const SidebarDynamic = () => {
                             <Link
                               key={ci}
                               href={child.href || "#"}
-                              className="flex items-center gap-2 rounded-full px-3 py-[7px] text-[13px] font-medium transition-colors duration-150"
+                              className="neurobe-sidebar-item flex items-center gap-2 px-3 py-2 text-[12.5px] font-medium"
                               style={{
                                 color: "#fff",
-                                background: active ? "rgba(255, 255, 255, 0.2)" : "transparent",
-                              }}
-                              onMouseEnter={(e) => {
-                                if (!active)
-                                  (e.currentTarget as HTMLElement).style.background =
-                                    "rgba(255, 255, 255, 0.15)";
-                              }}
-                              onMouseLeave={(e) => {
-                                if (!active)
-                                  (e.currentTarget as HTMLElement).style.background = "transparent";
+                                background: active ? "rgba(255, 255, 255, 0.18)" : "transparent",
                               }}
                               onClick={() => {
                                 if (key.includes("coordinator") || parentKey.includes("coordinator")) {
@@ -1003,7 +1092,7 @@ const SidebarDynamic = () => {
                                 }
                               }}
                             >
-                              <span className="flex shrink-0 items-center justify-center opacity-70" style={{ width: 14 }}>
+                              <span className="flex shrink-0 items-center justify-center opacity-75" style={{ width: 15 }}>
                                 <ChildIcon />
                               </span>
                               <span className="truncate">{child.label}</span>

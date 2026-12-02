@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import * as XLSX from "xlsx";
 
-import BulkImportBanner from "@/components/bulk-import/BulkImportBanner";
+import PageHeader from "@/components/common-components/PageHeader";
 import ImportProgressStepper from "@/components/bulk-import/ImportProgressStepper";
 import DownloadTemplate from "@/components/bulk-import/DownloadTemplate";
 import FileUploadDropzone from "@/components/bulk-import/FileUploadDropzone";
@@ -975,9 +975,7 @@ const BulkImport = () => {
       accessor: "rowNumber",
       title: "ROW NUMBER",
       render: ({ rowNumber }: any) => (
-        <span className="font-semibold text-gray-800 dark:text-white text-sm">
-          {rowNumber}
-        </span>
+        <span className="ui-table-code">{rowNumber}</span>
       ),
     },
     {
@@ -985,11 +983,11 @@ const BulkImport = () => {
       title: "FIELD",
       render: ({ field }: any) =>
         field && field !== "—" ? (
-          <span className="inline-block rounded-md border border-gray-200 bg-[#f8fafc] px-2.5 py-1 text-xs font-semibold capitalize text-gray-700 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200">
+          <span className="ui-badge-code capitalize">
             {field.replace(/_/g, " ")}
           </span>
         ) : (
-          <span className="text-gray-400">—</span>
+          <span className="ui-muted-text">—</span>
         ),
     },
     {
@@ -1005,19 +1003,17 @@ const BulkImport = () => {
 
         return (
           <div className="flex flex-col py-0.5">
-            <span className="font-semibold text-gray-900 dark:text-white text-sm">
+            <span className="ui-body-text !text-[13px] !font-semibold">
               {name || identifier || "—"}
               {regNo ? (
-                <span className="font-normal text-gray-500 dark:text-gray-400">
+                <span className="ui-muted-text font-normal">
                   {" "}
                   • {regNo}
                 </span>
               ) : null}
             </span>
             {hasSecondary && (
-              <span className="text-xs text-gray-500 dark:text-gray-400">
-                {identifier}
-              </span>
+              <span className="ui-muted-text">{identifier}</span>
             )}
           </div>
         );
@@ -1028,14 +1024,12 @@ const BulkImport = () => {
       title: "ERROR",
       render: ({ error }: any) =>
         error ? (
-          <div className="flex items-center gap-1.5 text-xs text-red-500">
-            <XCircle className="h-4 w-4 shrink-0 text-red-500" />
-            <span className="font-normal leading-relaxed text-red-500">
-              {error}
-            </span>
+          <div className="flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400">
+            <XCircle className="h-4 w-4 shrink-0" />
+            <span className="font-medium leading-relaxed">{error}</span>
           </div>
         ) : (
-          <span className="text-gray-400">—</span>
+          <span className="ui-muted-text">—</span>
         ),
     },
     {
@@ -1044,11 +1038,9 @@ const BulkImport = () => {
       render: ({ suggestion, suggestedCorrection }: any) => {
         const val = suggestion || suggestedCorrection;
         return val && val !== "—" ? (
-          <span className="text-xs text-gray-500 dark:text-gray-400">
-            {val}
-          </span>
+          <span className="ui-body-text !text-xs">{val}</span>
         ) : (
-          <span className="text-gray-400">—</span>
+          <span className="ui-muted-text">—</span>
         );
       },
     },
@@ -1057,13 +1049,13 @@ const BulkImport = () => {
       title: "STATUS",
       render: ({ status }: any) =>
         status === "Valid" ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500 bg-white px-3 py-0.5 text-xs font-semibold text-emerald-600 dark:border-emerald-600 dark:bg-gray-800 dark:text-emerald-400">
+          <span className="ui-badge-success">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             Valid
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-red-400 bg-white px-3 py-0.5 text-xs font-semibold text-red-500 dark:border-red-600 dark:bg-gray-800 dark:text-red-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+          <span className="ui-badge-danger">
+            <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
             Error
           </span>
         ),
@@ -1075,9 +1067,7 @@ const BulkImport = () => {
       accessor: "rowNumber",
       title: "ROW NO",
       render: ({ rowNumber }: any) => (
-        <span className="text-sm font-medium text-gray-600 dark:text-gray-300">
-          {rowNumber}
-        </span>
+        <span className="ui-table-code">{rowNumber}</span>
       ),
     },
     {
@@ -1085,11 +1075,9 @@ const BulkImport = () => {
       title: "COURSE CODE",
       render: ({ courseCode, isDuplicate }: any) => (
         <div className="flex flex-col items-start py-0.5">
-          <span className="inline-block rounded-md bg-[#f1f5f9] px-2.5 py-1 text-xs font-bold text-gray-800 dark:bg-gray-700 dark:text-gray-200">
-            {courseCode || "—"}
-          </span>
+          <span className="ui-badge-code">{courseCode || "—"}</span>
           {isDuplicate && (
-            <span className="mt-0.5 text-[10px] font-semibold text-red-500">
+            <span className="mt-0.5 text-[10px] font-semibold text-rose-500">
               Duplicate
             </span>
           )}
@@ -1100,7 +1088,7 @@ const BulkImport = () => {
       accessor: "courseTitle",
       title: "COURSE TITLE",
       render: ({ courseTitle }: any) => (
-        <span className="text-sm font-semibold text-gray-900 dark:text-white">
+        <span className="ui-body-text !text-[13px] !font-semibold">
           {courseTitle || "—"}
         </span>
       ),
@@ -1109,16 +1097,14 @@ const BulkImport = () => {
       accessor: "ltpc",
       title: "L-T-P-C",
       render: ({ ltpc }: any) => (
-        <span className="text-sm text-gray-600 dark:text-gray-300">
-          {ltpc || "—"}
-        </span>
+        <span className="ui-body-text !text-[13px]">{ltpc || "—"}</span>
       ),
     },
     {
       accessor: "theoryHours",
       title: "THEORY HOURS",
       render: ({ theoryHours }: any) => (
-        <span className="text-sm text-gray-600 dark:text-gray-300">
+        <span className="ui-body-text !text-[13px]">
           {theoryHours !== undefined && theoryHours !== null ? theoryHours : "—"}
         </span>
       ),
@@ -1127,7 +1113,7 @@ const BulkImport = () => {
       accessor: "labHours",
       title: "LAB HOURS",
       render: ({ labHours }: any) => (
-        <span className="text-sm text-gray-600 dark:text-gray-300">
+        <span className="ui-body-text !text-[13px]">
           {labHours !== undefined && labHours !== null ? labHours : "—"}
         </span>
       ),
@@ -1137,14 +1123,12 @@ const BulkImport = () => {
       title: "ERROR",
       render: ({ error }: any) =>
         error ? (
-          <div className="flex items-center gap-1.5 text-xs text-red-500">
-            <XCircle className="h-4 w-4 shrink-0 text-red-500" />
-            <span className="font-normal leading-relaxed text-red-500">
-              {error}
-            </span>
+          <div className="flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400">
+            <XCircle className="h-4 w-4 shrink-0" />
+            <span className="font-medium leading-relaxed">{error}</span>
           </div>
         ) : (
-          <span className="text-gray-400">—</span>
+          <span className="ui-muted-text">—</span>
         ),
     },
     {
@@ -1153,11 +1137,11 @@ const BulkImport = () => {
       render: ({ suggestion, suggestedCorrection, error }: any) => {
         const val = suggestion || suggestedCorrection;
         return error && val && val !== "—" ? (
-          <div className="max-w-xs rounded-lg bg-gray-50 p-2 text-xs leading-relaxed text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+          <div className="ui-subcard max-w-xs !p-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
             {val}
           </div>
         ) : (
-          <span className="text-gray-400">—</span>
+          <span className="ui-muted-text">—</span>
         );
       },
     },
@@ -1166,13 +1150,13 @@ const BulkImport = () => {
       title: "STATUS",
       render: ({ status }: any) =>
         status === "Valid" ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500 bg-white px-3 py-0.5 text-xs font-semibold text-emerald-600 dark:border-emerald-600 dark:bg-gray-800 dark:text-emerald-400">
+          <span className="ui-badge-success">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             Valid
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-red-400 bg-white px-3 py-0.5 text-xs font-semibold text-red-500 dark:border-red-600 dark:bg-gray-800 dark:text-red-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+          <span className="ui-badge-danger">
+            <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
             Error
           </span>
         ),
@@ -1184,193 +1168,221 @@ const BulkImport = () => {
       ? courseValidationColumns
       : userValidationColumns;
 
+  const handleImportTypeChange = (typeKey: string) => {
+    const nextType = (typeKey === "course" ? "course" : "user") as ImportType;
+    if (nextType === state.importType) return;
+    setState({
+      importType: nextType,
+      currentStep: 1,
+      selectedFile: null,
+      parsedExcelRows: [],
+      UserValidationList: null,
+      CourseValidationList: null,
+    });
+  };
+
   return (
     <div className="min-h-screen">
-      {/* Banner — import type toggle */}
-      <BulkImportBanner
-        importType={state.importType}
-        onTypeChange={(type) =>
-          setState({
-            importType: type,
-            currentStep: 1,
-            selectedFile: null,
-            parsedExcelRows: [],
-            UserValidationList: null,
-            CourseValidationList: null,
-          })
+      {/* Header — compact right-side tab switcher left of Reset */}
+      <PageHeader
+        className="ui-hero-card-curve-bottom"
+        title="Bulk Import"
+        icon={<Upload className="h-5 w-5 text-color2" />}
+        records={state.importType === "user" ? "User Import" : "Course Import"}
+        record3={STEP_STATUS_LABELS[state.currentStep]}
+        rightContent={
+          <div className="ui-tab-bar-in">
+            <button
+              type="button"
+              onClick={() => handleImportTypeChange("user")}
+              className={`ui-tab-pill !px-3 !py-1.5 ${
+                state.importType === "user" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+              }`}
+            >
+              <Users
+                className={`${
+                  state.importType === "user" ? "text-white" : "text-tabicon"
+                } h-3.5 w-3.5 shrink-0`}
+              />
+              <span>User Import</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleImportTypeChange("course")}
+              className={`ui-tab-pill !px-3 !py-1.5 ${
+                state.importType === "course" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+              }`}
+            >
+              <Library
+                className={`${
+                  state.importType === "course" ? "text-white" : "text-tabicon"
+                } h-3.5 w-3.5 shrink-0`}
+              />
+              <span>Course Import</span>
+            </button>
+          </div>
+        }
+        actionBtn1={
+          state.selectedFile || state.currentStep > 1
+            ? {
+                label: "Reset",
+                icon: <RotateCcw className="h-4 w-4" />,
+                onClick: handleCancel,
+                outline: true,
+              }
+            : undefined
         }
       />
 
-      {/* Progress stepper */}
-      <ImportProgressStepper
-        currentStep={state.currentStep}
-        statusLabel={STEP_STATUS_LABELS[state.currentStep]}
-      />
+      <div className="ui-card-bg space-y-5">
+        {/* Progress stepper */}
+        <ImportProgressStepper
+          currentStep={state.currentStep}
+          statusLabel={STEP_STATUS_LABELS[state.currentStep]}
+        />
 
-      {/* Hidden file input for Re-importing corrected sheet */}
-      <input
-        ref={reImportInputRef}
-        type="file"
-        accept=".xlsx,.xls,.csv"
-        className="hidden"
-        onChange={handleReImportFileChange}
-      />
+        {/* Hidden file input for Re-importing corrected sheet */}
+        <input
+          ref={reImportInputRef}
+          type="file"
+          accept=".xlsx,.xls,.csv"
+          className="hidden"
+          onChange={handleReImportFileChange}
+        />
 
-      {/* Step 4: Import Complete Screen (matches attached screenshot) */}
-      {state.currentStep === 4 ? (
-        <div className="panel flex flex-col items-center justify-center py-16 px-6 text-center shadow-sm rounded-2xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700">
-          {/* Green check circular badge */}
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#e8f8ee] dark:bg-green-900/30 mb-4">
-            <Check className="h-7 w-7 text-[#12b76a] dark:text-green-400 stroke-[2.5]" />
-          </div>
+        {/* Step 4: Import Complete Screen */}
+        {state.currentStep === 4 ? (
+          <div className="ui-card flex flex-col items-center justify-center py-14 px-6 text-center">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-950/40">
+              <Check className="h-7 w-7 text-emerald-600 stroke-[2.5] dark:text-emerald-400" />
+            </div>
 
-          {/* Heading */}
-          <h3 className="text-2xl font-bold text-[#101828] dark:text-white">
-            Import Complete
-          </h3>
+            <h3 className="section-ti !text-xl">Import Complete</h3>
 
-          {/* Green success text */}
-          <p className="mt-2 text-base font-semibold text-[#039855] dark:text-green-400">
-            {state.lastImportedCount}{" "}
-            {state.lastImportType === "course" ? "courses" : "users"} imported successfully.
-          </p>
-
-          {/* Skipped / Error text */}
-          {state.lastSkippedCount > 0 && (
-            <p className="mt-1 text-sm text-[#667085] dark:text-gray-400">
-              {state.lastSkippedCount} rows were not imported due to validation errors.
+            <p className="mt-2 text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+              {state.lastImportedCount}{" "}
+              {state.lastImportType === "course" ? "courses" : "users"} imported successfully.
             </p>
-          )}
 
-          {/* Action buttons */}
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3.5">
-            <button
-              type="button"
-              onClick={() => {
-                if (state.lastImportType === "course") {
-                  router.push("/neurobe/academic-setup?tab=courses");
-                } else {
-                  router.push("/neurobe/user-list");
-                }
-              }}
-              className="create-btn"
-            >
-              {state.lastImportType === "course" ? (
-                <Library className="h-4 w-4" />
-              ) : (
-                <Users className="h-4 w-4" />
-              )}
-              <span>
-                {state.lastImportType === "course" ? "View Courses" : "View Users"}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleCancel}
-              className="create-btn-sec"
-            >
-              <RotateCcw className="h-4 w-4 text-[#344054] dark:text-gray-300" />
-              <span>Return to Bulk Import</span>
-            </button>
-          </div>
-        </div>
-      ) : (
-        <>
-          {/* Two-column content area */}
-          <div className="mb-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
-            {/* Download template */}
-            <div className="panel px-6 py-6">
-              <DownloadTemplate
-                importType={state.importType}
-                onDownload={handleDownload}
-                loading={state.isDownloading}
-              />
-            </div>
-
-            {/* File upload */}
-            <div className="panel flex flex-col justify-between px-6 py-6">
-              <FileUploadDropzone
-                onFileSelect={handleFileSelect}
-                Validate={validateFile}
-                loading={state.loading}
-                file={state.selectedFile}
-              />
-
-              {state.importType === "user" && (
-                <div className="mt-4 border-t border-gray-100 pt-3 dark:border-gray-700">
-                  <div className="flex items-center gap-2 rounded-lg bg-blue-50/60 dark:bg-blue-900/20 px-3.5 py-2.5 text-xs text-blue-700 dark:text-blue-300">
-                    <CheckCircle className="h-4 w-4 shrink-0 text-blue-500" />
-                    <span>Passwords are auto-generated and emailed to newly imported users upon completion.</span>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {state.loading && (
-            <div className="mb-6 flex flex-col items-center justify-center rounded-2xl border border-gray-200 bg-white p-12 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-              <div className="h-8 w-8 animate-spin rounded-full border-4 border-color2 border-t-transparent" />
-              <p className="mt-3 text-sm font-semibold text-gray-700 dark:text-gray-300">
-                Validating {state.importType === "user" ? "users" : "courses"} data...
+            {state.lastSkippedCount > 0 && (
+              <p className="ui-muted-text mt-1">
+                {state.lastSkippedCount} rows were not imported due to validation errors.
               </p>
-              <p className="text-xs text-gray-400">Please wait while rows are checked</p>
+            )}
+
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  if (state.lastImportType === "course") {
+                    router.push("/neurobe/academic-setup?tab=courses");
+                  } else {
+                    router.push("/neurobe/user-list");
+                  }
+                }}
+                className="ui-btn-primary"
+              >
+                {state.lastImportType === "course" ? (
+                  <Library className="h-4 w-4" />
+                ) : (
+                  <Users className="h-4 w-4" />
+                )}
+                <span>
+                  {state.lastImportType === "course" ? "View Courses" : "View Users"}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCancel}
+                className="ui-btn-secondary"
+              >
+                <RotateCcw className="h-4 w-4" />
+                <span>Return to Bulk Import</span>
+              </button>
             </div>
-          )}
-
-          {validationData && !state.loading && (
-            <>
-              {/* Summary Cards */}
-              <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-3">
-                <div className="flex flex-col justify-between space-y-2 rounded-2xl border border-gray-200 bg-white p-5 text-[#000] shadow-sm transition-all duration-200 dark:border-gray-700 dark:bg-gray-800">
-                  <p className="text-sm font-semibold text-gray-600 dark:text-gray-300">
-                    Total Rows
-                  </p>
-                  <span className="text-3xl font-bold text-[#000] dark:text-white">
-                    {totalRows}
-                  </span>
-                  <p className="text-xs text-gray-400">Rows in Uploaded File</p>
-                </div>
-
-                <div className="flex flex-col justify-between space-y-2 rounded-2xl border border-gray-200 bg-white p-5 text-[#000] shadow-sm transition-all duration-200 dark:border-gray-700 dark:bg-gray-800">
-                  <p className="text-sm font-semibold text-green-600 dark:text-green-400">
-                    Ready to Move
-                  </p>
-                  <span className="text-3xl font-bold text-green-600 dark:text-green-400">
-                    {validRows}
-                  </span>
-                  <p className="text-xs text-gray-400">Ready for import</p>
-                </div>
-
-                <div className="flex flex-col justify-between space-y-2 rounded-2xl border border-gray-200 bg-white p-5 text-[#000] shadow-sm transition-all duration-200 dark:border-gray-700 dark:bg-gray-800">
-                  <p className="text-sm font-semibold text-red-500 dark:text-red-400">
-                    Rows with error
-                  </p>
-                  <span className="text-3xl font-bold text-red-500 dark:text-red-400">
-                    {invalidRows}
-                  </span>
-                  <p className="text-xs text-gray-400">Require Corrections</p>
-                </div>
+          </div>
+        ) : (
+          <>
+            {/* Two-column content area */}
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+              {/* Download template */}
+              <div className="ui-card">
+                <DownloadTemplate
+                  importType={state.importType}
+                  onDownload={handleDownload}
+                  loading={state.isDownloading}
+                />
               </div>
 
-              {/* Validation Results Table matching attached screenshot */}
-              <div className="mb-6 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                {/* Header */}
-                <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4 dark:border-gray-700">
-                  <div className="flex items-center gap-2.5">
-                    <FileText className="h-4 w-4 text-gray-700 dark:text-gray-300" />
-                    <h3 className="section-ti">
-                      Validation Results
-                    </h3>
+              {/* File upload */}
+              <div className="ui-card flex flex-col justify-between">
+                <FileUploadDropzone
+                  onFileSelect={handleFileSelect}
+                  Validate={validateFile}
+                  loading={state.loading}
+                  file={state.selectedFile}
+                />
+
+                {state.importType === "user" && (
+                  <div className="mt-4 border-t border-slate-100 pt-3 dark:border-slate-800">
+                    <div className="flex items-center gap-2 rounded-xl border border-indigo-200/80 bg-[#EEF2FF]/60 px-3.5 py-2.5 text-xs font-medium text-[#111044] dark:border-indigo-900/50 dark:bg-indigo-950/30 dark:text-indigo-200">
+                      <CheckCircle className="h-4 w-4 shrink-0 text-[#2E24F6] dark:text-indigo-400" />
+                      <span>Passwords are auto-generated and emailed to newly imported users upon completion.</span>
+                    </div>
                   </div>
-                  <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                    Showing {validationRecords.length} of {validationRecords.length}{" "}
-                    {state.importType === "course" ? "courses" : "rows"}
-                  </span>
+                )}
+              </div>
+            </div>
+
+            {state.loading && (
+              <div className="ui-card flex flex-col items-center justify-center py-10 text-center">
+                <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#2E24F6] border-t-transparent" />
+                <p className="section-ti-sec mt-3">
+                  Validating {state.importType === "user" ? "users" : "courses"} data...
+                </p>
+                <p className="ui-muted-text mt-1">Please wait while rows are checked</p>
+              </div>
+            )}
+
+            {validationData && !state.loading && (
+              <>
+                {/* Summary Cards matching syllabus stat-cards */}
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div className="stat-card stat-card-indigo">
+                    <FileText className="h-8 w-8 shrink-0 text-color2 dark:text-indigo-400" />
+                    <div>
+                      <p className="stat-value">{totalRows}</p>
+                      <p className="stat-label">Total Rows</p>
+                      <p className="ui-muted-text">Rows in Uploaded File</p>
+                    </div>
+                  </div>
+
+                  <div className="stat-card stat-card-emerald">
+                    <CheckCircle className="h-8 w-8 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    <div>
+                      <p className="stat-value !text-emerald-700 dark:!text-emerald-300">{validRows}</p>
+                      <p className="stat-label">Ready to Move</p>
+                      <p className="ui-muted-text">Ready for import</p>
+                    </div>
+                  </div>
+
+                  <div className="stat-card stat-card-rose">
+                    <XCircle className="h-8 w-8 shrink-0 text-rose-600 dark:text-rose-400" />
+                    <div>
+                      <p className="stat-value !text-rose-600 dark:!text-rose-300">{invalidRows}</p>
+                      <p className="stat-label">Rows with Error</p>
+                      <p className="ui-muted-text">Require Corrections</p>
+                    </div>
+                  </div>
                 </div>
 
-                {/* Table */}
+                {/* Validation Results Table using .ui-table inside .ui-card */}
                 <TableComponent
+                  variant="ui-table"
+                  title="Validation Results"
+                  subtitle={`(Showing ${validationRecords.length} of ${validationRecords.length} ${state.importType === "course" ? "courses" : "rows"})`}
+                  icon={<FileText />}
                   records={validationRecords}
                   columns={validationColumns}
                   loading={state.loading}
@@ -1378,79 +1390,78 @@ const BulkImport = () => {
                   showPagination={validationRecords.length > 10}
                   paginationLabel={state.importType === "course" ? "courses" : "rows"}
                   noRecordsText="No validation records found"
-                />
+                  footer={
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4 dark:border-slate-800">
+                      {validRows > 0 ? (
+                        <label className="mb-0 flex cursor-pointer select-none items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">
+                          <input
+                            type="checkbox"
+                            checked={state.skipInvalid}
+                            onChange={(e) => setState({ skipInvalid: e.target.checked })}
+                            className="h-4 w-4 rounded border-slate-300 accent-[#1D0EFF] focus:ring-indigo-500"
+                          />
+                          <span>
+                            Skip invalid rows ({invalidRows}) and import valid{" "}
+                            {state.importType === "user" ? "users" : "courses"} ({validRows}) only
+                          </span>
+                        </label>
+                      ) : (
+                        <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-rose-600 dark:text-rose-400">
+                          <XCircle className="h-4 w-4 shrink-0" />
+                          <span>
+                            All {invalidRows} rows contain validation errors. Please re-import a corrected file.
+                          </span>
+                        </div>
+                      )}
 
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={handleCancel}
+                          className="ui-btn-secondary"
+                        >
+                          <span>Cancel</span>
+                        </button>
 
-                {/* Bottom Actions Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-gray-100 bg-white px-6 py-4 dark:border-gray-700 dark:bg-gray-800">
-                  {validRows > 0 ? (
-                    <label className="flex cursor-pointer select-none items-center gap-2.5 text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300">
-                      <input
-                        type="checkbox"
-                        checked={state.skipInvalid}
-                        onChange={(e) => setState({ skipInvalid: e.target.checked })}
-                        className="h-4 w-4 rounded border-gray-300 accent-[#7c3aed] text-color2 focus:ring-color2"
-                      />
-                      <span>
-                        Skip invalid rows ({invalidRows}) and import valid{" "}
-                        {state.importType === "user" ? "users" : "courses"} ({validRows}) only
-                      </span>
-                    </label>
-                  ) : (
-                    <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-red-500 dark:text-red-400">
-                      <XCircle className="h-4 w-4 shrink-0" />
-                      <span>
-                        All {invalidRows} rows contain validation errors. Please re-import a corrected file.
-                      </span>
+                        {invalidRows > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => reImportInputRef.current?.click()}
+                            className="ui-btn-secondary"
+                          >
+                            <Upload className="h-4 w-4" />
+                            <span>Re-import Corrected Excel Sheet</span>
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={importFile}
+                          disabled={
+                            validRows === 0 ||
+                            (!state.skipInvalid && invalidRows > 0) ||
+                            state.isImporting
+                          }
+                          className="ui-btn-primary disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <span>
+                            {state.isImporting
+                              ? "Importing..."
+                              : `Import Valid ${
+                                  state.importType === "user" ? "Users" : "Courses"
+                                } (${validRows})`}
+                          </span>
+                          <ArrowRight className="h-4 w-4" />
+                        </button>
+                      </div>
                     </div>
-                  )}
-
-                  <div className="flex flex-wrap items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={handleCancel}
-                      className="rounded-lg border border-gray-300 bg-white px-5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-transparent dark:text-gray-300 dark:hover:bg-gray-700"
-                    >
-                      Cancel
-                    </button>
-
-                    {invalidRows > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => reImportInputRef.current?.click()}
-                        className="flex items-center gap-2 rounded-lg border border-color2 bg-color2-l/40 px-4 py-2 text-sm font-semibold text-color2 hover:bg-color2-l transition-all dark:border-color2 dark:bg-color2/20 dark:text-white"
-                      >
-                        <Upload className="h-4 w-4" />
-                        <span>Re-import Corrected Excel Sheet</span>
-                      </button>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={importFile}
-                      disabled={
-                        validRows === 0 ||
-                        (!state.skipInvalid && invalidRows > 0) ||
-                        state.isImporting
-                      }
-                      className="flex items-center gap-2 rounded-lg bg-color2 px-6 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      <span>
-                        {state.isImporting
-                          ? "Importing..."
-                          : `Import Valid ${
-                              state.importType === "user" ? "Users" : "Courses"
-                            } (${validRows})`}
-                      </span>
-                      <ArrowRight className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </>
-          )}
-        </>
-      )}
+                  }
+                />
+              </>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 };

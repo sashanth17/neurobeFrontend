@@ -4,6 +4,8 @@ interface PageBannerProps {
   title: string;
   subtitle?: string;
   icon?: React.ReactNode;
+  image?: string;
+  hideImage?: boolean;
   actionBtn1?: {
     label: string;
     icon?: React.ReactNode;
@@ -41,13 +43,24 @@ interface PageBannerProps {
     value?: string;
     color?: string;
   }[];
-  draft?: string
+  draft?: string;
+  tabs?: {
+    key: string;
+    label: string;
+    icon?: React.ReactNode;
+  }[];
+  activeTab?: string;
+  onTabChange?: (key: string) => void;
+  rightContent?: React.ReactNode;
+  className?: string;
 }
 
 const PageHeader = ({
   title,
   subtitle,
   icon,
+  image,
+  hideImage,
   actionBtn1,
   records,
   actionBtn2,
@@ -60,58 +73,81 @@ const PageHeader = ({
   subContent1,
   subContent2,
   program,
-  draft
+  draft,
+  tabs,
+  activeTab,
+  onTabChange,
+  rightContent,
+  className,
 }: PageBannerProps & { records?: string }) => {
+  const actionButtons = [actionBtn4, actionBtn3, actionBtn2, actionBtn1].filter(
+    Boolean
+  ) as NonNullable<PageBannerProps["actionBtn1"]>[];
+
   return (
-    <div className="panel mb-4 flex items-center gap-4 rounded-xl border border-gray-100 px-5 py-5 lg:justify-between">
-      <div className="flex items-center gap-3">
-        {icon &&
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#ede9fe]">
+    <div className={`ui-hero-card mb-6 ${className ?? ""}`}>
+      <img
+        src="/assets/images/neurobe/pageHeader/header-book.png"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-2 left-[57%] h-44 w-auto -translate-x-1/2 select-none object-contain opacity-90 dark:opacity-40 sm:h-52"
+      />
+      <div className="relative z-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+        <div className="flex min-w-0 items-center gap-3.5">
+        {!hideImage ? (
+          <img
+            src={image || "/assets/images/neurobe-new/header/classroom-head.webp"}
+            alt={title || "Page Header"}
+            className="h-14 w-24 shrink-0 rounded-xl object-cover shadow-sm sm:h-24 sm:w-32"
+          />
+        ) : icon ? (
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#D9DDFF] text-[#2E24F6]">
             {icon}
           </div>
-        }
-        <div>
-          <div className="flex items-center gap-2">
-            <p className="section-ti">{title}</p>
-            {records && <span className="text-color2 bg-color2-l rounded-full px-2 py-0.5 text-xs font-semibold">
-              {records}
-            </span>}
+        ) : null}
+        <div className="min-w-0">
+          <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+            <h1 className="page-ti">{title}</h1>
+            {records && (
+              <span className="ui-badge-code">
+                {records}
+              </span>
+            )}
             {record2 && (
-              <span className=" text-color2 bg-color2-l rounded-full px-2 py-0.5 text-xs font-semibold">
+              <span className="ui-badge-code">
                 {record2}
               </span>
             )}
             {record3 && (
-              <span className="text-green-dark btn-green-l rounded-full px-2 py-0.5 text-xs font-semibold">
+              <span className="ui-badge-success">
                 {record3}
               </span>
             )}
             {/* gray record */}
             {record4 && (
-              <span className="text-pri bg-sec-dark rounded-full px-2 py-0.5 text-xs font-semibold">
+              <span className="ui-badge-info">
                 {record4}
               </span>
             )}
             {draft && (
-
               <span className="inline-flex items-center rounded-full border border-[#FED7AA] bg-[#FFF7ED] px-3 py-1 text-xs font-semibold text-[#C2410C] dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
                 {draft}
               </span>
             )}
           </div>
-         { subtitle && <p
-            className="mt-2 text-xs text-[#000]"
-            dangerouslySetInnerHTML={{ __html: subtitle }}
-          />}
+          {subtitle && (
+            <p
+              className="mt-1.5 text-xs text-slate-600 dark:text-slate-300"
+              dangerouslySetInnerHTML={{ __html: subtitle }}
+            />
+          )}
           {(subContent1 || subContent2 || editMode) && (
             <div className="flex items-center gap-2 pt-2">
               {subContent1 && (
                 <span
                   className={`h-fit shrink-0 rounded-lg px-2 py-1 text-xs font-semibold ${
-                    //  topic?.verified_status === "Approved"
                     "border border-purple-400 bg-purple-50 text-purple-600"
-                    //  : "border border-orange-200 bg-orange-50 text-orange-600"
-                    }`}
+                  }`}
                 >
                   {subContent1}
                 </span>
@@ -126,10 +162,8 @@ const PageHeader = ({
               {editMode && (
                 <span
                   className={`h-fit shrink-0 rounded-lg px-2 py-1 text-xs font-semibold ${
-                    //  topic?.verified_status === "Approved"
                     "border border-purple-400 bg-purple-50 text-purple-600"
-                    //  : "border border-orange-200 bg-orange-50 text-orange-600"
-                    }`}
+                  }`}
                 >
                   {"Edit Mode"}
                 </span>
@@ -156,37 +190,41 @@ const PageHeader = ({
           )}
         </div>
       </div>
-      {(actionBtn3 || actionBtn4) && (
-        <div className="flex items-center gap-2">
-          {actionBtn4 && (
-            <button onClick={actionBtn4?.onClick} className={actionBtn4?.outline ? "create-btn-outline" : "create-btn"}>
-              {actionBtn4?.icon}
-              {actionBtn4?.label}
+      {(rightContent || actionButtons.length > 0) && (
+        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+          {rightContent}
+          {actionButtons.map((btn, idx) => (
+            <button
+              key={`${btn.label}-${idx}`}
+              type="button"
+              onClick={btn.onClick}
+              className={btn.outline || btn.view ? "ui-btn-secondary" : "ui-btn-primary"}
+            >
+              {btn.icon}
+              <span>{btn.label}</span>
             </button>
-          )}
-          {actionBtn3 && (
-            <button onClick={actionBtn3?.onClick} className={actionBtn3?.outline ? "create-btn-outline" : "create-btn-sec"}>
-              {actionBtn3?.icon}
-              {actionBtn3?.label}
-            </button>
-          )}
+          ))}
         </div>
       )}
-      {(actionBtn1 || actionBtn2) && (
-        <div className="flex items-center gap-2">
-          {actionBtn2 && (
-            <button onClick={actionBtn2?.onClick} className={actionBtn2?.outline ? "create-btn-outline" : "create-btn-sec"}>
-              {actionBtn2?.icon}
-              {actionBtn2?.label}
-            </button>
-          )}
-          {actionBtn1 && (
-            <button onClick={actionBtn1?.onClick} className={actionBtn1?.outline ? "create-btn-outline" : actionBtn1?.view ? "create-btn-sec" : "create-btn"}>
-              {actionBtn1?.icon}
-              {actionBtn1?.label}
-            </button>
-          )}
-        </div>
+      </div>
+
+      {tabs && tabs.length > 0 && (
+        <nav className="ui-tab-bar relative z-10 !px-2 !py-1.5">
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => onTabChange?.(tab.key)}
+                className={`ui-tab-pill ${isActive ? "ui-tab-pill-active" : "ui-tab-pill-idle"}`}
+              >
+                {tab.icon}
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </nav>
       )}
     </div>
   );

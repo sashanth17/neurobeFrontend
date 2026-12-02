@@ -306,21 +306,21 @@ export default function ExtractionTab({
   };
 
   return (
-    <div className="h-full flex flex-col p-6 overflow-y-auto space-y-6 bg-gray-50/70 dark:bg-gray-900">
+    <div className="h-full flex flex-col p-4 sm:p-5 overflow-y-auto space-y-4">
       
-      {/* ── Header ─────────────────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 flex-shrink-0">
+      {/* ── Header Control Card ────────────────────────────────────────────── */}
+      <div className="ui-card-compact flex flex-col sm:flex-row sm:items-center justify-between gap-3 flex-shrink-0">
         <div>
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+          <h2 className="section-ti flex items-center gap-2">
             <span>Answer Sheet Extraction</span>
             {isRunning && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 border border-blue-200 dark:border-blue-800 animate-pulse">
+              <span className="ui-badge-info animate-pulse">
                 <Loader2 className="w-3 h-3 animate-spin" />
                 Active Job #{jobId}
               </span>
             )}
           </h2>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+          <p className="section-mini-cap mt-0.5">
             Upload physical answer sheet batches (up to 60 pages per batch) for automated AI mark extraction.
           </p>
         </div>
@@ -330,11 +330,11 @@ export default function ExtractionTab({
             type="button"
             onClick={fetchCurrentJob}
             title="Refresh job status"
-            className="p-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-50 transition shadow-2xs"
+            className="ui-btn-icon cursor-pointer"
           >
-            <RefreshCw className="w-3.5 h-3.5" />
+            <RefreshCw className="w-3.5 h-3.5 text-slate-600" />
           </button>
-          <span className="text-xs font-mono font-semibold text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 px-3 py-1.5 rounded-xl shadow-2xs">
+          <span className="ui-badge-code">
             CIA Test #{ciaTestId}
           </span>
         </div>
@@ -342,17 +342,17 @@ export default function ExtractionTab({
 
       {/* ── 1. ACTIVE RUNNING JOB BANNER & PROGRESS ─────────────────────────── */}
       {isRunning && (
-        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-violet-200 dark:border-violet-900/50 p-6 shadow-sm space-y-4">
+        <div className="ui-subcard !p-5 !border-indigo-200 dark:!border-indigo-900/50 space-y-4">
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-violet-100 dark:bg-violet-950/60 flex items-center justify-center text-violet-600">
+              <div className="ui-icon-badge !h-10 !w-10 rounded-xl bg-[#D9DDFF] text-[#2E24F6]">
                 <Loader2 className="w-5 h-5 animate-spin" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+                <h3 className="section-ti">
                   Extraction in Progress (Job #{jobId})
                 </h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                <p className="section-mini-cap mt-0.5">
                   {getStageDescription()}
                 </p>
               </div>
@@ -362,7 +362,7 @@ export default function ExtractionTab({
             <button
               type="button"
               onClick={() => setShowCancelModal(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 hover:bg-red-100 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 transition cursor-pointer"
             >
               <StopCircle className="w-3.5 h-3.5" />
               <span>Cancel Job</span>
@@ -371,23 +371,23 @@ export default function ExtractionTab({
 
           {/* Progress Bar */}
           <div className="space-y-1.5">
-            <div className="flex justify-between items-center text-xs font-semibold text-gray-700 dark:text-gray-300">
-              <span className="flex items-center gap-1.5 text-violet-600 dark:text-violet-400">
+            <div className="flex justify-between items-center text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <span className="flex items-center gap-1.5 text-[#1D0EFF] dark:text-indigo-400">
                 <Clock className="w-3.5 h-3.5" />
                 {progressPct.toFixed(0)}% Completed
               </span>
               <span>{processedPages} / {totalPages > 0 ? `${totalPages} pages` : 'Calculating...'}</span>
             </div>
-            <div className="w-full h-3 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+            <div className="w-full h-2.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
               <div 
-                className="h-full bg-gradient-to-r from-violet-600 to-indigo-500 rounded-full transition-all duration-500" 
+                className="h-full bg-gradient-to-r from-[#1D0EFF] to-[#6E33F9] rounded-full transition-all duration-500" 
                 style={{ width: `${Math.max(5, progressPct)}%` }}
               />
             </div>
           </div>
 
-          <div className="p-3 bg-violet-50/60 dark:bg-violet-950/20 rounded-xl border border-violet-100 dark:border-violet-900/40 text-[11px] text-violet-800 dark:text-violet-300 flex items-center gap-2">
-            <Sparkles className="w-4 h-4 shrink-0 text-violet-500" />
+          <div className="p-3 bg-[#f9faff] dark:bg-indigo-950/20 rounded-xl border border-[#eceffb] dark:border-indigo-900/40 text-xs text-slate-700 dark:text-indigo-300 flex items-center gap-2">
+            <Sparkles className="w-4 h-4 shrink-0 text-[#1D0EFF]" />
             <span>AI is parsing student registration numbers and handwritten question marks. You can navigate between tabs while this runs.</span>
           </div>
         </div>
@@ -395,13 +395,13 @@ export default function ExtractionTab({
 
       {/* ── 2. PREVIOUS COMPLETED / PARTIAL BATCH STATUS BANNER ─────────────── */}
       {!isRunning && (isCompleted || isPartial) && (
-        <div className={`rounded-2xl border p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+        <div className={`ui-subcard !p-4 sm:!p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
           isPartial 
-            ? 'bg-amber-50/70 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/60' 
-            : 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/60'
+            ? '!bg-amber-50/70 dark:!bg-amber-950/30 !border-amber-200 dark:!border-amber-800/60' 
+            : '!bg-emerald-50/60 dark:!bg-emerald-950/30 !border-emerald-200 dark:!border-emerald-800/60'
         }`}>
           <div className="flex items-center gap-3.5">
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
               isPartial 
                 ? 'bg-amber-100 text-amber-600 dark:bg-amber-900/50 dark:text-amber-400' 
                 : 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-400'
@@ -409,19 +409,15 @@ export default function ExtractionTab({
               {isPartial ? <AlertCircle className="w-5 h-5" /> : <CheckCircle2 className="w-5 h-5" />}
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="section-ti">
                   {isPartial ? 'Partial Extraction Completed' : 'Answer Sheets Extracted Successfully'}
                 </h3>
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase border ${
-                  isPartial 
-                    ? 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/80 dark:text-amber-300' 
-                    : 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/80 dark:text-emerald-300'
-                }`}>
+                <span className={isPartial ? 'ui-badge-warning uppercase' : 'ui-badge-success uppercase'}>
                   {jobStatus}
                 </span>
               </div>
-              <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
+              <p className="section-mini-cap mt-0.5">
                 {isPartial 
                   ? 'Some pages completed extraction while some batches encountered issues. You can review the extracted marks or delete this batch.'
                   : `${totalPages > 0 ? `${totalPages} pages processed.` : 'All answer sheets processed.'} Extracted marks are ready for review and locking.`}
@@ -433,7 +429,7 @@ export default function ExtractionTab({
             <button
               type="button"
               onClick={onGoToExtractedView}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white transition shadow-2xs cursor-pointer"
+              className="ui-btn-primary cursor-pointer"
             >
               <span>View Extracted Marks</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -442,7 +438,7 @@ export default function ExtractionTab({
               type="button"
               onClick={() => setShowDeleteModal(true)}
               title="Delete this extraction job and start over"
-              className="p-2 rounded-xl border border-red-200 dark:border-red-900 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition cursor-pointer"
+              className="ui-btn-icon-danger cursor-pointer"
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -452,14 +448,14 @@ export default function ExtractionTab({
 
       {/* ── 3. FAILED / CANCELLED NOTIFICATION BANNER ────────────────────────── */}
       {!isRunning && isFailed && (
-        <div className="rounded-2xl border border-red-200 dark:border-red-900/60 bg-red-50/70 dark:bg-red-950/30 p-4 flex items-center justify-between">
+        <div className="ui-subcard !border-rose-200 dark:!border-rose-900/60 !bg-rose-50/70 dark:!bg-rose-950/30 !p-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <AlertCircle className="w-5 h-5 text-red-600 shrink-0" />
+            <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
             <div>
-              <p className="text-xs font-bold text-red-900 dark:text-red-300">
+              <p className="text-xs font-bold text-rose-900 dark:text-rose-300">
                 Extraction {jobStatus === 'CANCELLED' ? 'Cancelled' : 'Failed'}
               </p>
-              <p className="text-[11px] text-red-700 dark:text-red-400 mt-0.5">
+              <p className="text-[11px] text-rose-700 dark:text-rose-400 mt-0.5">
                 {errorMessage || "The job did not complete successfully. You can delete it or upload a new PDF."}
               </p>
             </div>
@@ -468,27 +464,31 @@ export default function ExtractionTab({
             <button
               type="button"
               onClick={() => setShowDeleteModal(true)}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold text-red-700 hover:bg-red-100 dark:hover:bg-red-900/40 transition"
+              className="ui-btn-secondary-sm cursor-pointer !text-rose-700 !border-rose-200"
             >
-              Clear Job
+              <span>Clear Job</span>
             </button>
           )}
         </div>
       )}
 
       {/* ── 4. UPLOAD NEXT BATCH SECTION (ALWAYS AVAILABLE WHEN NOT RUNNING) ── */}
-      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200/90 dark:border-gray-700/80 p-6 shadow-xs space-y-4">
-        <div className="flex items-center justify-between pb-2 border-b border-gray-100 dark:border-gray-700/60">
-          <div>
-            <h3 className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
-              <Layers className="w-4 h-4 text-violet-600" />
-              <span>{isCompleted || isPartial ? 'Upload Next Answer Sheet Batch' : 'Upload Answer Sheet Batch'}</span>
-            </h3>
-            <p className="text-xs text-gray-400 mt-0.5">
-              Upload a scanned physical answer sheet PDF (Max limit: 60 pages).
-            </p>
+      <div className="ui-subcard !p-6 space-y-4">
+        <div className="ui-card-header">
+          <div className="flex items-center gap-2.5">
+            <div className="ui-icon-badge">
+              <Layers className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="section-ti">
+                <span>{isCompleted || isPartial ? 'Upload Next Answer Sheet Batch' : 'Upload Answer Sheet Batch'}</span>
+              </h3>
+              <p className="section-mini-cap mt-0.5">
+                Upload a scanned physical answer sheet PDF (Max limit: 60 pages).
+              </p>
+            </div>
           </div>
-          <span className="text-[11px] font-semibold text-violet-700 dark:text-violet-400 bg-violet-50 dark:bg-violet-950/60 border border-violet-200 dark:border-violet-800 px-2.5 py-1 rounded-full">
+          <span className="ui-badge-purple">
             Limit: 60 Pages / PDF
           </span>
         </div>
@@ -536,10 +536,10 @@ export default function ExtractionTab({
               : isRunning || isUploading
               ? 'opacity-50 cursor-not-allowed bg-gray-50 dark:bg-gray-800/40 border-gray-200 dark:border-gray-700'
               : dragOver
-              ? 'border-violet-500 bg-violet-50/60 dark:bg-violet-950/20 cursor-pointer'
+              ? 'border-[#1D0EFF] bg-indigo-50/60 dark:bg-indigo-950/20 cursor-pointer'
               : file
-              ? 'border-violet-400 bg-violet-50/40 dark:bg-violet-950/10'
-              : 'border-gray-300 dark:border-gray-600 hover:border-violet-400 hover:bg-gray-50/50 cursor-pointer'
+              ? 'border-[#1D0EFF] bg-indigo-50/40 dark:bg-indigo-950/10'
+              : 'border-indigo-200 dark:border-slate-600 bg-[#f9faff]/60 hover:border-[#1D0EFF] hover:bg-indigo-50/30 cursor-pointer'
           }`}
           onDragOver={(e) => { e.preventDefault(); if (!loadingTests && hasTemplate && !isRunning && !isUploading) setDragOver(true); }}
           onDragLeave={() => setDragOver(false)}
@@ -603,15 +603,15 @@ export default function ExtractionTab({
             </div>
           ) : (
             <div className="flex flex-col items-center space-y-2">
-              <div className="w-12 h-12 rounded-xl bg-gray-100 dark:bg-gray-750 flex items-center justify-center text-gray-400">
-                <Upload className="w-6 h-6" />
+              <div className="ui-icon-badge !h-12 !w-12 rounded-2xl bg-[#D9DDFF] text-[#2E24F6]">
+                <Upload className="w-5 h-5" />
               </div>
-              <p className="text-xs font-bold text-gray-700 dark:text-gray-300">
+              <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
                 {isRunning 
                   ? 'Extraction is currently running — please wait...' 
                   : 'Click to select or drag and drop evaluated answer sheets (PDF)'}
               </p>
-              <p className="text-[11px] text-gray-400">
+              <p className="section-mini-cap">
                 Single PDF file containing evaluated student answer sheets (up to 60 pages).
               </p>
               {!isRunning && !isUploading && (
@@ -621,9 +621,9 @@ export default function ExtractionTab({
                     e.stopPropagation();
                     fileInputRef.current?.click();
                   }}
-                  className="mt-1 px-4 py-1.5 rounded-xl text-xs font-semibold bg-violet-50 hover:bg-violet-100 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300 dark:hover:bg-violet-900/60 border border-violet-200 dark:border-violet-800 transition cursor-pointer"
+                  className="ui-btn-secondary mt-1 cursor-pointer"
                 >
-                  Browse PDF File
+                  <span>Browse PDF File</span>
                 </button>
               )}
             </div>
@@ -632,7 +632,7 @@ export default function ExtractionTab({
 
         {/* Error Notice */}
         {errorMessage && !isRunning && (
-          <div className="flex items-center gap-2 p-3 text-xs text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/60 rounded-xl">
+          <div className="flex items-center gap-2 p-3 text-xs text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 rounded-xl">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{errorMessage}</span>
           </div>
@@ -645,17 +645,17 @@ export default function ExtractionTab({
             onClick={handleUploadAndExtract}
             disabled={!file || isUploading || isRunning || !hasTemplate}
             title={!hasTemplate ? "Upload locked: Please assign a Question Paper Template first." : undefined}
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-xs bg-violet-600 hover:bg-violet-700 text-white transition disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs cursor-pointer"
+            className="ui-btn-primary cursor-pointer"
           >
             {isUploading ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin text-white" />
-                <span>Uploading & Starting AI Extraction...</span>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Uploading &amp; Starting AI Extraction...</span>
               </>
             ) : (
               <>
-                <Sparkles className="w-4 h-4 text-white" />
-                <span>Upload & Extract Marks</span>
+                <Sparkles className="w-4 h-4" />
+                <span>Upload &amp; Extract Marks</span>
               </>
             )}
           </button>
@@ -664,25 +664,46 @@ export default function ExtractionTab({
 
       {/* ── 5. CANCEL CONFIRMATION MODAL ────────────────────────────────────── */}
       {showCancelModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 max-w-md w-full p-6 shadow-2xl space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/60 flex items-center justify-center text-amber-600">
-              <ShieldAlert className="w-6 h-6" />
+        <div className="ui-modal-backdrop !z-[120] animate-in fade-in duration-150">
+          <div className="absolute inset-0" onClick={() => !isCancelling && setShowCancelModal(false)} />
+          <div className="relative ui-card !max-w-md w-full !p-0 overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-150">
+            <div className="ui-modal-header !mb-0 border-b border-[#DDE3FA] bg-[#f9faff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+              <div className="flex items-center gap-3">
+                <div className="ui-icon-badge !h-10 !w-10 rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
+                  <ShieldAlert className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="section-ti !text-base">
+                      Cancel Active Extraction?
+                    </h3>
+                    {jobId && <span className="ui-table-code">Job #{jobId}</span>}
+                  </div>
+                  <p className="ui-muted-text !text-xs">Confirm interruption of background processing</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => !isCancelling && setShowCancelModal(false)}
+                aria-label="Close modal"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#EEF2FF] hover:text-[#2E24F6] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
-            <div>
-              <h3 className="text-base font-bold text-gray-900 dark:text-white">
-                Cancel Active Extraction?
-              </h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                Are you sure you want to cancel Job #{jobId}? The ongoing page parsing will be halted immediately.
-              </p>
+
+            <div className="bg-white p-6 dark:bg-slate-900">
+              <div className="ui-subcard !border-amber-200/80 !bg-amber-50/70 !p-4 text-xs leading-relaxed text-amber-900 dark:!border-amber-900/50 dark:!bg-amber-950/25 dark:text-amber-200">
+                Are you sure you want to cancel <strong className="font-bold">Job #{jobId}</strong>? The ongoing page parsing will be halted immediately.
+              </div>
             </div>
-            <div className="flex items-center justify-end gap-2 pt-2">
+
+            <div className="ui-modal-footer !mt-0 bg-[#f9faff] px-6 py-4 dark:bg-slate-900">
               <button
                 type="button"
                 onClick={() => setShowCancelModal(false)}
                 disabled={isCancelling}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                className="ui-btn-secondary cursor-pointer"
               >
                 Keep Running
               </button>
@@ -690,10 +711,10 @@ export default function ExtractionTab({
                 type="button"
                 onClick={handleCancelJob}
                 disabled={isCancelling}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white transition"
+                className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 hover:bg-rose-700 px-4 py-2 text-xs font-bold !text-white shadow-xs transition active:scale-[0.98] disabled:opacity-50 cursor-pointer"
               >
-                {isCancelling ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
-                <span>Yes, Cancel Job</span>
+                {isCancelling ? <Loader2 className="w-3.5 h-3.5 animate-spin !text-white" /> : <StopCircle className="w-3.5 h-3.5 !text-white" />}
+                <span className="!text-white">{isCancelling ? "Cancelling..." : "Yes, Cancel Job"}</span>
               </button>
             </div>
           </div>
@@ -702,25 +723,46 @@ export default function ExtractionTab({
 
       {/* ── 6. DELETE CONFIRMATION MODAL ────────────────────────────────────── */}
       {showDeleteModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 max-w-md w-full p-6 shadow-2xl space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-red-50 dark:bg-red-950/60 flex items-center justify-center text-red-600">
-              <Trash2 className="w-6 h-6" />
+        <div className="ui-modal-backdrop !z-[120] animate-in fade-in duration-150">
+          <div className="absolute inset-0" onClick={() => !isDeleting && setShowDeleteModal(false)} />
+          <div className="relative ui-card !max-w-md w-full !p-0 overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-150">
+            <div className="ui-modal-header !mb-0 border-b border-[#DDE3FA] bg-[#f9faff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+              <div className="flex items-center gap-3">
+                <div className="ui-icon-badge !h-10 !w-10 rounded-xl bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
+                  <Trash2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="section-ti !text-base">
+                      Delete Extraction Job &amp; Files?
+                    </h3>
+                    {jobId && <span className="ui-table-code">Job #{jobId}</span>}
+                  </div>
+                  <p className="ui-muted-text !text-xs">Permanent removal of batch records</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => !isDeleting && setShowDeleteModal(false)}
+                aria-label="Close modal"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#EEF2FF] hover:text-[#2E24F6] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
-            <div>
-              <h3 className="text-base font-bold text-gray-900 dark:text-white">
-                Delete Extraction Job & Files?
-              </h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                This will permanently delete Job #{jobId}, including all extracted marks, answer sheets, and rendered page images for this batch. This action cannot be undone.
-              </p>
+
+            <div className="bg-white p-6 dark:bg-slate-900">
+              <div className="ui-subcard !border-rose-200/80 !bg-rose-50/60 !p-4 text-xs leading-relaxed text-rose-900 dark:!border-rose-900/50 dark:!bg-rose-950/25 dark:text-rose-200">
+                This will permanently delete <strong className="font-bold">Job #{jobId}</strong>, including all extracted marks, answer sheets, and rendered page images for this batch. This action cannot be undone.
+              </div>
             </div>
-            <div className="flex items-center justify-end gap-2 pt-2">
+
+            <div className="ui-modal-footer !mt-0 bg-[#f9faff] px-6 py-4 dark:bg-slate-900">
               <button
                 type="button"
                 onClick={() => setShowDeleteModal(false)}
                 disabled={isDeleting}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                className="ui-btn-secondary cursor-pointer"
               >
                 Cancel
               </button>
@@ -728,10 +770,10 @@ export default function ExtractionTab({
                 type="button"
                 onClick={handleScheduleDeleteJob}
                 disabled={isDeleting}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 hover:bg-rose-700 px-4 py-2 text-xs font-bold !text-white shadow-xs transition active:scale-[0.98] disabled:opacity-50 cursor-pointer"
               >
-                {isDeleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
-                <span>Delete Everything</span>
+                {isDeleting ? <Loader2 className="w-3.5 h-3.5 animate-spin !text-white" /> : <Trash2 className="w-3.5 h-3.5 !text-white" />}
+                <span className="!text-white">{isDeleting ? "Deleting..." : "Delete Everything"}</span>
               </button>
             </div>
           </div>

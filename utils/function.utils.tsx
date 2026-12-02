@@ -164,22 +164,77 @@ export const getOrganizationId = (): number => {
   return 1;
 };
 
-export const Success = (message: string) => {
+type ToastVariant = "success" | "error" | "warning";
+
+const TOAST_META: Record<
+  ToastVariant,
+  { label: string; popupClass: string; iconClass: string; labelClass: string; svg: string }
+> = {
+  success: {
+    label: "Success",
+    popupClass: "ui-toast-success",
+    iconClass: "ui-toast-icon-success",
+    labelClass: "ui-toast-label-success",
+    svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`,
+  },
+  error: {
+    label: "Error",
+    popupClass: "ui-toast-error",
+    iconClass: "ui-toast-icon-error",
+    labelClass: "ui-toast-label-error",
+    svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`,
+  },
+  warning: {
+    label: "Notice",
+    popupClass: "ui-toast-warning",
+    iconClass: "ui-toast-icon-warning",
+    labelClass: "ui-toast-label-warning",
+    svg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+  },
+};
+
+const escapeToastHtml = (text: string): string =>
+  String(text ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+const showToast = (variant: ToastVariant, message: string, timerMs: number) => {
+  const meta = TOAST_META[variant];
   const toast = Swal.mixin({
     toast: true,
     position: "top-end",
     showConfirmButton: false,
-    timer: 3000,
+    showCloseButton: true,
+    timer: timerMs,
+    timerProgressBar: true,
     customClass: {
-      title: "small-font-toast", // Add custom class for font size
+      container: "ui-toast-container",
+      popup: `ui-toast ${meta.popupClass}`,
+    },
+    didOpen: (toastEl) => {
+      toastEl.addEventListener("mouseenter", Swal.stopTimer);
+      toastEl.addEventListener("mouseleave", Swal.resumeTimer);
     },
   });
 
   toast.fire({
-    icon: "success",
-    title: message,
-    padding: "10px 20px",
+    html: `
+      <div class="ui-toast-body">
+        <div class="ui-toast-icon ${meta.iconClass}">${meta.svg}</div>
+        <div class="ui-toast-content">
+          <div class="ui-toast-label ${meta.labelClass}">${meta.label}</div>
+          <div class="ui-toast-message">${escapeToastHtml(message)}</div>
+        </div>
+      </div>
+    `,
   });
+};
+
+export const Success = (message: string) => {
+  showToast("success", message || "Completed successfully", 3200);
 };
 
 export const LIMIT_EXHAUSTED_MESSAGE =
@@ -311,19 +366,7 @@ export const Failure = (message: any, error?: any) => {
     finalMessage = getErrorMessage(message, "Operation failed");
   }
 
-  const toast = Swal.mixin({
-    toast: true,
-    position: "top-end",
-    showConfirmButton: false,
-    timer: isLimit ? 6000 : 4000,
-    timerProgressBar: true,
-  });
-
-  toast.fire({
-    icon: isLimit ? "warning" : "error",
-    title: finalMessage,
-    padding: "10px 20px",
-  });
+  showToast(isLimit ? "warning" : "error", finalMessage, isLimit ? 6000 : 4200);
 
   if (isLimit) {
     showLimitExhaustedModal(

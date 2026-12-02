@@ -51,35 +51,38 @@ export const UploadPdfModal: React.FC<UploadPdfModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl dark:bg-gray-800">
+    <div className="ui-modal-backdrop" onClick={onClose}>
+      <div className="ui-modal" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
-        <div className="mb-4 flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-700">
-          <div className="flex items-center gap-2">
-            <UploadCloud className="h-5 w-5 text-purple-600 dark:text-purple-400" />
-            <h2 className="text-sm font-bold text-gray-900 dark:text-white">
+        <div className="ui-card-header mb-4">
+          <div className="flex items-center gap-2.5">
+            <div className="ui-icon-badge !h-7 !w-7">
+              <UploadCloud className="h-4 w-4" />
+            </div>
+            <h2 className="section-ti">
               Store Final Question Paper PDF
             </h2>
           </div>
           <button
+            type="button"
             onClick={onClose}
             disabled={uploading}
-            className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
+            className="ui-btn-icon"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Success Feedback */}
         {successResult ? (
           <div className="py-6 text-center">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-600 dark:bg-green-900/40 dark:text-green-400">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-400">
               <CheckCircle2 className="h-6 w-6" />
             </div>
-            <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+            <h3 className="section-ti">
               Upload Completed
             </h3>
-            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            <p className="section-mini-cap mt-1">
               Question paper PDF has been archived in MinIO storage.
             </p>
             {successResult.file_url && (
@@ -87,39 +90,40 @@ export const UploadPdfModal: React.FC<UploadPdfModalProps> = ({
                 href={successResult.file_url}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-3 inline-block text-xs font-bold text-purple-600 hover:underline"
+                className="mt-3 inline-block text-xs font-bold text-color2 hover:underline"
               >
                 View Stored PDF Document
               </a>
             )}
             <div className="mt-6">
               <button
+                type="button"
                 onClick={onClose}
-                className="w-full rounded-xl bg-purple-600 py-2.5 text-xs font-bold text-white shadow hover:bg-purple-700"
+                className="ui-btn-primary w-full"
               >
-                Done
+                <span>Done</span>
               </button>
             </div>
           </div>
         ) : (
           <div className="space-y-4 text-xs">
-            <p className="text-gray-500 dark:text-gray-400">
+            <p className="section-mini-cap">
               Upload the finalized, formatted, or signed question paper PDF for archiving and printing distribution.
             </p>
 
             {errorMessage && (
-              <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300">
-                <AlertCircle className="h-4 w-4 flex-shrink-0" />
+              <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300">
+                <AlertCircle className="h-4 w-4 shrink-0" />
                 <span>{errorMessage}</span>
               </div>
             )}
 
-            <label className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-300 py-8 cursor-pointer hover:border-purple-500 dark:border-gray-600 transition-colors">
-              <UploadCloud className="h-8 w-8 text-gray-400 mb-2" />
-              <span className="font-bold text-gray-700 dark:text-gray-300">
+            <label className="ui-empty-state cursor-pointer !py-8 transition-colors hover:border-indigo-400">
+              <UploadCloud className="mb-2 h-8 w-8 text-tabicon" />
+              <span className="section-ti-sec !text-xs">
                 {selectedFile ? selectedFile.name : "Click to browse question paper PDF"}
               </span>
-              <span className="text-[11px] text-gray-400 mt-1">
+              <span className="ui-muted-text mt-1 !text-[11px]">
                 {selectedFile
                   ? `${(selectedFile.size / (1024 * 1024)).toFixed(2)} MB`
                   : "PDF format up to 25MB"}
@@ -133,20 +137,20 @@ export const UploadPdfModal: React.FC<UploadPdfModalProps> = ({
               />
             </label>
 
-            <div className="flex items-center justify-end gap-2 pt-2">
+            <div className="ui-modal-footer">
               <button
                 type="button"
                 onClick={onClose}
                 disabled={uploading}
-                className="rounded-xl border border-gray-200 px-4 py-2 font-bold text-gray-600 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300"
+                className="ui-btn-secondary"
               >
-                Cancel
+                <span>Cancel</span>
               </button>
               <button
                 type="button"
                 onClick={handleUploadSubmit}
                 disabled={!selectedFile || uploading}
-                className="inline-flex items-center gap-2 rounded-xl bg-purple-600 px-5 py-2 font-bold text-white shadow hover:bg-purple-700 disabled:opacity-50"
+                className="ui-btn-primary"
               >
                 {uploading ? (
                   <>

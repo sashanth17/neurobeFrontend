@@ -27,6 +27,7 @@ import {
   Info,
 } from "lucide-react";
 import Models from "@/imports/models.import";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 import { Success, Failure, getErrorMessage } from "@/utils/function.utils";
 import {
   NormalizedAttainmentData,
@@ -53,6 +54,15 @@ interface CourseAttainmentReportProps {
   offeringId?: string | number | null;
   courseMetadata?: any;
 }
+
+const STAT_CARD_THEMES = [
+  { cardClass: "stat-card-indigo", progressColor: "#714AFF" },
+  { cardClass: "stat-card-cyan", progressColor: "#72E8FE" },
+  { cardClass: "stat-card-amber", progressColor: "#FEBFAE" },
+  { cardClass: "stat-card-purple", progressColor: "#714AFF" },
+  { cardClass: "stat-card-emerald", progressColor: "#76F6A6" },
+  { cardClass: "stat-card-rose", progressColor: "#FFBDFA" },
+] as const;
 
 const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
   courseId,
@@ -632,7 +642,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
               Live Extraction Results
             </span>
-            <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+            <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
               {attainmentData.total_strength} Students Enrolled
             </span>
             {hasCoordinator && (
@@ -648,41 +658,10 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
         </div>
 
         {/* Toolbar Controls */}
-        <div className="flex flex-wrap items-center gap-3">
-
-          {/* Target Percentage Quick Selector */}
-          <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/80 p-1 dark:border-slate-700 dark:bg-slate-800/80">
-            <span className="px-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-              {subTab === "external" ? "Ext Target:" : "Int Target:"}
-            </span>
-            {[50, 60, 70, 80].map((pct) => {
-              const activePct = subTab === "external" ? externalTargetPercentage : internalTargetPercentage;
-              return (
-                <button
-                  key={pct}
-                  type="button"
-                  onClick={() => {
-                    if (subTab === "external") {
-                      setExternalTargetPercentage(pct);
-                    } else {
-                      setInternalTargetPercentage(pct);
-                    }
-                  }}
-                  className={`rounded-lg px-2 py-1 text-xs font-bold transition ${activePct === pct
-                    ? "bg-indigo-600 text-white shadow-xs"
-                    : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
-                    }`}
-                >
-                  {pct}%
-                </button>
-              );
-            })}
-          </div>
-
-
-          {/* Search Box */}
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Search Box (First) */}
+          <div className="relative flex items-center">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
             <input
               type="text"
               placeholder={subTab === "external" ? "Search external student..." : "Search student or reg no..."}
@@ -694,7 +673,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                   setInternalSearchQuery(e.target.value);
                 }
               }}
-              className="h-9 w-48 rounded-xl border border-slate-200 bg-white pl-8 pr-7 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="h-9 w-60 rounded-full border border-[#DDE3FA] bg-white pl-9 pr-8 text-xs font-medium text-[#0F172A] placeholder:text-slate-400 shadow-2xs transition hover:border-indigo-300 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             />
             {(subTab === "external" ? externalSearchQuery : internalSearchQuery) && (
               <button
@@ -706,97 +685,134 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                     setInternalSearchQuery("");
                   }
                 }}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
               >
                 ✕
               </button>
             )}
           </div>
 
-          {/* Refresh Button */}
-          <button
-            type="button"
-            onClick={() => loadExtractionData()}
-            disabled={loading}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-            title="Refresh Extraction Results"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin text-indigo-500" : ""}`} />
-            <span>Refresh</span>
-          </button>
+          {/* Target Percentage Dropdown */}
+          <div className="flex items-center gap-1.5 text-xs">
+            <span className="ui-label">
+              {subTab === "external" ? "Ext Target:" : "Int Target:"}
+            </span>
+            <StyledSelect
+              value={subTab === "external" ? externalTargetPercentage : internalTargetPercentage}
+              onChange={(e) => {
+                const val = Number(e.target.value);
+                if (subTab === "external") {
+                  setExternalTargetPercentage(val);
+                } else {
+                  setInternalTargetPercentage(val);
+                }
+              }}
+              className="ui-select cursor-pointer min-w-[90px]"
+            >
+              {[50, 60, 70, 80].map((pct) => (
+                <option key={pct} value={pct}>
+                  {pct}%
+                </option>
+              ))}
+            </StyledSelect>
+          </div>
 
           {/* Export as Excel Button */}
           <button
             type="button"
             onClick={handleExportExcel}
             disabled={exporting}
-            className="inline-flex h-9 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-95 disabled:opacity-50 dark:bg-emerald-600 dark:hover:bg-emerald-700"
+            title={exporting ? "Exporting..." : "Export as Excel"}
+            aria-label="Export as Excel"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-emerald-600 px-3.5 text-xs font-bold !text-white [&_span]:!text-white shadow-sm transition hover:bg-emerald-700 active:scale-95 disabled:opacity-50"
           >
-            <Download className="h-3.5 w-3.5" />
-            <span>{exporting ? "Exporting..." : "Export as Excel"}</span>
+            <Download className={`h-3.5 w-3.5 text-white shrink-0 ${exporting ? "animate-bounce" : ""}`} />
+            <span>{exporting ? "Exporting..." : "Excel"}</span>
+          </button>
+
+          {/* Refresh Icon Button */}
+          <button
+            type="button"
+            onClick={() => loadExtractionData()}
+            disabled={loading}
+            className="ui-btn-icon border border-[#DDE3FA] bg-white shadow-2xs dark:border-slate-700 dark:bg-slate-800"
+            title="Refresh Extraction Results"
+            aria-label="Refresh Extraction Results"
+          >
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin text-indigo-500" : ""}`} />
           </button>
         </div>
       </div>
 
       {/* ── Sub-Tab Navigation ── */}
-      <div className="flex items-center gap-1 rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <nav className="ui-tab-bar mt-4">
         <button
           type="button"
           onClick={() => setSubTab("internal")}
-          className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition ${subTab === "internal"
-            ? "bg-indigo-600 text-white shadow-sm"
-            : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
-            }`}
+          className={`ui-tab-pill ${subTab === "internal" ? "ui-tab-pill-active" : "ui-tab-pill-idle"}`}
+          style={
+            subTab === "internal"
+              ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+              : undefined
+          }
         >
-          <BarChart3 className="h-3.5 w-3.5" />
-          Internal Assessment
+          <BarChart3 className={`h-3.5 w-3.5 shrink-0 ${subTab === "internal" ? "text-white" : "text-tabicon"}`} />
+          <span>Internal Assessment</span>
         </button>
         <button
           type="button"
           onClick={() => setSubTab("external")}
-          className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition ${subTab === "external"
-            ? "bg-indigo-600 text-white shadow-sm"
-            : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
-            }`}
+          className={`ui-tab-pill ${subTab === "external" ? "ui-tab-pill-active" : "ui-tab-pill-idle"}`}
+          style={
+            subTab === "external"
+              ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+              : undefined
+          }
         >
-          <BarChart3 className="h-3.5 w-3.5" />
-          External Assessment
+          <BarChart3 className={`h-3.5 w-3.5 shrink-0 ${subTab === "external" ? "text-white" : "text-tabicon"}`} />
+          <span>External Assessment</span>
         </button>
         <button
           type="button"
           onClick={() => setSubTab("weighted")}
-          className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition ${subTab === "weighted"
-            ? "bg-indigo-600 text-white shadow-sm"
-            : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
-            }`}
+          className={`ui-tab-pill ${subTab === "weighted" ? "ui-tab-pill-active" : "ui-tab-pill-idle"}`}
+          style={
+            subTab === "weighted"
+              ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+              : undefined
+          }
         >
-          <Scale className="h-3.5 w-3.5" />
-          Weighted CO Attainment
+          <Scale className={`h-3.5 w-3.5 shrink-0 ${subTab === "weighted" ? "text-white" : "text-tabicon"}`} />
+          <span>Weighted CO Attainment</span>
         </button>
         <button
           type="button"
           onClick={() => setSubTab("po-attainment")}
-          className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition ${subTab === "po-attainment"
-            ? "bg-indigo-600 text-white shadow-sm"
-            : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
-            }`}
+          className={`ui-tab-pill ${subTab === "po-attainment" ? "ui-tab-pill-active" : "ui-tab-pill-idle"}`}
+          style={
+            subTab === "po-attainment"
+              ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+              : undefined
+          }
         >
-          <Grid3X3 className="h-3.5 w-3.5" />
-          PO Attainment
+          <Grid3X3 className={`h-3.5 w-3.5 shrink-0 ${subTab === "po-attainment" ? "text-white" : "text-tabicon"}`} />
+          <span>PO Attainment</span>
         </button>
 
         <button
           type="button"
           onClick={() => setSubTab("pso-attainment")}
-          className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition ${subTab === "pso-attainment"
-            ? "bg-indigo-600 text-white shadow-sm"
-            : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
-            }`}
+          className={`ui-tab-pill ${subTab === "pso-attainment" ? "ui-tab-pill-active" : "ui-tab-pill-idle"}`}
+          style={
+            subTab === "pso-attainment"
+              ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+              : undefined
+          }
         >
-          <Target className="h-3.5 w-3.5" />
-          PSO Attainment
+          <Target className={`h-3.5 w-3.5 shrink-0 ${subTab === "pso-attainment" ? "text-white" : "text-tabicon"}`} />
+          <span>PSO Attainment</span>
         </button>
-      </div>
+      </nav>
 
       {/* ══════════════════════════════════════════════════════════════════ */}
       {/* ── SUB-TAB: Internal & External Assessment ──────────── */}
@@ -806,8 +822,8 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
 
         if (isExternal && loadingExternal && !currentAttainmentData) {
           return (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200/80 bg-white p-12 py-24 text-center dark:border-slate-800 dark:bg-slate-900">
-              <RefreshCw className="h-8 w-8 animate-spin text-indigo-500" />
+            <div className="ui-empty-state">
+              <RefreshCw className="h-8 w-8 animate-spin text-[#1D0EFF]" />
               <p className="mt-4 text-sm font-semibold text-slate-700 dark:text-slate-300">Loading external assessment data...</p>
             </div>
           );
@@ -815,15 +831,15 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
 
         if (!currentAttainmentData || (isExternal && currentAttainmentData.tests.length === 0)) {
           return (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200/80 bg-white p-12 py-24 text-center dark:border-slate-800 dark:bg-slate-900">
-              <div className="rounded-full bg-slate-100 p-4 dark:bg-slate-800">
-                <BarChart3 className="h-8 w-8 text-slate-400 dark:text-slate-500" />
+            <div className="ui-empty-state">
+              <div className="rounded-full bg-[#EEF2FF] p-4 dark:bg-slate-800">
+                <BarChart3 className="h-8 w-8 text-[#7046F8] dark:text-indigo-400" />
               </div>
-              <p className="mt-4 text-sm font-semibold text-slate-700 dark:text-slate-300">
+              <p className="mt-4 section-ti-sec">
                 {isExternal ? "No external assessment data available" : "No internal assessment data available"}
               </p>
               {isExternal && (
-                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                <p className="section-mini-cap mt-1">
                   External assessment results have not been processed for this course.
                 </p>
               )}
@@ -850,29 +866,31 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
             {/* ── CO Attainment KPI Cards (Clean SaaS Design) ── */}
             {summary && (
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                {attainmentData.cos.map((co) => {
+                {attainmentData.cos.map((co, idx) => {
                   const data = summary.cos_summary[co];
                   const level = data?.attainment_level || 0;
+                  const { cardClass: cardColorClass, progressColor } =
+                    STAT_CARD_THEMES[idx % STAT_CARD_THEMES.length];
                   const levelColor =
                     level === 3
-                      ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-400"
+                      ? "bg-white text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-400"
                       : level === 2
-                        ? "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:border-blue-800 dark:text-blue-400"
+                        ? "bg-white text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:border-blue-800 dark:text-blue-400"
                         : level === 1
-                          ? "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:border-amber-800 dark:text-amber-400"
-                          : "bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-400";
+                          ? "bg-white text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:border-amber-800 dark:text-amber-400"
+                          : "bg-white text-slate-600 border-slate-200 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-400";
 
                   return (
                     <div
                       key={co}
-                      className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
+                      className={`stat-card ${cardColorClass} stat-card-col relative overflow-hidden shadow-xs transition hover:shadow-md`}
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <span className="font-mono text-sm font-extrabold text-indigo-600 dark:text-indigo-400">
                             {co}
                           </span>
-                          <span className="text-[11px] text-slate-400">
+                          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                             (Max {data?.max_marks || 0} Marks)
                           </span>
                         </div>
@@ -888,31 +906,27 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                           <span className="text-2xl font-black text-slate-900 dark:text-white">
                             {data?.percentage_above_target || 0}%
                           </span>
-                          <span className="ml-1.5 text-xs text-slate-500 dark:text-slate-400">
+                          <span className="ml-1.5 text-xs text-slate-600 dark:text-slate-400">
                             students ≥ {currentTargetPercentage}%
                           </span>
                         </div>
-                        <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                        <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                           {data?.students_above_target_count || 0} / {summary.total_students}
                         </span>
                       </div>
 
                       {/* Progress Bar */}
-                      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/80 dark:bg-slate-800">
                         <div
-                          className={`h-full rounded-full transition-all duration-500 ${level === 3
-                            ? "bg-emerald-500"
-                            : level === 2
-                              ? "bg-blue-500"
-                              : level === 1
-                                ? "bg-amber-500"
-                                : "bg-slate-400"
-                            }`}
-                          style={{ width: `${Math.min(data?.percentage_above_target || 0, 100)}%` }}
+                          className="h-full rounded-full transition-all duration-500"
+                          style={{
+                            width: `${Math.min(data?.percentage_above_target || 0, 100)}%`,
+                            backgroundColor: progressColor,
+                          }}
                         />
                       </div>
 
-                      <div className="mt-3 flex justify-between border-t border-slate-100 pt-2 text-[11px] text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                      <div className="mt-3 flex justify-between border-t border-white/80 pt-2 text-[11px] text-slate-600 dark:border-slate-800 dark:text-slate-400">
                         <span>Target Value:</span>
                         <span className="font-semibold text-slate-800 dark:text-slate-200">
                           {data?.target_value} marks
@@ -925,9 +939,9 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
             )}
 
             {/* ── Main Sheet Container (Excel-Identical Structure, Modern SaaS Alignment) ── */}
-            <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="ui-card p-0 overflow-hidden">
               {/* Institutional & Academic Header Strip */}
-              <div className="border-b border-slate-100 bg-slate-50/60 p-6 text-center dark:border-slate-800 dark:bg-slate-800/40">
+              <div className="border-b border-[#eceffb] bg-white p-6 text-center dark:border-slate-800 dark:bg-slate-900">
                 <h3 className="text-base font-extrabold uppercase tracking-wide text-slate-900 dark:text-white sm:text-lg">
                   Karpagam Institute of Technology, Coimbatore - 641105
                 </h3>
@@ -937,89 +951,89 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                 <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                   {attainmentData.academic_year}
                 </p>
-                <div className="mt-2 inline-flex items-center rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-400">
+                <div className="ui-badge-code mt-2">
                   {assessmentTitle}
                 </div>
               </div>
 
               <div className="p-6 space-y-6">
                 {/* ── Course Information & Attainment Level Scale Table (Unified Exact Excel Structure) ── */}
-                <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
-                  <table className="w-full border-collapse text-xs">
+                <div className="overflow-x-auto rounded-xl border border-[#eceffb] bg-white dark:border-slate-700 dark:bg-slate-900/50">
+                  <table className="ui-table mt-0">
                     <tbody>
                       {/* 1. Course Code */}
-                      <tr className="border-b border-slate-200 dark:border-slate-700">
-                        <td className="w-48 border-r border-slate-200 bg-slate-50/70 p-2.5 font-bold uppercase text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300">
+                      <tr className="border-b border-[#eceffb] dark:border-slate-700">
+                        <td className="w-48 border-r border-[#eceffb] bg-[#EEF2FF]/70 p-2.5 font-bold uppercase text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
                           COURSE CODE
                         </td>
-                        <td className="border-r border-slate-200 p-2.5 font-mono font-bold text-slate-900 dark:border-slate-700 dark:text-white">
+                        <td className="border-r border-[#eceffb] bg-[#f9faff] p-2.5 font-mono font-bold text-slate-900 dark:border-slate-700 dark:bg-slate-900/40 dark:text-white">
                           {attainmentData.course_code}
                         </td>
-                        <td className="w-48 border-r border-slate-200 bg-slate-50/70 p-2.5 font-bold uppercase text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300">
+                        <td className="w-48 border-r border-[#eceffb] bg-[#EEF2FF]/70 p-2.5 font-bold uppercase text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
                           YEAR / SEM / CLASS
                         </td>
-                        <td className="w-44 p-2.5 font-bold text-slate-900 dark:text-white">
+                        <td className="w-44 bg-[#f9faff] p-2.5 font-bold text-slate-900 dark:bg-slate-900/40 dark:text-white">
                           {attainmentData.year_sem}
                         </td>
                       </tr>
 
                       {/* 2. Course Title */}
-                      <tr className="border-b border-slate-200 dark:border-slate-700">
-                        <td className="w-48 border-r border-slate-200 bg-slate-50/70 p-2.5 font-bold uppercase text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300">
+                      <tr className="border-b border-[#eceffb] dark:border-slate-700">
+                        <td className="w-48 border-r border-[#eceffb] bg-[#EEF2FF]/70 p-2.5 font-bold uppercase text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
                           COURSE TITLE
                         </td>
-                        <td className="border-r border-slate-200 p-2.5 font-bold uppercase text-slate-900 dark:border-slate-700 dark:text-white">
+                        <td className="border-r border-[#eceffb] bg-[#f9faff] p-2.5 font-bold uppercase text-slate-900 dark:border-slate-700 dark:bg-slate-900/40 dark:text-white">
                           {attainmentData.course_name}
                         </td>
-                        <td className="w-48 border-r border-slate-200 bg-slate-50/70 p-2.5 font-bold uppercase text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300">
+                        <td className="w-48 border-r border-[#eceffb] bg-[#EEF2FF]/70 p-2.5 font-bold uppercase text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
                           TARGET (%)
                         </td>
-                        <td className="w-44 p-2.5 font-bold text-indigo-600 dark:text-indigo-400">
+                        <td className="w-44 bg-[#f9faff] p-2.5 font-bold text-[#2E24F6] dark:bg-slate-900/40 dark:text-indigo-400">
                           {currentTargetPercentage}%
                         </td>
                       </tr>
 
                       {/* 3. Course Coordinator & Total Strength */}
                       {hasCoordinator ? (
-                        <tr className="border-b border-slate-200 dark:border-slate-700">
-                          <td className="w-48 border-r border-slate-200 bg-slate-50/70 p-2.5 font-bold uppercase text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300">
+                        <tr className="border-b border-[#eceffb] dark:border-slate-700">
+                          <td className="w-48 border-r border-[#eceffb] bg-[#EEF2FF]/70 p-2.5 font-bold uppercase text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
                             COURSE COORDINATOR
                           </td>
-                          <td className="border-r border-slate-200 p-2.5 font-medium text-slate-900 dark:border-slate-700 dark:text-white">
+                          <td className="border-r border-[#eceffb] bg-[#f9faff] p-2.5 font-medium text-slate-900 dark:border-slate-700 dark:bg-slate-900/40 dark:text-white">
                             {attainmentData.course_coordinator}
                           </td>
-                          <td className="w-48 border-r border-slate-200 bg-slate-50/70 p-2.5 font-bold uppercase text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300">
+                          <td className="w-48 border-r border-[#eceffb] bg-[#EEF2FF]/70 p-2.5 font-bold uppercase text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
                             TOTAL STRENGTH
                           </td>
-                          <td className="w-44 p-2.5 font-bold text-slate-900 dark:text-white">
+                          <td className="w-44 bg-[#f9faff] p-2.5 font-bold text-slate-900 dark:bg-slate-900/40 dark:text-white">
                             {attainmentData.total_strength}
                           </td>
                         </tr>
                       ) : (
-                        <tr className="border-b border-slate-200 dark:border-slate-700">
-                          <td className="w-48 border-r border-slate-200 bg-slate-50/70 p-2.5 font-bold uppercase text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300">
+                        <tr className="border-b border-[#eceffb] dark:border-slate-700">
+                          <td className="w-48 border-r border-[#eceffb] bg-[#EEF2FF]/70 p-2.5 font-bold uppercase text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
                             TOTAL STRENGTH
                           </td>
-                          <td colSpan={3} className="p-2.5 font-bold text-slate-900 dark:text-white">
+                          <td colSpan={3} className="bg-[#f9faff] p-2.5 font-bold text-slate-900 dark:bg-slate-900/40 dark:text-white">
                             {attainmentData.total_strength} Students Enrolled
                           </td>
                         </tr>
                       )}
 
                       {/* 4. Attainment Level Header */}
-                      <tr className="border-b border-slate-200 bg-slate-50/80 dark:border-slate-700 dark:bg-slate-800/60 font-bold">
+                      <tr className="border-b border-indigo-200/80 bg-[#EEF2FF] dark:border-slate-700 dark:bg-slate-800/60 font-bold">
                         <td
                           rowSpan={attainmentData.attainment_levels.length + 1}
-                          className="w-48 border-r border-slate-200 p-3 text-center font-bold uppercase text-slate-700 dark:border-slate-700 dark:text-slate-300 align-middle bg-slate-50/90 dark:bg-slate-800/80"
+                          className="w-48 border-r border-[#eceffb] p-3 text-center font-bold uppercase text-slate-800 dark:border-slate-700 dark:text-slate-200 align-middle bg-[#EEF2FF] dark:bg-slate-800/80"
                         >
                           ATTAINMENT LEVEL
                         </td>
-                        <td className="w-32 border-r border-slate-200 p-2 text-center font-bold text-slate-700 dark:border-slate-700 dark:text-slate-300">
+                        <td className="w-32 border-r border-indigo-200/60 p-2.5 text-center font-bold uppercase tracking-wider text-slate-800 dark:border-slate-700 dark:text-slate-200">
                           Level
                         </td>
                         <td
                           colSpan={2}
-                          className="p-2 text-center font-bold text-slate-700 dark:border-slate-700 dark:text-slate-300"
+                          className="p-2.5 text-center font-bold uppercase tracking-wider text-slate-800 dark:border-slate-700 dark:text-slate-200"
                         >
                           Range
                         </td>
@@ -1029,13 +1043,13 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                       {attainmentData.attainment_levels.map((lvl, idx) => (
                         <tr
                           key={lvl.level}
-                          className={
+                          className={`bg-[#f9faff] dark:bg-slate-900/40 ${
                             idx < attainmentData.attainment_levels.length - 1
-                              ? "border-b border-slate-200 dark:border-slate-700"
+                              ? "border-b border-[#eceffb] dark:border-slate-700"
                               : ""
-                          }
+                          }`}
                         >
-                          <td className="w-32 border-r border-slate-200 p-2 text-center font-bold text-slate-900 dark:border-slate-700 dark:text-white">
+                          <td className="w-32 border-r border-[#eceffb] p-2 text-center font-bold text-slate-900 dark:border-slate-700 dark:text-white">
                             {lvl.level}
                           </td>
                           <td
@@ -1051,27 +1065,27 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                 </div>
 
                 {/* ── Main Assessment Spreadsheet Matrix Table ── */}
-                <div className="overflow-x-auto rounded-xl border border-slate-200 shadow-xs dark:border-slate-700">
-                  <table className="w-full border-collapse text-center text-xs">
+                <div className="overflow-x-auto rounded-xl border border-[#eceffb] bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900/50">
+                  <table className="ui-table mt-0 text-center">
                     {/* ── Table Headers ── */}
-                    <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-slate-800">
+                    <thead className="sticky top-0 z-20 bg-[#EEF2FF] dark:bg-slate-800">
                       {/* Header Row 1 */}
-                      <tr className="border-b border-slate-200 font-bold text-slate-900 dark:border-slate-700 dark:text-white">
+                      <tr className="border-b border-indigo-200/80 font-bold text-slate-800 dark:border-slate-700 dark:text-white">
                         <th
                           rowSpan={2}
-                          className="sticky left-0 z-30 min-w-[50px] border-r border-slate-200 bg-slate-100 p-2 dark:border-slate-700 dark:bg-slate-800"
+                          className="sticky left-0 z-30 min-w-[50px] border-r border-indigo-200/60 bg-[#EEF2FF] p-2.5 uppercase tracking-wider dark:border-slate-700 dark:bg-slate-800"
                         >
                           S.NO
                         </th>
                         <th
                           rowSpan={2}
-                          className="sticky left-[50px] z-30 min-w-[130px] border-r border-slate-200 bg-slate-100 p-2 dark:border-slate-700 dark:bg-slate-800"
+                          className="sticky left-[50px] z-30 min-w-[130px] border-r border-indigo-200/60 bg-[#EEF2FF] p-2.5 uppercase tracking-wider dark:border-slate-700 dark:bg-slate-800"
                         >
                           REG NO
                         </th>
                         <th
                           rowSpan={2}
-                          className="sticky left-[180px] z-30 min-w-[190px] border-r border-slate-200 bg-slate-100 p-2 text-left dark:border-slate-700 dark:bg-slate-800"
+                          className="sticky left-[180px] z-30 min-w-[190px] border-r border-indigo-200/60 bg-[#EEF2FF] p-2.5 text-left uppercase tracking-wider dark:border-slate-700 dark:bg-slate-800"
                         >
                           NAME OF THE STUDENT
                         </th>
@@ -1175,13 +1189,13 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                     </thead>
 
                     {/* ── Student Rows ── */}
-                    <tbody className="divide-y divide-slate-100 text-slate-800 dark:divide-slate-800 dark:text-slate-200">
+                    <tbody className="divide-y divide-[#eceffb] bg-[#f9faff] text-slate-800 dark:divide-slate-800 dark:bg-slate-900/40 dark:text-slate-200">
                       {filteredStudentsForTab.map((st: any, idx: number) => {
                         const isExpanded = expandedStudentId === st.student_id;
 
                         return (
                           <React.Fragment key={st.student_id}>
-                            <tr className="transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/60">
+                            <tr className="transition-colors hover:bg-[#EEF2FF]/60 dark:hover:bg-slate-800/60">
                               {/* S.No */}
                               <td className="sticky left-0 z-10 border-r border-slate-200 bg-white p-2 font-mono text-[11px] text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
                                 {idx + 1}
@@ -1485,14 +1499,14 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
         <div className="space-y-6">
 
           {/* ── Weightage Controls ── */}
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="ui-card">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="space-y-1">
-                <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-                  <Sliders className="h-4 w-4 text-indigo-500" />
-                  Internal & External Weightage
+                <h3 className="section-ti flex items-center gap-2">
+                  <Sliders className="h-4 w-4 text-[#7046F8]" />
+                  Internal &amp; External Weightage
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="section-mini-cap">
                   Adjust the weightage for internal (CIA + Direct Assessment) and external (End Semester) components. Total must equal 1.0.
                 </p>
               </div>
@@ -1512,7 +1526,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                       onChange={(e) => handleWeightInternalChange(Number(e.target.value))}
                       className="h-1.5 w-28 cursor-pointer appearance-none rounded-full bg-indigo-200 accent-indigo-600 dark:bg-indigo-900"
                     />
-                    <span className="min-w-[40px] rounded-lg bg-indigo-50 px-2 py-1 text-center font-mono text-xs font-black text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                    <span className="ui-badge-code min-w-[44px] justify-center font-mono">
                       {weightInternal.toFixed(2)}
                     </span>
                   </div>
@@ -1534,7 +1548,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                       onChange={(e) => handleWeightExternalChange(Number(e.target.value))}
                       className="h-1.5 w-28 cursor-pointer appearance-none rounded-full bg-emerald-200 accent-emerald-600 dark:bg-emerald-900"
                     />
-                    <span className="min-w-[40px] rounded-lg bg-emerald-50 px-2 py-1 text-center font-mono text-xs font-black text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                    <span className="ui-badge-success min-w-[44px] justify-center font-mono !rounded-md">
                       {weightExternal.toFixed(2)}
                     </span>
                   </div>
@@ -1542,65 +1556,70 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
 
                 <div className="text-lg font-light text-slate-300 dark:text-slate-600">=</div>
 
-                <span className="rounded-xl bg-slate-100 px-3 py-1.5 font-mono text-sm font-black text-slate-900 dark:bg-slate-800 dark:text-white">
+                <span className="rounded-xl border border-[#eceffb] bg-white px-3 py-1.5 font-mono text-sm font-black text-slate-900 shadow-2xs dark:border-slate-700 dark:bg-slate-800 dark:text-white">
                   {(weightInternal + weightExternal).toFixed(2)}
                 </span>
               </div>
             </div>
 
             {/* Quick presets */}
-            <div className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Presets:</span>
-              {[
-                { label: "60 / 40", wi: 0.6, we: 0.4 },
-                { label: "50 / 50", wi: 0.5, we: 0.5 },
-                { label: "70 / 30", wi: 0.7, we: 0.3 },
-                { label: "80 / 20", wi: 0.8, we: 0.2 },
-              ].map((p) => (
-                <button
-                  key={p.label}
-                  type="button"
-                  onClick={() => { setWeightInternal(p.wi); setWeightExternal(p.we); }}
-                  className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${weightInternal === p.wi && weightExternal === p.we
-                    ? "border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"
-                    : "border-slate-200 text-slate-500 hover:border-slate-300 hover:text-slate-700 dark:border-slate-700 dark:text-slate-400"
-                    }`}
-                >
-                  {p.label}
-                </button>
-              ))}
+            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#eceffb] pt-3 dark:border-slate-800">
+              <span className="ui-label uppercase tracking-wider">Presets:</span>
+              <div className="inline-flex items-center gap-1 rounded-full border border-[#eceffb] bg-white p-0.5 shadow-2xs dark:border-slate-700 dark:bg-slate-800">
+                {[
+                  { label: "60 / 40", wi: 0.6, we: 0.4 },
+                  { label: "50 / 50", wi: 0.5, we: 0.5 },
+                  { label: "70 / 30", wi: 0.7, we: 0.3 },
+                  { label: "80 / 20", wi: 0.8, we: 0.2 },
+                ].map((p) => {
+                  const isActivePreset = weightInternal === p.wi && weightExternal === p.we;
+                  return (
+                    <button
+                      key={p.label}
+                      type="button"
+                      onClick={() => { setWeightInternal(p.wi); setWeightExternal(p.we); }}
+                      className={`ui-tab-pill ${isActivePreset ? "ui-tab-pill-active" : "ui-tab-pill-idle"}`}
+                      style={
+                        isActivePreset
+                          ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+                          : undefined
+                      }
+                    >
+                      <span>{p.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
-
-
           {/* ── Weighted CO Attainment Summary Table ── */}
-          <div className="rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 overflow-hidden">
-            <div className="border-b border-slate-100 bg-gradient-to-r from-indigo-50/80 to-emerald-50/80 px-6 py-4 dark:border-slate-800 dark:from-indigo-950/30 dark:to-emerald-950/30">
-              <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-                <Scale className="h-4 w-4 text-indigo-500" />
+          <div className="ui-card p-0 overflow-hidden">
+            <div className="border-b border-[#eceffb] bg-white px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
+              <h3 className="section-ti flex items-center gap-2">
+                <Scale className="h-4 w-4 text-[#7046F8]" />
                 Total CO Attainment — Weighted Calculation
               </h3>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                Formula: <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">W<sub>int</sub> Ã— Internal + W<sub>ext</sub> Ã— External</span>
-                {" "}= <span className="font-mono font-bold">{weightInternal} Ã— Internal + {weightExternal} Ã— External</span>
+              <p className="section-mini-cap mt-0.5">
+                Formula: <span className="font-mono font-bold text-[#2E24F6] dark:text-indigo-400">W<sub>int</sub> × Internal + W<sub>ext</sub> × External</span>
+                {" "}= <span className="font-mono font-bold">{weightInternal} × Internal + {weightExternal} × External</span>
               </p>
             </div>
             <div className="p-6">
-              <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
-                <table className="w-full border-collapse text-xs text-center">
+              <div className="overflow-x-auto rounded-xl border border-[#eceffb] bg-white dark:border-slate-700 dark:bg-slate-900/50">
+                <table className="ui-table mt-0 text-center">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                      <th className="py-3 px-4 text-left">CO</th>
-                      <th className="py-3 px-3 bg-indigo-50/60 dark:bg-indigo-950/20">Internal Attainment<br /><span className="text-[10px] font-normal text-indigo-500">(Level 0-3)</span></th>
-                      <th className="py-3 px-3 bg-emerald-50/60 dark:bg-emerald-950/20">External Attainment<br /><span className="text-[10px] font-normal text-emerald-500">(Level 0-3)</span></th>
-                      <th className="py-3 px-3 bg-violet-50/60 dark:bg-violet-950/20">
+                    <tr>
+                      <th className="text-left">CO</th>
+                      <th className="text-center">Internal Attainment<br /><span className="text-[10px] font-semibold normal-case text-indigo-600 dark:text-indigo-300">(Level 0-3)</span></th>
+                      <th className="text-center">External Attainment<br /><span className="text-[10px] font-semibold normal-case text-emerald-600 dark:text-emerald-300">(Level 0-3)</span></th>
+                      <th className="text-center">
                         <span className="text-violet-700 dark:text-violet-300">Total Attainment</span>
-                        <br /><span className="text-[10px] font-normal text-violet-500">{weightInternal}Ã—Int + {weightExternal}Ã—Ext</span>
+                        <br /><span className="text-[10px] font-semibold normal-case text-violet-600 dark:text-violet-400">{weightInternal}×Int + {weightExternal}×Ext</span>
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody>
                     {weightedCOAttainment.map((w) => {
                       const totalLevel = w.total_attainment >= 2.5 ? 3 : w.total_attainment >= 1.5 ? 2 : w.total_attainment >= 0.5 ? 1 : 0;
                       const levelColor =
@@ -1610,11 +1629,11 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                               : "text-slate-500";
 
                       return (
-                        <tr key={w.co} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                          <td className="py-3 px-4 text-left font-bold text-indigo-600 dark:text-indigo-400">{w.co}</td>
-                          <td className="py-3 px-3 font-bold text-indigo-700 bg-indigo-50/40 dark:text-indigo-300 dark:bg-indigo-950/10">{w.internal_attainment}</td>
-                          <td className="py-3 px-3 font-bold text-emerald-700 bg-emerald-50/40 dark:text-emerald-300 dark:bg-emerald-950/10">{w.external_attainment}</td>
-                          <td className={`py-3 px-3 font-black text-base bg-violet-50/40 dark:bg-violet-950/10 ${levelColor}`}>
+                        <tr key={w.co}>
+                          <td className="ui-table-code text-left">{w.co}</td>
+                          <td className="text-center font-bold text-indigo-700 bg-indigo-50/40 dark:text-indigo-300 dark:bg-indigo-950/10">{w.internal_attainment}</td>
+                          <td className="text-center font-bold text-emerald-700 bg-emerald-50/40 dark:text-emerald-300 dark:bg-emerald-950/10">{w.external_attainment}</td>
+                          <td className={`text-center font-black text-base bg-violet-50/40 dark:bg-violet-950/10 ${levelColor}`}>
                             {w.total_attainment}
                           </td>
                         </tr>
@@ -1626,20 +1645,27 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
 
               {/* Visual bar representation */}
               <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {weightedCOAttainment.map((w) => (
-                  <div key={`bar-${w.co}`} className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-3 dark:border-slate-800 dark:bg-slate-800/30">
+                {weightedCOAttainment.map((w, idx) => {
+                  const { cardClass, progressColor } =
+                    STAT_CARD_THEMES[idx % STAT_CARD_THEMES.length];
+                  return (
+                  <div key={`bar-${w.co}`} className={`stat-card ${cardClass} stat-card-col`}>
                     <div className="flex items-center justify-between mb-2">
                       <span className="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">{w.co}</span>
                       <span className="font-mono text-sm font-black text-slate-900 dark:text-white">{w.total_attainment} / 3</span>
                     </div>
-                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/80 dark:bg-slate-700">
                       <div
-                        className={`h-full rounded-full transition-all duration-700 ${w.total_attainment >= 2.5 ? "bg-emerald-500" : w.total_attainment >= 1.5 ? "bg-blue-500" : w.total_attainment >= 0.5 ? "bg-amber-500" : "bg-slate-400"}`}
-                        style={{ width: `${Math.min((w.total_attainment / 3) * 100, 100)}%` }}
+                        className="h-full rounded-full transition-all duration-700"
+                        style={{
+                          width: `${Math.min((w.total_attainment / 3) * 100, 100)}%`,
+                          backgroundColor: progressColor,
+                        }}
                       />
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -1653,30 +1679,30 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
         <div className="space-y-6">
 
           {/* CO-PO Matrix Status */}
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="ui-card">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-1">
-                <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-                  <Grid3X3 className="h-4 w-4 text-indigo-500" />
+                <h3 className="section-ti flex items-center gap-2">
+                  <Grid3X3 className="h-4 w-4 text-[#7046F8]" />
                   Program Outcome (PO) Attainment
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="section-mini-cap">
                   PO attainment is calculated by mapping weighted CO attainment through the active CO-PO matrix.
                 </p>
               </div>
               <div className="flex items-center gap-2">
                 {copoMatrix ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400">
+                  <span className="ui-badge-success">
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     CO-PO Matrix Loaded (ID: {copoMatrix.copo_id})
                   </span>
                 ) : loadingCopo ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                  <span className="ui-badge-code">
                     <RefreshCw className="h-3.5 w-3.5 animate-spin" />
                     Loading CO-PO Matrix...
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:bg-amber-950/50 dark:text-amber-400">
+                  <span className="ui-badge-warning">
                     <Info className="h-3.5 w-3.5" />
                     No active CO-PO matrix found
                   </span>
@@ -1685,10 +1711,11 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                   type="button"
                   onClick={() => loadCopoMatrix()}
                   disabled={loadingCopo}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                  className="ui-btn-icon border border-[#DDE3FA] bg-white shadow-2xs dark:border-slate-700 dark:bg-slate-800"
+                  title="Refresh CO-PO Matrix"
+                  aria-label="Refresh CO-PO Matrix"
                 >
-                  <RefreshCw className={`h-3 w-3 ${loadingCopo ? "animate-spin" : ""}`} />
-                  Refresh
+                  <RefreshCw className={`h-4 w-4 ${loadingCopo ? "animate-spin text-indigo-500" : ""}`} />
                 </button>
               </div>
             </div>
@@ -1716,8 +1743,8 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
             return (
               <>
                 {/* ── Institutional Header ── */}
-                <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                  <div className="border-b border-slate-100 bg-slate-50/60 p-5 text-center dark:border-slate-800 dark:bg-slate-800/40">
+                <div className="ui-card p-0 overflow-hidden">
+                  <div className="border-b border-[#eceffb] bg-white p-5 text-center dark:border-slate-800 dark:bg-slate-900">
                     <h3 className="text-sm font-extrabold uppercase tracking-wide text-slate-900 dark:text-white">
                       Karpagam Institute of Technology, Coimbatore - 641105
                     </h3>
@@ -1730,52 +1757,50 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                     {/* ── Summary Cards: Direct Program Outcome (PO) Attainment ── */}
                     <div>
                       <div className="flex items-center justify-between mb-3">
-                        <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-2">
-                          <Award className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                        <h4 className="section-ti-sec uppercase tracking-wider flex items-center gap-2">
+                          <Award className="w-4 h-4 text-[#7046F8]" />
                           Program Outcome (PO) Attainment Summary (Accredited 3-Point Scale)
                         </h4>
-                        <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                        <span className="ui-badge-code">
                           Target Threshold: ≥ 2.10 (70%)
                         </span>
                       </div>
                       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-                        {allPOs.map((po) => {
+                        {allPOs.map((po, idx) => {
                           const attVal = poAttLookup[po] ?? 0;
                           const pct = Math.round((attVal / 3.0) * 100);
                           const isAtt = pct >= 70;
+                          const { cardClass, progressColor } =
+                            STAT_CARD_THEMES[idx % STAT_CARD_THEMES.length];
                           return (
                             <div
                               key={po}
-                              className={`p-3 rounded-2xl border transition flex flex-col justify-between ${
-                                isAtt
-                                  ? "bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800"
-                                  : "bg-amber-50/50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800"
-                              }`}
+                              className={`stat-card ${cardClass} stat-card-col`}
                             >
                               <div className="flex items-center justify-between mb-1">
-                                <span className="font-extrabold text-xs text-slate-800 dark:text-slate-200">
+                                <span className="font-extrabold text-xs text-slate-900 dark:text-slate-200">
                                   {po}
                                 </span>
                                 <span
-                                  className={`text-[10px] font-extrabold px-1.5 py-0.2 rounded-full ${
+                                  className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border bg-white ${
                                     isAtt
-                                      ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-                                      : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+                                      ? "border-emerald-200 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+                                      : "border-amber-200 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
                                   }`}
                                 >
                                   {pct}%
                                 </span>
                               </div>
                               <div className="mt-1">
-                                <span className="text-sm font-extrabold text-indigo-700 dark:text-indigo-400">
+                                <span className="text-base font-extrabold text-[#2E24F6] dark:text-indigo-400">
                                   {attVal > 0 ? attVal.toFixed(2) : "-"}
                                 </span>
-                                <span className="text-[10px] text-slate-400 font-semibold ml-1">/ 3.0</span>
+                                <span className="text-[10px] text-slate-500 font-semibold ml-1">/ 3.0</span>
                               </div>
-                              <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden mt-2">
+                              <div className="w-full h-1.5 rounded-full bg-white/80 dark:bg-slate-700 overflow-hidden mt-2">
                                 <div
-                                  className={`h-full rounded-full ${isAtt ? "bg-emerald-500" : "bg-amber-500"}`}
-                                  style={{ width: `${Math.min(100, pct)}%` }}
+                                  className="h-full rounded-full transition-all duration-500"
+                                  style={{ width: `${Math.min(100, pct)}%`, backgroundColor: progressColor }}
                                 />
                               </div>
                             </div>
@@ -1786,27 +1811,27 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
 
                     {/* ── Table 1: CO-PO Articulation Correlation Matrix ── */}
                     <div>
-                      <h4 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                      <h4 className="mb-3 section-ti-sec uppercase tracking-wider">
                         CO-PO Articulation Correlation Matrix (Weights 1 - 3)
                       </h4>
-                      <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
-                        <table className="w-full border-collapse text-center text-xs">
-                          <thead className="bg-sky-50 dark:bg-sky-950/30">
-                            <tr className="border-b border-slate-200 font-bold text-slate-800 dark:border-slate-700 dark:text-slate-200">
-                              <th className="px-4 py-2.5 text-left border-r border-slate-200 dark:border-slate-700">Course</th>
+                      <div className="overflow-x-auto rounded-xl border border-[#eceffb] bg-white dark:border-slate-700 dark:bg-slate-900/50">
+                        <table className="ui-table mt-0 text-center">
+                          <thead>
+                            <tr>
+                              <th className="text-left border-r border-indigo-200/60 dark:border-slate-700">Course</th>
                               {allPOs.map((po) => (
-                                <th key={po} className="min-w-[52px] px-2 py-2.5 border-r border-slate-200 dark:border-slate-700">{po}</th>
+                                <th key={po} className="min-w-[52px] text-center border-r border-indigo-200/60 dark:border-slate-700">{po}</th>
                               ))}
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                          <tbody>
                             {allCos.map((co) => (
-                              <tr key={co} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                                <td className="px-4 py-2 text-left font-bold text-rose-600 border-r border-slate-200 dark:border-slate-700">{co}</td>
+                              <tr key={co}>
+                                <td className="ui-table-code text-left border-r border-[#eceffb] dark:border-slate-700">{co}</td>
                                 {allPOs.map((po) => {
                                   const val = copoLookup[co]?.[po] ?? 0;
                                   return (
-                                    <td key={po} className={`px-2 py-2 font-semibold border-r border-slate-100 dark:border-slate-800 ${val === 0 ? "text-slate-400" : "text-slate-800 dark:text-slate-100"
+                                    <td key={po} className={`text-center font-semibold border-r border-[#eceffb] dark:border-slate-800 ${val === 0 ? "text-slate-400" : "text-slate-800 dark:text-slate-100"
                                       }`}>
                                       {val === 0 ? "-" : val.toFixed(2)}
                                     </td>
@@ -1815,13 +1840,13 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                               </tr>
                             ))}
                             {/* Average row */}
-                            <tr className="bg-sky-50/80 border-t-2 border-sky-200 font-extrabold dark:bg-sky-950/30 dark:border-sky-800">
-                              <td className="px-4 py-2 text-left text-sky-800 border-r border-slate-200 dark:text-sky-200 dark:border-slate-700">{attainmentData?.course_code}</td>
+                            <tr className="bg-[#EEF2FF]/70 border-t-2 border-indigo-200/80 font-extrabold dark:bg-sky-950/30 dark:border-sky-800">
+                              <td className="ui-table-code text-left border-r border-[#eceffb] dark:text-sky-200 dark:border-slate-700">{attainmentData?.course_code}</td>
                               {allPOs.map((po) => {
                                 const vals = allCos.map((co) => copoLookup[co]?.[po] ?? 0).filter((v) => v > 0);
                                 const avg = vals.length > 0 ? (vals.reduce((s, v) => s + v, 0) / vals.length) : 0;
                                 return (
-                                  <td key={po} className="px-2 py-2 text-sky-700 border-r border-slate-100 dark:text-sky-300 dark:border-slate-800">
+                                  <td key={po} className="text-center font-bold text-indigo-700 border-r border-[#eceffb] dark:text-sky-300 dark:border-slate-800">
                                     {avg > 0 ? avg.toFixed(2) : "-"}
                                   </td>
                                 );
@@ -1834,33 +1859,33 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
 
                     {/* ── Table 2: PO Attainment Level ── */}
                     <div>
-                      <h4 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                      <h4 className="mb-3 section-ti-sec uppercase tracking-wider">
                         Program Outcome (PO) Attainment Matrix (NBA Scale: 0 - 3.0)
-                        <span className="ml-2 normal-case text-[10px] font-normal text-slate-400">
+                        <span className="ml-2 normal-case text-[11px] font-normal text-slate-400">
                           = (CO Attainment × Mapping Weight) / 3.0 per cell, averaged per PO
                         </span>
                       </h4>
-                      <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
-                        <table className="w-full border-collapse text-center text-xs">
-                          <thead className="bg-emerald-50 dark:bg-emerald-950/30">
-                            <tr className="border-b border-slate-200 font-bold text-slate-800 dark:border-slate-700 dark:text-slate-200">
-                              <th className="px-4 py-2.5 text-left border-r border-slate-200 dark:border-slate-700">Course</th>
+                      <div className="overflow-x-auto rounded-xl border border-[#eceffb] bg-white dark:border-slate-700 dark:bg-slate-900/50">
+                        <table className="ui-table mt-0 text-center">
+                          <thead>
+                            <tr>
+                              <th className="text-left border-r border-indigo-200/60 dark:border-slate-700">Course</th>
                               {allPOs.map((po) => (
-                                <th key={po} className="min-w-[52px] px-2 py-2.5 border-r border-slate-200 dark:border-slate-700">{po}</th>
+                                <th key={po} className="min-w-[52px] text-center border-r border-indigo-200/60 dark:border-slate-700">{po}</th>
                               ))}
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                          <tbody>
                             {allCos.map((co) => {
                               const coAtt = weightedCOLookup[co] ?? 0;
                               return (
-                                <tr key={co} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                                  <td className="px-4 py-2 text-left font-bold text-rose-600 border-r border-slate-200 dark:border-slate-700">{co}</td>
+                                <tr key={co}>
+                                  <td className="ui-table-code text-left border-r border-[#eceffb] dark:border-slate-700">{co}</td>
                                   {allPOs.map((po) => {
                                     const mappingVal = copoLookup[co]?.[po] ?? 0;
                                     const cellVal = mappingVal > 0 ? (coAtt * mappingVal) / 3 : 0;
                                     return (
-                                      <td key={po} className={`px-2 py-2 font-semibold border-r border-slate-100 dark:border-slate-800 ${mappingVal === 0 ? "text-slate-400" : "text-emerald-700 dark:text-emerald-400"
+                                      <td key={po} className={`text-center font-semibold border-r border-[#eceffb] dark:border-slate-800 ${mappingVal === 0 ? "text-slate-400" : "text-emerald-700 dark:text-emerald-400"
                                         }`}>
                                         {mappingVal === 0 ? "-" : cellVal.toFixed(2)}
                                       </td>
@@ -1870,10 +1895,10 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                               );
                             })}
                             {/* Average row = PO attainment */}
-                            <tr className="bg-emerald-50/80 border-t-2 border-emerald-200 font-extrabold dark:bg-emerald-950/30 dark:border-emerald-800">
-                              <td className="px-4 py-2 text-left text-emerald-800 border-r border-slate-200 dark:text-emerald-200 dark:border-slate-700">{attainmentData?.course_code}</td>
+                            <tr className="bg-emerald-50/70 border-t-2 border-emerald-200 font-extrabold dark:bg-emerald-950/30 dark:border-emerald-800">
+                              <td className="text-left font-bold text-emerald-800 border-r border-[#eceffb] dark:text-emerald-200 dark:border-slate-700">{attainmentData?.course_code}</td>
                               {allPOs.map((po) => (
-                                <td key={po} className="px-2 py-2 text-emerald-700 border-r border-slate-100 dark:text-emerald-300 dark:border-slate-800">
+                                <td key={po} className="text-center font-bold text-emerald-700 border-r border-[#eceffb] dark:text-emerald-300 dark:border-slate-800">
                                   {poAttLookup[po] != null ? (poAttLookup[po] > 0 ? poAttLookup[po].toFixed(2) : "-") : "-"}
                                 </td>
                               ))}
@@ -1885,44 +1910,44 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
 
                     {/* ── Table 3: Attainment of POs and PSOs ── */}
                     <div>
-                      <h4 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                      <h4 className="mb-3 section-ti-sec uppercase tracking-wider">
                         Attainment of POs and PSOs
                       </h4>
-                      <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
-                        <table className="w-full border-collapse text-center text-xs">
-                          <thead className="bg-slate-100 dark:bg-slate-800">
-                            <tr className="border-b border-slate-200 font-bold text-slate-800 dark:border-slate-700 dark:text-slate-200">
-                              <th className="px-4 py-2.5 text-left border-r border-slate-200 dark:border-slate-700">{attainmentData?.course_code}</th>
+                      <div className="overflow-x-auto rounded-xl border border-[#eceffb] bg-white dark:border-slate-700 dark:bg-slate-900/50">
+                        <table className="ui-table mt-0 text-center">
+                          <thead>
+                            <tr>
+                              <th className="text-left border-r border-indigo-200/60 dark:border-slate-700">{attainmentData?.course_code}</th>
                               {allPOs.map((po) => (
-                                <th key={po} className="min-w-[52px] px-2 py-2.5 border-r border-slate-200 dark:border-slate-700">{po}</th>
+                                <th key={po} className="min-w-[52px] text-center border-r border-indigo-200/60 dark:border-slate-700">{po}</th>
                               ))}
                             </tr>
                           </thead>
                           <tbody>
                             {/* Mapping Average row */}
-                            <tr className="border-b border-slate-200 bg-sky-50/50 dark:border-slate-700 dark:bg-sky-950/20">
-                              <td className="px-4 py-2.5 text-left font-bold text-sky-800 border-r border-slate-200 dark:border-slate-700 dark:text-sky-200">
+                            <tr className="bg-[#f9faff] dark:bg-sky-950/20">
+                              <td className="ui-table-code text-left border-r border-[#eceffb] dark:border-slate-700 dark:text-sky-200">
                                 Mapping Average
                               </td>
                               {allPOs.map((po) => {
                                 const vals = allCos.map((co) => copoLookup[co]?.[po] ?? 0).filter((v) => v > 0);
                                 const avg = vals.length > 0 ? (vals.reduce((s, v) => s + v, 0) / vals.length) : 0;
                                 return (
-                                  <td key={po} className="px-2 py-2.5 font-bold text-sky-700 border-r border-slate-100 dark:text-sky-300 dark:border-slate-800">
+                                  <td key={po} className="text-center font-bold text-indigo-700 border-r border-[#eceffb] dark:text-sky-300 dark:border-slate-800">
                                     {avg > 0 ? avg.toFixed(2) : "-"}
                                   </td>
                                 );
                               })}
                             </tr>
                             {/* Attained row */}
-                            <tr className="bg-emerald-50/50 dark:bg-emerald-950/20">
-                              <td className="px-4 py-2.5 text-left font-extrabold text-emerald-800 border-r border-slate-200 dark:border-slate-700 dark:text-emerald-200">
+                            <tr className="bg-emerald-50/60 dark:bg-emerald-950/20">
+                              <td className="text-left font-extrabold text-emerald-800 border-r border-[#eceffb] dark:border-slate-700 dark:text-emerald-200">
                                 Attained
                               </td>
                               {allPOs.map((po) => {
                                 const attVal = poAttLookup[po];
                                 return (
-                                  <td key={po} className="px-2 py-2.5 font-extrabold text-emerald-700 border-r border-slate-100 dark:text-emerald-300 dark:border-slate-800">
+                                  <td key={po} className="text-center font-extrabold text-emerald-700 border-r border-[#eceffb] dark:text-emerald-300 dark:border-slate-800">
                                     {attVal != null && attVal > 0 ? attVal.toFixed(2) : "-"}
                                   </td>
                                 );
@@ -1938,12 +1963,12 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
               </>
             );
           })() : (
-            <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-12 text-center dark:border-slate-800 dark:bg-slate-900">
+            <div className="ui-empty-state">
               <Grid3X3 className="mx-auto h-10 w-10 text-slate-300 dark:text-slate-600" />
-              <h4 className="mt-3 text-sm font-bold text-slate-700 dark:text-slate-300">
+              <h4 className="mt-3 section-ti-sec">
                 PO Attainment Not Available
               </h4>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+              <p className="mt-1 section-mini-cap max-w-md mx-auto">
                 {!copoMatrix
                   ? "No active CO-PO matrix found for this course. Please generate and activate a CO-PO matrix in the CO-PO Mapping tab first."
                   : "No weighted CO attainment data available. Ensure extraction results and assessment data are loaded."}
@@ -1959,14 +1984,14 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
         <div className="space-y-6">
 
           {/* CO-PSO Matrix & Classroom Department Status */}
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="ui-card">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="space-y-1">
-                <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-                  <Target className="h-4 w-4 text-purple-600" />
+                <h3 className="section-ti flex items-center gap-2">
+                  <Target className="h-4 w-4 text-[#7046F8]" />
                   Program Specific Outcome (PSO) Attainment
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="section-mini-cap">
                   PSO attainment is calculated by mapping weighted CO attainment through the active CO-PSO matrix for this classroom.
                 </p>
               </div>
@@ -1974,8 +1999,8 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
               <div className="flex flex-wrap items-center gap-2">
                 {/* Classroom / Offering Badge */}
                 {(selectedInstanceId || offeringId) && (
-                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-400">
-                    <Users className="h-3.5 w-3.5" />
+                  <span className="ui-badge-code">
+                    <Users className="h-3.5 w-3.5 mr-1" />
                     Classroom #{selectedInstanceId || offeringId}
                     {instanceDetail?.section ? ` (${instanceDetail.section})` : ""}
                   </span>
@@ -1984,43 +2009,43 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                 {/* Department Selector / Badge */}
                 {availableDepartments.length > 1 ? (
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-medium text-slate-500">Dept:</span>
-                    <select
+                    <span className="ui-label">Dept:</span>
+                    <StyledSelect
                       value={selectedDeptId || ""}
                       onChange={(e) => {
                         const newId = e.target.value ? Number(e.target.value) : null;
                         setSelectedDeptId(newId);
                         loadCopsoMatrix(newId);
                       }}
-                      className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-sm focus:border-purple-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                      className="ui-select cursor-pointer"
                     >
                       {availableDepartments.map((dept: any) => (
                         <option key={dept.department_id} value={dept.department_id}>
                           {dept.department_name} ({dept.department_code})
                         </option>
                       ))}
-                    </select>
+                    </StyledSelect>
                   </div>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                    <BookOpen className="h-3.5 w-3.5 text-purple-500" />
+                  <span className="ui-badge-purple">
+                    <BookOpen className="h-3.5 w-3.5" />
                     {copsoMatrix?.department_name || instanceDetail?.department_name || (availableDepartments[0]?.department_name) || "Department PSO"}
                   </span>
                 )}
 
                 {/* Matrix Status */}
                 {copsoMatrix ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400">
+                  <span className="ui-badge-success">
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     CO-PSO Matrix Loaded (ID: {copsoMatrix.copso_id || copsoMatrix.id})
                   </span>
                 ) : loadingCopso ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                  <span className="ui-badge-code">
                     <RefreshCw className="h-3.5 w-3.5 animate-spin" />
                     Loading CO-PSO Matrix...
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:bg-amber-950/50 dark:text-amber-400">
+                  <span className="ui-badge-warning">
                     <Info className="h-3.5 w-3.5" />
                     No active CO-PSO matrix found
                   </span>
@@ -2030,10 +2055,11 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                   type="button"
                   onClick={() => loadCopsoMatrix()}
                   disabled={loadingCopso}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                  className="ui-btn-icon border border-[#DDE3FA] bg-white shadow-2xs dark:border-slate-700 dark:bg-slate-800"
+                  title="Refresh CO-PSO Matrix"
+                  aria-label="Refresh CO-PSO Matrix"
                 >
-                  <RefreshCw className={`h-3 w-3 ${loadingCopso ? "animate-spin" : ""}`} />
-                  Refresh
+                  <RefreshCw className={`h-4 w-4 ${loadingCopso ? "animate-spin text-indigo-500" : ""}`} />
                 </button>
               </div>
             </div>
@@ -2074,8 +2100,8 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
             return (
               <>
                 {/* Institutional Header */}
-                <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                  <div className="border-b border-slate-100 bg-slate-50/60 p-5 text-center dark:border-slate-800 dark:bg-slate-800/40">
+                <div className="ui-card p-0 overflow-hidden">
+                  <div className="border-b border-[#eceffb] bg-white p-5 text-center dark:border-slate-800 dark:bg-slate-900">
                     <h3 className="text-sm font-extrabold uppercase tracking-wide text-slate-900 dark:text-white">
                       Karpagam Institute of Technology, Coimbatore - 641105
                     </h3>
@@ -2092,52 +2118,50 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                     {/* ── Summary Cards: Direct Program Specific Outcome (PSO) Attainment ── */}
                     <div>
                       <div className="flex items-center justify-between mb-3">
-                        <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-2">
-                          <Award className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                        <h4 className="section-ti-sec uppercase tracking-wider flex items-center gap-2">
+                          <Award className="w-4 h-4 text-[#7046F8]" />
                           Program Specific Outcome (PSO) Attainment Summary
                         </h4>
-                        <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                        <span className="ui-badge-code">
                           Target Threshold: ≥ 2.10 (70%)
                         </span>
                       </div>
                       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                        {allPSOs.map((pso) => {
+                        {allPSOs.map((pso, idx) => {
                           const attVal = psoAttLookup[pso] ?? 0;
                           const pct = Math.round((attVal / 3.0) * 100);
                           const isAtt = pct >= 70;
+                          const { cardClass, progressColor } =
+                            STAT_CARD_THEMES[idx % STAT_CARD_THEMES.length];
                           return (
                             <div
                               key={pso}
-                              className={`p-3 rounded-2xl border transition flex flex-col justify-between ${
-                                isAtt
-                                  ? "bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800"
-                                  : "bg-amber-50/50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800"
-                              }`}
+                              className={`stat-card ${cardClass} stat-card-col`}
                             >
                               <div className="flex items-center justify-between mb-1">
-                                <span className="font-extrabold text-xs text-slate-800 dark:text-slate-200">
+                                <span className="font-extrabold text-xs text-slate-900 dark:text-slate-200">
                                   {pso}
                                 </span>
                                 <span
-                                  className={`text-[10px] font-extrabold px-1.5 py-0.2 rounded-full ${
+                                  className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border bg-white ${
                                     isAtt
-                                      ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-                                      : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+                                      ? "border-emerald-200 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+                                      : "border-amber-200 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
                                   }`}
                                 >
                                   {pct}%
                                 </span>
                               </div>
                               <div className="mt-1">
-                                <span className="text-sm font-extrabold text-purple-700 dark:text-purple-400">
+                                <span className="text-base font-extrabold text-[#2E24F6] dark:text-purple-400">
                                   {attVal > 0 ? attVal.toFixed(2) : "-"}
                                 </span>
-                                <span className="text-[10px] text-slate-400 font-semibold ml-1">/ 3.0</span>
+                                <span className="text-[10px] text-slate-500 font-semibold ml-1">/ 3.0</span>
                               </div>
-                              <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden mt-2">
+                              <div className="w-full h-1.5 rounded-full bg-white/80 dark:bg-slate-700 overflow-hidden mt-2">
                                 <div
-                                  className={`h-full rounded-full ${isAtt ? "bg-emerald-500" : "bg-amber-500"}`}
-                                  style={{ width: `${Math.min(100, pct)}%` }}
+                                  className="h-full rounded-full transition-all duration-500"
+                                  style={{ width: `${Math.min(100, pct)}%`, backgroundColor: progressColor }}
                                 />
                               </div>
                             </div>
@@ -2148,27 +2172,27 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
 
                     {/* Table 1: CO-PSO Articulation Correlation Matrix */}
                     <div>
-                      <h4 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                      <h4 className="mb-3 section-ti-sec uppercase tracking-wider">
                         CO-PSO Articulation Correlation Matrix (Weights 1 - 3)
                       </h4>
-                      <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
-                        <table className="w-full border-collapse text-center text-xs">
-                          <thead className="bg-purple-50 dark:bg-purple-950/30">
-                            <tr className="border-b border-slate-200 font-bold text-slate-800 dark:border-slate-700 dark:text-slate-200">
-                              <th className="px-4 py-2.5 text-left border-r border-slate-200 dark:border-slate-700">Course</th>
+                      <div className="overflow-x-auto rounded-xl border border-[#eceffb] bg-white dark:border-slate-700 dark:bg-slate-900/50">
+                        <table className="ui-table mt-0 text-center">
+                          <thead>
+                            <tr>
+                              <th className="text-left border-r border-indigo-200/60 dark:border-slate-700">Course</th>
                               {allPSOs.map((pso) => (
-                                <th key={pso} className="min-w-[56px] px-2 py-2.5 border-r border-slate-200 dark:border-slate-700">{pso}</th>
+                                <th key={pso} className="min-w-[56px] text-center border-r border-indigo-200/60 dark:border-slate-700">{pso}</th>
                               ))}
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                          <tbody>
                             {allCos.map((co) => (
-                              <tr key={co} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                                <td className="px-4 py-2 text-left font-bold text-rose-600 border-r border-slate-200 dark:border-slate-700">{co}</td>
+                              <tr key={co}>
+                                <td className="ui-table-code text-left border-r border-[#eceffb] dark:border-slate-700">{co}</td>
                                 {allPSOs.map((pso) => {
                                   const val = copsoLookup[co]?.[pso] ?? 0;
                                   return (
-                                    <td key={pso} className={`px-2 py-2 font-semibold border-r border-slate-100 dark:border-slate-800 ${val === 0 ? "text-slate-400" : "text-slate-800 dark:text-slate-100"}`}>
+                                    <td key={pso} className={`text-center font-semibold border-r border-[#eceffb] dark:border-slate-800 ${val === 0 ? "text-slate-400" : "text-slate-800 dark:text-slate-100"}`}>
                                       {val === 0 ? "-" : val.toFixed(2)}
                                     </td>
                                   );
@@ -2176,13 +2200,13 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                               </tr>
                             ))}
                             {/* Average row */}
-                            <tr className="bg-purple-50/80 border-t-2 border-purple-200 font-extrabold dark:bg-purple-950/30 dark:border-purple-800">
-                              <td className="px-4 py-2 text-left text-purple-800 border-r border-slate-200 dark:text-purple-200 dark:border-slate-700">{attainmentData?.course_code}</td>
+                            <tr className="bg-[#EEF2FF]/70 border-t-2 border-indigo-200/80 font-extrabold dark:bg-purple-950/30 dark:border-purple-800">
+                              <td className="ui-table-code text-left border-r border-[#eceffb] dark:text-purple-200 dark:border-slate-700">{attainmentData?.course_code}</td>
                               {allPSOs.map((pso) => {
                                 const vals = allCos.map((co) => copsoLookup[co]?.[pso] ?? 0).filter((v) => v > 0);
                                 const avg = vals.length > 0 ? (vals.reduce((s, v) => s + v, 0) / vals.length) : 0;
                                 return (
-                                  <td key={pso} className="px-2 py-2 text-purple-700 border-r border-slate-100 dark:text-purple-300 dark:border-slate-800">
+                                  <td key={pso} className="text-center font-bold text-indigo-700 border-r border-[#eceffb] dark:text-purple-300 dark:border-slate-800">
                                     {avg > 0 ? avg.toFixed(2) : "-"}
                                   </td>
                                 );
@@ -2195,34 +2219,34 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
 
                     {/* Table 2: PSO Attainment Level */}
                     <div>
-                      <h4 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                      <h4 className="mb-3 section-ti-sec uppercase tracking-wider">
                         Program Specific Outcome (PSO) Attainment Matrix (Accredited Calculation)
-                        <span className="ml-2 normal-case text-[10px] font-normal text-slate-400">
+                        <span className="ml-2 normal-case text-[11px] font-normal text-slate-400">
                           = (CO Attainment × Mapping Weight) / 3.0 per cell, averaged per PSO
                         </span>
                       </h4>
-                      <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
-                        <table className="w-full border-collapse text-center text-xs">
-                          <thead className="bg-emerald-50 dark:bg-emerald-950/30">
-                            <tr className="border-b border-slate-200 font-bold text-slate-800 dark:border-slate-700 dark:text-slate-200">
-                              <th className="px-4 py-2.5 text-left border-r border-slate-200 dark:border-slate-700">Course</th>
+                      <div className="overflow-x-auto rounded-xl border border-[#eceffb] bg-white dark:border-slate-700 dark:bg-slate-900/50">
+                        <table className="ui-table mt-0 text-center">
+                          <thead>
+                            <tr>
+                              <th className="text-left border-r border-indigo-200/60 dark:border-slate-700">Course</th>
                               {allPSOs.map((pso) => (
-                                <th key={pso} className="min-w-[56px] px-2 py-2.5 border-r border-slate-200 dark:border-slate-700">{pso}</th>
+                                <th key={pso} className="min-w-[56px] text-center border-r border-indigo-200/60 dark:border-slate-700">{pso}</th>
                               ))}
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                          <tbody>
                             {allCos.map((co) => {
                               const normCo = normalizeCOCode(co);
                               const coAtt = weightedCOLookup[normCo] ?? 0;
                               return (
-                                <tr key={co} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                                  <td className="px-4 py-2 text-left font-bold text-rose-600 border-r border-slate-200 dark:border-slate-700">{co}</td>
+                                <tr key={co}>
+                                  <td className="ui-table-code text-left border-r border-[#eceffb] dark:border-slate-700">{co}</td>
                                   {allPSOs.map((pso) => {
                                     const mappingVal = copsoLookup[co]?.[pso] ?? 0;
                                     const cellVal = mappingVal > 0 ? (coAtt * mappingVal) / 3 : 0;
                                     return (
-                                      <td key={pso} className={`px-2 py-2 font-semibold border-r border-slate-100 dark:border-slate-800 ${mappingVal === 0 ? "text-slate-400" : "text-emerald-700 dark:text-emerald-400"}`}>
+                                      <td key={pso} className={`text-center font-semibold border-r border-[#eceffb] dark:border-slate-800 ${mappingVal === 0 ? "text-slate-400" : "text-emerald-700 dark:text-emerald-400"}`}>
                                         {mappingVal === 0 ? "-" : cellVal.toFixed(2)}
                                       </td>
                                     );
@@ -2231,10 +2255,10 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                               );
                             })}
                             {/* Attainment row */}
-                            <tr className="bg-emerald-50/80 border-t-2 border-emerald-200 font-extrabold dark:bg-emerald-950/30 dark:border-emerald-800">
-                              <td className="px-4 py-2 text-left text-emerald-800 border-r border-slate-200 dark:text-emerald-200 dark:border-slate-700">{attainmentData?.course_code}</td>
+                            <tr className="bg-emerald-50/70 border-t-2 border-emerald-200 font-extrabold dark:bg-emerald-950/30 dark:border-emerald-800">
+                              <td className="text-left font-bold text-emerald-800 border-r border-[#eceffb] dark:text-emerald-200 dark:border-slate-700">{attainmentData?.course_code}</td>
                               {allPSOs.map((pso) => (
-                                <td key={pso} className="px-2 py-2 text-emerald-700 border-r border-slate-100 dark:text-emerald-300 dark:border-slate-800">
+                                <td key={pso} className="text-center font-bold text-emerald-700 border-r border-[#eceffb] dark:text-emerald-300 dark:border-slate-800">
                                   {psoAttLookup[pso] != null ? (psoAttLookup[pso] > 0 ? psoAttLookup[pso].toFixed(2) : "-") : "-"}
                                 </td>
                               ))}
@@ -2246,44 +2270,44 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
 
                     {/* Table 3: Attainment of PSOs Summary */}
                     <div>
-                      <h4 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                      <h4 className="mb-3 section-ti-sec uppercase tracking-wider">
                         Attainment of PSOs
                       </h4>
-                      <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
-                        <table className="w-full border-collapse text-center text-xs">
-                          <thead className="bg-slate-100 dark:bg-slate-800">
-                            <tr className="border-b border-slate-200 font-bold text-slate-800 dark:border-slate-700 dark:text-slate-200">
-                              <th className="px-4 py-2.5 text-left border-r border-slate-200 dark:border-slate-700">{attainmentData?.course_code}</th>
+                      <div className="overflow-x-auto rounded-xl border border-[#eceffb] bg-white dark:border-slate-700 dark:bg-slate-900/50">
+                        <table className="ui-table mt-0 text-center">
+                          <thead>
+                            <tr>
+                              <th className="text-left border-r border-indigo-200/60 dark:border-slate-700">{attainmentData?.course_code}</th>
                               {allPSOs.map((pso) => (
-                                <th key={pso} className="min-w-[56px] px-2 py-2.5 border-r border-slate-200 dark:border-slate-700">{pso}</th>
+                                <th key={pso} className="min-w-[56px] text-center border-r border-indigo-200/60 dark:border-slate-700">{pso}</th>
                               ))}
                             </tr>
                           </thead>
                           <tbody>
                             {/* Mapping Average row */}
-                            <tr className="border-b border-slate-200 bg-sky-50/50 dark:border-slate-700 dark:bg-sky-950/20">
-                              <td className="px-4 py-2.5 text-left font-bold text-sky-800 border-r border-slate-200 dark:border-slate-700 dark:text-sky-200">
+                            <tr className="bg-[#f9faff] dark:bg-sky-950/20">
+                              <td className="ui-table-code text-left border-r border-[#eceffb] dark:border-slate-700 dark:text-sky-200">
                                 Mapping Average
                               </td>
                               {allPSOs.map((pso) => {
                                 const vals = allCos.map((co) => copsoLookup[co]?.[pso] ?? 0).filter((v) => v > 0);
                                 const avg = vals.length > 0 ? (vals.reduce((s, v) => s + v, 0) / vals.length) : 0;
                                 return (
-                                  <td key={pso} className="px-2 py-2.5 font-bold text-sky-700 border-r border-slate-100 dark:text-sky-300 dark:border-slate-800">
+                                  <td key={pso} className="text-center font-bold text-indigo-700 border-r border-[#eceffb] dark:text-sky-300 dark:border-slate-800">
                                     {avg > 0 ? avg.toFixed(2) : "-"}
                                   </td>
                                 );
                               })}
                             </tr>
                             {/* Attained row */}
-                            <tr className="bg-purple-50/50 dark:bg-purple-950/20">
-                              <td className="px-4 py-2.5 text-left font-extrabold text-purple-800 border-r border-slate-200 dark:border-slate-700 dark:text-purple-200">
+                            <tr className="bg-emerald-50/60 dark:bg-purple-950/20">
+                              <td className="text-left font-extrabold text-emerald-800 border-r border-[#eceffb] dark:border-slate-700 dark:text-purple-200">
                                 Attained
                               </td>
                               {allPSOs.map((pso) => {
                                 const attVal = psoAttLookup[pso];
                                 return (
-                                  <td key={pso} className={`px-2 py-2.5 font-extrabold text-purple-700 border-r border-slate-100 dark:text-purple-300 dark:border-slate-800`}>
+                                  <td key={pso} className="text-center font-extrabold text-emerald-700 border-r border-[#eceffb] dark:text-purple-300 dark:border-slate-800">
                                     {attVal != null && attVal > 0 ? attVal.toFixed(2) : "-"}
                                   </td>
                                 );
@@ -2299,12 +2323,12 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
               </>
             );
           })() : (
-            <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-12 text-center dark:border-slate-800 dark:bg-slate-900">
+            <div className="ui-empty-state">
               <Target className="mx-auto h-10 w-10 text-slate-300 dark:text-slate-600" />
-              <h4 className="mt-3 text-sm font-bold text-slate-700 dark:text-slate-300">
+              <h4 className="mt-3 section-ti-sec">
                 PSO Attainment Not Available
               </h4>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+              <p className="mt-1 section-mini-cap max-w-md mx-auto">
                 {!copsoMatrix
                   ? "No active CO-PSO matrix found for this classroom's department. Please ensure an active CO-PSO matrix is configured in the CO-PSO Mapping section."
                   : "No weighted CO attainment data available. Ensure extraction results and assessment data are loaded."}

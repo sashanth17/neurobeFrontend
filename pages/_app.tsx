@@ -14,6 +14,7 @@ import { ni18nConfig } from 'ni18n.config.ts';
 import 'react-perfect-scrollbar/dist/css/styles.css';
 
 import '../styles/tailwind.css';
+import '../styles/common.css';
 import '../styles/ckeditor.css';
 import { NextPage } from 'next';
 

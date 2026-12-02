@@ -1,8 +1,558 @@
 .small-font-toast {
-  font-size: 10px !important;
+  font-size: 15px !important;
+  line-height: 1.45 !important;
 }
 
 .react-datepicker-wrapper {
- width: "100%" !important;
-  /* Apply full width using Tailwind */
+  width: 100% !important;
+}
+
+/* ── NeuroBE Common UI Styles ── */
+
+.neurobe-sidebar {
+  background-color: #011b66;
+  background-image:
+    radial-gradient(circle at 88% 8%,
+      rgba(112, 50, 247, 0.28) 0%,
+      rgba(30, 29, 107, 0.14) 26%,
+      transparent 48%),
+    linear-gradient(180deg,
+      rgba(1, 27, 102, 0.85) 0%,
+      #011b66 28%,
+      #011b66 56%,
+      rgba(1, 27, 102, 0.35) 66%,
+      transparent 76%),
+    url("/assets/images/neurobe-new/image 31.png");
+  background-size: 100% 100%, 100% 100%, 260px auto;
+  background-position: top center, top center, bottom center;
+  background-repeat: no-repeat;
+  box-shadow: 4px 0 24px rgba(1, 18, 72, 0.25);
+}
+
+.neurobe-sidebar-usercard {
+  background: rgba(2, 11, 52, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+  border-radius: 14px;
+}
+
+.neurobe-sidebar-item {
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.92);
+  transition: all 0.2s ease;
+}
+
+.neurobe-sidebar-item:not([disabled]):hover {
+  background: rgba(255, 255, 255, 0.11);
+  color: #ffffff;
+}
+
+.neurobe-sidebar-item-active {
+  background: linear-gradient(90deg, #1c09f9 0%, #4620fd 52%, #7032f7 100%) !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 6px 18px rgba(70, 32, 253, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.neurobe-sidebar-item-active:hover {
+  background: linear-gradient(90deg, #1c09f9 0%, #4620fd 52%, #7032f7 100%) !important;
+  color: #ffffff !important;
+}
+
+.neurobe-header-bar {
+  background: #ffffff;
+  border: 1px solid #e6ebf5;
+  border-radius: 16px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+}
+
+.neurobe-header-search {
+  background: #ffffff;
+  border: 1px solid #dde3fa;
+  border-radius: 9999px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.neurobe-header-search:hover {
+  border-color: #a5b4fc;
+}
+
+.neurobe-header-search:focus-within {
+  background: #ffffff;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+.dark .neurobe-header-search {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+.neurobe-btn-gradient {
+  background: linear-gradient(90deg, #2563eb 0%, #6d28d9 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28);
+  transition: opacity 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+}
+
+.neurobe-btn-gradient:hover:not(:disabled) {
+  opacity: 0.94;
+  box-shadow: 0 6px 18px rgba(79, 70, 229, 0.36);
+}
+
+.neurobe-btn-gradient:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.neurobe-course-shell {
+  background-color: #ffffff;
+  background-image: url("/assets/images/neurobe-new/Course navigation surface.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border: 1px solid #e6ebf5;
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+  overflow: visible;
+}
+
+.neurobe-course-hero {
+  position: relative;
+  background: transparent;
+}
+
+.neurobe-tabs-rail {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1px solid #e9eef7;
+  border-radius: 9999px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+/* tab pill typography is consolidated in the typography scale below */
+
+.neurobe-tab-pill:hover {
+  background: #f1f5ff;
+  color: #2563eb;
+}
+
+.neurobe-tab-pill-active:hover {
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #1d4ed8 0%, #4338ca 100%);
+  color: #ffffff !important;
+}
+
+.neurobe-surface-card {
+  background: #ffffff;
+  border: 1px solid #e6ebf5;
+  border-radius: 16px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+}
+
+.neurobe-unit-card {
+  border: 1px solid #d7e2fb;
+  border-radius: 14px;
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.04);
+}
+
+.neurobe-unit-header {
+  background: linear-gradient(90deg, #7955f5 0%, #5544d1 55%, #373ec3 100%);
+  color: #ffffff;
+}
+
+.neurobe-topic-card {
+  background: #ffffff;
+  border: 1px solid #e4eaf5;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+}
+
+.neurobe-subtopic-chip {
+  background: #f8fafd;
+  border: 1px solid #e4eaf5;
+  border-radius: 8px;
+  color: #475569;
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.3;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.neurobe-subtopic-chip:hover {
+  background: #f1f5ff;
+  border-color: #c7d6fa;
+}
+
+/* ── NeuroBE Common Typography Scale ── */
+
+.neurobe-sidebar-username {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #ffffff;
+}
+
+.neurobe-sidebar-role {
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.neurobe-sidebar-label,
+.neurobe-sidebar-label span {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.neurobe-sidebar-item-active,
+.neurobe-sidebar-item-active span {
+  font-weight: 700;
+}
+
+.neurobe-header-greeting,
+.neurobe-header-greeting span {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: #0f172a;
+}
+
+.neurobe-header-username {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #0f172a;
+}
+
+.neurobe-header-role {
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: #64748b;
+}
+
+.neurobe-course-title {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: #0f172a;
+}
+
+.neurobe-course-badge {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.neurobe-action-btn-text,
+.neurobe-action-btn-text span {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+
+}
+
+.neurobe-tab-pill,
+.neurobe-tab-pill span {
+  border-radius: 9999px;
+  color: #1e293b;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: all 0.18s ease;
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+}
+
+.neurobe-tab-pill:hover,
+.neurobe-tab-pill:hover span {
+  color: #2563eb;
+}
+
+.neurobe-tab-pill-active,
+.neurobe-tab-pill-active span {
+  border-radius: 9999px;
+  color: #ffffff !important;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.neurobe-tab-pill-active {
+  background: linear-gradient(90deg, #1d4ed8 0%, #4338ca 100%);
+  box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28);
+}
+
+.neurobe-strip-label,
+.neurobe-strip-label span {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #0f172a;
+}
+
+.neurobe-file-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #0f172a;
+}
+
+.neurobe-file-meta {
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: #64748b;
+}
+
+.neurobe-section-title,
+.neurobe-section-title span {
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #0f172a;
+}
+
+.neurobe-stat-value {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #0f172a;
+}
+
+.neurobe-stat-label {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #475569;
+}
+
+.neurobe-card-title,
+.neurobe-card-title span {
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #0f172a;
+}
+
+.neurobe-card-subtitle {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: #64748b;
+}
+
+.neurobe-edit-btn,
+.neurobe-edit-btn span {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #334155;
+}
+
+.neurobe-objective-text {
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: #334155;
+}
+
+.neurobe-co-code {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.neurobe-co-desc {
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: #334155;
+}
+
+.neurobe-co-badge {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.neurobe-unit-badge {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #3b5bfd;
+}
+
+.neurobe-unit-title {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+}
+
+.neurobe-unit-hours {
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+.neurobe-topic-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #0f172a;
+}
+
+.neurobe-subtopic-btn,
+.neurobe-subtopic-btn span {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #334155;
+}
+
+.neurobe-meta-menu {
+  width: 300px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #e2e8f4;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+}
+
+.neurobe-meta-menu-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.neurobe-meta-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.neurobe-meta-menu-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #1e293b;
+}
+
+.neurobe-meta-menu-item span {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: inherit;
+}
+
+.dark .neurobe-meta-menu {
+  background: #0f172a;
+  border-color: #1e293b;
+}
+
+.dark .neurobe-meta-menu-title {
+  color: #94a3b8;
+  border-bottom-color: #1e293b;
+}
+
+.dark .neurobe-meta-menu-item {
+  color: #e2e8f0;
+}
+
+.dark .neurobe-header-greeting,
+.dark .neurobe-header-username,
+.dark .neurobe-course-title,
+.dark .neurobe-strip-label,
+.dark .neurobe-file-title,
+.dark .neurobe-section-title,
+.dark .neurobe-stat-value,
+.dark .neurobe-card-title,
+.dark .neurobe-topic-title {
+  color: #f8fafc;
+}
+
+.dark .neurobe-header-role,
+.dark .neurobe-file-meta,
+.dark .neurobe-stat-label,
+.dark .neurobe-card-subtitle {
+  color: #94a3b8;
+}
+
+.dark .neurobe-objective-text,
+.dark .neurobe-co-desc,
+.dark .neurobe-edit-btn,
+.dark .neurobe-subtopic-btn {
+  color: #cbd5e1;
+}
+
+.dark .neurobe-header-bar,
+.dark .neurobe-course-shell,
+.dark .neurobe-tabs-rail,
+.dark .neurobe-surface-card,
+.dark .neurobe-unit-card,
+.dark .neurobe-topic-card {
+  background: #0f172a;
+  border-color: #1e293b;
+}
+
+.dark .neurobe-course-hero {
+  background: transparent;
+}
+
+.dark .neurobe-header-search {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+.dark .neurobe-tab-pill {
+  color: #cbd5e1;
+}
+
+.dark .neurobe-tab-pill:hover {
+  background: #1e293b;
+  color: #93c5fd;
+}
+
+.dark .neurobe-subtopic-chip {
+  background: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+/* Restrict background page scroll while any modal or drawer is open */
+.ui-modal-backdrop {
+  overscroll-behavior: contain;
+}
+
+@media not print {
+  html:has(.ui-modal-backdrop:not(.hidden)),
+  body:has(.ui-modal-backdrop:not(.hidden)),
+  html:has(.fixed.inset-0.z-50:not(.hidden)),
+  body:has(.fixed.inset-0.z-50:not(.hidden)),
+  html:has(.fixed.inset-0.z-\[60\]:not(.hidden)),
+  body:has(.fixed.inset-0.z-\[60\]:not(.hidden)) {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+  }
 }

@@ -48,6 +48,7 @@ interface ModalShellProps {
   open: boolean;
   onClose: () => void;
   children: React.ReactNode;
+  footer?: React.ReactNode;
   icon?: any;
   code?: string;
   maxWidth?: string;
@@ -59,6 +60,7 @@ export const ModalShell = ({
   open,
   onClose,
   children,
+  footer,
   icon,
   code,
   maxWidth = "max-w-xl",
@@ -69,46 +71,44 @@ export const ModalShell = ({
   if (!visible) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center px-4"
+      className="ui-modal-backdrop"
       style={{ animation: closing ? "fadeOut 0.22s ease forwards" : "fadeIn 0.22s ease" }}
     >
       {/* backdrop */}
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
+      <div className="absolute inset-0" onClick={onClose} />
       <div
-        className={`relative w-full ${maxWidth} rounded-2xl bg-white shadow-2xl dark:bg-gray-900`}
+        className={`relative flex max-h-[90vh] w-full ${maxWidth} flex-col overflow-hidden rounded-2xl border border-[#DDE3FA] bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900`}
         style={{ animation: closing ? "slideDown 0.22s ease forwards" : "slideUp 0.22s ease" }}
       >
-        <div className="flex items-start justify-between border-b border-gray-100 px-6 py-4 dark:border-gray-700">
-          <div className='flex items-center gap-2'>
-            {icon && (
-              <div className="text-color2 w-fit rounded-md bg-gray-200 p-2">
-                {icon}
-              </div>
-            )}
+        <div className="ui-modal-header shrink-0">
+          <div className="flex items-center gap-3">
+            {icon && <div className="ui-icon-badge">{icon}</div>}
             <div>
               <div className="flex items-center gap-2">
-                <h3 className=" text-base font-semibold text-[#000] dark:text-white">
-                  {title}
-                </h3>
-                {code &&
-                  <div className="text-color2 w-fit rounded-md  px-3 py-1 bg-color2-l text-xs font-semibold text-color2">
-                    {code}
-                  </div>
-                }
+                <h3 className="section-ti !text-base">{title}</h3>
+                {code && <span className="ui-badge-code">{code}</span>}
               </div>
               {subtitle && (
-                <p className="mt-0.5 text-xs text-[#000]">{subtitle}</p>
+                <p className="ui-muted-text mt-0.5">{subtitle}</p>
               )}
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="text-pri mt-0.5 rounded-full border border-gray-500 p-0.5 hover:text-[#000] dark:hover:text-gray-200"
+            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-500 shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
           >
-            <X className="h-3 w-3" />
+            <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="max-h-[80vh] overflow-y-auto px-6 py-5">{children}</div>
+        <div className="flex-1 overflow-y-auto bg-white px-6 py-5 dark:bg-slate-900">
+          {children}
+        </div>
+        {footer && (
+          <div className="ui-modal-footer !mt-0 shrink-0 bg-[#f9faff] px-6 py-4 dark:bg-slate-900/95">
+            {footer}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -117,23 +117,28 @@ export const ModalShell = ({
 const ModalFooter = ({
   onClose,
   submitLabel,
+  submitting = false,
 }: {
   onClose: () => void;
   submitLabel: string;
+  submitting?: boolean;
 }) => (
-  <div className="mt-6 flex justify-end gap-3">
+  <div className="ui-modal-footer">
     <button
       type="button"
       onClick={onClose}
-      className="rounded-lg border border-gray-200 px-5 py-2 text-sm text-[#000] hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
+      disabled={submitting}
+      className="ui-btn-secondary disabled:opacity-50"
     >
-      Cancel
+      <span>Cancel</span>
     </button>
     <button
       type="submit"
-      className="bg-color2 rounded-lg px-6 py-2 text-sm font-semibold text-white hover:opacity-90"
+      disabled={submitting}
+      className="ui-btn-primary disabled:opacity-60"
     >
-      {submitLabel}
+      {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin text-white" />}
+      <span>{submitting ? "Saving…" : submitLabel}</span>
     </button>
   </div>
 );
@@ -295,21 +300,25 @@ const UploadInstructorsModal = ({
   const STEP_LABELS = ['Upload File', 'Validate', 'Review', 'Complete'];
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="relative w-full max-w-2xl rounded-2xl bg-white shadow-2xl dark:bg-gray-900">
+    <div className="ui-modal-backdrop z-[60]">
+      <div className="relative w-full max-w-2xl overflow-hidden rounded-2xl border border-[#DDE3FA] bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4 dark:border-gray-700">
+        <div className="ui-modal-header">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg">
+            <div className="ui-icon-badge">
               <Upload className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-gray-900 dark:text-white">Upload Instructors</h3>
-              {courseTitle && <p className="text-xs text-gray-500">{courseTitle}</p>}
+              <h3 className="section-ti !text-base">Upload Instructors</h3>
+              {courseTitle && <p className="ui-muted-text mt-0.5">{courseTitle}</p>}
             </div>
           </div>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800">
-            <X className="h-5 w-5" />
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-500 shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+          >
+            <X className="h-4 w-4" />
           </button>
         </div>
 
@@ -395,18 +404,20 @@ const UploadInstructorsModal = ({
               </div>
               <div className="flex gap-3">
                 <button
+                  type="button"
                   onClick={handleReset}
-                  className="flex-1 rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
+                  className="ui-btn-secondary flex-1 justify-center"
                 >
-                  Change File
+                  <span>Change File</span>
                 </button>
                 <button
+                  type="button"
                   onClick={handleValidate}
                   disabled={state.isValidating}
-                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-color2 px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                  className="ui-btn-primary flex-1 justify-center disabled:opacity-50"
                 >
-                  {state.isValidating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
-                  {state.isValidating ? 'Validating…' : 'Validate'}
+                  {state.isValidating ? <Loader2 className="h-3.5 w-3.5 animate-spin text-white" /> : <Check className="h-3.5 w-3.5 text-white" />}
+                  <span>{state.isValidating ? 'Validating…' : 'Validate'}</span>
                 </button>
               </div>
             </div>
@@ -444,28 +455,31 @@ const UploadInstructorsModal = ({
               {totalValid > 0 && (
                 <div className="flex gap-3">
                   <button
+                    type="button"
                     onClick={handleReset}
-                    className="flex-1 rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
+                    className="ui-btn-secondary flex-1 justify-center"
                   >
-                    Re-upload
+                    <span>Re-upload</span>
                   </button>
                   <button
+                    type="button"
                     onClick={handleImport}
                     disabled={state.isImporting}
-                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                    className="ui-btn-success flex-1 justify-center disabled:opacity-50"
                   >
-                    {state.isImporting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-                    {state.isImporting ? 'Importing…' : `Import ${totalValid} Instructor${totalValid !== 1 ? 's' : ''}`}
+                    {state.isImporting ? <Loader2 className="h-3.5 w-3.5 animate-spin text-white" /> : <Upload className="h-3.5 w-3.5 text-white" />}
+                    <span>{state.isImporting ? 'Importing…' : `Import ${totalValid} Instructor${totalValid !== 1 ? 's' : ''}`}</span>
                   </button>
                 </div>
               )}
 
               {totalValid === 0 && (
                 <button
+                  type="button"
                   onClick={handleReset}
-                  className="w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
+                  className="ui-btn-secondary w-full justify-center"
                 >
-                  Re-upload
+                  <span>Re-upload</span>
                 </button>
               )}
             </div>
@@ -482,10 +496,11 @@ const UploadInstructorsModal = ({
                 {state.importResult?.imported_count ?? state.importResult?.count ?? totalValid} instructor(s) have been assigned to this course.
               </p>
               <button
+                type="button"
                 onClick={onClose}
-                className="mt-5 rounded-lg bg-color2 px-6 py-2.5 text-sm font-semibold text-white hover:opacity-90"
+                className="ui-btn-primary mt-5"
               >
-                Done
+                <span>Done</span>
               </button>
             </div>
           )}
@@ -512,6 +527,7 @@ interface CourseModalProps {
   onSubmit: (formData: CourseFormData) => void;
   submitting?: boolean;
   departmentOptions?: { value: number | string; label: string }[];
+  hideIcon?: boolean;
 }
 
 export const CreateCourseModal = ({
@@ -520,6 +536,7 @@ export const CreateCourseModal = ({
   initialData,
   onSubmit,
   submitting = false,
+  hideIcon = false,
 }: CourseModalProps) => {
   const isEdit = !!initialData;
 
@@ -720,7 +737,7 @@ export const CreateCourseModal = ({
     <ModalShell
       title={isEdit ? "Edit Course" : "Create New Course"}
       icon={
-        isEdit ? (
+        hideIcon ? undefined : isEdit ? (
           <Edit className="h-3.5 w-3.5" />
         ) : (
           <PlusIcon className="h-3.5 w-3.5" />
@@ -733,6 +750,7 @@ export const CreateCourseModal = ({
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <TextInput
+              variant="ui"
               title="Course Code"
               required
               placeholder="e.g. CS301"
@@ -740,6 +758,7 @@ export const CreateCourseModal = ({
               onChange={(e) => setState({ code: e.target.value })}
             />
             <TextInput
+              variant="ui"
               title="Course Title"
               required
               placeholder="e.g. Data Structures"
@@ -750,6 +769,7 @@ export const CreateCourseModal = ({
 
           <div className="grid grid-cols-2 gap-4">
             <CustomSelect
+              variant="ui"
               title="Status"
               options={STATUS_OPTS}
               value={state.status}
@@ -758,11 +778,11 @@ export const CreateCourseModal = ({
           </div>
 
           {/* ── COURSE COORDINATOR SECTION (Strictly 1 allowed) ── */}
-          <div className="rounded-xl border border-gray-200 bg-gray-50/60 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+          <div className="rounded-2xl border border-[#DFE6F2] bg-[#FAFCFF] p-4 dark:border-slate-800 dark:bg-slate-800/40">
             <div className="mb-2 flex items-center justify-between">
-              <label className="block text-sm font-bold text-[#000] dark:text-white">
+              <label className="ui-label">
                 Course Coordinator{" "}
-                <span className="text-xs font-normal text-gray-500">
+                <span className="ui-muted-text font-normal">
                   (Single coordinator)
                 </span>
               </label>
@@ -770,31 +790,32 @@ export const CreateCourseModal = ({
                 <button
                   type="button"
                   onClick={handleClearCoordinator}
-                  className="text-xs font-semibold text-red-500 hover:underline"
+                  className="text-xs font-semibold text-rose-600 hover:underline dark:text-rose-400"
                 >
                   Remove Coordinator
                 </button>
               )}
             </div>
             <CustomSelect
+              variant="ui"
               options={state.facultyOptions}
               value={state.coordinator}
               onChange={handleCoordinatorChange}
               isClearable
             />
             {state.coordinator && (
-              <div className="mt-2 flex items-center justify-between rounded-lg border border-purple-200 bg-purple-50/80 px-3 py-2 text-xs dark:border-purple-800 dark:bg-purple-900/20">
+              <div className="mt-2.5 flex items-center justify-between rounded-xl border border-indigo-200/80 bg-[#EEF2FF]/70 px-3 py-2 text-xs dark:border-indigo-800 dark:bg-indigo-950/30">
                 <div className="flex items-center gap-2">
-                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-color2 text-[10px] font-bold text-white">
+                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1D0EFF] text-[10px] font-bold text-white">
                     {(state.coordinator.label || "C").charAt(0).toUpperCase()}
                   </div>
                   <div>
-                    <span className="font-semibold text-color2">
+                    <span className="font-semibold text-[#111044] dark:text-indigo-200">
                       {state.coordinator.label}
                     </span>
                   </div>
                 </div>
-                <span className="rounded bg-color2 px-2 py-0.5 text-[10px] font-semibold text-white">
+                <span className="ui-badge-code">
                   Coordinator
                 </span>
               </div>
@@ -802,11 +823,11 @@ export const CreateCourseModal = ({
           </div>
 
           {/* ── COURSE INSTRUCTORS SECTION (Multiple allowed) ── */}
-          <div className="rounded-xl border border-gray-200 bg-gray-50/60 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+          <div className="rounded-2xl border border-[#DFE6F2] bg-[#FAFCFF] p-4 dark:border-slate-800 dark:bg-slate-800/40">
             <div className="mb-2 flex items-center justify-between">
-              <label className="block text-sm font-bold text-[#000] dark:text-white">
+              <label className="ui-label">
                 Course Instructors{" "}
-                <span className="text-xs font-normal text-gray-500">
+                <span className="ui-muted-text font-normal">
                   (Multiple instructors allowed)
                 </span>
               </label>
@@ -814,14 +835,15 @@ export const CreateCourseModal = ({
                 <button
                   type="button"
                   onClick={() => setState({ showUploadModal: true })}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition-all hover:bg-emerald-100 hover:shadow-sm dark:border-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 dark:hover:bg-emerald-900/50"
+                  className="ui-btn-secondary-sm !border-emerald-200 !bg-emerald-50 !text-emerald-700 hover:!bg-emerald-100 dark:!border-emerald-800 dark:!bg-emerald-950/40 dark:!text-emerald-300"
                 >
                   <Upload className="h-3 w-3" />
-                  Upload Instructors
+                  <span>Upload Instructors</span>
                 </button>
               )}
             </div>
             <CustomSelect
+              variant="ui"
               options={state.facultyOptions.filter(
                 (f: any) =>
                   (!state.coordinator || f.value !== state.coordinator.value) &&
@@ -836,23 +858,23 @@ export const CreateCourseModal = ({
                 {state.instructors.map((ins: any) => (
                   <span
                     key={ins.value}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-800 dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-300"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#DDE3FA] bg-white px-3 py-1 text-xs font-semibold text-[#111044] shadow-2xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                   >
-                    <Users className="h-3.5 w-3.5 text-blue-600" />
+                    <Users className="h-3.5 w-3.5 text-[#2E24F6] dark:text-indigo-400" />
                     <span>{ins.label}</span>
                     <button
                       type="button"
                       onClick={() => handleRemoveInstructor(ins.value)}
-                      className="ml-1 rounded p-0.5 text-blue-500 hover:bg-blue-100 hover:text-red-500"
+                      className="ml-0.5 rounded-full p-0.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
                       title="Remove instructor"
                     >
-                      <X className="h-3.5 w-3.5" />
+                      <X className="h-3 w-3" />
                     </button>
                   </span>
                 ))}
               </div>
             ) : (
-              <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+              <p className="ui-muted-text mt-2">
                 No instructors assigned yet. Select faculty from the dropdown
                 above to assign instructors.
               </p>
@@ -903,44 +925,11 @@ export const CreateCourseModal = ({
           )}
         </div>
 
-        <div className="mt-6 flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={submitting}
-            className="rounded-lg border border-gray-200 px-5 py-2 text-sm text-[#000] hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={submitting}
-            className="bg-color2 flex items-center gap-2 rounded-lg px-6 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
-          >
-            {submitting && (
-              <svg
-                className="h-3.5 w-3.5 animate-spin"
-                viewBox="0 0 24 24"
-                fill="none"
-              >
-                <circle
-                  className="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                />
-                <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8v8z"
-                />
-              </svg>
-            )}
-            {submitting ? "Saving…" : isEdit ? "Update Course" : "Create Course"}
-          </button>
-        </div>
+        <ModalFooter
+          onClose={onClose}
+          submitLabel={isEdit ? "Update Course" : "Create Course"}
+          submitting={submitting}
+        />
       </form>
     </ModalShell>
   );
@@ -961,6 +950,7 @@ interface DeptModalProps {
   onSubmit: (formData: DepartmentFormData) => void;
   submitting?: boolean;
   facultyOptions?: { value: number | string; label: string }[];
+  hideIcon?: boolean;
 }
 
 export const CreateDepartmentModal = ({
@@ -970,6 +960,7 @@ export const CreateDepartmentModal = ({
   onSubmit,
   submitting = false,
   facultyOptions = EMPTY_OPTIONS,
+  hideIcon = false,
 }: DeptModalProps) => {
   const isEdit = !!initialData;
   const [facultyList, setFacultyList] = useState<{ value: number | string; label: string }[]>(facultyOptions);
@@ -1065,13 +1056,14 @@ export const CreateDepartmentModal = ({
   return (
     <ModalShell
       title={isEdit ? "Edit Department" : "Create New Department"}
-      icon={isEdit ? <Edit className="h-3.5 w-3.5" /> : <PlusIcon className="h-3.5 w-3.5" />}
+      icon={hideIcon ? undefined : isEdit ? <Edit className="h-3.5 w-3.5" /> : <PlusIcon className="h-3.5 w-3.5" />}
       open={open}
       onClose={onClose}
     >
       <form onSubmit={handleSubmit}>
         <div className="grid grid-cols-1 gap-4">
           <TextInput
+            variant="ui"
             title="Department Name"
             required
             placeholder="e.g. Computer Science & Engineering"
@@ -1080,6 +1072,7 @@ export const CreateDepartmentModal = ({
           />
           <div className="grid grid-cols-2 gap-4">
             <TextInput
+              variant="ui"
               title="Department Code"
               required
               placeholder="e.g. CSE"
@@ -1087,6 +1080,7 @@ export const CreateDepartmentModal = ({
               onChange={(e) => setState({ code: e.target.value })}
             />
             <CustomSelect
+              variant="ui"
               title="Status"
               options={STATUS_OPTS}
               value={state.status}
@@ -1095,6 +1089,7 @@ export const CreateDepartmentModal = ({
           </div>
           <div>
             <CustomSelect
+              variant="ui"
               title="Head of Department (HOD)"
               placeholder="Select Faculty as HOD (Optional)"
               options={facultyList}
@@ -1102,34 +1097,16 @@ export const CreateDepartmentModal = ({
               onChange={(v) => setState({ hod: v })}
               isClearable
             />
-            <p className="mt-1 text-[11px] text-gray-500">
+            <p className="ui-muted-text mt-1.5">
               Assign a faculty member as HOD. Assigned HODs can view departmental management in their dashboard.
             </p>
           </div>
         </div>
-        <div className="mt-6 flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={submitting}
-            className="rounded-lg border border-gray-200 px-5 py-2 text-sm text-[#000] hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={submitting}
-            className="bg-color2 flex items-center gap-2 rounded-lg px-6 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
-          >
-            {submitting && (
-              <svg className="h-3.5 w-3.5 animate-spin" viewBox="0 0 24 24" fill="none">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-              </svg>
-            )}
-            {submitting ? "Saving…" : isEdit ? "Update Department" : "Create Department"}
-          </button>
-        </div>
+        <ModalFooter
+          onClose={onClose}
+          submitLabel={isEdit ? "Update Department" : "Create Department"}
+          submitting={submitting}
+        />
       </form>
     </ModalShell>
   );
@@ -1149,6 +1126,7 @@ interface ProgModalProps {
   initialData?: any;
   onSubmit: (formData: ProgrammeFormData) => void;
   submitting?: boolean;
+  hideIcon?: boolean;
 }
 
 export const CreateProgrammeModal = ({
@@ -1157,6 +1135,7 @@ export const CreateProgrammeModal = ({
   initialData,
   onSubmit,
   submitting = false,
+  hideIcon = false,
 }: ProgModalProps) => {
   const isEdit = !!initialData;
 
@@ -1208,7 +1187,7 @@ export const CreateProgrammeModal = ({
     <ModalShell
       title={isEdit ? "Edit Programme" : "Create New Programme"}
       icon={
-        isEdit ? (
+        hideIcon ? undefined : isEdit ? (
           <Edit className="h-3.5 w-3.5" />
         ) : (
           <PlusIcon className="h-3.5 w-3.5" />
@@ -1219,6 +1198,7 @@ export const CreateProgrammeModal = ({
     >
       <form onSubmit={handleSubmit}>
         <TextInput
+          variant="ui"
           title="Programme Name"
           required
           placeholder="e.g. Bachelor of Technology"
@@ -1227,6 +1207,7 @@ export const CreateProgrammeModal = ({
         />
         <div className="mt-4 grid grid-cols-2 gap-4">
           <TextInput
+            variant="ui"
             title="Short Name"
             required
             placeholder="e.g. BTECH"
@@ -1234,6 +1215,7 @@ export const CreateProgrammeModal = ({
             onChange={(e) => setState({ short_name: e.target.value })}
           />
           <CustomSelect
+            variant="ui"
             title="Degree Level"
             required
             options={TYPE_OPTS}
@@ -1243,35 +1225,18 @@ export const CreateProgrammeModal = ({
         </div>
         <div className="mt-4 grid grid-cols-2 gap-4">
           <CustomSelect
+            variant="ui"
             title="Status"
             options={STATUS_OPTS}
             value={state.status}
             onChange={(v) => setState({ status: v })}
           />
         </div>
-        <div className="mt-6 flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={submitting}
-            className="rounded-lg border border-gray-200 px-5 py-2 text-sm text-[#000] hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={submitting}
-            className="bg-color2 flex items-center gap-2 rounded-lg px-6 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
-          >
-            {submitting && (
-              <svg className="h-3.5 w-3.5 animate-spin" viewBox="0 0 24 24" fill="none">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-              </svg>
-            )}
-            {submitting ? "Saving…" : isEdit ? "Update Programme" : "Create Programme"}
-          </button>
-        </div>
+        <ModalFooter
+          onClose={onClose}
+          submitLabel={isEdit ? "Update Programme" : "Create Programme"}
+          submitting={submitting}
+        />
       </form>
     </ModalShell>
   );
@@ -1294,6 +1259,7 @@ interface BatchModalProps {
   onSubmit: (formData: BatchFormData) => void;
   submitting?: boolean;
   programmeOptions?: { value: number | string; label: string }[];
+  hideIcon?: boolean;
 }
 
 export const CreateBatchModal = ({
@@ -1303,6 +1269,7 @@ export const CreateBatchModal = ({
   onSubmit,
   submitting = false,
   programmeOptions = EMPTY_OPTIONS,
+  hideIcon = false,
 }: BatchModalProps) => {
   const isEdit = !!initialData;
 
@@ -1421,7 +1388,7 @@ export const CreateBatchModal = ({
     <ModalShell
       title={isEdit ? "Edit Batch" : "Create New Batch"}
       icon={
-        isEdit ? (
+        hideIcon ? undefined : isEdit ? (
           <Edit className="h-3.5 w-3.5" />
         ) : (
           <PlusIcon className="h-3.5 w-3.5" />
@@ -1433,6 +1400,7 @@ export const CreateBatchModal = ({
       <form onSubmit={handleSubmit}>
         <div className="space-y-4">
           <TextInput
+            variant="ui"
             title="Batch Name"
             required
             placeholder="e.g. Batch 2024-2028"
@@ -1440,6 +1408,7 @@ export const CreateBatchModal = ({
             onChange={(e) => setState({ name: e.target.value })}
           />
           <CustomSelect
+            variant="ui"
             title="Programme Name"
             required
             placeholder="Select Programme"
@@ -1450,6 +1419,7 @@ export const CreateBatchModal = ({
           />
           <div className="grid grid-cols-2 gap-4">
             <TextInput
+              variant="ui"
               title="Start Year"
               required
               type="number"
@@ -1458,6 +1428,7 @@ export const CreateBatchModal = ({
               onChange={(e) => setState({ start_year: e.target.value })}
             />
             <TextInput
+              variant="ui"
               title="End Year"
               required
               type="number"
@@ -1467,35 +1438,18 @@ export const CreateBatchModal = ({
             />
           </div>
           <CustomSelect
+            variant="ui"
             title="Status"
             options={BATCH_STATUS_OPTS}
             value={state.status}
             onChange={(v) => setState({ status: v })}
           />
         </div>
-        <div className="mt-6 flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={submitting}
-            className="rounded-lg border border-gray-200 px-5 py-2 text-sm text-[#000] hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={submitting}
-            className="bg-color2 flex items-center gap-2 rounded-lg px-6 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
-          >
-            {submitting && (
-              <svg className="h-3.5 w-3.5 animate-spin" viewBox="0 0 24 24" fill="none">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-              </svg>
-            )}
-            {submitting ? "Saving…" : isEdit ? "Update Batch" : "Create Batch"}
-          </button>
-        </div>
+        <ModalFooter
+          onClose={onClose}
+          submitLabel={isEdit ? "Update Batch" : "Create Batch"}
+          submitting={submitting}
+        />
       </form>
     </ModalShell>
   );
@@ -1685,31 +1639,65 @@ export const EnrollStudentsModal = ({
     <ModalShell
       title="Enroll Students"
       subtitle={`Select existing students to add to ${courseCode} — ${courseTitle}.`}
-      icon={<Users className="h-3.5 w-3.5" />}
+      icon={<Users className="h-4 w-4 text-[#2E24F6]" />}
       open={open}
       onClose={onClose}
+      footer={
+        <div className="flex w-full items-center justify-between gap-3">
+          <div className="text-xs font-bold text-[#2E24F6] dark:text-indigo-400">
+            {count > 0 ? (
+              <span className="ui-badge-code !rounded-full">
+                {count} student{count > 1 ? "s" : ""} selected
+              </span>
+            ) : (
+              <span className="ui-muted-text !text-xs">Select at least 1 student</span>
+            )}
+          </div>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onClose}
+              className="ui-btn-secondary"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={count === 0}
+              onClick={handleEnroll}
+              className="ui-btn-primary disabled:opacity-45 disabled:cursor-not-allowed"
+            >
+              <Check className="h-4 w-4" />
+              <span>Enroll {count > 0 ? `${count} Student${count > 1 ? "s" : ""}` : "Student"}</span>
+            </button>
+          </div>
+        </div>
+      }
     >
       {/* Search */}
-      <div className="relative mb-4">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#000]" />
+      <div className="ui-search-wrap mb-4">
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <input
           type="text"
           placeholder="Search students..."
           value={state.search}
           onChange={(e) => setState({ search: e.target.value })}
-          className="w-full rounded-lg border border-gray-200 py-2 pl-9 pr-4 text-sm outline-none focus:border-color2 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+          className="ui-search-input !h-10 !pl-10"
         />
       </div>
 
       {/* List label */}
-      <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[#000]">
+      <p className="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
         Available Students ({filtered.length})
       </p>
 
       {/* Student list */}
-      <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+      <div className="max-h-72 space-y-2.5 overflow-y-auto pr-1">
         {filtered.length === 0 ? (
-          <p className="py-6 text-center text-sm text-[#000]">No students found.</p>
+          <div className="ui-empty-state !py-8">
+            <Users className="mb-2 h-8 w-8 text-slate-300 dark:text-slate-600" />
+            <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">No students found.</p>
+          </div>
         ) : (
           filtered.map((student) => {
             const isSelected = state.selectedIds.has(student.id);
@@ -1718,32 +1706,36 @@ export const EnrollStudentsModal = ({
                 key={student.id}
                 type="button"
                 onClick={() => toggle(student.id)}
-                className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition-all ${isSelected
-                  ? "border-color2 bg-color2-l"
-                  : "border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800"
-                  }`}
+                className={`ui-subcard flex w-full items-center gap-3 !p-3.5 text-left transition-all cursor-pointer ${
+                  isSelected
+                    ? "!border-2 !border-[#1D0EFF] !bg-[#EEF2FF]/50 shadow-xs dark:!border-indigo-500 dark:!bg-indigo-950/30"
+                    : "hover:!border-[#8472FF]/50"
+                }`}
               >
                 {/* checkbox */}
                 <span
-                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border-2 transition-all ${isSelected ? "border-color2 bg-color2" : "border-gray-300"
-                    }`}
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-all ${
+                    isSelected
+                      ? "border-[#1D0EFF] bg-[#1D0EFF] text-white"
+                      : "border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-800"
+                  }`}
                 >
-                  {isSelected && <Check className="h-2.5 w-2.5 text-white" />}
+                  {isSelected && <Check className="h-3 w-3 stroke-[3] text-white" />}
                 </span>
 
                 {/* info */}
                 <div className="min-w-0 flex-1">
-                  <p className={`text-sm font-semibold ${isSelected ? "text-color2" : "text-[#000] dark:text-white"}`}>
+                  <p className={`text-xs sm:text-sm font-bold ${isSelected ? "text-[#2E24F6] dark:text-indigo-300" : "text-slate-900 dark:text-white"}`}>
                     {student.regNo} — {student.name}
                   </p>
-                  <p className="text-xs text-[#000]">
+                  <p className="ui-muted-text !text-xs">
                     {student.programme} • Batch {student.batch}
                   </p>
-                  <p className="text-xs text-[#000]">{student.email}</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">{student.email}</p>
                 </div>
 
                 {isSelected && (
-                  <span className="shrink-0 rounded-full bg-color2-l px-2.5 py-0.5 text-xs font-semibold text-color2">
+                  <span className="ui-badge-code shrink-0 !rounded-full">
                     Selected
                   </span>
                 )}
@@ -1751,33 +1743,6 @@ export const EnrollStudentsModal = ({
             );
           })
         )}
-      </div>
-
-      {/* Footer */}
-      <div className="mt-5 flex items-center justify-between border-t border-gray-100 pt-4">
-        <p className="text-sm font-semibold text-color2">
-          {count > 0 ? `${count} student${count > 1 ? "s" : ""} selected` : ""}
-        </p>
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-gray-200 px-5 py-2 text-sm text-[#000] hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            disabled={count === 0}
-            onClick={handleEnroll}
-            className={`rounded-lg px-5 py-2 text-sm font-semibold text-white transition-all ${count === 0
-              ? "cursor-not-allowed bg-color2/40"
-              : "bg-color2 hover:opacity-90"
-              }`}
-          >
-            Enroll {count > 0 ? `${count} Student${count > 1 ? "s" : ""}` : "Student"}
-          </button>
-        </div>
       </div>
     </ModalShell>
   );
@@ -1803,6 +1768,7 @@ interface PSOModalProps {
   submitting?: boolean;
   departmentOptions?: { value: any; label: string }[];
   programmeOptions?: { value: any; label: string }[];
+  hideIcon?: boolean;
 }
 
 export const CreatePSOModal = ({
@@ -1813,6 +1779,7 @@ export const CreatePSOModal = ({
   submitting = false,
   departmentOptions = EMPTY_OPTIONS,
   programmeOptions = EMPTY_OPTIONS,
+  hideIcon = false,
 }: PSOModalProps) => {
   const isEdit = !!initialData;
   const [state, setState] = useSetState({
@@ -1879,13 +1846,14 @@ export const CreatePSOModal = ({
   return (
     <ModalShell
       title={isEdit ? "Edit PSO" : "Add Programme Specific Outcome (PSO)"}
-      icon={isEdit ? <Edit className="h-4 w-4" /> : <PlusIcon className="h-4 w-4" />}
+      icon={hideIcon ? undefined : isEdit ? <Edit className="h-4 w-4" /> : <PlusIcon className="h-4 w-4" />}
       open={open}
       onClose={onClose}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-2 gap-4">
           <TextInput
+            variant="ui"
             title="PSO Code"
             required
             placeholder="e.g. PSO1"
@@ -1894,6 +1862,7 @@ export const CreatePSOModal = ({
           />
 
           <TextInput
+            variant="ui"
             title="Version"
             placeholder="v1.0"
             value={state.version}
@@ -1903,6 +1872,7 @@ export const CreatePSOModal = ({
 
         <div className="grid grid-cols-2 gap-4">
           <CustomSelect
+            variant="ui"
             title="Academic Programme"
             required
             options={programmeOptions}
@@ -1912,6 +1882,7 @@ export const CreatePSOModal = ({
           />
 
           <CustomSelect
+            variant="ui"
             title="Department"
             required
             options={departmentOptions}
@@ -1922,12 +1893,12 @@ export const CreatePSOModal = ({
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-[#000] dark:text-gray-200">
+          <label className="ui-label mb-1.5 block">
             Description <span className="text-red-500">*</span>
           </label>
           <textarea
             rows={3}
-            className="form-textarea w-full rounded-lg border border-gray-200 p-2.5 text-xs text-[#000] focus:border-color2 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+            className="ui-input !mt-0 !rounded-xl !border-[#DDE3FA] !p-3 !text-xs !font-medium !text-[#0F172A] shadow-2xs transition placeholder:text-slate-400 hover:!border-indigo-300 focus:!border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:!border-slate-700 dark:!bg-slate-800 dark:!text-slate-100"
             placeholder="Enter detailed outcome description..."
             value={state.description}
             onChange={(e) => setState({ description: e.target.value })}
@@ -1935,28 +1906,18 @@ export const CreatePSOModal = ({
         </div>
 
         <CustomSelect
+          variant="ui"
           title="Status"
           options={STATUS_OPTS}
           value={state.status}
           onChange={(v) => setState({ status: v })}
         />
 
-        <div className="mt-6 flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-gray-200 px-5 py-2 text-sm text-[#000] hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={submitting}
-            className="bg-color2 rounded-lg px-6 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
-          >
-            {submitting ? "Saving..." : isEdit ? "Update PSO" : "Create PSO"}
-          </button>
-        </div>
+        <ModalFooter
+          onClose={onClose}
+          submitLabel={isEdit ? "Update PSO" : "Create PSO"}
+          submitting={submitting}
+        />
       </form>
     </ModalShell>
   );

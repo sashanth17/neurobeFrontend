@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { useDispatch } from "react-redux";
-import { Upload, Users } from "lucide-react";
+import { Upload, Users, UserCheck, GraduationCap, ShieldCheck, UserCog, RefreshCw } from "lucide-react";
 import { setPageTitle } from "@/store/themeConfigSlice";
 import { useSetState, Success, Failure, showDeleteAlert, getOrganizationId, Dropdown, getErrorMessage } from "@/utils/function.utils";
 import IconSearch from "@/components/Icon/IconSearch";
@@ -14,12 +14,20 @@ import BulkImportModal from "@/components/user-list/BulkImportModal";
 import PrivateRouter from "@/hook/privateRouter";
 import TableComponent from "@/components/common-components/TableComponent";
 import PageHeader from "@/components/common-components/PageHeader";
-import CustomSelect from "@/components/FormFields/CustomSelect.component";
-import TextInput from "@/components/FormFields/TextInput.component";
+import StatTabCard from "@/components/academic-setup/StatTabCard";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 import Models from "@/imports/models.import";
 import useDebounce from "@/hook/useDebounce";
 import { useRouter } from "next/router";
-import { DROPDOWN_ROLES } from "@/utils/constant.utils";
+import { DROPDOWN_ROLES, ROLES } from "@/utils/constant.utils";
+
+const USER_TABS = [
+  { key: "All Roles", label: "All Users", subLabel: "User Directory", colorTheme: "indigo", icon: Users },
+  { key: ROLES.FACULTY, label: "Faculty", subLabel: "Teaching Staff", colorTheme: "cyan", icon: UserCheck },
+  { key: ROLES.STUDENT, label: "Students", subLabel: "Enrolled Learners", colorTheme: "amber", icon: GraduationCap },
+  { key: ROLES.HOD, label: "HODs", subLabel: "Dept Heads", colorTheme: "purple", icon: ShieldCheck },
+  { key: ROLES.ERP_ADMIN, label: "ERP Admins", subLabel: "System Admins", colorTheme: "emerald", icon: UserCog },
+];
 
 const ROLE_OPTIONS = [
   { value: "All Roles", label: "All Roles" },
@@ -55,6 +63,7 @@ const UserList = () => {
     editRow: null as any,
     page: 1,
     userList: [] as any[],
+    roleCounts: null as Record<string, number> | null,
     departmentList: null as any[] | null,
     programmeList: null as any[] | null,
     batchList: null as any[] | null,
@@ -191,7 +200,32 @@ const UserList = () => {
       const body = bodyData();
       const res: any = await Models.users.list(body, 1);
       const list = Array.isArray(res) ? res : res?.data ?? res?.results ?? [];
-      setState({ userList: list, loading: false });
+      const isUnfiltered =
+        !body.search &&
+        !body.status &&
+        !body.role &&
+        !body.department_id &&
+        !body.programme_id &&
+        !body.batch_id;
+      if (isUnfiltered) {
+        const counts: Record<string, number> = {
+          "All Roles": list.length,
+          [ROLES.FACULTY]: 0,
+          [ROLES.STUDENT]: 0,
+          [ROLES.HOD]: 0,
+          [ROLES.ERP_ADMIN]: 0,
+        };
+        list.forEach((u: any) => {
+          const normRole = String(u.role === "ERP_ADMIN" ? ROLES.ERP_ADMIN : u.role || "").toLowerCase();
+          if (normRole === ROLES.FACULTY.toLowerCase()) counts[ROLES.FACULTY] += 1;
+          else if (normRole === ROLES.STUDENT.toLowerCase()) counts[ROLES.STUDENT] += 1;
+          else if (normRole === ROLES.HOD.toLowerCase() || normRole.includes("hod")) counts[ROLES.HOD] += 1;
+          else if (normRole === ROLES.ERP_ADMIN.toLowerCase()) counts[ROLES.ERP_ADMIN] += 1;
+        });
+        setState({ userList: list, roleCounts: counts, loading: false });
+      } else {
+        setState({ userList: list, loading: false });
+      }
     } catch (error) {
       console.log("user list error", error);
       setState({ userList: [], loading: false });
@@ -345,95 +379,225 @@ const UserList = () => {
     return matchSearch && matchRole && matchDept && matchProg && matchBatch && matchStatus;
   });
 
+  const activeRoleTab = state.roleFilter?.value || "All Roles";
+  const activeTabMeta = USER_TABS.find((t) => t.key === activeRoleTab);
+  const ActiveTabIcon = activeTabMeta?.icon || Users;
+
+  const handleRoleTabChange = (tabKey: string) => {
+    if (tabKey === "All Roles") {
+      setState({ roleFilter: null });
+      return;
+    }
+    const matched = ROLE_OPTIONS.find((o) => String(o.value) === tabKey) ?? {
+      value: tabKey,
+      label: USER_TABS.find((t) => t.key === tabKey)?.label || tabKey,
+    };
+    setState({ roleFilter: matched });
+  };
+
   return (
     <div className="min-h-screen">
       {/* ── Header ─────────────────────────────────────────────────────────── */}
       <PageHeader
+        className="ui-hero-card-curve-bottom"
         title="User List"
-        subtitle={`Institution: <span class="font-bold text-[#000]">Karpagam Institutions, Coimbatore</span>
-            &nbsp;·&nbsp; Admin: <span class="font-bold text-[#000]">ERP Admin</span>`}
         icon={<Users className="h-5 w-5 text-color2" />}
-        actionBtn1={{
+        records={`${records.length} Users`}
+        record3={state.roleFilter?.label && state.roleFilter.value !== "All Roles" ? state.roleFilter.label : "All Users"}
+        actionBtn3={{
+          label: "Bulk Import",
+          icon: <Upload className="h-4 w-4" />,
+          onClick: () => { router.push("/neurobe/bulk-import"); },
+          outline: true,
+        }}
+        actionBtn2={{
           label: "Add User",
           icon: <IconPlus className="h-4 w-4" />,
           onClick: openCreate,
         }}
-        actionBtn2={{
-          label: "Bulk Import",
-          icon: <Upload className="h-4 w-4" />,
-          // onClick: () => setState({ showBulkModal: true }),
-          onClick: () => {router.push("/neurobe/bulk-import")}
+        actionBtn1={{
+          label: "Refresh",
+          icon: <RefreshCw className={`h-4 w-4 ${state.loading ? "animate-spin" : ""}`} />,
+          onClick: getUserList,
+          outline: true,
         }}
-        records={`${records.length} Records`}
+        tabs={USER_TABS.map((tab) => {
+          const TabIcon = tab.icon;
+          return {
+            key: tab.key,
+            label: tab.label,
+            icon: (
+              <TabIcon
+                className={`${
+                  activeRoleTab === tab.key ? "text-white" : "text-tabicon"
+                } h-4 w-4 shrink-0`}
+              />
+            ),
+          };
+        })}
+        activeTab={activeRoleTab}
+        onTabChange={handleRoleTabChange}
       />
 
-      {/* ── Filters ────────────────────────────────────────────────────────── */}
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="relative min-w-[220px] flex-1">
-          <TextInput
-            placeholder="Search by name, email, register number..."
+      {/* ── Stat Tab Cards ────────────────────────────────────────────────── */}
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+        {USER_TABS.map((tab) => {
+          const TabIcon = tab.icon;
+          const iconColors: Record<string, string> = {
+            indigo: "text-color2 dark:text-indigo-400",
+            cyan: "text-teal-600 dark:text-teal-400",
+            amber: "text-amber-500 dark:text-amber-400",
+            purple: "text-purple-600 dark:text-purple-400",
+            emerald: "text-emerald-600 dark:text-emerald-400",
+          };
+          const count = state.roleCounts?.[tab.key] ?? (activeRoleTab === tab.key ? records.length : 0);
+          return (
+            <StatTabCard
+              key={tab.key}
+              icon={<TabIcon className={`h-8 w-8 shrink-0 ${iconColors[tab.colorTheme]}`} />}
+              label={tab.label}
+              subLabel={tab.subLabel}
+              count={count}
+              colorTheme={tab.colorTheme}
+              active={activeRoleTab === tab.key}
+              onClick={() => handleRoleTabChange(tab.key)}
+            />
+          );
+        })}
+      </div>
+
+      {/* ── Filters Card ───────────────────────────────────────────────────── */}
+      <div className="ui-card-compact mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="ui-search-wrap w-full min-w-[240px] max-w-[340px] flex-1">
+          <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <input
             type="text"
+            placeholder="Search by name, email, register number..."
             value={state.search}
             onChange={(e) => setState({ search: e.target.value })}
-            icon={<IconSearch className="h-4 w-4" />}
+            className="ui-search-input !h-9"
           />
+          {state.search && (
+            <button
+              type="button"
+              onClick={() => setState({ search: "" })}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+            >
+              ✕
+            </button>
+          )}
         </div>
-        <CustomSelect
-          options={ROLE_OPTIONS}
-          value={state.roleFilter}
-          onChange={(v) => setState({ roleFilter: v })}
-          placeholder="All Roles"
-          className="filter-input"
-          isClearable
-        />
-        <CustomSelect
-          options={departmentOptions}
-          value={state.deptFilter}
-          onChange={(v) => setState({ deptFilter: v })}
-          placeholder="All Departments"
-          className="filter-input"
-          isClearable
-        />
-        <CustomSelect
-          options={programmeOptions}
-          value={state.progFilter}
-          onChange={(v) => setState({ progFilter: v, batchFilter: null })}
-          placeholder="All Programmes"
-          className="filter-input"
-          isClearable
-        />
-        <CustomSelect
-          options={filterBatchOptions}
-          value={state.batchFilter}
-          onChange={(v) => setState({ batchFilter: v })}
-          placeholder="All Batches"
-          className="filter-input"
-          isClearable
-        />
-        <CustomSelect
-          options={STATUS_OPTIONS}
-          value={state.statusFilter}
-          onChange={(v) => setState({ statusFilter: v })}
-          placeholder="All Status"
-          className="filter-input"
-          isClearable
-        />
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-1.5">
+            <span className="ui-label uppercase">Role:</span>
+            <StyledSelect
+              value={state.roleFilter?.value ?? "All Roles"}
+              onChange={(e) => {
+                const opt = ROLE_OPTIONS.find((o) => String(o.value) === e.target.value);
+                setState({ roleFilter: !opt || opt.value === "All Roles" ? null : opt });
+              }}
+              className="ui-select cursor-pointer !pr-3.5 min-w-[155px]"
+            >
+              {ROLE_OPTIONS.map((opt) => (
+                <option key={String(opt.value)} value={String(opt.value)}>
+                  {opt.label}
+                </option>
+              ))}
+            </StyledSelect>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <span className="ui-label uppercase">Dept:</span>
+            <StyledSelect
+              value={state.deptFilter?.value ?? "All Departments"}
+              onChange={(e) => {
+                const opt = departmentOptions.find((o: any) => String(o.value) === e.target.value);
+                setState({ deptFilter: !opt || opt.value === "All Departments" ? null : opt });
+              }}
+              className="ui-select cursor-pointer !pr-3.5 min-w-[165px]"
+            >
+              {departmentOptions.map((opt: any) => (
+                <option key={String(opt.value)} value={String(opt.value)}>
+                  {opt.label}
+                </option>
+              ))}
+            </StyledSelect>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <span className="ui-label uppercase">Prog:</span>
+            <StyledSelect
+              value={state.progFilter?.value ?? "All Programmes"}
+              onChange={(e) => {
+                const opt = programmeOptions.find((o: any) => String(o.value) === e.target.value);
+                setState({
+                  progFilter: !opt || opt.value === "All Programmes" ? null : opt,
+                  batchFilter: null,
+                });
+              }}
+              className="ui-select cursor-pointer !pr-3.5 min-w-[165px]"
+            >
+              {programmeOptions.map((opt: any) => (
+                <option key={String(opt.value)} value={String(opt.value)}>
+                  {opt.label}
+                </option>
+              ))}
+            </StyledSelect>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <span className="ui-label uppercase">Batch:</span>
+            <StyledSelect
+              value={state.batchFilter?.value ?? "All Batches"}
+              onChange={(e) => {
+                const opt = filterBatchOptions.find((o: any) => String(o.value) === e.target.value);
+                setState({ batchFilter: !opt || opt.value === "All Batches" ? null : opt });
+              }}
+              className="ui-select cursor-pointer !pr-3.5 min-w-[150px]"
+            >
+              {filterBatchOptions.map((opt: any) => (
+                <option key={String(opt.value)} value={String(opt.value)}>
+                  {opt.label}
+                </option>
+              ))}
+            </StyledSelect>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <span className="ui-label uppercase">Status:</span>
+            <StyledSelect
+              value={state.statusFilter?.value ?? "All Status"}
+              onChange={(e) => {
+                const opt = STATUS_OPTIONS.find((o) => String(o.value) === e.target.value);
+                setState({ statusFilter: !opt || opt.value === "All Status" ? null : opt });
+              }}
+              className="ui-select cursor-pointer !pr-3.5 min-w-[135px]"
+            >
+              {STATUS_OPTIONS.map((opt) => (
+                <option key={String(opt.value)} value={String(opt.value)}>
+                  {opt.label}
+                </option>
+              ))}
+            </StyledSelect>
+          </div>
+        </div>
       </div>
 
       {/* ── Table ──────────────────────────────────────────────────────────── */}
-      <div className="panel">
-        <TableComponent
-          records={records}
-          columns={makeUserListColumns(openEdit, handleDeleteUser)}
-          loading={state.loading}
-          noRecordsText="No users found"
-        />
-      </div>
-
-      {/* ── Footer count ───────────────────────────────────────────────────── */}
-      <p className="mt-3 text-xs text-[#000]">
-        Showing 1–{records.length} of {records.length} users
-      </p>
+      <TableComponent
+        variant="ui-table"
+        title={activeTabMeta?.label || "Users"}
+        subtitle={`(${records.length} Records)`}
+        icon={<ActiveTabIcon />}
+        records={records}
+        columns={makeUserListColumns(openEdit, handleDeleteUser)}
+        loading={state.loading}
+        pageSize={10}
+        showPagination={records.length > 10}
+        paginationLabel="users"
+        noRecordsText="No users found"
+      />
 
       {/* ── Add User Modal ─────────────────────────────────────────────────── */}
       <AddUserModal

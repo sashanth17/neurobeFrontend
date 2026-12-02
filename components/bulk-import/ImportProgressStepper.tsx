@@ -28,25 +28,24 @@ const getStepStatus = (stepNumber: number, currentStep: number): StepStatus => {
 const StepCircle = ({ step, status }: { step: Step; status: StepStatus }) => {
   if (status === "completed") {
     return (
-      <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#00ba88]">
-        <Check className="h-3.5 w-3.5 text-white stroke-[3]" />
-      </div>
+      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
+        <Check className="h-3 w-3 stroke-[3]" />
+      </span>
     );
   }
 
   if (status === "active") {
     return (
-      <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#5925dc] text-xs font-bold text-white">
+      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/20 text-[10px] font-bold !text-white">
         {step.number}
-      </div>
+      </span>
     );
   }
 
-  // pending
   return (
-    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-gray-300 text-xs font-semibold text-gray-400 dark:border-gray-600 dark:text-gray-500">
+    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[10px] font-bold !text-indigo-700 dark:bg-indigo-950/60 dark:!text-indigo-300">
       {step.number}
-    </div>
+    </span>
   );
 };
 
@@ -57,70 +56,54 @@ const ImportProgressStepper = ({
   const isComplete = currentStep === 4;
 
   return (
-    <div className="panel mb-5 px-6 py-4">
+    <div className="ui-card">
       {/* Header row */}
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <TrendingUp className="h-4 w-4 text-[#5925dc]" />
-          <span className="text-xs font-bold uppercase tracking-wider text-[#1e293b] dark:text-white">
-            IMPORT PROGRESS
-          </span>
+          <TrendingUp className="ui-icon-badge-2" />
+          <h3 className="section-ti uppercase tracking-wider">Import Progress</h3>
         </div>
 
         {/* Status Badge */}
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+          className={
             isComplete
-              ? "border border-[#a7f3d0] bg-[#ecfdf5] text-[#027a48] dark:border-green-800 dark:bg-green-900/20 dark:text-green-300"
-              : "border border-[#d9d6fe] bg-[#f4f3ff] text-[#5925dc] dark:border-purple-800 dark:bg-purple-900/20 dark:text-purple-300"
-          }`}
+              ? "ui-badge-success !gap-1.5 !px-3 !py-1"
+              : "ui-badge-code !gap-1.5 !rounded-full !px-3 !py-1"
+          }
         >
           <span
             className={`h-1.5 w-1.5 rounded-full ${
-              isComplete ? "bg-[#12b76a]" : "bg-[#5925dc]"
+              isComplete ? "bg-emerald-500" : "bg-[#2E24F6]"
             }`}
           />
           <span>{statusLabel}</span>
         </span>
       </div>
 
-      {/* Steps Row with connector arrows */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+      {/* Steps Row using .ui-tab-pill-2 style with connector arrows */}
+      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
         {STEPS.map((step, index) => {
           const status = getStepStatus(step.number, currentStep);
           const isLast = index === STEPS.length - 1;
 
           return (
-            <div key={step.number} className="flex flex-1 items-center gap-3">
-              {/* Step Card */}
+            <div key={step.number} className="flex flex-1 flex-col items-center gap-2.5 lg:flex-row">
               <div
-                className={`flex flex-1 items-center gap-2.5 rounded-xl px-4 py-3 border transition-all duration-200 ${
-                  status === "completed"
-                    ? "border-[#a7f3d0] bg-[#ecfdf5] text-[#027a48] dark:border-green-800 dark:bg-green-900/20 dark:text-green-300"
-                    : status === "active"
-                    ? "border-[#d9d6fe] bg-[#f4f3ff] text-[#5925dc] dark:border-purple-800 dark:bg-purple-900/20 dark:text-purple-300 shadow-sm"
-                    : "border-gray-200 bg-gray-50/70 text-gray-400 dark:border-gray-700 dark:bg-gray-800/40 dark:text-gray-500"
+                className={`ui-tab-pill-2 w-full flex-1 justify-start ${
+                  status === "active"
+                    ? "ui-tab-pill-2-active"
+                    : status === "completed"
+                    ? "!border !border-emerald-200 !bg-emerald-50 !text-emerald-700 dark:!border-emerald-800 dark:!bg-emerald-950/40 dark:!text-emerald-300"
+                    : "ui-tab-pill-2-idle"
                 }`}
               >
                 <StepCircle step={step} status={status} />
-                <span
-                  className={`text-xs sm:text-sm font-bold truncate ${
-                    status === "completed"
-                      ? "text-[#027a48] dark:text-green-300"
-                      : status === "active"
-                      ? "text-[#5925dc] dark:text-purple-300"
-                      : "text-gray-400 dark:text-gray-500 font-medium"
-                  }`}
-                >
-                  {step.number}. {step.label}
-                </span>
+                <span className="truncate">{step.label}</span>
               </div>
 
-              {/* Connector arrow — not after last step */}
               {!isLast && (
-                <div className="flex shrink-0 items-center justify-center text-gray-400 dark:text-gray-500">
-                  <ArrowRight className="h-4 w-4 rotate-90 lg:rotate-0" />
-                </div>
+                <ArrowRight className="h-4 w-4 shrink-0 rotate-90 text-slate-400 lg:rotate-0" />
               )}
             </div>
           );

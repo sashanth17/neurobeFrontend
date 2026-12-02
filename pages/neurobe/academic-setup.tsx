@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useDispatch } from "react-redux";
 import { useRouter } from "next/router";
-import { Settings, Home } from "lucide-react";
+import { Settings, Building2, GraduationCap, Calendar, BookOpen, Target, RefreshCw } from "lucide-react";
 import { setPageTitle } from "@/store/themeConfigSlice";
 import { useSetState, Success, Failure, showDeleteAlert, getOrganizationId } from "@/utils/function.utils";
 import IconSearch from "@/components/Icon/IconSearch";
 import IconPlus from "@/components/Icon/IconPlus";
-import PageBanner from "@/components/common-components/PageBanner";
+import PageHeader from "@/components/common-components/PageHeader";
 import StatTabCard from "@/components/academic-setup/StatTabCard";
 
 import {
@@ -30,8 +30,7 @@ import {
 } from "@/components/academic-setup/AddModals";
 import PrivateRouter from "@/hook/privateRouter";
 import TableComponent from "@/components/common-components/TableComponent";
-import CustomSelect from "@/components/FormFields/CustomSelect.component";
-import TextInput from "@/components/FormFields/TextInput.component";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 import Models from "@/imports/models.import";
 import useDebounce from "@/hook/useDebounce";
 
@@ -40,20 +39,40 @@ const TABS = [
     key: "departments",
     label: "Departments",
     subLabel: "Academic Divisions",
+    colorTheme: "indigo",
+    icon: Building2,
     count: 0,
   },
   {
     key: "programmes",
     label: "Programmes",
     subLabel: "Degrees & Majors",
+    colorTheme: "cyan",
+    icon: GraduationCap,
     count: 0,
   },
-  { key: "batches", label: "Batches", subLabel: "Academic Batches", count: 0 },
-  { key: "courses", label: "Courses", subLabel: "Course Catalog", count: 0 },
+  {
+    key: "batches",
+    label: "Batches",
+    subLabel: "Academic Batches",
+    colorTheme: "amber",
+    icon: Calendar,
+    count: 0,
+  },
+  {
+    key: "courses",
+    label: "Courses",
+    subLabel: "Course Catalog",
+    colorTheme: "purple",
+    icon: BookOpen,
+    count: 0,
+  },
   {
     key: "psos",
     label: "PSOs",
     subLabel: "Programme Specific Outcomes",
+    colorTheme: "emerald",
+    icon: Target,
     count: 6,
   },
 ];
@@ -733,14 +752,69 @@ const AcademicSetup = () => {
 
   const current = TAB_CONFIG[state.activeTab];
 
+  const activeTabMeta = TABS.find((t) => t.key === state.activeTab);
+  const ActiveTabIcon = activeTabMeta?.icon;
+
+  const handleTabChange = (tabKey: string) => {
+    setState({
+      activeTab: tabKey,
+      search: "",
+      statusFilter: { value: "all_status", label: "All Statuses" },
+      deptFilter: "All Departments",
+    });
+  };
+
+  const handleRefresh = () => {
+    statCount();
+    if (state.activeTab === "departments") {
+      getDepartmentList();
+    } else if (state.activeTab === "programmes") {
+      getProgrammeList();
+    } else if (state.activeTab === "batches") {
+      getBatchList();
+    } else if (state.activeTab === "courses") {
+      getCourseList();
+    } else if (state.activeTab === "psos") {
+      getPsoList();
+    }
+  };
+
   return (
     <div className="min-h-screen">
-      {/* Banner */}
-      <PageBanner
+      {/* Header */}
+      <PageHeader
+        className="ui-hero-card-curve-bottom"
         title="Academic Setup"
-        description="Manage core academic master data including Departments, Programmes, Batches, Courses, and Programme Specific Outcomes (PSOs)."
-        icon={<Settings className="text-color2 h-7 w-7" />}
-        imageUrl="/assets/images/neurobe/Rectangle.png"
+        icon={<Settings className="text-color2 h-5 w-5" />}
+        records={`${current.records.length} Records`}
+        record3={activeTabMeta?.label}
+        actionBtn2={{
+          label: ADD_LABELS[state.activeTab],
+          icon: <IconPlus className="h-4 w-4" />,
+          onClick: openCreate,
+        }}
+        actionBtn1={{
+          label: "Refresh",
+          icon: <RefreshCw className={`h-4 w-4 ${state.loading ? "animate-spin" : ""}`} />,
+          onClick: handleRefresh,
+          outline: true,
+        }}
+        tabs={TABS.map((tab) => {
+          const TabIcon = tab.icon;
+          return {
+            key: tab.key,
+            label: tab.label,
+            icon: (
+              <TabIcon
+                className={`${
+                  state.activeTab === tab.key ? "text-white" : "text-tabicon"
+                } h-4 w-4 shrink-0`}
+              />
+            ),
+          };
+        })}
+        activeTab={state.activeTab}
+        onTabChange={handleTabChange}
       />
 
       {/* Modals — open for create (editRow=null) or edit (editRow=row) */}
@@ -751,6 +825,7 @@ const AcademicSetup = () => {
         onSubmit={handleSaveCourse}
         submitting={state.submitting}
         departmentOptions={departmentOptions}
+        hideIcon
       />
       <CreateDepartmentModal
         open={state.showModal && state.activeTab === "departments"}
@@ -758,6 +833,7 @@ const AcademicSetup = () => {
         initialData={state.editRow}
         onSubmit={handleSaveDepartment}
         submitting={state.submitting}
+        hideIcon
       />
       <CreateProgrammeModal
         open={state.showModal && state.activeTab === "programmes"}
@@ -765,6 +841,7 @@ const AcademicSetup = () => {
         initialData={state.editRow}
         onSubmit={handleSaveProgramme}
         submitting={state.submitting}
+        hideIcon
       />
       <CreateBatchModal
         open={state.showModal && state.activeTab === "batches"}
@@ -773,6 +850,7 @@ const AcademicSetup = () => {
         onSubmit={handleSaveBatch}
         submitting={state.submitting}
         programmeOptions={programmeOptions}
+        hideIcon
       />
       <CreatePSOModal
         open={state.showModal && state.activeTab === "psos"}
@@ -782,10 +860,11 @@ const AcademicSetup = () => {
         submitting={state.submitting}
         departmentOptions={departmentOptions}
         programmeOptions={programmeOptions}
+        hideIcon
       />
 
       {/* Stat Tab Cards */}
-      <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         {TABS.map((tab) => {
           let count = tab.count;
           if (state.statCount) {
@@ -814,87 +893,117 @@ const AcademicSetup = () => {
             }
           }
 
+          const TabIcon = tab.icon;
+          const iconColors: Record<string, string> = {
+            indigo: "text-color2 dark:text-indigo-400",
+            cyan: "text-teal-600 dark:text-teal-400",
+            amber: "text-amber-500 dark:text-amber-400",
+            purple: "text-purple-600 dark:text-purple-400",
+            emerald: "text-emerald-600 dark:text-emerald-400",
+          };
+
           return (
             <StatTabCard
               key={tab.key}
-              icon={<Home className="h-5 w-5" />}
+              icon={<TabIcon className={`h-8 w-8 shrink-0 ${iconColors[tab.colorTheme]}`} />}
               label={tab.label}
               subLabel={tab.subLabel}
               count={count}
+              colorTheme={tab.colorTheme}
               active={state.activeTab === tab.key}
-              onClick={() =>
-                setState({
-                  activeTab: tab.key,
-                  search: "",
-                  statusFilter: { value: "all_status", label: "All Statuses" },
-                  deptFilter: "All Departments",
-                })
-              }
+              onClick={() => handleTabChange(tab.key)}
             />
           );
         })}
       </div>
 
-      {/* Add button — positioned above All Statuses */}
-      <div className="mb-4 flex justify-end">
-        <button
-          onClick={openCreate}
-          className="create-btn"
-        >
-          <IconPlus className="h-4 w-4" />
-          {ADD_LABELS[state.activeTab]}
-        </button>
-      </div>
-
-      {/* Filters */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 dark:border-gray-700">
-        <div className="relative max-w-[300px] flex-1">
-          <TextInput
-            placeholder={`Search ${state.activeTab}...`}
+      {/* ── Toolbar Card (Search, Combobox Filters, Add Button) ── */}
+      <div className="ui-card-compact mb-4 flex flex-wrap items-center justify-between gap-3">
+        {/* Left: Search input */}
+        <div className="ui-search-wrap w-full min-w-[240px] max-w-[340px] flex-1">
+          <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <input
             type="text"
+            placeholder={`Search ${state.activeTab}...`}
             value={state.search}
             onChange={(e) => setState({ search: e.target.value })}
-            icon={<IconSearch className="h-4 w-4" />}
+            className="ui-search-input !h-9"
           />
+          {state.search && (
+            <button
+              type="button"
+              onClick={() => setState({ search: "" })}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+            >
+              ✕
+            </button>
+          )}
         </div>
 
-        <div className="flex gap-3">
-          <CustomSelect
-            options={STATUS_OPTIONS}
-            value={
-              STATUS_OPTIONS.find((o) => o.value === state.statusFilter.value) ?? null
-            }
-            onChange={(e) =>
-              setState({ statusFilter: e ?? { value: "all_status", label: "All Statuses" } })
-            }
-            className="filter-input"
-          />
+        {/* Right: Pill Dropdown Filters & Add Button */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-1.5">
+            <span className="ui-label uppercase">Status:</span>
+            <StyledSelect
+              value={state.statusFilter?.value || "all_status"}
+              onChange={(e) => {
+                const matched = STATUS_OPTIONS.find((o) => o.value === e.target.value) ?? {
+                  value: "all_status",
+                  label: "All Statuses",
+                };
+                setState({ statusFilter: matched });
+              }}
+              className="ui-select cursor-pointer !pr-3.5 min-w-[150px]"
+            >
+              {STATUS_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </StyledSelect>
+          </div>
 
           {state.activeTab === "courses" && (
-            <CustomSelect
-              options={[
-                { value: "All Departments", label: "All Departments" },
-                ...departmentOptions,
-              ]}
-              value={{ value: state.deptFilter, label: state.deptFilter }}
-              onChange={(e) =>
-                setState({ deptFilter: e?.label ?? e?.value ?? "All Departments" })
-              }
-              className="filter-input"
-            />
+            <div className="flex items-center gap-1.5">
+              <span className="ui-label uppercase">Dept:</span>
+              <StyledSelect
+                value={state.deptFilter}
+                onChange={(e) => setState({ deptFilter: e.target.value || "All Departments" })}
+                className="ui-select cursor-pointer !pr-3.5 min-w-[175px]"
+              >
+                <option value="All Departments">All Departments</option>
+                {departmentOptions.map((dept: any) => (
+                  <option key={dept.value} value={dept.label}>
+                    {dept.label}
+                  </option>
+                ))}
+              </StyledSelect>
+            </div>
           )}
+
+          <button
+            onClick={openCreate}
+            className="ui-btn-primary flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold rounded-xl cursor-pointer shadow-sm"
+          >
+            <IconPlus className="h-4 w-4" />
+            <span>{ADD_LABELS[state.activeTab]}</span>
+          </button>
         </div>
       </div>
 
       {/* Table */}
-      <div className="panel">
-        <TableComponent
-          records={current.records}
-          columns={current.columns}
-          loading={state.loading}
-          noRecordsText={current.noRecordsText}
-        />
-      </div>
+      <TableComponent
+        variant="ui-table"
+        title={activeTabMeta?.label}
+        subtitle={`(${current.records.length} Records)`}
+        icon={ActiveTabIcon ? <ActiveTabIcon /> : undefined}
+        records={current.records}
+        columns={current.columns}
+        pageSize={10}
+        showPagination={current.records.length > 10}
+        loading={state.loading}
+        noRecordsText={current.noRecordsText}
+      />
     </div>
   );
 };

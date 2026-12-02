@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import Models from "@/imports/models.import";
 import { Success, Failure } from "@/utils/function.utils";
-import { Check, RefreshCw, Lock, Image as ImageIcon, Sigma, Eye, EyeOff } from "lucide-react";
+import { Check, RefreshCw, Lock, Image as ImageIcon, Sigma, Eye, EyeOff, Edit3, BookOpen } from "lucide-react";
 import { ModalShell } from "@/components/academic-setup/AddModals";
 import TextInput from "@/components/FormFields/TextInput.component";
 import TextArea from "@/components/FormFields/TextArea.component";
@@ -224,13 +224,35 @@ export const EditQuestionModal = ({
     <ModalShell
       title="Edit Question"
       subtitle={topicLabel}
-      icon={false}
+      icon={<Edit3 className="h-4 w-4 text-[#2E24F6]" />}
       open={open}
       onClose={onClose}
       code={code}
       maxWidth="max-w-4xl"
+      footer={
+        <>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isSaving}
+            className="ui-btn-secondary cursor-pointer"
+          >
+            <span>Cancel</span>
+          </button>
+          <button
+            type="submit"
+            form="edit-question-form"
+            disabled={isSaving}
+            className="ui-btn-primary cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Check className="h-4 w-4" />
+            <span>{isSaving ? "Saving..." : "Save Changes"}</span>
+          </button>
+        </>
+      }
     >
       <form
+        id="edit-question-form"
         onSubmit={async (e) => {
           e.preventDefault();
           if (!form.id) {
@@ -278,95 +300,115 @@ export const EditQuestionModal = ({
         className="space-y-4"
       >
         {/* Fixed metadata notice banner */}
-        <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50/80 px-3 py-2 text-xs text-amber-800 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-300">
-          <Lock className="h-3.5 w-3.5 shrink-0" />
+        <div className="ui-subcard flex items-center gap-2.5 !border-amber-200/80 !bg-amber-50/75 !px-4 !py-3 text-xs font-medium text-amber-800 dark:!border-amber-900/40 dark:!bg-amber-950/20 dark:text-amber-300">
+          <Lock className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
           <span>Course alignment metadata (Unit, Topic, CO, Knowledge Level, Type, Marks, Difficulty) are fixed parameters and cannot be altered.</span>
         </div>
 
-        {/* Unit + Topic (Read Only) */}
-        <div className="grid grid-cols-2 gap-4">
+        {/* Fixed Academic Alignment Card */}
+        <div className="ui-card space-y-3.5 !p-4">
+          <div className="ui-card-header !pb-2.5">
+            <div className="flex items-center gap-2">
+              <span className="ui-icon-badge !h-7 !w-7 rounded-lg bg-[#D9DDFF] text-[#2E24F6]">
+                <BookOpen className="h-3.5 w-3.5" />
+              </span>
+              <span className="section-ti-sec uppercase tracking-wider !text-xs">Academic Alignment (Fixed)</span>
+            </div>
+          </div>
+
+          {/* Unit + Topic (Read Only) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <CustomSelect
+              variant="ui"
+              title="Unit"
+              disabled={true}
+              options={UNIT_OPTIONS}
+              value={form.unit}
+              onChange={(v) => set("unit", v)}
+              isSearchable={false}
+              isClearable={false}
+            />
+            <CustomSelect
+              variant="ui"
+              title="Topic"
+              disabled={true}
+              options={TOPIC_OPTIONS}
+              value={form.topic}
+              onChange={(v) => set("topic", v)}
+              isSearchable={false}
+              isClearable={false}
+            />
+          </div>
+
+          {/* Subtopic (Read Only) */}
           <CustomSelect
-            title="Unit"
+            variant="ui"
+            title="Subtopic / Child Topic"
             disabled={true}
-            options={UNIT_OPTIONS}
-            value={form.unit}
-            onChange={(v) => set("unit", v)}
+            options={SUBTOPIC_OPTIONS}
+            value={form.subtopic}
+            onChange={(v) => set("subtopic", v)}
             isSearchable={false}
             isClearable={false}
           />
+
+          {/* CO + Knowledge + Type + Marks (Read Only) */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+            <CustomSelect
+              variant="ui"
+              title="Course Outcome"
+              disabled={true}
+              options={activeCoOptions}
+              value={form.co}
+              onChange={(v) => set("co", v)}
+              isSearchable={false}
+              isClearable={false}
+            />
+            <CustomSelect
+              variant="ui"
+              title="Knowledge Level"
+              disabled={true}
+              options={KNOWLEDGE_OPTIONS}
+              value={form.knowledge}
+              onChange={(v) => set("knowledge", v)}
+              isSearchable={false}
+              isClearable={false}
+            />
+            <CustomSelect
+              variant="ui"
+              title="Question Type"
+              disabled={true}
+              options={QUESTION_TYPE_OPTIONS}
+              value={form.questionType}
+              onChange={(v) => set("questionType", v)}
+              isSearchable={false}
+              isClearable={false}
+            />
+            <TextInput
+              variant="ui"
+              title="Marks"
+              disabled={true}
+              placeholder="e.g. 2"
+              value={form.marks}
+              onChange={(e) => set("marks", e.target.value)}
+            />
+          </div>
+
+          {/* Difficulty (Read Only) */}
           <CustomSelect
-            title="Topic"
+            variant="ui"
+            title="Difficulty"
             disabled={true}
-            options={TOPIC_OPTIONS}
-            value={form.topic}
-            onChange={(v) => set("topic", v)}
+            options={DIFFICULTY_OPTIONS}
+            value={form.difficulty}
+            onChange={(v) => set("difficulty", v)}
             isSearchable={false}
             isClearable={false}
           />
         </div>
-
-        {/* Subtopic (Read Only) */}
-        <CustomSelect
-          title="Subtopic / Child Topic"
-          disabled={true}
-          options={SUBTOPIC_OPTIONS}
-          value={form.subtopic}
-          onChange={(v) => set("subtopic", v)}
-          isSearchable={false}
-          isClearable={false}
-        />
-
-        {/* CO + Knowledge + Type + Marks (Read Only) */}
-        <div className="grid grid-cols-4 gap-4">
-          <CustomSelect
-            title="Course Outcome"
-            disabled={true}
-            options={activeCoOptions}
-            value={form.co}
-            onChange={(v) => set("co", v)}
-            isSearchable={false}
-            isClearable={false}
-          />
-          <CustomSelect
-            title="Knowledge Level"
-            disabled={true}
-            options={KNOWLEDGE_OPTIONS}
-            value={form.knowledge}
-            onChange={(v) => set("knowledge", v)}
-            isSearchable={false}
-            isClearable={false}
-          />
-          <CustomSelect
-            title="Question Type"
-            disabled={true}
-            options={QUESTION_TYPE_OPTIONS}
-            value={form.questionType}
-            onChange={(v) => set("questionType", v)}
-            isSearchable={false}
-            isClearable={false}
-          />
-          <TextInput
-            title="Marks"
-            disabled={true}
-            placeholder="e.g. 2"
-            value={form.marks}
-            onChange={(e) => set("marks", e.target.value)}
-          />
-        </div>
-
-        {/* Difficulty (Read Only) */}
-        <CustomSelect
-          title="Difficulty"
-          disabled={true}
-          options={DIFFICULTY_OPTIONS}
-          value={form.difficulty}
-          onChange={(v) => set("difficulty", v)}
-          isSearchable={false}
-          isClearable={false}
-        />
 
         {/* Question Statement (Editable) */}
-        <div>
+        <div className="ui-card !p-4">
           <CKEditorField
             title="Question Statement"
             placeholder="Enter the question..."
@@ -386,13 +428,13 @@ export const EditQuestionModal = ({
         </div>
 
         {/* Answer Options & Correct Key (Editable) */}
-        <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-900/40">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
-              Answer Options & Correct Key *
+        <div className="ui-card !p-4">
+          <div className="ui-card-header !pb-3 flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+            <span className="section-ti-sec uppercase tracking-wider !text-xs">
+              Answer Options & Correct Key <span className="text-rose-500">*</span>
             </span>
-            <span className="text-[11px] text-slate-500">
-              Click the radio badge next to an option to designate it as the correct answer.
+            <span className="ui-muted-text !text-[11px]">
+              Click the badge next to an option to designate it as the correct answer.
             </span>
           </div>
 
@@ -411,10 +453,10 @@ export const EditQuestionModal = ({
               return (
                 <div
                   key={key}
-                  className={`relative rounded-xl border p-3 transition-all ${
+                  className={`ui-subcard relative !p-3.5 transition-all ${
                     isSelected
-                      ? "border-emerald-500 bg-emerald-50/40 ring-1 ring-emerald-500/30 dark:bg-emerald-950/20"
-                      : "border-slate-200 bg-white hover:border-slate-300 dark:border-slate-700 dark:bg-slate-800"
+                      ? "!border-2 !border-emerald-500 !bg-emerald-50/45 dark:!bg-emerald-950/20"
+                      : "hover:!border-[#8472FF]/50"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1.5 mb-2.5">
@@ -431,10 +473,10 @@ export const EditQuestionModal = ({
                     {/* Right: Quick Toolbar + Correct Answer Selector */}
                     <div className="flex items-center gap-1.5 shrink-0">
                       {/* Compact Option Quick Actions (Image, Math, Preview) */}
-                      <div className="flex items-center rounded-md border border-slate-200 bg-slate-50/90 p-0.5 dark:border-slate-700 dark:bg-slate-800/90 shadow-2xs">
+                      <div className="flex items-center rounded-lg border border-[#DDE3FA] bg-[#f9faff] p-0.5 dark:border-slate-700 dark:bg-slate-800/90 shadow-2xs">
                         {/* Direct Option Image Attachment */}
                         <label
-                          className="flex h-6 w-6 items-center justify-center rounded text-slate-500 hover:bg-white hover:text-purple-600 hover:shadow-2xs dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-purple-300 transition cursor-pointer active:scale-95"
+                          className="flex h-6 w-6 items-center justify-center rounded text-slate-500 hover:bg-white hover:text-[#2E24F6] hover:shadow-2xs dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-indigo-300 transition cursor-pointer active:scale-95"
                           title={`Attach image or diagram to Option ${key}`}
                         >
                           <ImageIcon className="h-3.5 w-3.5" />
@@ -462,7 +504,7 @@ export const EditQuestionModal = ({
                         <button
                           type="button"
                           onClick={() => handleOpenFormula(setter as any, `Option ${key}`)}
-                          className="flex h-6 w-6 items-center justify-center rounded text-slate-500 hover:bg-white hover:text-indigo-600 hover:shadow-2xs dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-indigo-300 transition cursor-pointer active:scale-95"
+                          className="flex h-6 w-6 items-center justify-center rounded text-slate-500 hover:bg-white hover:text-[#2E24F6] hover:shadow-2xs dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-indigo-300 transition cursor-pointer active:scale-95"
                           title={`Insert LaTeX math formula into Option ${key}`}
                         >
                           <Sigma className="h-3.5 w-3.5" />
@@ -474,8 +516,8 @@ export const EditQuestionModal = ({
                           onClick={() => toggleOptionPreview(key)}
                           className={`flex h-6 w-6 items-center justify-center rounded transition cursor-pointer active:scale-95 ${
                             optionPreviews[key]
-                              ? "bg-purple-600 text-white shadow-2xs font-bold"
-                              : "text-slate-500 hover:bg-white hover:text-purple-600 hover:shadow-2xs dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-purple-300"
+                              ? "bg-[#2E24F6] text-white shadow-2xs font-bold"
+                              : "text-slate-500 hover:bg-white hover:text-[#2E24F6] hover:shadow-2xs dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-indigo-300"
                           }`}
                           title={
                             optionPreviews[key]
@@ -495,17 +537,17 @@ export const EditQuestionModal = ({
                       <button
                         type="button"
                         onClick={() => set("correctAnswer", key)}
-                        className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition-all cursor-pointer shadow-2xs ${
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all cursor-pointer shadow-2xs ${
                           isSelected
-                            ? "bg-emerald-600 text-white font-bold ring-1 ring-emerald-500/50"
-                            : "border border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:bg-emerald-50/60 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-emerald-950/30"
+                            ? "bg-emerald-600 !text-white font-bold ring-1 ring-emerald-500/50"
+                            : "border border-[#DDE3FA] bg-white text-slate-600 hover:border-emerald-300 hover:bg-emerald-50/60 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-emerald-950/30"
                         }`}
                         title={isSelected ? `Option ${key} is the designated correct answer` : `Mark Option ${key} as correct`}
                       >
                         {isSelected ? (
                           <>
-                            <Check className="h-3 w-3 stroke-[2.5]" />
-                            <span>Correct</span>
+                            <Check className="h-3 w-3 stroke-[2.5] !text-white" />
+                            <span className="!text-white">Correct</span>
                           </>
                         ) : (
                           <span>Mark Correct</span>
@@ -527,10 +569,10 @@ export const EditQuestionModal = ({
 
                   {/* Live Rendered Preview for this Option */}
                   {optionPreviews[key] && (
-                    <div className="mt-2 rounded-xl border border-purple-200 bg-gradient-to-r from-purple-50/90 via-indigo-50/50 to-white p-2.5 text-xs text-slate-900 shadow-2xs dark:border-purple-900/60 dark:bg-slate-900 dark:text-slate-100">
-                      <div className="flex items-center justify-between mb-1 text-[10px] font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300">
+                    <div className="mt-2 rounded-xl border border-[#DDE3FA] bg-[#EEF2FF]/60 p-2.5 text-xs text-slate-900 shadow-2xs dark:border-indigo-900/60 dark:bg-slate-900 dark:text-slate-100">
+                      <div className="flex items-center justify-between mb-1 text-[10px] font-bold uppercase tracking-wider text-[#2E24F6] dark:text-indigo-300">
                         <span className="flex items-center gap-1 font-bold">
-                          <Sigma className="h-3 w-3 text-purple-600" />
+                          <Sigma className="h-3 w-3 text-[#2E24F6]" />
                           <span>Option {key} Live Rendered Preview:</span>
                         </span>
                         <button
@@ -555,9 +597,9 @@ export const EditQuestionModal = ({
                   )}
 
                   {val && val.includes("<img") && (
-                    <div className="mt-2 flex items-center justify-between gap-1 rounded-md border border-purple-200/60 bg-purple-50/60 px-2 py-1 text-[11px] text-purple-700 dark:border-purple-800/40 dark:bg-purple-950/30 dark:text-purple-300">
+                    <div className="mt-2 flex items-center justify-between gap-1 rounded-md border border-indigo-200/60 bg-indigo-50/60 px-2 py-1 text-[11px] text-[#2E24F6] dark:border-indigo-800/40 dark:bg-indigo-950/30 dark:text-indigo-300">
                       <span className="flex items-center gap-1.5 font-medium truncate">
-                        <ImageIcon className="h-3 w-3 shrink-0 text-purple-600 dark:text-purple-400" />
+                        <ImageIcon className="h-3 w-3 shrink-0 text-[#2E24F6] dark:text-indigo-400" />
                         <span className="truncate">Image Attached</span>
                       </span>
                       <button
@@ -579,24 +621,6 @@ export const EditQuestionModal = ({
               );
             })}
           </div>
-        </div>
-
-        {/* Actions */}
-        <div className="flex justify-end gap-3 pt-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-gray-200 px-5 py-2 text-sm text-[#000] hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={isSaving}
-            className={`bg-color2 flex items-center gap-1.5 rounded-lg px-6 py-2 text-sm font-semibold text-white hover:opacity-90 ${isSaving ? 'opacity-50 cursor-not-allowed' : ''}`}
-          >
-            <Check className="h-3.5 w-3.5" /> {isSaving ? "Saving..." : "Save Changes"}
-          </button>
         </div>
       </form>
 

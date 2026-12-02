@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React from "react";
 import {
   CheckCircle2,
   AlertTriangle,
@@ -6,6 +6,10 @@ import {
   MessageSquare,
   Download,
   ChevronLeft,
+  Sparkles,
+  BookOpen,
+  Award,
+  Brain,
 } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -101,6 +105,8 @@ export const VivaResultComponent: React.FC<VivaResultComponentProps> = ({
   testDetails,
   studentEmail,
   dialogueMessages,
+  mode = "adaptive",
+  showHeaderCard = false,
   showFooterActions = false,
   detailedReviewSlot,
   children,
@@ -196,62 +202,83 @@ export const VivaResultComponent: React.FC<VivaResultComponentProps> = ({
   const getUnderstandingColor = (level?: string) => {
     switch ((level || "").toLowerCase()) {
       case "strong":
-        return "text-success border-success/30 bg-success/10";
+      case "high":
+      case "excellent":
+        return "ui-badge-success";
       case "moderate":
-        return "text-accent border-accent/30 bg-accent/10";
+      case "adequate":
+      case "average":
+        return "ui-badge-info";
       case "weak":
-        return "text-error border-error/30 bg-error/10";
+      case "low":
+        return "ui-badge-danger";
       default:
-        return "text-muted border-muted/30 bg-muted/10";
+        return "ui-badge-warning";
     }
   };
 
-  return (
-    <div className="flex-1 w-full max-w-6xl mx-auto p-4 sm:p-6 lg:p-8 pb-20">
-      <div className="mb-8">
-        <span className="font-mono text-accent text-sm tracking-widest uppercase mb-2 block">
-          Step 03 — Final Assessment
-        </span>
-        <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl text-surface">
-          Interview Report
-        </h1>
-        {testDetails?.title && (
-          <p className="text-surface/60 text-xs sm:text-sm mt-1">
-            {testDetails.title}
-            {studentEmail ? ` • Candidate: ${studentEmail}` : ""}
-          </p>
-        )}
-      </div>
+  const isAdaptive = mode !== "dark";
+  const cardCls = isAdaptive
+    ? "ui-card text-slate-800 dark:text-slate-100"
+    : "bg-surface/5 border border-surface/10 rounded-2xl p-6";
+  const titleCls = isAdaptive
+    ? "section-ti flex items-center gap-2 border-b border-slate-200/70 pb-3 mb-4 dark:border-slate-800"
+    : "font-serif text-xl mb-4 border-b border-surface/10 pb-2 text-surface";
+  const bodyTextCls = isAdaptive ? "ui-muted-text !text-[13px] leading-relaxed !text-slate-600 dark:!text-slate-300" : "text-surface/80 text-sm leading-relaxed";
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+  return (
+    <div className="flex-1 w-full pb-4">
+      {showHeaderCard && (
+        <div className="ui-card mb-4">
+          <span className="ui-badge-code mb-2">
+            Assessment & AI Evaluation
+          </span>
+          <h1 className="section-ti !text-xl sm:!text-2xl">
+            Interview & Viva Voce Report
+          </h1>
+          {testDetails?.title && (
+            <p className="ui-muted-text mt-1">
+              {testDetails.title}
+              {studentEmail ? ` • Candidate: ${studentEmail}` : ""}
+            </p>
+          )}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left Column: Summary */}
-        <div className="lg:col-span-5 flex flex-col gap-6">
+        <div className="lg:col-span-5 flex flex-col gap-4">
           {session_metrics && (
-            <div className="bg-surface/5 border border-surface/10 rounded-2xl p-6">
-              <h3 className="font-serif text-xl mb-4 border-b border-surface/10 pb-2 text-surface">
-                MCQ Summary
+            <div className={cardCls}>
+              <h3 className={titleCls}>
+                <Award className="h-4 w-4 text-[#2E24F6]" />
+                <span>MCQ Summary</span>
               </h3>
 
-              <div className="flex flex-col gap-4">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-surface/80">Total Questions Correct</span>
-                  <p className="text-3xl font-mono">
-                    <span className="text-success font-bold">
+              <div className="space-y-3">
+                <div className={isAdaptive ? "ui-subcard flex items-center justify-between !px-4 !py-3" : "flex justify-between items-center"}>
+                  <span className={isAdaptive ? "text-xs sm:text-sm text-slate-600 font-semibold" : "text-sm text-surface/80"}>
+                    Total Questions Correct
+                  </span>
+                  <p className="text-2xl font-mono leading-none">
+                    <span className="text-emerald-600 font-bold">
                       {session_metrics.total_answered_correctly ?? 0}
                     </span>
-                    <span className="text-surface/30 mx-2">/</span>
-                    <span className="text-surface/60 text-xl">
+                    <span className={isAdaptive ? "text-slate-300 mx-1.5" : "text-surface/30 mx-2"}>/</span>
+                    <span className={isAdaptive ? "text-slate-500 text-lg" : "text-surface/60 text-xl"}>
                       {session_metrics.total_questions_asked ?? 0}
                     </span>
                   </p>
                 </div>
 
                 {Boolean(session_metrics.total_topics) && (
-                  <div className="flex justify-between items-center border-t border-surface/5 pt-3">
-                    <span className="text-sm text-surface/80">Total Topics Evaluated</span>
-                    <p className="text-xl font-mono text-accent font-medium">
+                  <div className={isAdaptive ? "ui-subcard flex items-center justify-between !px-4 !py-3" : "flex justify-between items-center border-t border-surface/5 pt-3"}>
+                    <span className={isAdaptive ? "text-xs sm:text-sm text-slate-600 font-semibold" : "text-sm text-surface/80"}>
+                      Total Topics Evaluated
+                    </span>
+                    <span className="ui-badge-code font-mono !text-sm !px-3 !py-1">
                       {session_metrics.total_topics}
-                    </p>
+                    </span>
                   </div>
                 )}
               </div>
@@ -259,46 +286,50 @@ export const VivaResultComponent: React.FC<VivaResultComponentProps> = ({
           )}
 
           {assessment_summary && (
-            <div className="bg-surface/5 border border-surface/10 rounded-2xl p-6">
-              <h3 className="font-serif text-xl mb-4 border-b border-surface/10 pb-2 text-surface">
-                Overall Understanding
+            <div className={cardCls}>
+              <h3 className={titleCls}>
+                <Brain className="h-4 w-4 text-[#2E24F6]" />
+                <span>Overall Understanding</span>
               </h3>
-              <div className="mb-4">
+              <div className="mb-3">
                 <span
                   className={cn(
-                    "px-4 py-1.5 rounded-full text-sm font-semibold uppercase tracking-wider border",
+                    "uppercase tracking-wider !px-3.5 !py-1 !text-xs",
                     getUnderstandingColor(assessment_summary.overall_understanding)
                   )}
                 >
                   {(assessment_summary.overall_understanding || "Standard").replace(/_/g, " ")}
                 </span>
               </div>
-              <p className="text-surface/80 text-sm leading-relaxed">{assessment_summary.summary}</p>
+              <div className={isAdaptive ? "ui-subcard !p-3.5" : ""}>
+                <p className={bodyTextCls}>{assessment_summary.summary}</p>
+              </div>
             </div>
           )}
 
           {assessment_summary?.communication_skills && (
-            <div className="bg-surface/5 border border-surface/10 rounded-2xl p-6">
-              <h3 className="font-serif text-xl mb-4 border-b border-surface/10 pb-2 text-surface">
-                Communication Skills
+            <div className={cardCls}>
+              <h3 className={titleCls}>
+                <MessageSquare className="h-4 w-4 text-[#2E24F6]" />
+                <span>Communication Skills</span>
               </h3>
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {assessment_summary.communication_skills.articulation && (
-                  <div>
-                    <h4 className="text-xs font-bold uppercase tracking-widest text-accent mb-1">
+                  <div className={isAdaptive ? "ui-subcard !p-3.5" : ""}>
+                    <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#1D0EFF] mb-1">
                       Articulation
                     </h4>
-                    <p className="text-surface/80 text-sm leading-relaxed">
+                    <p className={bodyTextCls}>
                       {assessment_summary.communication_skills.articulation}
                     </p>
                   </div>
                 )}
                 {assessment_summary.communication_skills.confidence && (
-                  <div>
-                    <h4 className="text-xs font-bold uppercase tracking-widest text-success mb-1">
+                  <div className={isAdaptive ? "ui-subcard !p-3.5" : ""}>
+                    <h4 className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 mb-1">
                       Confidence
                     </h4>
-                    <p className="text-surface/80 text-sm leading-relaxed">
+                    <p className={bodyTextCls}>
                       {assessment_summary.communication_skills.confidence}
                     </p>
                   </div>
@@ -308,28 +339,39 @@ export const VivaResultComponent: React.FC<VivaResultComponentProps> = ({
           )}
 
           {reasoning_profile && (
-            <div className="bg-surface/5 border border-surface/10 rounded-2xl p-6">
-              <h3 className="font-serif text-xl mb-4 border-b border-surface/10 pb-2 text-surface">
-                Reasoning Profile
+            <div className={cardCls}>
+              <h3 className={titleCls}>
+                <Sparkles className="h-4 w-4 text-[#2E24F6]" />
+                <span>Reasoning Profile</span>
               </h3>
-              <div className="mb-4">
-                <span className="px-4 py-1.5 rounded-full text-sm font-semibold uppercase tracking-wider border text-accent border-accent/30 bg-accent/10">
+              <div className="mb-3">
+                <span className="ui-badge-code !rounded-full !px-3.5 !py-1 uppercase tracking-wider">
                   Depth: {reasoning_profile.reasoning_depth || "Standard"}
                 </span>
               </div>
-              <p className="text-surface/80 text-sm leading-relaxed">{reasoning_profile.summary}</p>
+              <div className={isAdaptive ? "ui-subcard !p-3.5" : ""}>
+                <p className={bodyTextCls}>{reasoning_profile.summary}</p>
+              </div>
             </div>
           )}
 
           {key_strengths && key_strengths.length > 0 && (
-            <div className="bg-surface/5 border border-surface/10 rounded-2xl p-6">
-              <h3 className="font-serif text-xl mb-4 border-b border-surface/10 pb-2 flex items-center gap-2 text-surface">
-                <CheckCircle2 className="w-5 h-5 text-success" /> Key Strengths
+            <div className={cardCls}>
+              <h3 className={titleCls}>
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                <span>Key Strengths</span>
               </h3>
-              <ul className="space-y-3">
+              <ul className="space-y-2.5">
                 {key_strengths.map((s: string, i: number) => (
-                  <li key={i} className="text-sm text-surface/80 flex items-start gap-2">
-                    <div className="w-1.5 h-1.5 rounded-full bg-success mt-1.5 shrink-0" />
+                  <li
+                    key={i}
+                    className={
+                      isAdaptive
+                        ? "ui-subcard !border-emerald-200/70 !p-3 text-xs sm:text-[13px] text-slate-700 flex items-start gap-2.5"
+                        : "text-sm text-surface/80 flex items-start gap-2"
+                    }
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
                     <span>{s}</span>
                   </li>
                 ))}
@@ -338,14 +380,22 @@ export const VivaResultComponent: React.FC<VivaResultComponentProps> = ({
           )}
 
           {priority_improvement_areas && priority_improvement_areas.length > 0 && (
-            <div className="bg-surface/5 border border-surface/10 rounded-2xl p-6">
-              <h3 className="font-serif text-xl mb-4 border-b border-surface/10 pb-2 flex items-center gap-2 text-surface">
-                <AlertTriangle className="w-5 h-5 text-error" /> Priority Improvements
+            <div className={cardCls}>
+              <h3 className={titleCls}>
+                <AlertTriangle className="h-4 w-4 text-amber-600" />
+                <span>Priority Improvements</span>
               </h3>
-              <ul className="space-y-3">
+              <ul className="space-y-2.5">
                 {priority_improvement_areas.map((p: string, i: number) => (
-                  <li key={i} className="text-sm text-surface/80 flex items-start gap-2">
-                    <div className="w-1.5 h-1.5 rounded-full bg-error mt-1.5 shrink-0" />
+                  <li
+                    key={i}
+                    className={
+                      isAdaptive
+                        ? "ui-subcard !border-amber-200/80 !p-3 text-xs sm:text-[13px] text-slate-700 flex items-start gap-2.5"
+                        : "text-sm text-surface/80 flex items-start gap-2"
+                    }
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-1.5 shrink-0" />
                     <span>{p}</span>
                   </li>
                 ))}
@@ -355,119 +405,141 @@ export const VivaResultComponent: React.FC<VivaResultComponentProps> = ({
         </div>
 
         {/* Right Column: Topic Breakdown */}
-        <div className="lg:col-span-7 flex flex-col h-full">
+        <div className="lg:col-span-7 flex flex-col gap-4">
           {final_summary && (
-            <div className="bg-surface/5 border border-surface/10 rounded-2xl p-6 mb-6">
-              <h3 className="font-serif text-xl mb-3 flex items-center gap-2 text-surface">
-                <Target className="w-5 h-5 text-accent" /> Final Conclusion
+            <div className={cardCls}>
+              <h3 className={titleCls}>
+                <Target className="h-4 w-4 text-[#2E24F6]" />
+                <span>Final Conclusion</span>
               </h3>
-              <p className="text-surface/90 italic font-serif text-lg leading-relaxed">
-                "{final_summary}"
-              </p>
+              <div className={isAdaptive ? "ui-subcard !border-indigo-200/80 !bg-[#EEF2FF]/45 !p-4" : ""}>
+                <p className={isAdaptive ? "text-[#111044] italic text-xs sm:text-sm leading-relaxed" : "text-surface/90 italic font-serif text-lg leading-relaxed"}>
+                  "{final_summary}"
+                </p>
+              </div>
             </div>
           )}
 
-          <h3 className="font-serif text-2xl text-surface mb-6 border-b border-surface/10 pb-2">
-            Topic Analysis
-          </h3>
+          <div className={cardCls}>
+            <h3 className={titleCls}>
+              <BookOpen className="h-4 w-4 text-[#2E24F6]" />
+              <span>Topic Analysis</span>
+            </h3>
 
-          <div className="space-y-6 lg:max-h-[60vh] lg:overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-surface/20 scrollbar-track-transparent">
-            {topic_analysis.map((topic, idx) => (
-              <div
-                key={idx}
-                className="bg-surface/5 border border-surface/10 rounded-2xl p-6 relative overflow-hidden group hover:border-surface/20 transition-colors"
-              >
-                <div className="absolute top-0 left-0 w-1 h-full bg-accent opacity-50 group-hover:opacity-100 transition-opacity" />
-                <h4 className="text-xl font-medium mb-3 text-surface">{topic.topic}</h4>
-                <div className="flex flex-wrap gap-2 mb-4">
-                  <span
-                    className={cn(
-                      "px-3 py-1 rounded-md text-xs font-semibold uppercase tracking-wider border",
-                      getUnderstandingColor(topic.understanding_level)
-                    )}
-                  >
-                    Level: {topic.understanding_level.replace(/_/g, " ")}
-                  </span>
-                  <span className="px-3 py-1 rounded-md text-xs font-semibold uppercase tracking-wider border text-surface/60 border-surface/20 bg-surface/10">
-                    Depth: {topic.depth}
-                  </span>
-                  <span className="px-3 py-1 rounded-md text-xs font-semibold uppercase tracking-wider border text-surface/60 border-surface/20 bg-surface/10">
-                    Consistency: {topic.mcq_interview_consistency.replace(/_/g, " ")}
-                  </span>
-                  {topic.mcq_questions_asked !== undefined && (
-                    <span className="px-3 py-1 rounded-md text-xs font-semibold uppercase tracking-wider border text-success/70 border-success/20 bg-success/5">
-                      MCQ: {topic.mcq_questions_correct} / {topic.mcq_questions_asked} Correct
+            <div className="space-y-3.5 max-h-[60vh] overflow-y-auto pr-1 custom-scrollbar">
+              {topic_analysis.map((topic, idx) => (
+                <div
+                  key={idx}
+                  className={
+                    isAdaptive
+                      ? "ui-subcard !p-4 sm:!p-5 relative overflow-hidden"
+                      : "bg-surface/5 border border-surface/10 rounded-2xl p-6 relative overflow-hidden group hover:border-surface/20 transition-colors"
+                  }
+                >
+                  <div className="absolute top-0 left-0 w-1 h-full bg-[#1D0EFF]" />
+                  <h4 className={isAdaptive ? "section-ti-sec !text-sm sm:!text-base mb-2.5 pl-1" : "text-xl font-medium mb-3 text-surface"}>
+                    {topic.topic}
+                  </h4>
+                  <div className="flex flex-wrap gap-1.5 mb-3 pl-1">
+                    <span
+                      className={cn(
+                        "uppercase tracking-wider",
+                        getUnderstandingColor(topic.understanding_level)
+                      )}
+                    >
+                      Level: {topic.understanding_level.replace(/_/g, " ")}
                     </span>
-                  )}
-                </div>
-                <p className="text-sm text-surface/80 mb-6 leading-relaxed">{topic.feedback}</p>
+                    <span className={isAdaptive ? "ui-badge-code !rounded-full uppercase tracking-wider !text-[11px]" : "px-3 py-1 rounded-md text-xs font-semibold uppercase tracking-wider border text-surface/60 border-surface/20 bg-surface/10"}>
+                      Depth: {topic.depth}
+                    </span>
+                    <span className={isAdaptive ? "ui-badge-pill !py-0.5 !px-2.5 !text-[11px] uppercase tracking-wider" : "px-3 py-1 rounded-md text-xs font-semibold uppercase tracking-wider border text-surface/60 border-surface/20 bg-surface/10"}>
+                      Consistency: {topic.mcq_interview_consistency.replace(/_/g, " ")}
+                    </span>
+                    {topic.mcq_questions_asked !== undefined && (
+                      <span className="ui-badge-success uppercase tracking-wider">
+                        MCQ: {topic.mcq_questions_correct} / {topic.mcq_questions_asked} Correct
+                      </span>
+                    )}
+                  </div>
+                  <p className={isAdaptive ? "text-xs sm:text-[13px] text-slate-600 mb-3 pl-1 leading-relaxed" : "text-sm text-surface/80 mb-6 leading-relaxed"}>
+                    {topic.feedback}
+                  </p>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {topic.knowledge_gaps.length > 0 && (
-                    <div>
-                      <h5 className="text-sm font-semibold text-error mb-2">Knowledge Gaps</h5>
-                      <ul className="space-y-2">
-                        {topic.knowledge_gaps.map((g, i) => (
-                          <li key={i} className="text-xs text-surface/70 flex items-start gap-1.5">
-                            <span className="text-error mt-0.5">•</span> {g}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                  {topic.misconceptions.length > 0 && (
-                    <div>
-                      <h5 className="text-sm font-semibold text-accent mb-2">Misconceptions</h5>
-                      <ul className="space-y-2">
-                        {topic.misconceptions.map((m, i) => (
-                          <li key={i} className="text-xs text-surface/70 flex items-start gap-1.5">
-                            <span className="text-accent mt-0.5">•</span> {m}
-                          </li>
-                        ))}
-                      </ul>
+                  {(topic.knowledge_gaps.length > 0 || topic.misconceptions.length > 0) && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-slate-200/70 pl-1">
+                      {topic.knowledge_gaps.length > 0 && (
+                        <div className={isAdaptive ? "rounded-xl border border-rose-200/80 bg-rose-50/50 p-3" : ""}>
+                          <h5 className="text-xs font-bold text-rose-700 mb-1.5">Knowledge Gaps</h5>
+                          <ul className="space-y-1">
+                            {topic.knowledge_gaps.map((g, i) => (
+                              <li key={i} className={isAdaptive ? "text-xs text-slate-700 flex items-start gap-1.5" : "text-xs text-surface/70 flex items-start gap-1.5"}>
+                                <span className="text-rose-500 mt-0.5">•</span>
+                                <span>{g}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      {topic.misconceptions.length > 0 && (
+                        <div className={isAdaptive ? "rounded-xl border border-amber-200/80 bg-amber-50/50 p-3" : ""}>
+                          <h5 className="text-xs font-bold text-amber-700 mb-1.5">Misconceptions</h5>
+                          <ul className="space-y-1">
+                            {topic.misconceptions.map((m, i) => (
+                              <li key={i} className={isAdaptive ? "text-xs text-slate-700 flex items-start gap-1.5" : "text-xs text-surface/70 flex items-start gap-1.5"}>
+                                <span className="text-amber-500 mt-0.5">•</span>
+                                <span>{m}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
 
           {/* Dialogue History Transcript (if messages exist) */}
           {messagesList.length > 0 && (
-            <div className="space-y-4 mt-8">
-              <h3 className="font-serif text-2xl text-surface border-b border-surface/10 pb-2 flex items-center justify-between">
-                <span>Viva Voce Dialogue History</span>
-                <MessageSquare className="h-5 w-5 text-accent" />
+            <div className={cardCls}>
+              <h3 className={titleCls + " justify-between"}>
+                <span className="flex items-center gap-2">
+                  <MessageSquare className="h-4 w-4 text-[#2E24F6]" />
+                  <span>Viva Voce Dialogue History</span>
+                </span>
               </h3>
 
-              <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-surface/20 scrollbar-track-transparent">
+              <div className="space-y-3 max-h-[400px] overflow-y-auto pr-1 custom-scrollbar">
                 {messagesList.map((msg: any) => {
                   const isAi = msg.isAi;
                   return (
                     <div
                       key={msg.id}
                       className={cn(
-                        "rounded-2xl p-4 text-xs leading-relaxed border transition-colors",
+                        "ui-subcard !p-3.5 text-xs leading-relaxed transition-colors",
                         isAi
-                          ? "bg-surface/5 border-surface/10 text-surface/90"
-                          : "bg-accent/10 border-accent/30 text-surface ml-4"
+                          ? isAdaptive
+                            ? "!bg-white text-slate-800"
+                            : "bg-surface/5 border-surface/10 text-surface/90"
+                          : isAdaptive
+                            ? "!bg-[#EEF2FF]/70 !border-indigo-200 text-[#111044] ml-4"
+                            : "bg-accent/10 border-accent/30 text-surface ml-4"
                       )}
                     >
-                      <div className="flex items-center justify-between mb-1.5 text-[11px] font-bold opacity-75">
-                        <span className={isAi ? "text-accent font-semibold" : "text-success font-semibold"}>
+                      <div className="flex items-center justify-between mb-1.5 text-[11px] font-bold">
+                        <span className={isAi ? "text-[#1D0EFF] font-semibold" : "text-emerald-700 font-semibold"}>
                           {isAi ? "AI Examiner Question" : "Candidate Response"}
                         </span>
-                        {msg.timestamp && <span className="text-surface/50">{msg.timestamp}</span>}
+                        {msg.timestamp && <span className={isAdaptive ? "text-slate-400 font-normal" : "text-surface/50"}>{msg.timestamp}</span>}
                       </div>
                       <p className="leading-relaxed">{msg.text}</p>
 
                       {msg.evaluation && typeof msg.evaluation.accuracy === "number" && (
                         <div
                           className={cn(
-                            "mt-2 rounded-xl p-2.5 text-[11px] border font-medium",
-                            msg.evaluation.accuracy >= 0.6
-                              ? "bg-success/10 border-success/30 text-success"
-                              : "bg-error/10 border-error/30 text-error"
+                            "mt-2 !rounded-xl !px-2.5 !py-1.5 !text-[11px] flex w-full justify-start",
+                            msg.evaluation.accuracy >= 0.6 ? "ui-badge-success" : "ui-badge-danger"
                           )}
                         >
                           Accuracy: {Math.round(msg.evaluation.accuracy * 100)}%
@@ -489,21 +561,21 @@ export const VivaResultComponent: React.FC<VivaResultComponentProps> = ({
 
       {/* Footer Actions */}
       {showFooterActions && (
-        <div className="mt-12 flex flex-col sm:flex-row items-center gap-4 border-t border-surface/10 pt-8">
+        <div className="mt-6 flex flex-col sm:flex-row items-center justify-end gap-3 border-t border-slate-200/80 pt-5">
           <button
             type="button"
             onClick={handleRetake}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-3 rounded-full font-medium bg-surface/10 hover:bg-surface/20 border border-surface/20 text-surface transition-all cursor-pointer"
+            className="ui-btn-secondary w-full sm:w-auto !px-5 !py-2.5 cursor-pointer"
           >
-            <ChevronLeft className="w-5 h-5" />
+            <ChevronLeft className="w-4 h-4" />
             <span>Back to Dashboard</span>
           </button>
           <button
             type="button"
             onClick={() => window.print()}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-3 rounded-full font-medium bg-accent hover:bg-accent/90 text-white transition-all cursor-pointer"
+            className="ui-btn-primary w-full sm:w-auto !px-5 !py-2.5 cursor-pointer"
           >
-            <Download className="w-5 h-5" />
+            <Download className="w-4 h-4" />
             <span>Download & Save Report</span>
           </button>
         </div>

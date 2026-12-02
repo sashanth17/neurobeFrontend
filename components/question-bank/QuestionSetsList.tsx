@@ -51,138 +51,168 @@ export const QuestionSetsList: React.FC<QuestionSetsListProps> = ({
 
   if (sets.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-slate-200 bg-white py-16 px-6 text-center dark:border-slate-800 dark:bg-slate-900 shadow-xs">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400 mb-4 shadow-xs">
-          <Layers className="h-8 w-8" />
+      <div className="ui-card">
+        <div className="ui-empty-state">
+          <div className="ui-icon-badge !h-14 !w-14 rounded-2xl bg-[#D9DDFF] text-[#2E24F6] mb-4">
+            <Layers className="h-7 w-7" />
+          </div>
+          <h3 className="section-ti">
+            No Question Sets Created Yet
+          </h3>
+          <p className="section-mini-cap mt-1.5 max-w-md">
+            Question Sets group curated questions together for semester tests, CIA assessments, or unit-wise practice tests.
+          </p>
+          <button
+            type="button"
+            onClick={onCreateNew}
+            className="ui-btn-primary mt-5 cursor-pointer"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Create First Question Set</span>
+          </button>
         </div>
-        <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
-          No Question Sets Created Yet
-        </h3>
-        <p className="mt-1.5 max-w-md text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-          Question Sets group curated questions together for semester tests, CIA assessments, or unit-wise practice tests.
-        </p>
-        <button
-          type="button"
-          onClick={onCreateNew}
-          className="mt-5 flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-md hover:bg-indigo-700 transition active:scale-98"
-        >
-          <Plus className="h-4 w-4" />
-          <span>Create First Question Set</span>
-        </button>
       </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-      {sets.map((set) => {
-        const qCount = Array.isArray(set.question_ids)
-          ? set.question_ids.length
-          : Array.isArray(set.questions)
-          ? set.questions.length
-          : 0;
+    <div className="ui-card space-y-4">
+      <div className="ui-card-header">
+        <div className="flex items-center gap-2.5">
+          <div className="ui-icon-badge">
+            <Layers className="h-4 w-4" />
+          </div>
+          <div>
+            <h3 className="section-ti">
+              Curated Course Question Sets
+            </h3>
+            <p className="section-mini-cap">
+              Select a question set to review assigned questions, add items, or attach to MCQ/CIA tests.
+            </p>
+          </div>
+        </div>
+        <span className="ui-badge-code">
+          {sets.length} {sets.length === 1 ? "Set" : "Sets"}
+        </span>
+      </div>
 
-        const dateStr = set.created_at
-          ? new Date(set.created_at).toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            })
-          : "Active";
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        {sets.map((set) => {
+          const qCount = Array.isArray(set.question_ids)
+            ? set.question_ids.length
+            : Array.isArray(set.questions)
+            ? set.questions.length
+            : 0;
 
-        return (
-          <div
-            key={set.id}
-            className="group flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs hover:shadow-md hover:border-indigo-200 dark:border-slate-800 dark:bg-slate-900 transition-all duration-200"
-          >
-            <div>
-              {/* Card Header Pills - No Unit Tag */}
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300">
-                  <Layers className="h-3.5 w-3.5" />
-                  <span>Question Set</span>
-                </span>
+          const dateStr = set.created_at
+            ? new Date(set.created_at).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              })
+            : "Active";
 
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400">
-                  <Calendar className="h-3 w-3" />
-                  <span>{dateStr}</span>
-                </div>
-              </div>
-
-              {/* Set Title */}
-              <h3 className="text-base font-extrabold text-slate-900 dark:text-white line-clamp-1 group-hover:text-indigo-600 transition-colors">
-                {set.name || set.title || "Untitled Question Set"}
-              </h3>
-
-              {/* Description */}
-              {set.description && (
-                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
-                  {set.description}
-                </p>
-              )}
-
-              {/* Metrics Box */}
-              <div className="mt-4 flex items-center justify-between rounded-2xl bg-slate-50 p-3.5 text-xs dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                    Questions Count
+          return (
+            <div
+              key={set.id}
+              onClick={() => onOpenSet(set)}
+              className="ui-subcard group flex flex-col justify-between cursor-pointer transition-all duration-200 hover:border-indigo-300 hover:shadow-md hover:ring-2 hover:ring-indigo-500/15"
+            >
+              <div className="space-y-2.5">
+                {/* Card Header Pills */}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="ui-badge-purple uppercase">
+                    <Layers className="h-3 w-3" />
+                    <span>Question Set</span>
                   </span>
-                  <span className="text-sm font-black text-slate-900 dark:text-white mt-0.5 block">
-                    {qCount} {qCount === 1 ? "Question" : "Questions"}
+
+                  <span className="ui-badge-code">
+                    {dateStr}
                   </span>
                 </div>
 
-                <div className="text-right">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                    Total Marks
-                  </span>
-                  <span className="text-sm font-black text-indigo-600 dark:text-indigo-400 mt-0.5 block">
-                    {set.total_marks || qCount * 2} Marks
-                  </span>
-                </div>
-              </div>
-            </div>
+                {/* Set Title */}
+                <h4 className="card-ti font-bold text-slate-900 dark:text-white line-clamp-1 group-hover:text-[#1D0EFF] transition-colors">
+                  {set.name || set.title || "Untitled Question Set"}
+                </h4>
 
-            {/* Actions Footer */}
-            <div className="mt-5 flex items-center justify-between gap-2 border-t border-slate-100 pt-3.5 dark:border-slate-800">
-              <button
-                type="button"
-                onClick={() => onOpenSet(set)}
-                className="flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-indigo-700 transition active:scale-98"
-              >
-                <span>Open & View</span>
-                <ChevronRight className="h-3.5 w-3.5" />
-              </button>
-
-              <div className="flex items-center gap-1">
-                {onEditSet && (
-                  <button
-                    type="button"
-                    onClick={() => onEditSet(set)}
-                    className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-indigo-600 dark:hover:bg-slate-800 dark:hover:text-indigo-400 transition"
-                    title="Edit / Rename Question Set"
-                  >
-                    <Edit3 className="h-4 w-4" />
-                  </button>
+                {/* Description */}
+                {set.description && (
+                  <p className="ui-body-text !text-xs text-slate-600 line-clamp-2 dark:text-slate-400">
+                    {set.description}
+                  </p>
                 )}
 
+                {/* Metrics Box */}
+                <div className="mt-2 flex items-center justify-between rounded-xl bg-slate-50/90 p-3 text-xs dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                      Questions
+                    </span>
+                    <span className="text-sm font-black text-slate-900 dark:text-white mt-0.5 block">
+                      {qCount} {qCount === 1 ? "Question" : "Questions"}
+                    </span>
+                  </div>
+
+                  <div className="text-right">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                      Total Marks
+                    </span>
+                    <span className="text-sm font-black text-[#1D0EFF] dark:text-indigo-400 mt-0.5 block">
+                      {set.total_marks || qCount * 2} Marks
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Actions Footer */}
+              <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-200/80 pt-3 dark:border-slate-700/80">
                 <button
                   type="button"
-                  onClick={() => {
-                    if (confirm(`Are you sure you want to delete the question set "${set.name}"?`)) {
-                      onDeleteSet(set.id);
-                    }
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpenSet(set);
                   }}
-                  className="rounded-xl p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/30 transition"
-                  title="Delete Question Set"
+                  className="ui-btn-primary-sm cursor-pointer"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <span>Open &amp; View</span>
+                  <ChevronRight className="h-3.5 w-3.5" />
                 </button>
+
+                <div className="flex items-center gap-1.5">
+                  {onEditSet && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onEditSet(set);
+                      }}
+                      className="ui-btn-icon-edit cursor-pointer"
+                      title="Edit / Rename Question Set"
+                    >
+                      <Edit3 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (confirm(`Are you sure you want to delete the question set "${set.name}"?`)) {
+                        onDeleteSet(set.id);
+                      }
+                    }}
+                    className="ui-btn-icon-danger !p-1.5 cursor-pointer"
+                    title="Delete Question Set"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 };

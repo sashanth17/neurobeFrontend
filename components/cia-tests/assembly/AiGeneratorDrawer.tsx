@@ -1,4 +1,5 @@
-  import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import {
   Sparkles,
   X,
@@ -10,6 +11,7 @@ import {
 import { AiGenerationJobPayload, SyllabusTopicItem } from "@/types/cia-test.types";
 import { isLimitExhaustion } from "@/utils/function.utils";
 import { toast } from "react-toastify";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 
 interface AiGeneratorDrawerProps {
   isOpen: boolean;
@@ -112,73 +114,87 @@ export const AiGeneratorDrawer: React.FC<AiGeneratorDrawerProps> = ({
     return acc;
   }, {} as Record<string, SyllabusTopicItem[]>);
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-end bg-black/40 backdrop-blur-sm">
-      <div className="h-full w-full max-w-lg bg-white p-6 shadow-2xl dark:bg-gray-800 flex flex-col justify-between overflow-y-auto">
+  const drawerContent = (
+    <div
+      className="fixed inset-0 z-[60] flex items-stretch justify-end bg-black/50 p-0 backdrop-blur-sm overscroll-contain"
+      onClick={onClose}
+    >
+      <div
+        className="flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto overscroll-contain border-l border-[#eceffb] bg-[#f9faff] p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:p-6"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div>
           {/* Header */}
-          <div className="mb-5 flex items-center justify-between border-b border-gray-100 pb-4 dark:border-gray-700">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 text-purple-600 dark:bg-purple-900/40 dark:text-purple-400">
-                <Sparkles className="h-5 w-5" />
+          <div className="mb-4 flex items-start justify-between gap-3 border-b border-slate-100 pb-3 dark:border-slate-800">
+            <div className="flex min-w-0 flex-1 items-start gap-2.5">
+              <div className="ui-icon-badge mt-0.5 shrink-0">
+                <Sparkles />
               </div>
-              <div>
-                <h2 className="text-base font-bold text-gray-900 dark:text-white">
+              <div className="min-w-0">
+                <h2 className="section-ti">
                   AI Question Generator Studio
                 </h2>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
-                  Async AI synthesis powered by syllabus topics & Bloom&apos;s Taxonomy.
+                <p className="section-mini-cap">
+                  Async AI synthesis powered by syllabus topics &amp; Bloom&apos;s Taxonomy.
                 </p>
               </div>
             </div>
 
             <button
+              type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
+              className="ui-btn-icon shrink-0"
+              title="Close"
+              aria-label="Close"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </button>
           </div>
 
           {/* Background Async Progress Indicator */}
           {isGenerating && (
-            <div className="mb-5 rounded-2xl border border-purple-200 bg-purple-50 p-4 dark:border-purple-800 dark:bg-purple-950/40">
-              <div className="flex items-center justify-between text-xs font-bold text-purple-900 dark:text-purple-200 mb-2">
-                <span className="flex items-center gap-2">
-                  <Loader2 className="h-4 w-4 animate-spin text-purple-600" />
+            <div className="ui-subcard mb-5 space-y-2.5 border-indigo-200 bg-[#EEF2FF]/70 p-4 dark:border-indigo-800 dark:bg-indigo-950/40">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="section-ti-sec flex items-center gap-2 !text-xs">
+                  <Loader2 className="h-4 w-4 animate-spin text-color2" />
                   <span>{statusMessage || "AI is synthesizing questions..."}</span>
                 </span>
-                <span>{jobProgress}%</span>
+                <span className="ui-badge-code">{jobProgress}%</span>
               </div>
 
-              <div className="h-2 w-full overflow-hidden rounded-full bg-purple-200 dark:bg-purple-800">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-indigo-100 dark:bg-indigo-800">
                 <div
-                  className="h-full bg-gradient-to-r from-purple-600 to-indigo-600 transition-all duration-300"
-                  style={{ width: `${jobProgress}%` }}
+                  className="h-full transition-all duration-300"
+                  style={{
+                    width: `${jobProgress}%`,
+                    background: "linear-gradient(90deg, #1D0EFF 0%, #6E33F9 100%)",
+                  }}
                 />
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[11px] text-purple-700 dark:text-purple-300">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <p className="ui-muted-text !text-[11px]">
                   Generation is non-blocking. You can close this drawer and continue working.
                 </p>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {onCancelGeneration && (
                     <button
                       type="button"
                       onClick={onCancelGeneration}
                       disabled={cancellingJob}
-                      className="rounded-lg border border-red-300 bg-white px-2.5 py-1 text-[11px] font-bold text-red-600 hover:bg-red-50 shadow-sm disabled:opacity-50 transition-all"
+                      className="ui-btn-secondary-sm !border-rose-200 hover:!bg-rose-50 dark:!border-rose-800"
                     >
-                      {cancellingJob ? "Cancelling..." : "Cancel Job"}
+                      <span className="!text-rose-600 dark:!text-rose-400">
+                        {cancellingJob ? "Cancelling..." : "Cancel Job"}
+                      </span>
                     </button>
                   )}
                   <button
                     type="button"
                     onClick={onClose}
-                    className="flex-shrink-0 rounded-lg bg-purple-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-purple-700 shadow-sm"
+                    className="ui-btn-primary-sm"
                   >
-                    Continue in Background
+                    <span>Continue in Background</span>
                   </button>
                 </div>
               </div>
@@ -191,12 +207,12 @@ export const AiGeneratorDrawer: React.FC<AiGeneratorDrawerProps> = ({
               className={`mb-5 flex items-start gap-2.5 rounded-xl border p-3.5 text-xs ${
                 isLimitExhaustion(generationError)
                   ? "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
-                  : "border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300"
+                  : "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300"
               }`}
             >
               <AlertCircle
-                className={`h-4 w-4 flex-shrink-0 mt-0.5 ${
-                  isLimitExhaustion(generationError) ? "text-amber-600 dark:text-amber-400" : "text-red-600"
+                className={`mt-0.5 h-4 w-4 shrink-0 ${
+                  isLimitExhaustion(generationError) ? "text-amber-600 dark:text-amber-400" : "text-rose-600"
                 }`}
               />
               <div>
@@ -217,27 +233,27 @@ export const AiGeneratorDrawer: React.FC<AiGeneratorDrawerProps> = ({
           <form onSubmit={handleSubmit} className="space-y-4 text-xs">
             {/* Syllabus Topic Selector */}
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="font-bold text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
-                  <BookOpen className="h-3.5 w-3.5 text-purple-600" />
+              <div className="mb-1 flex items-center justify-between">
+                <label className="ui-label flex items-center gap-1.5">
+                  <BookOpen className="h-3.5 w-3.5 text-tabicon" />
                   <span>Syllabus Topics *</span>
                 </label>
-                <span className="text-[11px] font-semibold text-purple-600 dark:text-purple-400">
+                <span className="ui-badge-code">
                   {selectedTopicIds.length} Selected
                 </span>
               </div>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400 mb-2">
+              <p className="section-mini-cap mb-2 !text-[11px]">
                 Select your desired syllabus topics. AI will intelligently select 1 to 3 balanced topics for synthesis.
               </p>
 
               {topicsLoading ? (
-                <div className="py-4 text-center text-gray-400">Loading syllabus topics...</div>
+                <div className="no-content-text py-4 text-center">Loading syllabus topics...</div>
               ) : syllabusTopics.length === 0 ? (
-                <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 text-gray-500 dark:border-gray-700 dark:bg-gray-900">
+                <div className="ui-subcard text-xs text-slate-500">
                   <span>Using default syllabus units (Topic #1).</span>
                 </div>
               ) : (
-                <div className="max-h-48 overflow-y-auto rounded-xl border border-gray-200 bg-gray-50 p-2.5 dark:border-gray-700 dark:bg-gray-900 space-y-2">
+                <div className="ui-subcard max-h-52 space-y-2.5 overflow-y-auto bg-[#f9faff] p-3 dark:bg-slate-900 scrollbar-thin">
                   {Object.entries(unitsMap).map(([unitTitle, topics]) => {
                     const unitTopicIds = topics.map((t) => t.id);
                     const isAllUnitSelected = unitTopicIds.length > 0 && unitTopicIds.every((id) => selectedTopicIds.includes(id));
@@ -254,15 +270,15 @@ export const AiGeneratorDrawer: React.FC<AiGeneratorDrawerProps> = ({
                     };
 
                     return (
-                      <div key={unitTitle} className="space-y-1">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-extrabold uppercase text-gray-500 tracking-wider">
+                      <div key={unitTitle} className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="section-mini-cap !text-[10px] font-bold uppercase tracking-wider">
                             {unitTitle}
                           </span>
                           <button
                             type="button"
                             onClick={toggleSelectAllUnit}
-                            className="text-[10px] font-bold text-purple-600 hover:text-purple-700 dark:text-purple-400 dark:hover:text-purple-300"
+                            className="ui-btn-ghost !py-0.5 !text-[10px]"
                           >
                             {isAllUnitSelected ? "Deselect Unit" : "Select Unit"}
                           </button>
@@ -276,10 +292,10 @@ export const AiGeneratorDrawer: React.FC<AiGeneratorDrawerProps> = ({
                                 key={t.id}
                                 onClick={() => toggleTopic(t.id)}
                                 title={t.topic_name}
-                                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all ${
+                                className={`ui-tab-pill-2 !px-2.5 !py-1 !text-[11px] ${
                                   isSelected
-                                    ? "bg-purple-600 text-white shadow-sm"
-                                    : "bg-white text-gray-700 border border-gray-200 hover:border-purple-300 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
+                                    ? "ui-tab-pill-2-active"
+                                    : "ui-tab-pill-2-idle !bg-white dark:!bg-slate-800"
                                 }`}
                               >
                                 {isSelected && <Check className="h-3 w-3" />}
@@ -296,16 +312,16 @@ export const AiGeneratorDrawer: React.FC<AiGeneratorDrawerProps> = ({
             </div>
 
             {/* Target Marks & Question Count Row */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="block font-bold text-gray-700 dark:text-gray-300 mb-1">
+                <label className="ui-label block">
                   Target Marks *
                 </label>
-                <select
+                <StyledSelect
                   value={maxMarks}
                   onChange={(e) => setMaxMarks(Number(e.target.value))}
                   disabled={isGenerating}
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 font-bold text-purple-700 focus:border-purple-500 focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-purple-300"
+                  className="ui-select mt-1 w-full !rounded-xl"
                 >
                   <option value="2">2 Marks (Short)</option>
                   <option value="4">4 Marks</option>
@@ -317,15 +333,15 @@ export const AiGeneratorDrawer: React.FC<AiGeneratorDrawerProps> = ({
                   <option value="15">15 Marks</option>
                   <option value="16">16 Marks (Comprehensive)</option>
                   <option value="20">20 Marks</option>
-                </select>
+                </StyledSelect>
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="font-bold text-gray-700 dark:text-gray-300">
+                <div className="flex items-center justify-between">
+                  <label className="ui-label">
                     Count *
                   </label>
-                  <span className="text-[10px] font-semibold text-purple-600">Max: 20</span>
+                  <span className="ui-badge-code !px-1.5 !py-0 !text-[10px]">Max: 20</span>
                 </div>
                 <input
                   type="number"
@@ -336,22 +352,22 @@ export const AiGeneratorDrawer: React.FC<AiGeneratorDrawerProps> = ({
                     setNumQuestions(Math.min(20, Math.max(1, Number(e.target.value) || 1)))
                   }
                   disabled={isGenerating}
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 font-bold text-gray-800 focus:border-purple-500 focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                  className="ui-input font-bold"
                 />
               </div>
             </div>
 
             {/* Bloom's Level & Difficulty Row */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="block font-bold text-gray-700 dark:text-gray-300 mb-1">
+                <label className="ui-label block">
                   Bloom&apos;s Level *
                 </label>
-                <select
+                <StyledSelect
                   value={knowledgeLevel}
                   onChange={(e) => setKnowledgeLevel(e.target.value)}
                   disabled={isGenerating}
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 font-medium text-gray-800 focus:border-purple-500 focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                  className="ui-select mt-1 w-full !rounded-xl"
                 >
                   <option value="K1">K1 — Remember</option>
                   <option value="K2">K2 — Understand</option>
@@ -359,33 +375,33 @@ export const AiGeneratorDrawer: React.FC<AiGeneratorDrawerProps> = ({
                   <option value="K4">K4 — Analyze</option>
                   <option value="K5">K5 — Evaluate</option>
                   <option value="K6">K6 — Create</option>
-                </select>
+                </StyledSelect>
               </div>
 
               <div>
-                <label className="block font-bold text-gray-700 dark:text-gray-300 mb-1">
+                <label className="ui-label block">
                   Difficulty Level
                 </label>
-                <select
+                <StyledSelect
                   value={difficulty}
                   onChange={(e) => setDifficulty(e.target.value)}
                   disabled={isGenerating}
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 font-medium text-gray-800 focus:border-purple-500 focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 capitalize"
+                  className="ui-select mt-1 w-full !rounded-xl capitalize"
                 >
                   <option value="easy">Easy</option>
                   <option value="medium">Medium</option>
                   <option value="hard">Hard</option>
-                </select>
+                </StyledSelect>
               </div>
             </div>
 
             {/* Prompt Specific / Custom Instructions Field */}
             <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="font-bold text-gray-700 dark:text-gray-300">
+              <div className="mb-1 flex flex-wrap items-center justify-between gap-1">
+                <label className="ui-label">
                   Prompt Specific (Optional)
                 </label>
-                <span className="text-[10px] text-gray-400">e.g. Include real-world scenario, numerical problem</span>
+                <span className="ui-muted-text !text-[10px]">e.g. Include real-world scenario, numerical problem</span>
               </div>
               <textarea
                 rows={2}
@@ -393,28 +409,30 @@ export const AiGeneratorDrawer: React.FC<AiGeneratorDrawerProps> = ({
                 onChange={(e) => setCustomPrompt(e.target.value)}
                 disabled={isGenerating}
                 placeholder="Add specific instructions or guidance for question generation..."
-                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-medium text-gray-800 placeholder-gray-400 focus:border-purple-500 focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 resize-none"
+                className="ui-input resize-none"
               />
             </div>
 
-            <div className="pt-2 flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 pt-2">
               {isGenerating ? (
                 <>
                   <button
                     type="button"
                     onClick={onClose}
-                    className="flex-1 rounded-xl border border-purple-300 bg-white py-3 text-xs font-bold text-purple-700 shadow-sm hover:bg-purple-50 dark:border-purple-700 dark:bg-gray-800 dark:text-purple-300"
+                    className="ui-btn-secondary flex-1"
                   >
-                    Access Other Screens
+                    <span>Access Other Screens</span>
                   </button>
                   {onCancelGeneration && (
                     <button
                       type="button"
                       onClick={onCancelGeneration}
                       disabled={cancellingJob}
-                      className="flex-1 rounded-xl border border-red-200 bg-red-50 py-3 text-xs font-bold text-red-700 shadow-sm hover:bg-red-100 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300 disabled:opacity-50 transition-all"
+                      className="ui-btn-secondary flex-1 !border-rose-200 hover:!bg-rose-50 dark:!border-rose-800"
                     >
-                      {cancellingJob ? "Cancelling..." : "Cancel Generation"}
+                      <span className="!text-rose-600 dark:!text-rose-400">
+                        {cancellingJob ? "Cancelling..." : "Cancel Generation"}
+                      </span>
                     </button>
                   )}
                 </>
@@ -422,7 +440,7 @@ export const AiGeneratorDrawer: React.FC<AiGeneratorDrawerProps> = ({
                 <button
                   type="submit"
                   disabled={selectedTopicIds.length === 0}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 py-3 text-sm font-bold text-white shadow-lg shadow-purple-500/25 transition-all hover:from-purple-700 hover:to-indigo-700 disabled:opacity-50 cursor-pointer"
+                  className="ui-btn-primary w-full !py-2.5"
                 >
                   <Sparkles className="h-4 w-4" />
                   <span>
@@ -435,12 +453,16 @@ export const AiGeneratorDrawer: React.FC<AiGeneratorDrawerProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="mt-5 border-t border-gray-100 pt-3 dark:border-gray-700 text-[11px] text-gray-400">
+        <div className="ui-muted-text mt-5 border-t border-slate-100 pt-3 !text-[11px] dark:border-slate-800">
           Generated candidate questions are placed in the pool and are ready to be mapped into question paper slots.
         </div>
       </div>
     </div>
   );
+
+  return typeof document !== "undefined"
+    ? createPortal(drawerContent, document.body)
+    : drawerContent;
 };
 
 export default AiGeneratorDrawer;

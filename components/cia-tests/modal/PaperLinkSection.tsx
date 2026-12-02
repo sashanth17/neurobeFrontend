@@ -1,6 +1,7 @@
 import React from "react";
 import { CreateCIATestPayload } from "@/types/cia-test.types";
 import { FileCheck, FileText, Link as LinkIcon } from "lucide-react";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 
 interface PaperLinkSectionProps {
   formData: CreateCIATestPayload;
@@ -16,19 +17,19 @@ export const PaperLinkSection: React.FC<PaperLinkSectionProps> = ({
   onChange,
 }) => {
   return (
-    <div className="space-y-4 pt-3 border-t border-gray-100 dark:border-gray-700">
-      <h4 className="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">
-        4. Question Paper & Blueprint Configuration (Optional)
+    <div className="ui-subcard space-y-4 p-4">
+      <h4 className="section-ti-sec uppercase tracking-wider !text-xs text-tabicon">
+        4. Question Paper &amp; Blueprint Configuration (Optional)
       </h4>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {/* Template Selector */}
         <div>
-          <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1 flex items-center gap-1.5">
-            <FileCheck className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />
-            Extraction / Blueprint Template
+          <label className="ui-label mb-1 flex items-center gap-1.5">
+            <FileCheck className="h-3.5 w-3.5 text-tabicon" />
+            <span>Extraction / Blueprint Template</span>
           </label>
-          <select
+          <StyledSelect
             value={formData.question_paper_template_id || ""}
             onChange={(e) =>
               onChange(
@@ -36,7 +37,7 @@ export const PaperLinkSection: React.FC<PaperLinkSectionProps> = ({
                 e.target.value ? Number(e.target.value) : null
               )
             }
-            className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-gray-800 transition-colors focus:border-purple-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+            className="ui-select w-full !rounded-xl"
           >
             <option value="">-- No Template Assigned --</option>
             {templates.map((tpl) => (
@@ -44,7 +45,7 @@ export const PaperLinkSection: React.FC<PaperLinkSectionProps> = ({
                 {tpl.name}
               </option>
             ))}
-          </select>
+          </StyledSelect>
         </div>
 
         {/* Question Paper Selector */}

@@ -8,18 +8,21 @@ import {
   ZoomIn,
   ZoomOut,
   AlertCircle,
+  X,
 } from "lucide-react";
 
 interface PDFViewerProps {
   file: File | string | null;
   fileName?: string;
   fileSize?: string;
+  onClose?: () => void;
 }
 
 const PDFViewer: React.FC<PDFViewerProps> = ({
   file,
   fileName = "Syllabus Document.pdf",
   fileSize = "",
+  onClose,
 }) => {
   const [resolvedUrl, setResolvedUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -114,12 +117,24 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
           <button
             type="button"
             onClick={handleOpenExternal}
-            className="flex items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-indigo-500"
+            className="flex items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1.5 text-xs font-semibold !text-white shadow-sm transition-colors hover:bg-indigo-500"
             title="Open in new window"
           >
             <ExternalLink className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Pop Out</span>
+            <span className="hidden sm:inline !text-white">Pop Out</span>
           </button>
+
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex items-center gap-1 rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-300 transition-colors hover:bg-slate-700 hover:text-white"
+              title="Close Split View"
+            >
+              <X className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline !text-slate-200">Close</span>
+            </button>
+          )}
         </div>
       </div>
 

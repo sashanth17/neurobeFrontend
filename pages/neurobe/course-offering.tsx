@@ -17,8 +17,9 @@ import { Success, Failure, getAuthUser } from "@/utils/function.utils";
 import IconSearch from "@/components/Icon/IconSearch";
 import IconPlus from "@/components/Icon/IconPlus";
 import AcademicTable from "@/components/common-components/TableComponent";
-import TextInput from "@/components/FormFields/TextInput.component";
-import CustomSelect from "@/components/FormFields/CustomSelect.component";
+import PageHeader from "@/components/common-components/PageHeader";
+import StatTabCard from "@/components/academic-setup/StatTabCard";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 import { makeCourseOfferingColumns } from "@/components/course-offering/courseOfferingColumns";
 import CourseOfferingModal from "@/components/course-offering/CourseOfferingModal";
 import PrivateRouter from "@/hook/privateRouter";
@@ -443,226 +444,244 @@ const CourseOfferingPage = () => {
   };
 
   return (
-    <div className="min-h-screen space-y-3 pb-8">
-      {/* ── Compact Header & Action Toolbar ──────────────────────────────── */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-200/70 pb-3 dark:border-slate-800">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-100 text-purple-700 shadow-xs dark:bg-purple-950/60 dark:text-purple-300">
-            <Layers className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
-                Classrooms
-              </h1>
-              <span className="inline-flex items-center rounded-full bg-purple-50 px-2.5 py-0.5 text-xs font-bold text-purple-700 border border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800">
-                {totalCount} Total
-              </span>
-              {lastRefreshed && (
-                <span className="hidden text-xs text-slate-400 dark:text-slate-500 sm:inline">
-                  • Synced {lastRefreshed.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Manage section deliveries, monitor student rosters, and assign faculty.
-            </p>
-          </div>
-        </div>
+    <div className="min-h-screen space-y-4 pb-8">
+      {/* ── Hero Header ──────────────────────────────────────────────────── */}
+      <PageHeader
+        className="ui-hero-card-curve-bottom !mb-0"
+        title="Classrooms"
+        subtitle={`Manage section deliveries, monitor student rosters, and assign faculty.${
+          lastRefreshed
+            ? ` &nbsp;&bull;&nbsp; <span class="font-semibold text-slate-700 dark:text-slate-200">Synced ${lastRefreshed.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>`
+            : ""
+        }`}
+        icon={<Layers className="h-6 w-6 text-[#2E24F6]" />}
+        records={`${totalCount} Total`}
+        actionBtn2={{
+          label: "Enroll Students",
+          icon: <Users className="h-4 w-4" />,
+          onClick: () => router.push("/neurobe/student-enrollment"),
+          outline: true,
+        }}
+        actionBtn1={{
+          label: "Create Classroom",
+          icon: <IconPlus className="h-4 w-4" />,
+          onClick: openCreate,
+        }}
+      />
 
-        {/* Action CTAs */}
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => router.push("/neurobe/student-enrollment")}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-purple-200 bg-purple-50/70 px-3 py-1.5 text-xs font-bold text-purple-700 hover:bg-purple-100 transition shadow-xs dark:border-purple-800 dark:bg-purple-950/30 dark:text-purple-300 dark:hover:bg-purple-900/40"
-          >
-            <Users className="h-3.5 w-3.5" />
-            <span>Enroll Students</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={openCreate}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs hover:from-purple-700 hover:to-indigo-700 active:scale-95 transition"
-          >
-            <IconPlus className="h-3.5 w-3.5" />
-            <span>Create Classroom</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={fetchAllData}
-            disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white p-1.5 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50 active:scale-95 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-            title="Refresh Classrooms"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin text-purple-600" : ""}`} />
-          </button>
-        </div>
+      {/* ── Summary Stat Cards ───────────────────────────────────────────── */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <StatTabCard
+          icon={<Layers className="h-8 w-8 shrink-0 text-color2 dark:text-indigo-400" />}
+          label="Total Classrooms"
+          subLabel="All Deliveries"
+          count={totalCount}
+          colorTheme="indigo"
+          active={ownershipFilter === "all"}
+          onClick={() => setOwnershipFilter("all")}
+        />
+        <StatTabCard
+          icon={<UserCheck className="h-8 w-8 shrink-0 text-purple-600 dark:text-purple-400" />}
+          label="My Created"
+          subLabel="Owned by Me"
+          count={myCreationsCount}
+          colorTheme="purple"
+          active={ownershipFilter === "my_creations"}
+          onClick={() => setOwnershipFilter("my_creations")}
+        />
+        <StatTabCard
+          icon={<ShieldCheck className="h-8 w-8 shrink-0 text-cyan-600 dark:text-cyan-400" />}
+          label="Other Instructors"
+          subLabel="Shared & Collaborators"
+          count={othersCount}
+          colorTheme="cyan"
+          active={ownershipFilter === "others"}
+          onClick={() => setOwnershipFilter("others")}
+        />
+        <StatTabCard
+          icon={<BookOpen className="h-8 w-8 shrink-0 text-emerald-600 dark:text-emerald-400" />}
+          label="Assigned Courses"
+          subLabel="Active Subjects"
+          count={assignedCourses.length}
+          colorTheme="emerald"
+        />
       </div>
 
-      {/* ── Unified Compact Filter Bar (Search, Course Dropdown, Tabs & Filters) ── */}
-      <div className="flex flex-col gap-2 rounded-xl border border-slate-200/90 bg-white p-2.5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          {/* Ownership Filter Pills */}
-          <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800 text-xs font-semibold">
-            <button
-              type="button"
-              onClick={() => setOwnershipFilter("all")}
-              className={`rounded-md px-2.5 py-1 transition flex items-center gap-1.5 ${
-                ownershipFilter === "all"
-                  ? "bg-white text-purple-700 shadow-xs dark:bg-slate-700 dark:text-white"
-                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-              }`}
-            >
-              <span>All Classrooms</span>
-              <span
-                className={`rounded-full px-1.5 py-0.2 text-[10px] ${
-                  ownershipFilter === "all"
-                    ? "bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300"
-                    : "bg-slate-200/80 text-slate-600 dark:bg-slate-700 dark:text-slate-400"
-                }`}
-              >
-                {totalCount}
-              </span>
-            </button>
+      {/* ── Workspace Canvas: Unified Filters + Table ───────────────────── */}
+      <div className="ui-card-bg space-y-4">
+        <div className="ui-card-compact flex flex-col gap-3">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            {/* Ownership Pill Tabs (.ui-tab-bar-in + .ui-tab-pill) */}
+            <div className="ui-tab-bar-in !flex-nowrap max-w-full overflow-x-auto scrollbar-thin shrink-0">
+              {[
+                {
+                  key: "all" as const,
+                  label: "All Classrooms",
+                  count: totalCount,
+                  icon: Layers,
+                },
+                {
+                  key: "my_creations" as const,
+                  label: "My Created",
+                  count: myCreationsCount,
+                  icon: UserCheck,
+                },
+                {
+                  key: "others" as const,
+                  label: "Other Instructors",
+                  count: othersCount,
+                  icon: ShieldCheck,
+                },
+              ].map((item) => {
+                const TabIcon = item.icon;
+                const active = ownershipFilter === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => setOwnershipFilter(item.key)}
+                    className={`ui-tab-pill !px-3 !py-1.5 cursor-pointer ${
+                      active ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                    }`}
+                  >
+                    <TabIcon className={`h-3.5 w-3.5 shrink-0 ${active ? "text-white" : "text-tabicon"}`} />
+                    <span>{item.label}</span>
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
+                        active
+                          ? "bg-white/20 !text-white"
+                          : "bg-[#E8EBFE] !text-[#281EFC] dark:bg-indigo-950/60 dark:!text-indigo-300"
+                      }`}
+                    >
+                      {item.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
 
-            <button
-              type="button"
-              onClick={() => setOwnershipFilter("my_creations")}
-              className={`rounded-md px-2.5 py-1 transition flex items-center gap-1.5 ${
-                ownershipFilter === "my_creations"
-                  ? "bg-white text-purple-700 shadow-xs dark:bg-slate-700 dark:text-white"
-                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-              }`}
-            >
-              <UserCheck className="h-3 w-3" />
-              <span>My Created</span>
-              <span
-                className={`rounded-full px-1.5 py-0.2 text-[10px] ${
-                  ownershipFilter === "my_creations"
-                    ? "bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300"
-                    : "bg-slate-200/80 text-slate-600 dark:bg-slate-700 dark:text-slate-400"
-                }`}
-              >
-                {myCreationsCount}
-              </span>
-            </button>
+            {/* Search Box + Refresh */}
+            <div className="flex items-center gap-2 flex-1 lg:justify-end min-w-0">
+              <div className="ui-search-wrap w-full lg:max-w-[320px] flex-1">
+                <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  placeholder="Search classrooms, course, faculty..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="ui-search-input !h-9"
+                />
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => setSearch("")}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
 
-            <button
-              type="button"
-              onClick={() => setOwnershipFilter("others")}
-              className={`rounded-md px-2.5 py-1 transition flex items-center gap-1.5 ${
-                ownershipFilter === "others"
-                  ? "bg-white text-purple-700 shadow-xs dark:bg-slate-700 dark:text-white"
-                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-              }`}
-            >
-              <ShieldCheck className="h-3 w-3" />
-              <span>Other Instructors</span>
-              <span
-                className={`rounded-full px-1.5 py-0.2 text-[10px] ${
-                  ownershipFilter === "others"
-                    ? "bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300"
-                    : "bg-slate-200/80 text-slate-600 dark:bg-slate-700 dark:text-slate-400"
-                }`}
-              >
-                {othersCount}
-              </span>
-            </button>
-          </div>
-
-          {/* Search Box */}
-          <div className="relative min-w-[220px] flex-1 max-w-[340px]">
-            <TextInput
-              placeholder="Search classrooms, course, faculty..."
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              icon={<IconSearch className="h-4 w-4" />}
-            />
-            {search && (
               <button
                 type="button"
-                onClick={() => setSearch("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                onClick={fetchAllData}
+                disabled={loading}
+                className="ui-btn-secondary-sm !h-9 !px-3 shrink-0 cursor-pointer disabled:opacity-50"
+                title="Refresh Classrooms"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin text-[#1D0EFF]" : ""}`} />
+                <span className="hidden sm:inline">Refresh</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Second Row: StyledSelect Dropdowns + Reset + Record Count */}
+          <div className="flex flex-wrap items-center gap-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800">
+            <div className="flex items-center gap-1.5">
+              <Filter className="h-3.5 w-3.5 text-tabicon shrink-0" />
+              <span className="ui-label uppercase">Course:</span>
+              <StyledSelect
+                value={selectedCourseFilter}
+                onChange={(e) => setSelectedCourseFilter(String(e.target.value || "all"))}
+                className="ui-select cursor-pointer !h-9 !py-1.5 !pr-3.5 min-w-[200px] max-w-[300px]"
+              >
+                {courseFilterOptions.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </StyledSelect>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <span className="ui-label uppercase">Term:</span>
+              <StyledSelect
+                value={semesterFilter}
+                onChange={(e) => setSemesterFilter(String(e.target.value || "all"))}
+                className="ui-select cursor-pointer !h-9 !py-1.5 !pr-3.5 min-w-[140px]"
+              >
+                {SEMESTER_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </StyledSelect>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <span className="ui-label uppercase">Status:</span>
+              <StyledSelect
+                value={activeFilter}
+                onChange={(e) => setActiveFilter(String(e.target.value || "active"))}
+                className="ui-select cursor-pointer !h-9 !py-1.5 !pr-3.5 min-w-[130px]"
+              >
+                {ACTIVE_FILTER_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </StyledSelect>
+            </div>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={clearAllFilters}
+                className="ui-btn-secondary-sm !h-9 !px-3 cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
+                <span>Reset</span>
               </button>
             )}
+
+            <div className="ml-auto">
+              <span className="ui-badge-pill !py-1 !px-3">
+                Showing <strong className="text-[#1D0EFF] dark:text-indigo-300">{filteredInstances.length}</strong> of {totalCount}
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* Second Row: Course Selector + Semester + Status + Archive + Clear */}
-        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
-          {/* Course Selector Dropdown */}
-          <div className="min-w-[240px] flex-1 max-w-[360px]">
-            <CustomSelect
-              options={courseFilterOptions}
-              value={courseFilterOptions.find((o) => o.value === selectedCourseFilter) ?? courseFilterOptions[0]}
-              onChange={(e) => setSelectedCourseFilter(String(e?.value ?? "all"))}
-              placeholder="Filter by Course"
-              isClearable={false}
-              className="text-xs"
-            />
-          </div>
-
-          {/* Semester Selector */}
-          <div className="w-[140px]">
-            <CustomSelect
-              options={SEMESTER_OPTIONS}
-              value={SEMESTER_OPTIONS.find((o) => o.value === semesterFilter) ?? SEMESTER_OPTIONS[0]}
-              onChange={(e) => setSemesterFilter(String(e?.value ?? "all"))}
-              placeholder="All Semesters"
-              isClearable={false}
-              className="text-xs"
-            />
-          </div>
-
-          {/* Single Active Filter */}
-          <div className="w-[140px]">
-            <CustomSelect
-              options={ACTIVE_FILTER_OPTIONS}
-              value={ACTIVE_FILTER_OPTIONS.find((o) => o.value === activeFilter) ?? ACTIVE_FILTER_OPTIONS[0]}
-              onChange={(e) => setActiveFilter(String(e?.value ?? "active"))}
-              placeholder="Active Status"
-              isClearable={false}
-              className="text-xs"
-            />
-          </div>
-
-          {/* Clear Filters CTA */}
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={clearAllFilters}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition"
-            >
-              <X className="h-3.5 w-3.5" />
-              <span>Reset</span>
-            </button>
-          )}
-
-          <div className="ml-auto text-xs text-slate-500 dark:text-slate-400 font-medium">
-            Showing <strong className="text-slate-800 dark:text-slate-200">{filteredInstances.length}</strong> of {totalCount}
-          </div>
-        </div>
-      </div>
-
-      {/* ── Classrooms Table ──────────────────────────────────────────────── */}
-      <div className="panel p-0 overflow-hidden border border-slate-200/80 rounded-xl dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
+        {/* ── Classrooms Table (variant="ui-table") ───────────────────────── */}
         <AcademicTable
+          variant="ui-table"
+          title="Classrooms Directory"
+          subtitle={`(${filteredInstances.length} ${filteredInstances.length === 1 ? "Record" : "Records"})`}
+          icon={<Layers className="h-4 w-4" />}
+          badgeText={activeSelectedCourse ? activeSelectedCourse.course_code : undefined}
           records={filteredInstances}
           columns={makeCourseOfferingColumns(openEdit, handleManageStudents, handleToggleArchive)}
           loading={loading}
+          pageSize={10}
+          showPagination={filteredInstances.length > 10}
+          paginationLabel="classrooms"
           noRecordsText={
             hasActiveFilters
               ? "No course classrooms match your current filters. Try resetting the filter criteria."
               : "No classrooms found for your assigned courses. Click '+ Create Classroom' to start one."
           }
           onRowClick={handleRowClick}
-          rowClassName={() => "cursor-pointer hover:bg-purple-50/40 dark:hover:bg-slate-800/60 transition-colors"}
+          rowClassName={() => "cursor-pointer hover:bg-indigo-50/40 dark:hover:bg-slate-800/60 transition-colors"}
         />
       </div>
 
