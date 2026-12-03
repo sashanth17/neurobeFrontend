@@ -195,9 +195,9 @@ export const CourseQuestionBankModal: React.FC<CourseQuestionBankModalProps> = (
   if (!isOpen) return null;
 
   return (
-    <div className="ui-modal-backdrop" onClick={onClose}>
+    <div className="ui-modal-backdrop !p-3 sm:!p-6" onClick={onClose}>
       <div
-        className="ui-modal-lg flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden"
+        className="ui-modal-xl !h-[90vh] !w-[94vw] !max-w-[1440px] p-5 sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

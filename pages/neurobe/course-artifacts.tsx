@@ -1009,11 +1009,19 @@ const InsCourseArtifacts = () => {
     useState<boolean>(false);
 
   const [splitScreenView, setSplitScreenView] = useState<boolean>(false);
+  const isSplitViewAllowed =
+    activeTab !== "dashboard" && activeTab !== "cia" && activeTab !== "cia_analytics";
   const [documentBlobUrl, setDocumentBlobUrl] = useState<string | null>(null);
   const [loadingDoc, setLoadingDoc] = useState<boolean>(false);
 
   useEffect(() => {
-    if (!splitScreenView) return;
+    if (!isSplitViewAllowed && splitScreenView) {
+      setSplitScreenView(false);
+    }
+  }, [isSplitViewAllowed, splitScreenView]);
+
+  useEffect(() => {
+    if (!splitScreenView || !isSplitViewAllowed) return;
     const sylId = activeSyllabus?.course_syllabus_id;
     if (!sylId) {
       setDocumentBlobUrl(null);
@@ -2987,7 +2995,7 @@ const InsCourseArtifacts = () => {
             >
               <ArrowLeft className="h-3 w-3" /> Back
             </button>
-            {activeSyllabus && (
+            {activeSyllabus && isSplitViewAllowed && (
               <button
                 type="button"
                 onClick={() => setSplitScreenView(!splitScreenView)}
@@ -3379,7 +3387,7 @@ const InsCourseArtifacts = () => {
                         </button>
                       )}
 
-                    {activeSyllabus && (
+                    {activeSyllabus && isSplitViewAllowed && (
                       <>
                         <button
                           type="button"
@@ -6284,7 +6292,7 @@ const InsCourseArtifacts = () => {
           </>
         );
 
-        if (splitScreenView) {
+        if (splitScreenView && isSplitViewAllowed) {
           return (
             <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
               <div className="sticky top-3 flex h-[calc(100vh-140px)] min-h-[600px] flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-900 shadow-sm dark:border-slate-800 lg:col-span-6">
