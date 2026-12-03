@@ -31,37 +31,44 @@ const MCQGenerationBankPage = () => {
 
   useEffect(() => {
     dispatch(setPageTitle("Course Question Bank"));
-    fetchAssignedCourses();
   }, [dispatch]);
+
+  useEffect(() => {
+    if (!router.isReady) return;
+    fetchAssignedCourses();
+  }, [router.isReady, router.query.course_id]);
 
   const fetchAssignedCourses = async () => {
     try {
       const userStr = typeof window !== "undefined" ? localStorage.getItem("user") : null;
       const user = userStr ? JSON.parse(userStr) : null;
       const body = { faculty_id: user?.id || 1, coordinator_id: user?.id || 1 };
-      const res: any = await Models.course.faculty_dashboard_overview(body).catch(() => null);
-      const raw = res?.courses || res?.data || res || [];
+      let res: any = await Models.course.faculty_dashboard_overview(body).catch(() => null);
+      let raw = res?.courses || res?.data || res || [];
+      if (!Array.isArray(raw) || raw.length === 0) {
+        const myRes: any = await Models.course.my_assigned_courses().catch(() => null);
+        raw = myRes?.courses || [];
+      }
       let formatted: CourseItem[] = FALLBACK_COURSES;
       if (Array.isArray(raw) && raw.length > 0) {
         formatted = raw.map((c: any, idx: number) => ({
           id: c.id || c.course_id || `c-${idx}`,
           code: c.code || c.course_code || `COURSE${idx}`,
           title: c.title || c.course_title || "Academic Course",
-          programme: c.programme || "B.Tech CSE",
+          programme: c.programme || c.programme_name || "B.Tech CSE",
           batch: c.batch_name || c.batch || "2024–2028",
           semester: c.semester || c.term || "Semester 5",
-          students_count: c.students_count || c.enrolled_students_count || 45,
-          role: c.role || "Course Instructor",
-          role_type: c.role_type || "instructor",
+          students_count: c.students_count || c.enrolled_students_count || c.total_students_enrolled || 45,
+          role: c.role || (c.is_coordinator ? "Course Coordinator" : "Course Instructor"),
+          role_type: c.role_type || (c.is_coordinator ? "coordinator" : "instructor"),
           questions_count: 20 + idx * 6,
           approved_questions_count: 15 + idx * 4,
           units_count: 5,
         }));
       }
-      setState({ courses: formatted });
 
       const cid = router.query.course_id;
-      const matched = cid
+      let matched = cid
         ? formatted.find(
             (c) =>
               String(c.id) === String(cid) ||
@@ -70,10 +77,34 @@ const MCQGenerationBankPage = () => {
           )
         : formatted[0];
 
+      if (!matched && cid) {
+        const fetchFn = Models.course?.detail || Models.course?.details;
+        const detail: any = fetchFn ? await fetchFn(cid).catch(() => null) : null;
+        if (detail) {
+          matched = {
+            id: detail.id || detail.course_id || cid,
+            code: detail.course_code || detail.code || `COURSE${cid}`,
+            title: detail.course_title || detail.title || "Academic Course",
+            programme: detail.programme_name || detail.programme || "B.Tech CSE",
+            batch: "2024–2028",
+            semester: detail.semester || "Semester 5",
+            students_count: detail.enrolled_students_count || 0,
+            role: "Course Coordinator",
+            role_type: "coordinator",
+            questions_count: 0,
+            approved_questions_count: 0,
+            units_count: 5,
+          };
+          formatted = [matched, ...formatted];
+        }
+      }
+
+      setState({ courses: formatted });
+
       if (matched) {
         setState({ selectedCourse: matched });
         fetchCourseUnits(matched.id);
-        fetchQuestions(matched.code || matched.id);
+        fetchQuestions(matched.id || matched.code);
       }
     } catch {
       setState({ courses: FALLBACK_COURSES });
@@ -126,11 +157,17 @@ const MCQGenerationBankPage = () => {
       <div className="mb-4 flex items-center justify-between">
         <button
           type="button"
-          onClick={() => router.push("/neurobe/mcq-generation")}
+          onClick={() => {
+            if (router.query.from === "artifacts" && state.selectedCourse?.id) {
+              router.push(`/neurobe/course-artifacts?course_id=${state.selectedCourse.id}&tab=mcq_generation`);
+            } else {
+              router.push("/neurobe/mcq-generation");
+            }
+          }}
           className="flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>Back to Assigned Courses</span>
+          <span>{router.query.from === "artifacts" ? "Back to MCQ Generator" : "Back to Assigned Courses"}</span>
         </button>
         {state.selectedCourse && (
           <div className="flex items-center gap-2">

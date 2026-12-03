@@ -57,7 +57,7 @@ export const AssemblyHeader: React.FC<AssemblyHeaderProps> = ({
             if (onBack) {
               onBack();
             } else {
-              router.push(`/neurobe/question-bank/${courseId}`);
+              router.push(`/neurobe/course-artifacts?course_id=${courseId}&tab=cia`);
             }
           }}
           className="ui-btn-ghost"

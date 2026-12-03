@@ -338,7 +338,7 @@ export default function CourseCard(props: any) {
       label: "CIA QUESTION PAPER",
       stageKey: "cia-papers",
       status: data?.academic_preparation?.cia_question_paper?.state || "not_started",
-      route: `/neurobe/question-bank/${targetCourseId}?tab=cia-tests`,
+      route: `/neurobe/course-artifacts?course_id=${targetCourseId}&tab=cia`,
       artifactsTab: "cia-papers",
       isUnlocked: isSyllabusApproved,
       unlockMessage: "Requires Syllabus Extraction to be approved first.",

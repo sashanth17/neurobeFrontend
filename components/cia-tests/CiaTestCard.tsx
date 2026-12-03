@@ -10,10 +10,8 @@ import {
   RotateCcw,
   Trash2,
   MoreVertical,
-  CheckCircle,
   FileText,
   AlertCircle,
-  Sparkles,
   Edit2,
 } from "lucide-react";
 import { CIATestItem } from "@/types/cia-test.types";
@@ -276,23 +274,6 @@ export const CiaTestCard: React.FC<CiaTestCardProps> = ({
 
         {/* Quick Action Buttons */}
         <div className="flex items-center gap-2">
-          {test.question_paper_template_id && (
-            <button
-              type="button"
-              onClick={() => {
-                const cId = test.course_id || router.query.courseId;
-                const testNameParam = test.test_name ? `&testName=${encodeURIComponent(test.test_name)}` : "";
-                router.push(
-                  `/neurobe/question-bank/${cId}/templates/${test.question_paper_template_id}/assembly?testId=${test.id}${testNameParam}`
-                );
-              }}
-              className="ui-btn-primary-sm"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Assemble Paper</span>
-            </button>
-          )}
-
           {!isArchivedView ? (
             <button
               type="button"

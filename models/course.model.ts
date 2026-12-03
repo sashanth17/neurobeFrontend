@@ -332,6 +332,20 @@ const course = {
         });
     },
 
+    course_question_bank: (courseId: number | string) => {
+        return new Promise((resolve, reject) => {
+            let url = `course/dashboard/courses/${courseId}/question-bank`;
+            commonInstance()
+                .get(url)
+                .then((res) => {
+                    resolve(res.data);
+                })
+                .catch((error) => {
+                    reject(error?.response?.data?.detail || error?.response?.data?.message || error?.message || error);
+                });
+        });
+    },
+
 };
 
 export default course;

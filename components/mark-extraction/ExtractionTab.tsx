@@ -513,14 +513,14 @@ export default function ExtractionTab({
               type="button"
               onClick={() => {
                 if (courseId) {
-                  router.push(`/neurobe/question-bank/${courseId}?tab=cia-tests`);
+                  router.push(`/neurobe/course-artifacts?course_id=${courseId}&tab=cia`);
                 } else {
                   router.push('/neurobe/my-assigned-courses');
                 }
               }}
               className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 dark:bg-amber-600 dark:hover:bg-amber-500 transition shrink-0 shadow-2xs cursor-pointer flex items-center gap-1.5"
             >
-              <span>Assign / Create Template</span>
+              <span>Assign / Create Blueprint</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>

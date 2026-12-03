@@ -10,7 +10,7 @@ const CIAQuestionPaperEditRedirect = () => {
     if (!router.isReady) return;
     const courseId = router.query.course_id || router.query.courseId;
     if (courseId) {
-      router.replace(`/neurobe/question-bank/${courseId}?tab=cia-tests`);
+      router.replace(`/neurobe/course-artifacts?course_id=${courseId}&tab=cia`);
     } else {
       router.replace("/neurobe/my-assigned-courses");
     }

@@ -564,14 +564,10 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
               <button
                 type="button"
                 onClick={() =>
-                  router.push(
-                    `/neurobe/question-bank/${courseId}?code=${encodeURIComponent(
-                      courseCode,
-                    )}&title=${encodeURIComponent(courseTitle)}`,
-                  )
+                  router.push(`/neurobe/mcq-generation/bank?course_id=${courseId}&from=artifacts`)
                 }
                 className="ui-btn-secondary-sm !rounded-full"
-                title="Open Course Question Bank"
+                title="Open MCQ Question Bank"
               >
                 <Layers className="h-3.5 w-3.5" />
                 <span>View Question Bank</span>

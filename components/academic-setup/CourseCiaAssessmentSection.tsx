@@ -24,7 +24,6 @@ import { useCiaTemplates } from "@/hook/useCiaTemplates";
 import useCiaTests from "@/hook/useCiaTests";
 import { useCourseOutcomes } from "@/hook/useCourseOutcomes";
 import { QuestionPaperTemplate, CreateTemplatePayload } from "@/types/cia-test.types";
-import TemplateCard from "@/components/cia-tests/templates/TemplateCard";
 import CreateTemplateModal from "@/components/cia-tests/templates/CreateTemplateModal";
 import QuestionAssemblyStudio from "@/components/cia-tests/assembly/QuestionAssemblyStudio";
 import CiaTestList from "@/components/cia-tests/CiaTestList";
@@ -217,7 +216,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                     >
                       1
                     </span>
-                    <span>Choose / Create Template</span>
+                    <span>Choose / Create Blueprint</span>
                     {activeTemplate && (
                       <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
                     )}
@@ -520,30 +519,16 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
             <div className="space-y-4">
               {/* Stepper Header Prompt */}
               <div className="ui-card">
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                  <div className="space-y-1">
-                    <span className="ui-badge-code">
-                      Step 1 of 3
-                    </span>
-                    <h2 className="section-ti pt-1">
-                      Choose an Existing Blueprint or Create a New One
-                    </h2>
-                    <p className="section-mini-cap">
-                      Select a blueprint template to populate question slots, or design a new template blueprint for this assessment.
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditingTemplate(null);
-                      setIsCreateTemplateModalOpen(true);
-                    }}
-                    className="ui-btn-primary-sm"
-                  >
-                    <Plus  />
-                    <span>Create New Blueprint</span>
-                  </button>
+                <div className="space-y-1">
+                  <span className="ui-badge-code">
+                    Step 1 of 3
+                  </span>
+                  <h2 className="section-ti pt-1">
+                    Choose an Existing Blueprint or Create a New One
+                  </h2>
+                  <p className="section-mini-cap">
+                    Select a blueprint to populate question slots, or design a new blueprint for this assessment.
+                  </p>
                 </div>
               </div>
 
@@ -625,7 +610,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                     className="ui-btn-primary w-full"
                   >
                     <Plus  />
-                    <span>Create Template</span>
+                    <span>Create Blueprint</span>
                   </button>
                 </div>
               </div>

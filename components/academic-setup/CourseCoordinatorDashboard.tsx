@@ -29,6 +29,7 @@ import {
 import Models from "@/imports/models.import";
 import { Success, Failure, getErrorMessage } from "@/utils/function.utils";
 import StyledSelect from "@/components/academic-admin/StyledSelect";
+import CourseQuestionBankModal from "./CourseQuestionBankModal";
 
 const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
@@ -61,6 +62,9 @@ export default function CourseCoordinatorDashboard({
 
   // Attainment Detail Modal State (Section 2.4)
   const [showAttainmentModal, setShowAttainmentModal] = useState(false);
+
+  // Course Generated Question Bank Modal State
+  const [showQuestionBankModal, setShowQuestionBankModal] = useState(false);
 
   // Fetch coordinator dashboard analytics
   const fetchDashboard = useCallback(async (silent = false) => {
@@ -102,17 +106,12 @@ export default function CourseCoordinatorDashboard({
   const activeQb = qbTab === "mcq" ? mcqQb : ciaQb;
 
   const handleOpenQb = () => {
-    if (qbTab === "mcq") {
-      if (onNavigateToTab) {
-        onNavigateToTab("mcq_generation");
-      }
-      router.push(`/neurobe/course-artifacts?course_id=${courseId}&tab=mcq_generation`);
-    } else {
-      if (onNavigateToTab) {
-        onNavigateToTab("cia");
-      }
-      router.push(`/neurobe/question-bank/${courseId}`);
+    const targetTab = qbTab === "mcq" ? "mcq_generation" : "cia";
+    if (onNavigateToTab) {
+      onNavigateToTab(targetTab);
+      return;
     }
+    router.push(`/neurobe/course-artifacts?course_id=${courseId}&tab=${targetTab}`);
   };
 
   // Abstract Donut Chart for Assessment Performance (Section 2.3)
@@ -601,10 +600,10 @@ export default function CourseCoordinatorDashboard({
               </div>
               <button
                 type="button"
-                onClick={handleOpenQb}
-                className="ui-btn-ghost cursor-pointer"
+                onClick={() => setShowQuestionBankModal(true)}
+                className="ui-btn-secondary-sm"
               >
-                <span>{qbTab === "mcq" ? "MCQ Section" : "View Bank"}</span>
+                <span>View Bank</span>
                 <ChevronRight className="h-3 w-3" />
               </button>
             </div>
@@ -684,7 +683,7 @@ export default function CourseCoordinatorDashboard({
             >
               <BookOpen className="h-3.5 w-3.5" />
               <span>
-                {qbTab === "mcq" ? "Open MCQ Generator & Quizzes" : "View CIA Question Bank & Papers"}
+                {qbTab === "mcq" ? "Open MCQ Generator & Quizzes" : "Open CIA Assessment"}
               </span>
             </button>
           </div>
@@ -1400,6 +1399,15 @@ export default function CourseCoordinatorDashboard({
           </div>
         </div>
       )}
+
+      {/* ── Course Generated Question Bank Modal ── */}
+      <CourseQuestionBankModal
+        isOpen={showQuestionBankModal}
+        courseId={courseId}
+        initialTab={qbTab}
+        onClose={() => setShowQuestionBankModal(false)}
+        onNavigateToTab={onNavigateToTab}
+      />
     </div>
   );
 }

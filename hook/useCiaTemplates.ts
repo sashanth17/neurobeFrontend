@@ -58,8 +58,8 @@ export const useCiaTemplates = (courseId: number | string) => {
       await fetchTemplates();
       return res || true;
     } catch (err: any) {
-      console.error("Failed to create template:", err);
-      Failure(err?.detail || err?.message || "Failed to create template");
+      console.error("Failed to create Blueprint:", err);
+      Failure(err?.detail || err?.message || "Failed to create Blueprint");
       return false;
     }
   };
