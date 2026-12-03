@@ -430,7 +430,7 @@ export default function CourseCoordinatorDashboard({
               <Grid3X3 />
             </div>
             <div>
-              <p className="stat-value">{counters.total_classrooms}</p>
+              <p className="stat-value">{counters.total_classrooms ?? 0}</p>
               <p className="stat-label">Total Classrooms</p>
             </div>
           </div>
@@ -441,7 +441,7 @@ export default function CourseCoordinatorDashboard({
             </div>
             <div>
               <p className="stat-value">
-                {counters.total_instructors}
+                {counters.total_instructors ?? 0}
               </p>
               <p className="stat-label">Assigned Instructors</p>
             </div>
