@@ -5693,7 +5693,7 @@ const InsCourseArtifacts = () => {
                   <button
                     type="button"
                     onClick={() =>
-                      router.push(`/neurobe/mcq-generation/bank?course_id=${courseIdParam}`)
+                      router.push(`/neurobe/course-artifacts?course_id=${courseIdParam}&tab=mcq_generation`)
                     }
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/40 dark:text-purple-300 rounded-xl transition cursor-pointer"
                   >

@@ -157,17 +157,11 @@ const MCQGenerationBankPage = () => {
       <div className="mb-4 flex items-center justify-between">
         <button
           type="button"
-          onClick={() => {
-            if (router.query.from === "artifacts" && state.selectedCourse?.id) {
-              router.push(`/neurobe/course-artifacts?course_id=${state.selectedCourse.id}&tab=mcq_generation`);
-            } else {
-              router.push("/neurobe/mcq-generation");
-            }
-          }}
+          onClick={() => router.push("/neurobe/mcq-generation")}
           className="flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>{router.query.from === "artifacts" ? "Back to MCQ Generator" : "Back to Assigned Courses"}</span>
+          <span>Back to Assigned Courses</span>
         </button>
         {state.selectedCourse && (
           <div className="flex items-center gap-2">

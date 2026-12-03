@@ -65,6 +65,7 @@ import CiaAnalyticsTab from "@/components/academic-setup/CiaAnalyticsTab";
 import McqVivaTab from "@/components/academic-setup/McqVivaTab";
 import CourseCoordinatorDashboard from "@/components/academic-setup/CourseCoordinatorDashboard";
 import CourseCiaAssessmentSection from "@/components/academic-setup/CourseCiaAssessmentSection";
+import CourseQuestionBankTab from "@/components/question-bank/CourseQuestionBankTab";
 import {
   SimplifiedMCQGenerator,
   HierarchyUnitItem,
@@ -160,7 +161,9 @@ const InsCourseArtifacts = () => {
     return "dashboard";
   });
 
-  const [mcqSubTab, setMcqSubTab] = useState<"generator" | "viva_report">(
+  const [mcqSubTab, setMcqSubTab] = useState<
+    "generator" | "question_sets" | "all_questions" | "viva_report"
+  >(
     () => {
       if (typeof window !== "undefined") {
         const p = new URLSearchParams(window.location.search).get("tab");
@@ -6236,6 +6239,30 @@ const InsCourseArtifacts = () => {
 
                   <button
                     type="button"
+                    onClick={() => setMcqSubTab("question_sets")}
+                    className={`ui-tab-pill-2 ${mcqSubTab === "question_sets"
+                        ? "ui-tab-pill-2-active"
+                        : "ui-tab-pill-2-idle"
+                      }`}
+                  >
+                    <Layers className="h-4 w-4" />
+                    <span>Question Sets</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setMcqSubTab("all_questions")}
+                    className={`ui-tab-pill-2 ${mcqSubTab === "all_questions"
+                        ? "ui-tab-pill-2-active"
+                        : "ui-tab-pill-2-idle"
+                      }`}
+                  >
+                    <BookOpen className="h-4 w-4" />
+                    <span>All Questions</span>
+                  </button>
+
+                  <button
+                    type="button"
                     onClick={() => setMcqSubTab("viva_report")}
                     className={`ui-tab-pill-2 ${mcqSubTab === "viva_report"
                       ? "ui-tab-pill-2-active "
@@ -6244,7 +6271,7 @@ const InsCourseArtifacts = () => {
 
                   >
                     <BarChart2 className="h-4 w-4" />
-                    <span>MCQ & Viva Performance / Analytics</span>
+                    <span>MCQ &amp; Viva Performance / Analytics</span>
                   </button>
                 </div>
 
@@ -6261,6 +6288,24 @@ const InsCourseArtifacts = () => {
                     )}
                     onGenerate={handleSimplifiedMCQGenerate}
                     isGeneratingAI={isGeneratingMCQ}
+                    onViewBank={() => setMcqSubTab("all_questions")}
+                  />
+                )}
+
+                {(mcqSubTab === "question_sets" || mcqSubTab === "all_questions") && (
+                  <CourseQuestionBankTab
+                    courseKey={String(courseIdParam || course?.course_code || "")}
+                    courseCode={course?.course_code ?? "COURSE"}
+                    courseTitle={course?.course_title ?? "Academic Course"}
+                    courseUnits={mcqHierarchyUnits.map((u) => ({
+                      unitId: u.unit_number,
+                      label: `Unit ${u.unit_number}`,
+                      title: u.unit_title,
+                      topics: (u.topics || []).map((t) => t.title),
+                    }))}
+                    controlledSubView={mcqSubTab === "question_sets" ? "sets" : "all-questions"}
+                    hideViewSwitcher
+                    onGenerateClick={() => setMcqSubTab("generator")}
                   />
                 )}
 

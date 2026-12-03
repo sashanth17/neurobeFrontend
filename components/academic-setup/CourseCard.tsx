@@ -329,7 +329,7 @@ export default function CourseCard(props: any) {
       totalVersions: sQuestionBank.totalVers,
       availableVersions: sQuestionBank.availableVersions,
       extra: qbCount !== undefined ? `${qbCount} Questions` : undefined,
-      route: `/neurobe/mcq-generation/bank?course_id=${targetCourseId}`,
+      route: `/neurobe/course-artifacts?course_id=${targetCourseId}&tab=mcq_generation`,
       artifactsTab: "question-bank",
       isUnlocked: isSyllabusApproved,
       unlockMessage: "Requires Syllabus Extraction to be approved first.",

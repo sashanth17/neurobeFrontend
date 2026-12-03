@@ -58,6 +58,7 @@ export interface SimplifiedMCQGeneratorProps {
     difficultyBreakdown?: Record<string, { easy: number; medium: number; hard: number }>;
   }) => Promise<void>;
   isGeneratingAI: boolean;
+  onViewBank?: () => void;
 }
 
 const BLOOM_LEVELS = [
@@ -113,6 +114,7 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
   loadingHierarchy = false,
   onGenerate,
   isGeneratingAI,
+  onViewBank,
 }) => {
   const router = useRouter();
   // Topic search term
@@ -560,18 +562,22 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
 
           {/* Quick Selection Actions */}
           <div className="flex flex-wrap items-center gap-2">
-            {courseId && (
+            {(onViewBank || courseId) && (
               <button
                 type="button"
-                onClick={() =>
-                  router.push(`/neurobe/mcq-generation/bank?course_id=${courseId}&from=artifacts`)
-                }
+                onClick={() => {
+                  if (onViewBank) {
+                    onViewBank();
+                  } else if (courseId) {
+                    router.push(`/neurobe/course-artifacts?course_id=${courseId}&tab=mcq_generation`);
+                  }
+                }}
                 className="ui-btn-secondary-sm !rounded-full"
                 title="Open MCQ Question Bank"
               >
                 <Layers className="h-3.5 w-3.5" />
                 <span>View Question Bank</span>
-                <ExternalLink className="h-3 w-3 opacity-70" />
+                {!onViewBank && <ExternalLink className="h-3 w-3 opacity-70" />}
               </button>
             )}
             <span className="ui-badge-code !rounded-full !py-1">

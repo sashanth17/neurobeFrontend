@@ -30,6 +30,9 @@ interface CourseQuestionBankTabProps {
   courseQuestions?: any[];
   courseUnits?: any[];
   onRefreshQuestions?: () => void;
+  controlledSubView?: "sets" | "all-questions";
+  hideViewSwitcher?: boolean;
+  onGenerateClick?: () => void;
 }
 
 const DEFAULT_EMPTY_QUESTIONS: any[] = [];
@@ -42,9 +45,23 @@ export const CourseQuestionBankTab: React.FC<CourseQuestionBankTabProps> = ({
   courseQuestions = DEFAULT_EMPTY_QUESTIONS,
   courseUnits = DEFAULT_EMPTY_UNITS,
   onRefreshQuestions,
+  controlledSubView,
+  hideViewSwitcher = false,
+  onGenerateClick,
 }) => {
   const router = useRouter();
-  const [activeSubView, setActiveSubView] = useState<"sets" | "detail" | "all-questions">("sets");
+  const [activeSubView, setActiveSubView] = useState<"sets" | "detail" | "all-questions">(
+    controlledSubView || "sets"
+  );
+
+  useEffect(() => {
+    if (controlledSubView) {
+      setActiveSubView(controlledSubView);
+      if (controlledSubView !== "sets") {
+        setSelectedSet(null);
+      }
+    }
+  }, [controlledSubView]);
   const [questionSets, setQuestionSets] = useState<QuestionSetItem[]>([]);
   const [loadingSets, setLoadingSets] = useState(false);
   const [selectedSet, setSelectedSet] = useState<QuestionSetItem | null>(null);
@@ -461,7 +478,13 @@ export const CourseQuestionBankTab: React.FC<CourseQuestionBankTabProps> = ({
             {/* Generate MCQs with AI */}
             <button
               type="button"
-              onClick={() => router.push(courseKey ? `/neurobe/mcq-generation?course_id=${courseKey}` : "/neurobe/mcq-generation")}
+              onClick={() => {
+                if (onGenerateClick) {
+                  onGenerateClick();
+                } else {
+                  router.push(courseKey ? `/neurobe/mcq-generation?course_id=${courseKey}` : "/neurobe/mcq-generation");
+                }
+              }}
               className="ui-btn-secondary !h-9 !py-1.5 !px-3.5 cursor-pointer"
             >
               <Sparkles className="h-3.5 w-3.5" />
@@ -491,8 +514,10 @@ export const CourseQuestionBankTab: React.FC<CourseQuestionBankTabProps> = ({
         </div>
 
         {/* Bottom Row: View Switcher Tabs + Coordinator Ownership Filter */}
+        {(!hideViewSwitcher || (isCoordOrAdmin && activeSubView === "sets")) && (
         <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-100 pt-2.5 dark:border-slate-800">
           {/* View Toggles (.ui-tab-bar-in + .ui-tab-pill) */}
+          {!hideViewSwitcher ? (
           <div className="ui-tab-bar-in !flex-nowrap max-w-full overflow-x-auto scrollbar-thin">
             <button
               type="button"
@@ -541,6 +566,7 @@ export const CourseQuestionBankTab: React.FC<CourseQuestionBankTabProps> = ({
               </span>
             </button>
           </div>
+          ) : <div />}
 
           {/* Coordinator Sliding Toggle: Created by me | Others */}
           {isCoordOrAdmin && activeSubView === "sets" && (
@@ -566,6 +592,7 @@ export const CourseQuestionBankTab: React.FC<CourseQuestionBankTabProps> = ({
             </div>
           )}
         </div>
+        )}
       </div>
 
       {/* VIEW 1: Question Sets List */}
