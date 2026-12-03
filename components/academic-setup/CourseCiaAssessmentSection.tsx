@@ -29,12 +29,13 @@ import QuestionAssemblyStudio from "@/components/cia-tests/assembly/QuestionAsse
 import CiaTestList from "@/components/cia-tests/CiaTestList";
 import CreateCiaTestModal from "@/components/cia-tests/modal/CreateCiaTestModal";
 import CiaAnalyticsTab from "./CiaAnalyticsTab";
+import CiaQuestionBankView from "./CiaQuestionBankView";
 
 interface CourseCiaAssessmentSectionProps {
   courseId: number | string;
   courseCode: string;
   courseTitle: string;
-  initialSubTab?: "builder" | "analytics";
+  initialSubTab?: "builder" | "analytics" | "question_bank";
 }
 
 export type CiaFlowStep = "overview" | "template_selection" | "assembly" | "schedule";
@@ -48,8 +49,8 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
   const router = useRouter();
   const validCourseId = Number(courseId) || 1;
 
-  // Outer section toggle: Builder (Linear Flow) vs CIA Analytics
-  const [activeSubTab, setActiveSubTab] = useState<"builder" | "analytics">(initialSubTab);
+  // Outer section toggle: Builder (Linear Flow) vs CIA Analytics vs CIA Question Bank
+  const [activeSubTab, setActiveSubTab] = useState<"builder" | "analytics" | "question_bank">(initialSubTab);
 
   // Stepper flow within the Assessment Builder: "overview" | "template_selection" | "assembly" | "schedule"
   const [flowStep, setFlowStep] = useState<CiaFlowStep>("overview");
@@ -176,12 +177,31 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
           </button>
         </div>
 
-        {/* Quick Helper / Info */}
-        <div className="flex items-center gap-2">
+        {/* Quick Helper / Info & View Question Bank */}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setActiveSubTab("question_bank")}
+            className={`ui-tab-pill-2 ${activeSubTab === "question_bank" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
+              }`}
+          >
+            <Layers className="h-4 w-4" />
+            <span>View Question Bank</span>
+          </button>
           <span className="section-mini-cap">Course:</span>
           <span className="ui-badge-code">{courseCode}</span>
         </div>
       </div>
+
+      {/* ── SUB-VIEW 3: CIA Question Bank (All CIA Questions Only) ── */}
+      {activeSubTab === "question_bank" && (
+        <CiaQuestionBankView
+          courseId={validCourseId}
+          courseCode={courseCode}
+          courseTitle={courseTitle}
+          onBack={() => setActiveSubTab("builder")}
+        />
+      )}
 
       {/* ── SUB-VIEW 2: CIA Analytics ── */}
       {activeSubTab === "analytics" && (

@@ -15,6 +15,7 @@ import Models from "@/imports/models.import";
 import StyledSelect from "@/components/academic-admin/StyledSelect";
 import FormattedMathText from "@/components/common-components/FormattedMathText";
 import { getErrorMessage } from "@/utils/function.utils";
+import { CiaGeneratedQuestion, CiaQuestionCard } from "./CiaQuestionBankView";
 
 interface CourseQuestionBankModalProps {
   isOpen: boolean;
@@ -22,27 +23,6 @@ interface CourseQuestionBankModalProps {
   initialTab?: "all" | "cia" | "mcq";
   onClose: () => void;
   onNavigateToTab?: (tab: string) => void;
-}
-
-interface CiaGeneratedQuestion {
-  id: number;
-  template_id?: number | null;
-  template_name?: string | null;
-  origin?: string | null;
-  question_type?: string | null;
-  max_marks?: number | null;
-  co_level?: string | null;
-  knowledge_level?: string | null;
-  primary_topic_name?: string | null;
-  topic_names?: string[] | null;
-  group_tag?: string | null;
-  question_text: string;
-  diagram_url?: string | null;
-  sub_questions?: any[] | null;
-  either_or_content?: any | null;
-  answer_guidelines?: string | null;
-  status?: string | null;
-  is_assigned?: boolean | null;
 }
 
 interface McqGeneratedQuestion {
@@ -359,91 +339,15 @@ export const CourseQuestionBankModal: React.FC<CourseQuestionBankModalProps> = (
             filteredItems.map((item, idx) => {
               const isExpanded = Boolean(expandedKeys[item.key]);
               if (item.kind === "cia") {
-                const q = item.data;
-                const topicLabel =
-                  q.primary_topic_name ||
-                  (Array.isArray(q.topic_names) && q.topic_names.length > 0 ? q.topic_names[0] : null);
-                const subQs = Array.isArray(q.sub_questions) ? q.sub_questions : [];
-
                 return (
-                  <div key={item.key} className="ui-subcard space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="ui-badge-code">#{idx + 1} • CIA</span>
-                        {q.knowledge_level && (
-                          <span className="ui-badge-purple">{q.knowledge_level}</span>
-                        )}
-                        {q.co_level && <span className="ui-badge-info">{q.co_level}</span>}
-                        <span className="ui-badge-code">{q.max_marks ?? 0} Marks</span>
-                        {q.template_name && (
-                          <span className="ui-badge-warning">{q.template_name}</span>
-                        )}
-                      </div>
-                      <span className="ui-muted-text text-[11px] capitalize">
-                        {q.status || "candidate"}
-                        {q.is_assigned ? " • Assigned" : ""}
-                      </span>
-                    </div>
-
-                    <div className="ui-body-text text-sm font-medium text-slate-800 dark:text-slate-100">
-                      <FormattedMathText text={q.question_text} asBlock />
-                    </div>
-
-                    {q.diagram_url && (
-                      <div className="rounded-lg border border-slate-200 bg-white p-2 dark:border-slate-700 dark:bg-slate-900">
-                        <img
-                          src={q.diagram_url}
-                          alt="Question diagram"
-                          className="max-h-48 w-auto rounded object-contain"
-                        />
-                      </div>
-                    )}
-
-                    {subQs.length > 0 && (
-                      <div className="space-y-1.5 rounded-lg border border-slate-200/80 bg-white/70 p-2.5 text-xs dark:border-slate-700 dark:bg-slate-900/50">
-                        {subQs.map((sq: any, sIdx: number) => (
-                          <div key={sIdx} className="flex items-start justify-between gap-2">
-                            <span className="text-slate-700 dark:text-slate-200">
-                              <strong>({sq.label || sIdx + 1})</strong>{" "}
-                              <FormattedMathText text={sq.question_text || sq.text || ""} />
-                            </span>
-                            {sq.marks != null && (
-                              <span className="ui-badge-code shrink-0">{sq.marks}M</span>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
-                      <span className="ui-muted-text">
-                        {topicLabel ? `Topic: ${topicLabel}` : q.origin || "CIA Question Pool"}
-                      </span>
-                      {q.answer_guidelines && (
-                        <button
-                          type="button"
-                          onClick={() => toggleExpand(item.key)}
-                          className="ui-btn-ghost !py-0.5 text-[11px]"
-                        >
-                          <span>{isExpanded ? "Hide Answer Key" : "Show Answer Key"}</span>
-                          {isExpanded ? (
-                            <ChevronUp className="h-3 w-3" />
-                          ) : (
-                            <ChevronDown className="h-3 w-3" />
-                          )}
-                        </button>
-                      )}
-                    </div>
-
-                    {isExpanded && q.answer_guidelines && (
-                      <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-2.5 text-xs text-slate-700 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-slate-200">
-                        <strong className="block text-emerald-700 dark:text-emerald-300">
-                          Answer Guidelines:
-                        </strong>
-                        <FormattedMathText text={q.answer_guidelines} asBlock />
-                      </div>
-                    )}
-                  </div>
+                  <CiaQuestionCard
+                    key={item.key}
+                    question={item.data}
+                    index={idx}
+                    isExpanded={isExpanded}
+                    onToggleExpand={() => toggleExpand(item.key)}
+                    showTypeTag
+                  />
                 );
               }
 
