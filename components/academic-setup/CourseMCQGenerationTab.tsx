@@ -123,18 +123,23 @@ export const CourseMCQGenerationTab: React.FC<CourseMCQGenerationTabProps> = ({
       attempts++;
       try {
         const statusRes: any = await Models.mcq.get_job_status(jobId);
-        const st = statusRes?.status || statusRes?.state;
-        if (st === "completed" || st === "SUCCESS") {
+        const st = String(statusRes?.status || statusRes?.state || "").toLowerCase();
+        if (st === "completed" || st === "complete" || st === "success") {
           clearInterval(interval);
           setIsGeneratingAI(false);
           Success(`AI Generated ${count} new MCQs successfully!`);
           await fetchCourseQuestions();
           setSubTab("review");
           setSelectedBannerFilter("recent");
-          if (statusRes?.question_ids && Array.isArray(statusRes.question_ids)) {
-            setRecentQuestionIds(statusRes.question_ids);
+          const ids = Array.isArray(statusRes?.question_ids)
+            ? statusRes.question_ids
+            : Array.isArray(statusRes?.data?.questions)
+            ? statusRes.data.questions.map((q: any) => q.id).filter(Boolean)
+            : null;
+          if (ids && ids.length > 0) {
+            setRecentQuestionIds(ids);
           }
-        } else if (st === "failed" || st === "FAILURE") {
+        } else if (st === "failed" || st === "failure") {
           clearInterval(interval);
           setIsGeneratingAI(false);
           Failure(`Generation failed: ${statusRes?.error || "Unknown error"}`);

@@ -77,20 +77,95 @@ export default function ClassroomDashboard({
   // Dual-Tab Analytics state (Section 5.1): Key Insights vs AI Remedies
   const [analyticsTab, setAnalyticsTab] = useState<"insights" | "remedies">("insights");
 
+  // Enrich MCQ dashboard data from mcq-viva-service when organization-service omits cross-service stats
+  const enrichMcqFallback = async (res: any) => {
+    const existingMcq = res?.mcq_performance;
+    if (existingMcq?.has_data && (existingMcq?.historical_tests?.length || 0) > 0) {
+      return res;
+    }
+    const effectiveCourseId = Number(courseId || res?.classroom?.course_id);
+    if (!effectiveCourseId || isNaN(effectiveCourseId)) return res;
+
+    try {
+      const testsRaw: any = await Models.mcq.list_tests({
+        course_instance_id: Number(instanceId),
+        course_id: effectiveCourseId,
+      });
+      const testsList: any[] = Array.isArray(testsRaw)
+        ? testsRaw
+        : testsRaw?.data ?? testsRaw?.results ?? testsRaw?.tests ?? [];
+      if (!testsList.length) return res;
+
+      const sorted = [...testsList].sort((a, b) =>
+        String(b.created_at || "").localeCompare(String(a.created_at || ""))
+      );
+      const reports = await Promise.allSettled(
+        sorted.map((t) => Models.mcq.get_test_report(t.test_id || t.id))
+      );
+
+      const historicalTests = sorted
+        .map((t, idx) => {
+          const repResult = reports[idx];
+          const rep = repResult?.status === "fulfilled" ? repResult.value : null;
+          const students: any[] = rep?.students || [];
+          const submittedCount = rep?.submitted_count ?? students.length;
+          const passCount = rep?.pass_count ?? students.filter((s) => (s.score_pct || 0) >= 50).length;
+          const total = students.length || 1;
+          const scoreTiers = students.length > 0 ? {
+            high: Math.round((students.filter((s) => (s.score_pct || 0) > 80).length / total) * 100),
+            good: Math.round((students.filter((s) => (s.score_pct || 0) >= 60 && (s.score_pct || 0) <= 80).length / total) * 100),
+            average: Math.round((students.filter((s) => (s.score_pct || 0) >= 40 && (s.score_pct || 0) < 60).length / total) * 100),
+            remedial: Math.round((students.filter((s) => (s.score_pct || 0) < 40).length / total) * 100),
+          } : null;
+
+          return {
+            test_id: t.test_id || t.id,
+            id: t.test_id || t.id,
+            title: t.title || t.test_name || t.test_code || "Classroom MCQ Assessment",
+            test_name: t.title || t.test_name,
+            test_code: t.test_code,
+            status: t.status,
+            total_questions: (Array.isArray(t.question_ids) && t.question_ids.length) || students[0]?.total_questions || 20,
+            average_score_pct: rep?.class_avg_pct !== undefined ? Math.round(rep.class_avg_pct * 10) / 10 : 0,
+            pass_rate_pct: submittedCount > 0 ? Math.round((passCount / submittedCount) * 1000) / 10 : 0,
+            total_attempts: submittedCount,
+            score_tiers: scoreTiers,
+            students: students,
+          };
+        })
+        .filter((item) => item.total_attempts > 0 || item.status === "Completed");
+
+      if (!historicalTests.length) return res;
+
+      return {
+        ...res,
+        mcq_performance: {
+          has_data: true,
+          empty_message: null,
+          latest_test: historicalTests[0],
+          historical_tests: historicalTests,
+        },
+      };
+    } catch {
+      return res;
+    }
+  };
+
   // Fetch Dashboard analytics
   const fetchDashboardData = useCallback(async (silent = false) => {
     if (!instanceId) return;
     if (!silent) setLoading(true);
     try {
       const res = await Models.course_instance.getClassroomDashboard(instanceId);
-      setData(res);
+      const enriched = await enrichMcqFallback(res);
+      setData(enriched);
     } catch (err: any) {
       console.error("Failed to load classroom dashboard:", err);
       Failure(getErrorMessage(err, "Failed to load classroom analytics"));
     } finally {
       if (!silent) setLoading(false);
     }
-  }, [instanceId]);
+  }, [instanceId, courseId]);
 
   useEffect(() => {
     fetchDashboardData(false);
@@ -266,17 +341,41 @@ export default function ClassroomDashboard({
   }, [cia?.historical_tests, selectedCiaTestId]);
 
   // ── MCQ Chart Data for Deep Dive ──────────────────────────────────────────
+  const matchesScoreTier = (scorePct: number, tier: string) => {
+    if (tier === "HIGH") return scorePct > 80;
+    if (tier === "GOOD") return scorePct >= 60 && scorePct <= 80;
+    if (tier === "AVERAGE") return scorePct >= 40 && scorePct < 60;
+    if (tier === "REMEDIAL") return scorePct < 40;
+    return true;
+  };
+
   const filteredMcqHistorical = useMemo(() => {
     const list = mcq?.historical_tests || [];
     if (selectedMcqTierFilter === "ALL") return list;
-    return list.filter((h: any) => {
+
+    return list.reduce((acc: any[], h: any) => {
+      if (Array.isArray(h.students) && h.students.length > 0) {
+        const matched = h.students.filter((s: any) =>
+          matchesScoreTier(Number(s.score_pct) || 0, selectedMcqTierFilter)
+        );
+        if (matched.length === 0) return acc;
+        const tierAvg = Math.round(
+          (matched.reduce((sum: number, s: any) => sum + (Number(s.score_pct) || 0), 0) / matched.length) * 10
+        ) / 10;
+        acc.push({
+          ...h,
+          average_score_pct: tierAvg,
+          tier_meta: `${matched.length}/${h.students.length} students`,
+        });
+        return acc;
+      }
+
       const score = Number(h.average_score_pct) || 0;
-      if (selectedMcqTierFilter === "HIGH") return score >= 80;
-      if (selectedMcqTierFilter === "GOOD") return score >= 60 && score < 80;
-      if (selectedMcqTierFilter === "AVERAGE") return score >= 40 && score < 60;
-      if (selectedMcqTierFilter === "REMEDIAL") return score < 40;
-      return true;
-    });
+      if (matchesScoreTier(score, selectedMcqTierFilter)) {
+        acc.push(h);
+      }
+      return acc;
+    }, []);
   }, [mcq?.historical_tests, selectedMcqTierFilter]);
 
   const mcqChartSeries = useMemo(() => {
@@ -692,22 +791,22 @@ export default function ClassroomDashboard({
                   <div className="grid grid-cols-4 gap-2 text-center text-xs">
                     <div className="ui-subcard !p-2 !border-emerald-200 !bg-emerald-50/60 dark:!bg-emerald-950/30 dark:!border-emerald-800">
                       <div className="text-[10px] text-emerald-700 font-bold">&gt; 80%</div>
-                      <div className="font-extrabold text-emerald-800 dark:text-emerald-300">42%</div>
+                      <div className="font-extrabold text-emerald-800 dark:text-emerald-300">{mcq.latest_test?.score_tiers?.high ?? 42}%</div>
                       <div className="text-[9px] text-slate-500">High</div>
                     </div>
                     <div className="ui-subcard !p-2 !border-blue-200 !bg-blue-50/60 dark:!bg-blue-950/30 dark:!border-blue-800">
                       <div className="text-[10px] text-blue-700 font-bold">60-80%</div>
-                      <div className="font-extrabold text-blue-800 dark:text-blue-300">38%</div>
+                      <div className="font-extrabold text-blue-800 dark:text-blue-300">{mcq.latest_test?.score_tiers?.good ?? 38}%</div>
                       <div className="text-[9px] text-slate-500">Good</div>
                     </div>
                     <div className="ui-subcard !p-2 !border-amber-200 !bg-amber-50/60 dark:!bg-amber-950/30 dark:!border-amber-800">
                       <div className="text-[10px] text-amber-700 font-bold">40-60%</div>
-                      <div className="font-extrabold text-amber-800 dark:text-amber-300">14%</div>
+                      <div className="font-extrabold text-amber-800 dark:text-amber-300">{mcq.latest_test?.score_tiers?.average ?? 14}%</div>
                       <div className="text-[9px] text-slate-500">Average</div>
                     </div>
                     <div className="ui-subcard !p-2 !border-rose-200 !bg-rose-50/60 dark:!bg-rose-950/30 dark:!border-rose-800">
                       <div className="text-[10px] text-rose-700 font-bold">&lt; 40%</div>
-                      <div className="font-extrabold text-rose-800 dark:text-rose-300">6%</div>
+                      <div className="font-extrabold text-rose-800 dark:text-rose-300">{mcq.latest_test?.score_tiers?.remedial ?? 6}%</div>
                       <div className="text-[9px] text-slate-500">Remedial</div>
                     </div>
                   </div>
@@ -1586,7 +1685,10 @@ export default function ClassroomDashboard({
                           filteredMcqHistorical.map((h: any) => (
                             <tr key={h.test_id || h.id}>
                               <td className="font-semibold text-slate-900 dark:text-white">
-                                {h.title || h.test_name || `Quiz #${h.test_id}`}
+                                <span>{h.title || h.test_name || `Quiz #${h.test_id}`}</span>
+                                {h.tier_meta && (
+                                  <span className="ml-2 text-xs font-medium text-slate-500">({h.tier_meta})</span>
+                                )}
                               </td>
                               <td className="text-center font-bold text-amber-600 whitespace-nowrap">{h.average_score_pct}%</td>
                               <td className="text-center whitespace-nowrap">

@@ -72,6 +72,72 @@ export default function CourseCoordinatorDashboard({
     if (!silent) setLoading(true);
     try {
       const data: any = await Models.course.coordinator_dashboard(courseId);
+      const ap = data?.assessment_performance;
+      if (ap && (!(ap.available_mcq_tests?.length) || ap.latest_mcq?.pass_percentage === null)) {
+        try {
+          const testsRaw: any = await Models.mcq.list_tests({ course_id: Number(courseId) });
+          const testsList: any[] = Array.isArray(testsRaw)
+            ? testsRaw
+            : testsRaw?.data ?? testsRaw?.results ?? testsRaw?.tests ?? [];
+          if (testsList.length > 0) {
+            const sortedMcq = [...testsList].sort((a, b) =>
+              String(b.created_at || "").localeCompare(String(a.created_at || ""))
+            );
+            const mcqReports = await Promise.allSettled(
+              sortedMcq.map((t) => Models.mcq.get_test_report(t.test_id || t.id))
+            );
+            const buildEmptyRanges = () => ({
+              "0-39% (Fail)": 0,
+              "40-49% (Pass Boundary)": 0,
+              "50-59% (Average)": 0,
+              "60-74% (First Class)": 0,
+              "75-100% (Distinction)": 0,
+            });
+            const addToRange = (ranges: Record<string, number>, pct: number) => {
+              if (pct < 40) ranges["0-39% (Fail)"]++;
+              else if (pct < 50) ranges["40-49% (Pass Boundary)"]++;
+              else if (pct < 60) ranges["50-59% (Average)"]++;
+              else if (pct < 75) ranges["60-74% (First Class)"]++;
+              else ranges["75-100% (Distinction)"]++;
+            };
+            const mcqRangesAll = buildEmptyRanges();
+            const mcqRangesByTest: Record<string, Record<string, number>> = {};
+            sortedMcq.forEach((t, idx) => {
+              const tid = String(t.test_id || t.id);
+              const repRes = mcqReports[idx];
+              const rep = repRes?.status === "fulfilled" ? repRes.value : null;
+              const testRanges = buildEmptyRanges();
+              (rep?.students || []).forEach((st: any) => {
+                const pct = Number(st.score_pct) || 0;
+                addToRange(mcqRangesAll, pct);
+                addToRange(testRanges, pct);
+              });
+              mcqRangesByTest[tid] = testRanges;
+            });
+
+            const latest = sortedMcq[0];
+            const firstRepRes = mcqReports[0];
+            const rep: any = firstRepRes?.status === "fulfilled" ? firstRepRes.value : null;
+            const submitted = rep?.submitted_count || rep?.students?.length || 0;
+            const passPct = submitted > 0 ? Math.round(((rep?.pass_count || 0) / submitted) * 1000) / 10 : null;
+            data.assessment_performance = {
+              ...ap,
+              latest_mcq: {
+                name: latest.title || latest.test_name || latest.test_code,
+                pass_percentage: passPct,
+              },
+              available_mcq_tests: sortedMcq.map((t) => ({
+                id: t.test_id || t.id,
+                name: t.title || t.test_name || t.test_code,
+              })),
+              mcq_mark_ranges: mcqRangesAll,
+              mcq_ranges_by_test: mcqRangesByTest,
+            };
+          }
+        } catch {
+          // Non-fatal fallback
+        }
+      }
       setDashboardData(data);
     } catch (err: any) {
       console.error("Failed to load coordinator dashboard:", err);
@@ -342,11 +408,24 @@ export default function CourseCoordinatorDashboard({
     },
   }), [poAttainments]);
 
-  // Mark Range Distribution Bar Chart (Section 2.3 drilldown)
+  // Mark Range Distribution Bar/Line Chart (Section 2.3 drilldown)
+  const activeMarkRanges = useMemo(() => {
+    if (drilldownType === "MCQ") {
+      if (selectedAssessmentId !== "ALL" && assessment.mcq_ranges_by_test?.[String(selectedAssessmentId)]) {
+        return assessment.mcq_ranges_by_test[String(selectedAssessmentId)];
+      }
+      return assessment.mcq_mark_ranges || assessment.mark_ranges || {};
+    }
+    return assessment.mark_ranges || {};
+  }, [assessment, drilldownType, selectedAssessmentId]);
+
   const markRangeSeries = useMemo(() => {
-    const ranges = assessment.mark_ranges || {};
-    return [{ name: "Students", data: Object.values(ranges) as number[] }];
-  }, [assessment]);
+    return [{
+      name: "Students",
+      type: drilldownChartType,
+      data: Object.values(activeMarkRanges) as number[],
+    }];
+  }, [activeMarkRanges, drilldownChartType]);
 
   const markRangeOptions: any = useMemo(() => ({
     chart: { type: drilldownChartType, height: 245, toolbar: { show: false }, fontFamily: "inherit" },
@@ -370,8 +449,12 @@ export default function CourseCoordinatorDashboard({
       curve: "smooth",
       width: drilldownChartType === "line" ? 3 : 0,
     },
+    markers: {
+      size: drilldownChartType === "line" ? 5 : 0,
+      hover: { size: 7 },
+    },
     xaxis: {
-      categories: Object.keys(assessment.mark_ranges || {}),
+      categories: Object.keys(activeMarkRanges),
       labels: { style: { colors: "#64748b", fontSize: "11px", fontWeight: 600 } },
     },
     yaxis: {
@@ -381,10 +464,10 @@ export default function CourseCoordinatorDashboard({
     legend: { show: false },
     dataLabels: {
       enabled: true,
-      offsetY: drilldownChartType === "bar" ? -18 : -6,
+      offsetY: drilldownChartType === "bar" ? -18 : -8,
       style: { fontSize: "11px", fontWeight: "bold", colors: ["#111044"] },
     },
-  }), [assessment, drilldownChartType]);
+  }), [activeMarkRanges, drilldownChartType]);
 
   // Build matrix lookup for 4-tier heatmap
   const matrixCellMap = useMemo(() => {
@@ -1246,6 +1329,7 @@ export default function CourseCoordinatorDashboard({
 
             <div className="ui-subcard mt-3 min-h-[260px]">
               <ReactApexChart
+                key={`mark-range-${drilldownChartType}-${drilldownType}-${selectedAssessmentId}`}
                 options={markRangeOptions}
                 series={markRangeSeries}
                 type={drilldownChartType}
