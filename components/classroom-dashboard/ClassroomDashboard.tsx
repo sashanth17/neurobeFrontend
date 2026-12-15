@@ -202,12 +202,19 @@ export default function ClassroomDashboard({
 
   const cia = data?.cia_performance || { has_data: false };
   const mcq = data?.mcq_performance || { has_data: false };
-  const kLevels = data?.knowledge_level_stats?.distribution || [];
+  const kStats = data?.knowledge_level_stats || { has_data: false, dominant_k_level: null, distribution: [] };
+  const kLevels = kStats.distribution || [];
   const coData = data?.co_attainment || { has_data: false, attainments: [] };
   const copoAttainment = data?.copo_attainment || { has_data: false };
   const copoGrid = copoAttainment.grid || [];
   const copoMatrix = copoAttainment.matrix || [];
   const copoPoAttainments = copoAttainment.po_attainments || [];
+  const poColumns: string[] = useMemo(() => {
+    if (Array.isArray(copoAttainment?.po_columns) && copoAttainment.po_columns.length > 0) {
+      return copoAttainment.po_columns;
+    }
+    return Array.from({ length: 12 }, (_, idx) => `PO${idx + 1}`);
+  }, [copoAttainment]);
   const keyInsights = data?.key_insights || [];
   const aiRemedies = data?.ai_remedial_actions || [];
 
@@ -220,11 +227,18 @@ export default function ClassroomDashboard({
   }, [copoPoAttainments]);
 
   const displayPoList = useMemo(() => {
-    if (copoPoAttainments && copoPoAttainments.length > 0) {
-      return copoPoAttainments;
-    }
-    return [];
-  }, [copoPoAttainments]);
+    return poColumns.map((poCode) => {
+      if (poAttainmentsMap[poCode]) return poAttainmentsMap[poCode];
+      return {
+        po: poCode,
+        label: poCode,
+        level: null,
+        percentage: null,
+        is_mapped: false,
+        is_attained: false,
+      };
+    });
+  }, [poColumns, poAttainmentsMap]);
 
   // Average CO Attainment
   const avgCoAttainment = useMemo(() => {
@@ -451,56 +465,95 @@ export default function ClassroomDashboard({
     };
   }, [filteredMcqHistorical, mcqChartType]);
 
-  // ── Bloom's Taxonomy Donut Chart (Matching reference image) ─────────────────
-  const bloomsSeries = useMemo(() => {
-    if (!kLevels || kLevels.length === 0 || !data?.knowledge_level_stats?.has_data) {
-      return [];
-    }
-    return kLevels.map((k: any) => k.question_count || 0);
-  }, [kLevels, data]);
+  // ── Student K-Level Grouped Bar Chart (CIA vs MCQ & Viva) ─────────────────
+  const activeKLevelChartItems = useMemo(() => {
+    if (!kLevels || kLevels.length === 0) return [];
+    return kLevels.filter(
+      (k: any) =>
+        k.level === "K1" ||
+        k.level === "K2" ||
+        k.level === "K3" ||
+        k.level === "K4" ||
+        k.cia_pct !== null ||
+        k.mcq_pct !== null
+    );
+  }, [kLevels]);
 
-  const bloomsOptions: any = useMemo(() => {
-    const labels =
-      kLevels.length > 0 && data?.knowledge_level_stats?.has_data
-        ? kLevels.map((k: any) => `${k.level} - ${k.name}`)
-        : ["Remember", "Understand", "Apply", "Analyze", "Evaluate", "Create"];
+  const kLevelBarSeries = useMemo(() => {
+    return [
+      {
+        name: "CIA (Confirmed Marks)",
+        data: activeKLevelChartItems.map((k: any) =>
+          k.cia_pct !== null && k.cia_pct !== undefined ? Number(k.cia_pct) : 0
+        ),
+      },
+      {
+        name: "MCQ & Viva (Test Answers)",
+        data: activeKLevelChartItems.map((k: any) =>
+          k.mcq_pct !== null && k.mcq_pct !== undefined ? Number(k.mcq_pct) : 0
+        ),
+      },
+    ];
+  }, [activeKLevelChartItems]);
 
-    const avgKScore =
-      kLevels.length > 0 && data?.knowledge_level_stats?.has_data
-        ? Math.round(kLevels.reduce((acc: number, k: any) => acc + (k.score_pct || 0), 0) / kLevels.length)
-        : 0;
-
+  const kLevelBarOptions: any = useMemo(() => {
     return {
       chart: {
-        type: "donut",
-      },
-      labels: labels,
-      colors: ["#3b82f6", "#10b981", "#f59e0b", "#8b5cf6", "#06b6d4", "#ec4899"],
-      dataLabels: {
-        enabled: false,
+        type: "bar",
+        toolbar: { show: false },
+        fontFamily: "inherit",
       },
       plotOptions: {
-        pie: {
-          donut: {
-            size: "70%",
-            labels: {
-              show: true,
-              total: {
-                show: true,
-                label: "Cognitive Avg",
-                formatter: () => `${avgKScore}%`,
-                style: { fontSize: "14px", fontWeight: "bold", color: "#111827" },
-              },
+        bar: {
+          horizontal: false,
+          columnWidth: "56%",
+          borderRadius: 5,
+          dataLabels: { position: "top" },
+        },
+      },
+      colors: ["#6366f1", "#10b981"],
+      fill: { type: "solid", opacity: 1 },
+      dataLabels: {
+        enabled: true,
+        offsetY: -16,
+        formatter: (val: number) => (val > 0 ? `${Math.round(val)}%` : ""),
+        style: { fontSize: "9px", fontWeight: "bold", colors: ["#111827"] },
+      },
+      xaxis: {
+        categories: activeKLevelChartItems.map((k: any) => k.level),
+        labels: { style: { colors: "#475569", fontSize: "11px", fontWeight: 700 } },
+      },
+      yaxis: {
+        min: 0,
+        max: 100,
+        labels: {
+          formatter: (val: number) => `${Math.round(val)}%`,
+          style: { colors: "#64748b", fontSize: "11px" },
+        },
+      },
+      annotations: {
+        yaxis: [
+          {
+            y: 60,
+            borderColor: "#ec4899",
+            strokeDashArray: 3,
+            label: {
+              borderColor: "#ec4899",
+              style: { color: "#fff", background: "#ec4899", fontSize: "10px" },
+              text: "Target: 60%",
             },
           },
-        },
+        ],
       },
       legend: {
         position: "bottom",
         fontSize: "11px",
       },
+      tooltip: {
+        y: { formatter: (val: number) => `${Number(val).toFixed(1)}%` },
+      },
     };
-  }, [kLevels]);
+  }, [activeKLevelChartItems]);
 
   if (loading) {
     return (
@@ -591,8 +644,8 @@ export default function ClassroomDashboard({
         />
         <StatTabCard
           icon={<HelpCircle className="h-7 w-7 shrink-0 text-amber-500 dark:text-amber-400" />}
-          label="Latest MCQ Avg"
-          subLabel={mcq.latest_test?.title || (mcq.has_data ? "Classroom MCQ Drill" : "No drills")}
+          label="Latest MCQ & Viva Avg"
+          subLabel={mcq.latest_test?.title || (mcq.has_data ? "MCQ & Viva Drill" : "No drills")}
           count={
             mcq.latest_test?.average_score_pct !== undefined && mcq.latest_test?.average_score_pct !== null
               ? `${mcq.latest_test.average_score_pct}%`
@@ -604,10 +657,10 @@ export default function ClassroomDashboard({
           icon={<Target className="h-7 w-7 shrink-0 text-purple-600 dark:text-purple-400" />}
           label="CO Attainment"
           subLabel={
-            coData.has_data && avgCoAttainment >= 70
-              ? "Above 70% Target"
+            coData.has_data && avgCoAttainment >= 60
+              ? "Above 60% Target"
               : coData.has_data
-              ? "Below 70% Target"
+              ? "Below 60% Target"
               : "Awaiting tests"
           }
           count={coData.has_data && avgCoAttainment > 0 ? `${avgCoAttainment}%` : "—"}
@@ -663,19 +716,19 @@ export default function ClassroomDashboard({
                   <div className="grid grid-cols-3 gap-2 text-center pt-2.5 border-t border-slate-100 dark:border-slate-800">
                     <div>
                       <div className="text-lg font-extrabold text-[#1D0EFF] dark:text-indigo-400">
-                        {cia.latest_test?.average_score_pct || 76}%
+                        {cia.latest_test?.average_score_pct ?? 0}%
                       </div>
                       <div className="text-[11px] text-slate-500 font-medium">Class Average</div>
                     </div>
                     <div>
                       <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
-                        {cia.latest_test?.pass_rate_pct || 88}%
+                        {cia.latest_test?.pass_rate_pct ?? 0}%
                       </div>
                       <div className="text-[11px] text-slate-500 font-medium">Pass Rate</div>
                     </div>
                     <div>
                       <div className="text-lg font-extrabold text-indigo-600 dark:text-indigo-400">
-                        {cia.latest_test?.appeared_students || data?.classroom?.enrolled_students || 0}
+                        {cia.latest_test?.appeared_students ?? data?.classroom?.enrolled_students ?? 0}
                       </div>
                       <div className="text-[11px] text-slate-500 font-medium">Appeared</div>
                     </div>
@@ -735,9 +788,9 @@ export default function ClassroomDashboard({
                 </div>
                 <div>
                   <h3 className="section-ti">
-                    Multiple Choice Questions (MCQ)
+                    MCQ &amp; Viva Performance
                   </h3>
-                  <p className="section-mini-cap">Formative assessment evaluation</p>
+                  <p className="section-mini-cap">Combined evaluation from test_answers &amp; viva</p>
                 </div>
               </div>
               <button
@@ -755,28 +808,35 @@ export default function ClassroomDashboard({
                 <div className="ui-subcard !p-4 hover:border-indigo-300 transition">
                   <div className="flex items-center justify-between mb-2">
                     <span className="card-ti font-bold text-slate-900 dark:text-slate-100">
-                      {mcq.latest_test?.title || "Classroom MCQ Assessment"}
+                      {mcq.latest_test?.title || "Classroom MCQ & Viva"}
                     </span>
-                    <span className="ui-badge-purple">
-                      {mcq.latest_test?.total_questions || 20} Questions
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {mcq.latest_test?.viva_average_score_pct !== null && mcq.latest_test?.viva_average_score_pct !== undefined && (
+                        <span className="ui-badge-success">
+                          Viva: {mcq.latest_test.viva_average_score_pct}%
+                        </span>
+                      )}
+                      <span className="ui-badge-purple">
+                        {mcq.latest_test?.total_questions || 10} Qs
+                      </span>
+                    </div>
                   </div>
                   <div className="grid grid-cols-3 gap-2 text-center pt-2.5 border-t border-slate-100 dark:border-slate-800">
                     <div>
                       <div className="text-lg font-extrabold text-amber-600 dark:text-amber-400">
-                        {mcq.latest_test?.average_score_pct || 81}%
+                        {mcq.latest_test?.average_score_pct ?? 0}%
                       </div>
-                      <div className="text-[11px] text-slate-500 font-medium">Average Score</div>
+                      <div className="text-[11px] text-slate-500 font-medium">MCQ &amp; Viva Avg</div>
                     </div>
                     <div>
                       <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
-                        {mcq.latest_test?.pass_rate_pct || 85}%
+                        {mcq.latest_test?.pass_rate_pct ?? 0}%
                       </div>
                       <div className="text-[11px] text-slate-500 font-medium">Pass Rate</div>
                     </div>
                     <div>
                       <div className="text-lg font-extrabold text-indigo-600 dark:text-indigo-400">
-                        {mcq.latest_test?.total_attempts || data?.classroom?.enrolled_students || 0}
+                        {mcq.latest_test?.total_attempts ?? data?.classroom?.enrolled_students ?? 0}
                       </div>
                       <div className="text-[11px] text-slate-500 font-medium">Attempts</div>
                     </div>
@@ -791,22 +851,22 @@ export default function ClassroomDashboard({
                   <div className="grid grid-cols-4 gap-2 text-center text-xs">
                     <div className="ui-subcard !p-2 !border-emerald-200 !bg-emerald-50/60 dark:!bg-emerald-950/30 dark:!border-emerald-800">
                       <div className="text-[10px] text-emerald-700 font-bold">&gt; 80%</div>
-                      <div className="font-extrabold text-emerald-800 dark:text-emerald-300">{mcq.latest_test?.score_tiers?.high ?? 42}%</div>
+                      <div className="font-extrabold text-emerald-800 dark:text-emerald-300">{mcq.latest_test?.score_tiers?.high ?? 0}%</div>
                       <div className="text-[9px] text-slate-500">High</div>
                     </div>
                     <div className="ui-subcard !p-2 !border-blue-200 !bg-blue-50/60 dark:!bg-blue-950/30 dark:!border-blue-800">
                       <div className="text-[10px] text-blue-700 font-bold">60-80%</div>
-                      <div className="font-extrabold text-blue-800 dark:text-blue-300">{mcq.latest_test?.score_tiers?.good ?? 38}%</div>
+                      <div className="font-extrabold text-blue-800 dark:text-blue-300">{mcq.latest_test?.score_tiers?.good ?? 0}%</div>
                       <div className="text-[9px] text-slate-500">Good</div>
                     </div>
                     <div className="ui-subcard !p-2 !border-amber-200 !bg-amber-50/60 dark:!bg-amber-950/30 dark:!border-amber-800">
                       <div className="text-[10px] text-amber-700 font-bold">40-60%</div>
-                      <div className="font-extrabold text-amber-800 dark:text-amber-300">{mcq.latest_test?.score_tiers?.average ?? 14}%</div>
+                      <div className="font-extrabold text-amber-800 dark:text-amber-300">{mcq.latest_test?.score_tiers?.average ?? 0}%</div>
                       <div className="text-[9px] text-slate-500">Average</div>
                     </div>
                     <div className="ui-subcard !p-2 !border-rose-200 !bg-rose-50/60 dark:!bg-rose-950/30 dark:!border-rose-800">
                       <div className="text-[10px] text-rose-700 font-bold">&lt; 40%</div>
-                      <div className="font-extrabold text-rose-800 dark:text-rose-300">{mcq.latest_test?.score_tiers?.remedial ?? 6}%</div>
+                      <div className="font-extrabold text-rose-800 dark:text-rose-300">{mcq.latest_test?.score_tiers?.remedial ?? 0}%</div>
                       <div className="text-[9px] text-slate-500">Remedial</div>
                     </div>
                   </div>
@@ -838,7 +898,7 @@ export default function ClassroomDashboard({
 
       {/* ── Middle Row: Bloom's Taxonomy & CO / CO-PO Attainment ─────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* Bloom's Taxonomy Distribution (Donut style matching reference) */}
+        {/* Student K-Level Stats Bar Chart (CIA vs MCQ & Viva) */}
         <div className="ui-card flex flex-col justify-between space-y-4">
           <div className="space-y-4">
             <div className="ui-card-header">
@@ -848,59 +908,53 @@ export default function ClassroomDashboard({
                 </div>
                 <div>
                   <h3 className="section-ti">
-                    Bloom&apos;s Taxonomy Distribution
+                    Student K-Level Stats (CIA vs MCQ)
                   </h3>
-                  <p className="section-mini-cap">Curriculum cognitive levels</p>
+                  <p className="section-mini-cap">From confirmed CIA marks &amp; MCQ test answers</p>
                 </div>
               </div>
+              {kStats?.dominant_k_level && (
+                <span className="ui-badge-success">
+                  At {kStats.dominant_k_level.level}
+                </span>
+              )}
             </div>
 
             <div className="ui-subcard h-64 flex items-center justify-center">
-              {data?.knowledge_level_stats?.has_data && bloomsSeries.length > 0 && bloomsSeries.some((v: number) => v > 0) ? (
-                <ReactApexChart
-                  options={bloomsOptions}
-                  series={bloomsSeries}
-                  type="donut"
-                  height={240}
-                  width="100%"
-                />
+              {kStats?.has_data && activeKLevelChartItems.length > 0 ? (
+                <div className="w-full">
+                  <ReactApexChart
+                    options={kLevelBarOptions}
+                    series={kLevelBarSeries}
+                    type="bar"
+                    height={240}
+                    width="100%"
+                  />
+                </div>
               ) : (
                 <div className="py-8 text-center text-slate-400">
                   <Info className="w-8 h-8 mx-auto mb-2 opacity-50" />
                   <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">No cognitive level data right now</p>
                   <p className="section-mini-cap mt-0.5">
-                    Assessments have not mapped question cognitive levels yet
+                    Requires confirmed CIA marks or MCQ test submissions
                   </p>
                 </div>
               )}
             </div>
           </div>
 
-          {data?.knowledge_level_stats?.has_data && kLevels.length > 0 && (
+          {kStats?.has_data && activeKLevelChartItems.length > 0 && (
             <div className="grid grid-cols-2 gap-2 pt-3 border-t border-slate-200/80 dark:border-slate-800 text-[11px]">
-              {kLevels.map((k: any, i: number) => {
-                const dotColors = [
-                  "bg-blue-500",
-                  "bg-emerald-500",
-                  "bg-amber-500",
-                  "bg-violet-500",
-                  "bg-cyan-500",
-                  "bg-pink-500",
-                ];
-                return (
-                  <div key={k.level} className="flex items-center justify-between gap-1.5">
-                    <span className="flex items-center gap-1.5 truncate">
-                      <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${dotColors[i % dotColors.length]}`} />
-                      <span className="truncate text-slate-600 dark:text-slate-300">
-                        {k.level} - {k.name}:
-                      </span>
-                    </span>
-                    <span className="font-bold text-slate-800 dark:text-slate-200">
-                      {k.score_pct}%
-                    </span>
-                  </div>
-                );
-              })}
+              {activeKLevelChartItems.map((k: any) => (
+                <div key={k.level} className="flex items-center justify-between gap-1.5">
+                  <span className="truncate text-slate-600 dark:text-slate-300 font-semibold">
+                    {k.level} ({k.name}):
+                  </span>
+                  <span className="font-bold text-slate-800 dark:text-slate-200 shrink-0">
+                    {k.cia_pct ?? "—"}% / {k.mcq_pct ?? "—"}%
+                  </span>
+                </div>
+              ))}
             </div>
           )}
         </div>
@@ -1001,17 +1055,18 @@ export default function ClassroomDashboard({
             </div>
 
             {displayPoList.length > 0 ? (
-              <div className="ui-subcard space-y-3.5">
+              <div className="ui-subcard space-y-3 max-h-[270px] overflow-y-auto pr-1.5">
                 {displayPoList.map((item: any) => {
-                  const isAtt = item.is_attained ?? (item.percentage >= 70);
-                  const pct = item.percentage ?? Math.round((item.level / 3.0) * 100);
-                  const lvl = typeof item.level === "number" ? item.level.toFixed(2) : Number(item.level || 0).toFixed(2);
+                  const isMapped = item.is_mapped !== false && item.percentage !== null && item.percentage !== undefined;
+                  const pct = isMapped ? Number(item.percentage) : 0;
+                  const isAtt = isMapped && (item.is_attained ?? pct >= 60);
+                  const lvl = isMapped && item.level !== null && item.level !== undefined ? Number(item.level).toFixed(2) : "—";
                   const cleanLabel = item.label ? item.label.split("&")[0].split("/")[0].trim() : "";
 
                   return (
                     <div key={item.po} className="space-y-1">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 truncate max-w-[62%]">
+                        <span className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 truncate max-w-[60%]">
                           <span className="text-[#1D0EFF] dark:text-indigo-400 font-extrabold">{item.po}</span>
                           {cleanLabel && (
                             <span className="font-normal text-slate-400 text-[11px] truncate">
@@ -1021,27 +1076,29 @@ export default function ClassroomDashboard({
                         </span>
                         <div className="flex items-center gap-2 shrink-0">
                           <span className="font-semibold text-slate-700 dark:text-slate-300 text-[11px]">
-                            {lvl} / 3.0
+                            {lvl !== "—" ? `${lvl} / 3.0` : "—"}
                           </span>
-                          <span className={isAtt ? "ui-badge-success" : "ui-badge-warning"}>
-                            {pct}%
+                          <span className={!isMapped ? "ui-badge-code" : isAtt ? "ui-badge-success" : "ui-badge-warning"}>
+                            {isMapped ? `${pct}%` : "Unmapped"}
                           </span>
                         </div>
                       </div>
                       <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden relative">
                         <div
                           className={`h-full rounded-full transition-all duration-500 ${
-                            isAtt
+                            !isMapped
+                              ? "bg-slate-200 dark:bg-slate-600"
+                              : isAtt
                               ? "bg-gradient-to-r from-[#1D0EFF] to-[#6E33F9]"
                               : "bg-amber-500"
                           }`}
                           style={{ width: `${Math.min(100, pct)}%` }}
                         />
-                        {/* 70% threshold benchmark line */}
+                        {/* 60% threshold benchmark line */}
                         <div
                           className="absolute top-0 bottom-0 w-[2px] bg-slate-400/80 dark:bg-slate-500 z-10"
-                          style={{ left: "70%" }}
-                          title="NBA 70% Benchmark"
+                          style={{ left: "60%" }}
+                          title="NBA 60% Benchmark"
                         />
                       </div>
                     </div>
@@ -1120,10 +1177,10 @@ export default function ClassroomDashboard({
                   <th className="text-center min-w-[90px]">Bloom&apos;s Level</th>
                   <th className="text-center min-w-[90px]">CO Attain %</th>
                   <th className="text-center min-w-[90px]">CO Level (0-3)</th>
-                  {["PO1", "PO2", "PO3", "PO4", "PO5"].map((po) => {
+                  {poColumns.map((po) => {
                     const pData = poAttainmentsMap[po];
                     return (
-                      <th key={po} className="text-center min-w-[85px]">
+                      <th key={po} className="text-center min-w-[75px]">
                         <div>{po}</div>
                         <div className="text-[10px] font-normal text-slate-400 normal-case tracking-normal">
                           {pData?.label ? pData.label.split(" ")[0] : "Target"}
@@ -1165,7 +1222,7 @@ export default function ClassroomDashboard({
                             {typeof coLvl === "number" ? coLvl.toFixed(2) : coLvl}
                           </span>
                         </td>
-                        {["PO1", "PO2", "PO3", "PO4", "PO5"].map((po) => {
+                        {poColumns.map((po) => {
                           const w = row.weights ? (row.weights[po] || 0) : (row[po] || 0);
                           const attVal = row.attainments ? (row.attainments[po] || 0) : (w > 0 ? Math.round(((coLvl * w) / 3) * 100) / 100 : 0);
 
@@ -1181,9 +1238,9 @@ export default function ClassroomDashboard({
                           return (
                             <td key={po} className="text-center">
                               {attVal > 0 ? (
-                                <div className={`inline-block py-1 px-2.5 rounded-xl text-center ${cellBg}`}>
+                                <div className={`inline-block py-1 px-2 rounded-xl text-center ${cellBg}`}>
                                   <span className="text-xs font-bold block">{attVal.toFixed(2)}</span>
-                                  <span className="text-[9px] opacity-70 block">Weight: {w}</span>
+                                  <span className="text-[9px] opacity-70 block">W: {w}</span>
                                 </div>
                               ) : (
                                 <span className="text-slate-300 dark:text-slate-600 font-normal">-</span>
@@ -1196,7 +1253,7 @@ export default function ClassroomDashboard({
                   })
                 ) : (
                   <tr>
-                    <td colSpan={10} className="py-8 text-center text-slate-400">
+                    <td colSpan={5 + poColumns.length} className="py-8 text-center text-slate-400">
                       <Info className="w-7 h-7 mx-auto mb-1.5 opacity-50" />
                       <p className="text-xs font-semibold text-slate-600">No articulation matrix data</p>
                       <p className="section-mini-cap mt-0.5">
@@ -1211,11 +1268,11 @@ export default function ClassroomDashboard({
                   <td colSpan={5} className="py-3 px-4 text-left font-extrabold text-slate-800 dark:text-slate-200">
                     Direct PO Attainment Level (0 - 3.0 scale)
                   </td>
-                  {["PO1", "PO2", "PO3", "PO4", "PO5"].map((po) => {
+                  {poColumns.map((po) => {
                     const pData = poAttainmentsMap[po];
                     const lvl = pData?.level != null ? (typeof pData.level === "number" ? pData.level.toFixed(2) : pData.level) : "—";
                     return (
-                      <td key={po} className="py-3 px-3 text-center font-extrabold text-[#1D0EFF] dark:text-indigo-400 text-sm">
+                      <td key={po} className="py-3 px-2.5 text-center font-extrabold text-[#1D0EFF] dark:text-indigo-400 text-sm">
                         {lvl}
                       </td>
                     );
@@ -1223,14 +1280,14 @@ export default function ClassroomDashboard({
                 </tr>
                 <tr>
                   <td colSpan={5} className="py-2.5 px-4 text-left font-bold text-slate-600 dark:text-slate-300">
-                    PO Attainment Percentage (NBA Target: ≥ 70%)
+                    PO Attainment Percentage (NBA Target: ≥ 60%)
                   </td>
-                  {["PO1", "PO2", "PO3", "PO4", "PO5"].map((po) => {
+                  {poColumns.map((po) => {
                     const pData = poAttainmentsMap[po];
                     const pct = pData?.percentage;
-                    const isAtt = typeof pct === "number" && pct >= 70;
+                    const isAtt = typeof pct === "number" && pct >= 60;
                     return (
-                      <td key={po} className="py-2.5 px-3 text-center">
+                      <td key={po} className="py-2.5 px-2.5 text-center">
                         {pct != null ? (
                           <span className={isAtt ? "ui-badge-success" : "ui-badge-warning"}>
                             {pct}%
@@ -1246,12 +1303,12 @@ export default function ClassroomDashboard({
                   <td colSpan={5} className="py-2.5 px-4 text-left font-bold text-slate-500 dark:text-slate-400">
                     Accreditation Compliance Status
                   </td>
-                  {["PO1", "PO2", "PO3", "PO4", "PO5"].map((po) => {
+                  {poColumns.map((po) => {
                     const pData = poAttainmentsMap[po];
                     const pct = pData?.percentage;
-                    const isAtt = typeof pct === "number" && pct >= 70;
+                    const isAtt = typeof pct === "number" && pct >= 60;
                     return (
-                      <td key={po} className="py-2.5 px-3 text-center">
+                      <td key={po} className="py-2.5 px-2.5 text-center">
                         {copoAttainment?.has_data && pct != null ? (
                           <span
                             className={`inline-flex items-center gap-1 text-[10px] font-extrabold ${
@@ -1771,10 +1828,10 @@ export default function ClassroomDashboard({
                         <th className="text-center min-w-[90px]">Bloom&apos;s Level</th>
                         <th className="text-center min-w-[90px]">CO Attain %</th>
                         <th className="text-center min-w-[90px]">CO Level (0-3)</th>
-                        {["PO1", "PO2", "PO3", "PO4", "PO5"].map((po) => {
+                        {poColumns.map((po) => {
                           const pData = poAttainmentsMap[po];
                           return (
-                            <th key={po} className="text-center min-w-[85px]">
+                            <th key={po} className="text-center min-w-[75px]">
                               <div>{po}</div>
                               <div className="text-[10px] font-normal text-slate-400 normal-case tracking-normal">
                                 {pData?.label ? pData.label.split(" ")[0] : "Target"}
@@ -1816,7 +1873,7 @@ export default function ClassroomDashboard({
                                   {typeof coLvl === "number" ? coLvl.toFixed(2) : coLvl}
                                 </span>
                               </td>
-                              {["PO1", "PO2", "PO3", "PO4", "PO5"].map((po) => {
+                              {poColumns.map((po) => {
                                 const w = row.weights ? (row.weights[po] || 0) : (row[po] || 0);
                                 const attVal = row.attainments ? (row.attainments[po] || 0) : (w > 0 ? Math.round(((coLvl * w) / 3) * 100) / 100 : 0);
 
@@ -1832,9 +1889,9 @@ export default function ClassroomDashboard({
                                 return (
                                   <td key={po} className="text-center">
                                     {attVal > 0 ? (
-                                      <div className={`inline-block py-1 px-2.5 rounded-xl text-center ${cellBg}`}>
+                                      <div className={`inline-block py-1 px-2 rounded-xl text-center ${cellBg}`}>
                                         <span className="text-xs font-bold block">{attVal.toFixed(2)}</span>
-                                        <span className="text-[9px] opacity-70 block">Weight: {w}</span>
+                                        <span className="text-[9px] opacity-70 block">W: {w}</span>
                                       </div>
                                     ) : (
                                       <span className="text-slate-300 dark:text-slate-600 font-normal">-</span>
@@ -1847,7 +1904,7 @@ export default function ClassroomDashboard({
                         })
                       ) : (
                         <tr>
-                          <td colSpan={10} className="py-8 text-center text-slate-400">
+                          <td colSpan={5 + poColumns.length} className="py-8 text-center text-slate-400">
                             <Info className="w-7 h-7 mx-auto mb-1.5 opacity-50" />
                             <p className="text-xs font-semibold text-slate-600">No articulation matrix data</p>
                             <p className="section-mini-cap mt-0.5">
@@ -1862,11 +1919,11 @@ export default function ClassroomDashboard({
                         <td colSpan={5} className="py-3 px-4 text-left font-extrabold text-slate-800 dark:text-slate-200">
                           Direct PO Attainment Level (0 - 3.0 scale)
                         </td>
-                        {["PO1", "PO2", "PO3", "PO4", "PO5"].map((po) => {
+                        {poColumns.map((po) => {
                           const pData = poAttainmentsMap[po];
                           const lvl = pData?.level != null ? (typeof pData.level === "number" ? pData.level.toFixed(2) : pData.level) : "—";
                           return (
-                            <td key={po} className="py-3 px-3 text-center font-extrabold text-[#1D0EFF] dark:text-indigo-400 text-sm">
+                            <td key={po} className="py-3 px-2.5 text-center font-extrabold text-[#1D0EFF] dark:text-indigo-400 text-sm">
                               {lvl}
                             </td>
                           );
@@ -1874,14 +1931,14 @@ export default function ClassroomDashboard({
                       </tr>
                       <tr>
                         <td colSpan={5} className="py-2.5 px-4 text-left font-bold text-slate-600 dark:text-slate-300">
-                          PO Attainment Percentage (NBA Target: ≥ 70%)
+                          PO Attainment Percentage (NBA Target: ≥ 60%)
                         </td>
-                        {["PO1", "PO2", "PO3", "PO4", "PO5"].map((po) => {
+                        {poColumns.map((po) => {
                           const pData = poAttainmentsMap[po];
                           const pct = pData?.percentage;
-                          const isAtt = typeof pct === "number" && pct >= 70;
+                          const isAtt = typeof pct === "number" && pct >= 60;
                           return (
-                            <td key={po} className="py-2.5 px-3 text-center">
+                            <td key={po} className="py-2.5 px-2.5 text-center">
                               {pct != null ? (
                                 <span className={isAtt ? "ui-badge-success" : "ui-badge-warning"}>
                                   {pct}%
@@ -1897,12 +1954,12 @@ export default function ClassroomDashboard({
                         <td colSpan={5} className="py-2.5 px-4 text-left font-bold text-slate-500 dark:text-slate-400">
                           Accreditation Compliance Status
                         </td>
-                        {["PO1", "PO2", "PO3", "PO4", "PO5"].map((po) => {
+                        {poColumns.map((po) => {
                           const pData = poAttainmentsMap[po];
                           const pct = pData?.percentage;
-                          const isAtt = typeof pct === "number" && pct >= 70;
+                          const isAtt = typeof pct === "number" && pct >= 60;
                           return (
-                            <td key={po} className="py-2.5 px-3 text-center">
+                            <td key={po} className="py-2.5 px-2.5 text-center">
                               {copoAttainment?.has_data && pct != null ? (
                                 <span
                                   className={`inline-flex items-center gap-1 text-[10px] font-extrabold ${

@@ -21,15 +21,15 @@ import {
   PieChart,
   BarChart3,
   ExternalLink,
-  X,
   Target,
   Award,
-  Sliders,
 } from "lucide-react";
 import Models from "@/imports/models.import";
 import { Success, Failure, getErrorMessage } from "@/utils/function.utils";
-import StyledSelect from "@/components/academic-admin/StyledSelect";
 import CourseQuestionBankModal from "./CourseQuestionBankModal";
+import CourseClassroomDetailModal, {
+  DetailSectionMode,
+} from "./CourseClassroomDetailModal";
 
 const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
@@ -53,12 +53,19 @@ export default function CourseCoordinatorDashboard({
   // Dual-tab analytics (Section 5.1): "insights" vs "suggestions"
   const [analyticsTab, setAnalyticsTab] = useState<"insights" | "suggestions">("insights");
 
-  // Assessment Drill-Down Modal State (Section 2.3)
+  // Assessment & CO Classroom Detail Modal State
   const [showDrilldownModal, setShowDrilldownModal] = useState(false);
-  const [drilldownType, setDrilldownType] = useState<"CIA" | "MCQ_VIVA">("CIA");
-  const [selectedAssessmentId, setSelectedAssessmentId] = useState<string | number>("ALL");
-  const [selectedKLevel, setSelectedKLevel] = useState<string>("ALL");
-  const [drilldownChartType, setDrilldownChartType] = useState<"bar" | "line">("bar");
+  const [detailModalMode, setDetailModalMode] = useState<DetailSectionMode>("CIA");
+  const [detailClassroomId, setDetailClassroomId] = useState<string | number>("ALL");
+
+  const openDetailModal = useCallback(
+    (mode: DetailSectionMode = "CIA", classroomId: string | number = "ALL") => {
+      setDetailModalMode(mode);
+      setDetailClassroomId(classroomId);
+      setShowDrilldownModal(true);
+    },
+    []
+  );
 
   // Course Generated Question Bank Modal State
   const [showQuestionBankModal, setShowQuestionBankModal] = useState(false);
@@ -421,70 +428,6 @@ export default function CourseCoordinatorDashboard({
     },
   }), [psoAttainments]);
 
-  // Mark Range Distribution Bar/Line Chart (Section 2.3 drilldown)
-  const activeMarkRanges = useMemo(() => {
-    if (drilldownType === "MCQ_VIVA") {
-      if (selectedAssessmentId !== "ALL" && mcqVivaStats.ranges_by_test?.[String(selectedAssessmentId)]) {
-        return mcqVivaStats.ranges_by_test[String(selectedAssessmentId)];
-      }
-      return mcqVivaStats.mark_ranges || {};
-    }
-    if (selectedAssessmentId !== "ALL" && ciaStats.ranges_by_test?.[String(selectedAssessmentId)]) {
-      return ciaStats.ranges_by_test[String(selectedAssessmentId)];
-    }
-    return ciaStats.mark_ranges || assessment.mark_ranges || {};
-  }, [assessment, ciaStats, mcqVivaStats, drilldownType, selectedAssessmentId]);
-
-  const markRangeSeries = useMemo(() => {
-    return [{
-      name: "Students",
-      type: drilldownChartType,
-      data: Object.values(activeMarkRanges) as number[],
-    }];
-  }, [activeMarkRanges, drilldownChartType]);
-
-  const markRangeOptions: any = useMemo(() => ({
-    chart: { type: drilldownChartType, height: 245, toolbar: { show: false }, fontFamily: "inherit" },
-    plotOptions: {
-      bar: {
-        borderRadius: 6,
-        columnWidth: "48%",
-        distributed: drilldownChartType === "bar",
-        dataLabels: { position: "top" },
-      },
-    },
-    colors:
-      drilldownChartType === "bar"
-        ? ["#714AFF", "#76F6A6", "#72E8FE", "#FEBFAE", "#FFBDFA"]
-        : ["#714AFF"],
-    fill: {
-      type: "solid",
-      opacity: 1,
-    },
-    stroke: {
-      curve: "smooth",
-      width: drilldownChartType === "line" ? 3 : 0,
-    },
-    markers: {
-      size: drilldownChartType === "line" ? 5 : 0,
-      hover: { size: 7 },
-    },
-    xaxis: {
-      categories: Object.keys(activeMarkRanges),
-      labels: { style: { colors: "#64748b", fontSize: "11px", fontWeight: 600 } },
-    },
-    yaxis: {
-      labels: { style: { colors: "#64748b" } },
-    },
-    grid: { borderColor: "#f1f5f9" },
-    legend: { show: false },
-    dataLabels: {
-      enabled: true,
-      offsetY: drilldownChartType === "bar" ? -18 : -8,
-      style: { fontSize: "11px", fontWeight: "bold", colors: ["#111044"] },
-    },
-  }), [activeMarkRanges, drilldownChartType]);
-
   // Build matrix lookup for 4-tier heatmap
   const matrixCellMap = useMemo(() => {
     const map: Record<string, any> = {};
@@ -579,10 +522,7 @@ export default function CourseCoordinatorDashboard({
               </div>
               <button
                 type="button"
-                onClick={() => {
-                  setSelectedAssessmentId("ALL");
-                  setShowDrilldownModal(true);
-                }}
+                onClick={() => openDetailModal("CIA", "ALL")}
                 className="ui-btn-secondary-sm"
               >
                 <span>Detail</span>
@@ -613,11 +553,16 @@ export default function CourseCoordinatorDashboard({
             </div>
           </div>
 
-          {/* Explicit 2-Section Breakdown: CIA Section & MCQ & Viva Section */}
+          {/* Explicit 2-Section Breakdown: CIA Section & MCQ & Viva Section (Click to inspect class contributions) */}
           <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
-            <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-2.5 dark:border-emerald-900/40 dark:bg-emerald-950/20">
-              <span className="block text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                CIA Section
+            <button
+              type="button"
+              onClick={() => openDetailModal("CIA", "ALL")}
+              className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-2.5 text-left transition hover:border-emerald-300 hover:bg-emerald-50 dark:border-emerald-900/40 dark:bg-emerald-950/20 dark:hover:border-emerald-700"
+            >
+              <span className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                <span>CIA Section</span>
+                <ChevronRight className="h-3 w-3 opacity-70" />
               </span>
               <strong className="mt-0.5 block text-sm text-emerald-700 dark:text-emerald-400">
                 {ciaStats.pass_percentage !== null && ciaStats.pass_percentage !== undefined
@@ -629,11 +574,16 @@ export default function CourseCoordinatorDashboard({
                   ? `Avg: ${ciaStats.average_score}% (${ciaStats.evaluated_count || 0})`
                   : "No confirmed marks"}
               </span>
-            </div>
+            </button>
 
-            <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-2.5 dark:border-indigo-900/40 dark:bg-indigo-950/20">
-              <span className="block text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
-                MCQ &amp; Viva Section
+            <button
+              type="button"
+              onClick={() => openDetailModal("MCQ_VIVA", "ALL")}
+              className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-2.5 text-left transition hover:border-indigo-300 hover:bg-indigo-50 dark:border-indigo-900/40 dark:bg-indigo-950/20 dark:hover:border-indigo-700"
+            >
+              <span className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                <span>MCQ &amp; Viva Section</span>
+                <ChevronRight className="h-3 w-3 opacity-70" />
               </span>
               <strong className="mt-0.5 block text-sm text-tabicon dark:text-indigo-400">
                 {mcqVivaStats.pass_percentage !== null && mcqVivaStats.pass_percentage !== undefined
@@ -649,7 +599,7 @@ export default function CourseCoordinatorDashboard({
                     }`
                   : "No submissions"}
               </span>
-            </div>
+            </button>
           </div>
         </div>
 
@@ -860,6 +810,14 @@ export default function CourseCoordinatorDashboard({
                 <span>CO-PSO Attainment</span>
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={() => openDetailModal("CO", "ALL")}
+              className="ui-btn-secondary-sm"
+            >
+              <span>Detail</span>
+            </button>
 
             {onNavigateToTab && (
               <button
@@ -1242,9 +1200,16 @@ export default function CourseCoordinatorDashboard({
               </thead>
               <tbody>
                 {classrooms.map((c: any) => (
-                  <tr key={c.instance_id}>
+                  <tr
+                    key={c.instance_id}
+                    onClick={() => openDetailModal("CIA", c.instance_id)}
+                    className="cursor-pointer transition hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
+                    title="Click to inspect single-classroom performance and contribution"
+                  >
                     <td className="ui-table-code">
-                      {c.classroom_name}
+                      <span className="underline decoration-dotted underline-offset-2">
+                        {c.classroom_name}
+                      </span>
                     </td>
                     <td className="ui-body-text">{c.department_name}</td>
                     <td className="ui-body-text">{c.instructor_name}</td>
@@ -1279,14 +1244,28 @@ export default function CourseCoordinatorDashboard({
                       )}
                     </td>
                     <td className="text-right">
-                      <button
-                        type="button"
-                        onClick={() => router.push(`/neurobe/course-instance/${c.instance_id}?courseId=${courseId}`)}
-                        className="ui-btn-secondary-sm"
+                      <div
+                        className="inline-flex items-center justify-end gap-1.5"
+                        onClick={(e) => e.stopPropagation()}
                       >
-                        <span>Open Dashboard</span>
-                        <ChevronRight className="h-3 w-3" />
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => openDetailModal("CIA", c.instance_id)}
+                          className="ui-btn-secondary-sm"
+                        >
+                          <span>View Class</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            router.push(`/neurobe/course-instance/${c.instance_id}?courseId=${courseId}`)
+                          }
+                          className="ui-btn-secondary-sm"
+                        >
+                          <span>Full Page</span>
+                          <ChevronRight className="h-3 w-3" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -1406,166 +1385,17 @@ export default function CourseCoordinatorDashboard({
         </div>
       </div>
 
-      {/* ── Assessment Performance Drill-Down Modal (Section 1.4 & 2.3) ── */}
-      {showDrilldownModal && (
-        <div className="ui-modal-backdrop" onClick={() => setShowDrilldownModal(false)}>
-          <div
-            className="ui-modal-lg max-h-[90vh] overflow-y-auto overscroll-contain"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3 dark:border-slate-800">
-              <div className="flex min-w-0 flex-1 items-start gap-2.5">
-                <div className="ui-icon-badge mt-0.5 shrink-0">
-                  <Sliders  />
-                </div>
-                <div className="min-w-0">
-                  <h3 className="section-ti">
-                    Assessment Performance Granular Breakdown
-                  </h3>
-                  <p className="section-mini-cap mt-0.5">
-                    Filter by assessment mode, specific test, and Bloom&apos;s knowledge level.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowDrilldownModal(false)}
-                className="ui-btn-icon shrink-0"
-                title="Close"
-                aria-label="Close"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            {/* Filter Bar (CIA Section vs MCQ & Viva Section, Specific Test, Knowledge Level) */}
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div>
-                <label className="ui-label block">Assessment Section</label>
-                <StyledSelect
-                  value={drilldownType}
-                  onChange={(e) => {
-                    setDrilldownType(e.target.value as any);
-                    setSelectedAssessmentId("ALL");
-                  }}
-                  className="ui-select mt-1 w-full"
-                >
-                  <option value="CIA">CIA Section (Confirmed Marks)</option>
-                  <option value="MCQ_VIVA">MCQ &amp; Viva Section (Test Answers)</option>
-                </StyledSelect>
-              </div>
-
-              <div>
-                <label className="ui-label block">Specific Test</label>
-                <StyledSelect
-                  value={selectedAssessmentId}
-                  onChange={(e) => setSelectedAssessmentId(e.target.value)}
-                  className="ui-select mt-1 w-full"
-                >
-                  <option value="ALL">
-                    All {drilldownType === "MCQ_VIVA" ? "MCQ & Viva" : "CIA"} Tests
-                  </option>
-                  {(drilldownType === "CIA" ? ciaStats.available_tests : mcqVivaStats.available_tests)?.map((t: any) => (
-                    <option key={t.id} value={t.id}>{t.name}</option>
-                  ))}
-                </StyledSelect>
-              </div>
-
-              <div>
-                <label className="ui-label block">Knowledge Level</label>
-                <StyledSelect
-                  value={selectedKLevel}
-                  onChange={(e) => setSelectedKLevel(e.target.value)}
-                  className="ui-select mt-1 w-full"
-                >
-                  <option value="ALL">All K-Levels</option>
-                  <option value="K1">K1 - Remembering</option>
-                  <option value="K2">K2 - Understanding</option>
-                  <option value="K3">K3 - Applying</option>
-                  <option value="K4">K4 - Analyzing</option>
-                </StyledSelect>
-              </div>
-            </div>
-
-            {drilldownType === "MCQ_VIVA" && (
-              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="stat-card stat-card-indigo stat-card-stack">
-                  <p className="stat-value">
-                    {mcqVivaStats.mcq_average_score !== null && mcqVivaStats.mcq_average_score !== undefined
-                      ? `${mcqVivaStats.mcq_average_score}%`
-                      : "N/A"}
-                  </p>
-                  <p className="stat-label">MCQ Avg Score</p>
-                </div>
-                <div className="stat-card stat-card-emerald stat-card-stack">
-                  <p className="stat-value">
-                    {mcqVivaStats.viva_average_score !== null && mcqVivaStats.viva_average_score !== undefined
-                      ? `${mcqVivaStats.viva_average_score}%`
-                      : "N/A"}
-                  </p>
-                  <p className="stat-label">Viva Avg Score ({mcqVivaStats.viva_evaluated_count || 0})</p>
-                </div>
-                <div className="stat-card stat-card-purple stat-card-stack">
-                  <p className="stat-value">
-                    {mcqVivaStats.pass_percentage !== null && mcqVivaStats.pass_percentage !== undefined
-                      ? `${mcqVivaStats.pass_percentage}%`
-                      : "N/A"}
-                  </p>
-                  <p className="stat-label">Combined MCQ &amp; Viva Pass %</p>
-                </div>
-              </div>
-            )}
-
-            {/* Chart Type Toggle & Mark-Range Distribution */}
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
-              <h4 className="section-ti-sec">
-                Student Mark Range Distribution
-              </h4>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setDrilldownChartType("bar")}
-                  className={`ui-tab-pill-2 ${
-                    drilldownChartType === "bar" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
-                  }`}
-                >
-                  <span>Bar Chart</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDrilldownChartType("line")}
-                  className={`ui-tab-pill-2 ${
-                    drilldownChartType === "line" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
-                  }`}
-                >
-                  <span>Line Graph</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="ui-subcard mt-3 min-h-[260px]">
-              <ReactApexChart
-                key={`mark-range-${drilldownChartType}-${drilldownType}-${selectedAssessmentId}`}
-                options={markRangeOptions}
-                series={markRangeSeries}
-                type={drilldownChartType}
-                height={245}
-                width="100%"
-              />
-            </div>
-
-            <div className="ui-modal-footer">
-              <button
-                type="button"
-                onClick={() => setShowDrilldownModal(false)}
-                className="ui-btn-secondary"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* ── Classroom Filter, Contribution Impact & Single-Classroom Detail Modal ── */}
+      <CourseClassroomDetailModal
+        isOpen={showDrilldownModal}
+        onClose={() => setShowDrilldownModal(false)}
+        courseId={courseId}
+        initialMode={detailModalMode}
+        initialClassroomId={detailClassroomId}
+        classrooms={classrooms}
+        assessment={assessment}
+        coAttainment={coAttainment}
+      />
 
       {/* ── Course Generated Question Bank Modal ── */}
       <CourseQuestionBankModal
