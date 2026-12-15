@@ -4,7 +4,6 @@ import {
   GraduationCap,
   CheckCircle2,
   Target,
-  Award,
   HelpCircle,
   Users,
   ShieldCheck,
@@ -57,8 +56,15 @@ export default function ClassroomDashboard({
   creatorName,
 }: ClassroomDashboardProps) {
   const [loading, setLoading] = useState(true);
+  const [filtering, setFiltering] = useState(false);
   const [data, setData] = useState<any>(null);
   const [regeneratingAi, setRegeneratingAi] = useState(false);
+
+  // Multi-select tick-box exam/test filters (null = initial unfiltered all-tests state)
+  const [selectedCiaExamIds, setSelectedCiaExamIds] = useState<(number | string)[] | null>(null);
+  const [selectedMcqTestIds, setSelectedMcqTestIds] = useState<string[] | null>(null);
+  const [ciaRangeChartType, setCiaRangeChartType] = useState<"bar" | "line">("bar");
+  const [mcqRangeChartType, setMcqRangeChartType] = useState<"bar" | "line">("bar");
 
   // Modal / Detail state for CIA Deep Dive
   const [showCiaDetailsModal, setShowCiaDetailsModal] = useState(false);
@@ -151,25 +157,95 @@ export default function ClassroomDashboard({
     }
   };
 
-  // Fetch Dashboard analytics
-  const fetchDashboardData = useCallback(async (silent = false) => {
-    if (!instanceId) return;
-    if (!silent) setLoading(true);
-    try {
-      const res = await Models.course_instance.getClassroomDashboard(instanceId);
-      const enriched = await enrichMcqFallback(res);
-      setData(enriched);
-    } catch (err: any) {
-      console.error("Failed to load classroom dashboard:", err);
-      Failure(getErrorMessage(err, "Failed to load classroom analytics"));
-    } finally {
-      if (!silent) setLoading(false);
-    }
-  }, [instanceId, courseId]);
+  // Fetch Dashboard analytics (supports multi-select tick-box filters for CIA exams & MCQ tests)
+  const fetchDashboardData = useCallback(
+    async (
+      silent = false,
+      ciaIdsOverride?: (number | string)[] | null,
+      mcqIdsOverride?: string[] | null
+    ) => {
+      if (!instanceId) return;
+      if (!silent) setLoading(true);
+      else setFiltering(true);
+      try {
+        const effCiaIds = ciaIdsOverride !== undefined ? ciaIdsOverride : selectedCiaExamIds;
+        const effMcqIds = mcqIdsOverride !== undefined ? mcqIdsOverride : selectedMcqTestIds;
+        const hasExplicitFilter = effCiaIds !== null || effMcqIds !== null;
+        const filters = hasExplicitFilter
+          ? {
+              ...(effCiaIds !== null ? { cia_test_ids: effCiaIds } : {}),
+              ...(effMcqIds !== null ? { mcq_test_ids: effMcqIds } : {}),
+            }
+          : undefined;
+
+        const res = await Models.course_instance.getClassroomDashboard(instanceId, filters);
+        const enriched = hasExplicitFilter ? res : await enrichMcqFallback(res);
+        setData(enriched);
+
+        // Initialize tick-boxes on initial load so every attended test starts checked
+        if (effCiaIds === null && Array.isArray(enriched?.cia_performance?.all_tests || enriched?.cia_performance?.historical_tests)) {
+          const allCia = (enriched.cia_performance.all_tests || enriched.cia_performance.historical_tests).map(
+            (t: any) => t.test_id
+          );
+          setSelectedCiaExamIds(allCia);
+        }
+        if (effMcqIds === null && Array.isArray(enriched?.mcq_performance?.all_tests || enriched?.mcq_performance?.historical_tests)) {
+          const allMcq = (enriched.mcq_performance.all_tests || enriched.mcq_performance.historical_tests).map(
+            (t: any) => String(t.test_id)
+          );
+          setSelectedMcqTestIds(allMcq);
+        }
+      } catch (err: any) {
+        console.error("Failed to load classroom dashboard:", err);
+        Failure(getErrorMessage(err, "Failed to load classroom analytics"));
+      } finally {
+        if (!silent) setLoading(false);
+        else setFiltering(false);
+      }
+    },
+    [instanceId, courseId, selectedCiaExamIds, selectedMcqTestIds]
+  );
 
   useEffect(() => {
-    fetchDashboardData(false);
-  }, [fetchDashboardData]);
+    fetchDashboardData(false, null, null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [instanceId, courseId]);
+
+  const handleToggleCiaExam = (testId: number | string) => {
+    const allIds = (cia?.all_tests || cia?.historical_tests || []).map((t: any) => t.test_id);
+    const current = selectedCiaExamIds ?? allIds;
+    const exists = current.some((id) => String(id) === String(testId));
+    const next = exists
+      ? current.filter((id) => String(id) !== String(testId))
+      : [...current, testId];
+    setSelectedCiaExamIds(next);
+    fetchDashboardData(true, next, selectedMcqTestIds);
+  };
+
+  const handleSelectAllCiaExams = (selectAll: boolean) => {
+    const allIds = (cia?.all_tests || cia?.historical_tests || []).map((t: any) => t.test_id);
+    const next = selectAll ? allIds : [];
+    setSelectedCiaExamIds(next);
+    fetchDashboardData(true, next, selectedMcqTestIds);
+  };
+
+  const handleToggleMcqTest = (testId: string) => {
+    const allIds = (mcq?.all_tests || mcq?.historical_tests || []).map((t: any) => String(t.test_id));
+    const current = selectedMcqTestIds ?? allIds;
+    const exists = current.includes(String(testId));
+    const next = exists
+      ? current.filter((id) => id !== String(testId))
+      : [...current, String(testId)];
+    setSelectedMcqTestIds(next);
+    fetchDashboardData(true, selectedCiaExamIds, next);
+  };
+
+  const handleSelectAllMcqTests = (selectAll: boolean) => {
+    const allIds = (mcq?.all_tests || mcq?.historical_tests || []).map((t: any) => String(t.test_id));
+    const next = selectAll ? allIds : [];
+    setSelectedMcqTestIds(next);
+    fetchDashboardData(true, selectedCiaExamIds, next);
+  };
 
   // Regenerate AI Remedies
   const handleRegenerateAiRemedies = async () => {
@@ -202,6 +278,10 @@ export default function ClassroomDashboard({
 
   const cia = data?.cia_performance || { has_data: false };
   const mcq = data?.mcq_performance || { has_data: false };
+  const allCiaTests: any[] = cia.all_tests || cia.historical_tests || [];
+  const allMcqTests: any[] = mcq.all_tests || mcq.historical_tests || [];
+  const ciaFilteredSummary = cia.filtered_summary || cia.latest_test || {};
+  const mcqFilteredSummary = mcq.filtered_summary || mcq.latest_test || {};
   const kStats = data?.knowledge_level_stats || { has_data: false, dominant_k_level: null, distribution: [] };
   const kLevels = kStats.distribution || [];
   const coData = data?.co_attainment || { has_data: false, attainments: [] };
@@ -226,26 +306,86 @@ export default function ClassroomDashboard({
     return m;
   }, [copoPoAttainments]);
 
-  const displayPoList = useMemo(() => {
-    return poColumns.map((poCode) => {
-      if (poAttainmentsMap[poCode]) return poAttainmentsMap[poCode];
-      return {
-        po: poCode,
-        label: poCode,
-        level: null,
-        percentage: null,
-        is_mapped: false,
-        is_attained: false,
-      };
-    });
-  }, [poColumns, poAttainmentsMap]);
-
   // Average CO Attainment
   const avgCoAttainment = useMemo(() => {
     if (!coData?.attainments || coData.attainments.length === 0) return 0;
     const sum = coData.attainments.reduce((acc: number, curr: any) => acc + (curr.percentage || 0), 0);
     return Math.round(sum / coData.attainments.length);
   }, [coData]);
+
+  // ── CIA & MCQ Student Score Range Distribution Charts (0-10 .. 90-100) ────
+  const defaultRangeBuckets: Record<string, number> = {
+    "0-10": 0, "10-20": 0, "20-30": 0, "30-40": 0, "40-50": 0,
+    "50-60": 0, "60-70": 0, "70-80": 0, "80-90": 0, "90-100": 0,
+  };
+
+  const ciaMarkRanges = useMemo(
+    () => cia.mark_ranges || ciaFilteredSummary?.mark_ranges || defaultRangeBuckets,
+    [cia.mark_ranges, ciaFilteredSummary]
+  );
+
+  const mcqMarkRanges = useMemo(
+    () => mcq.mark_ranges || mcqFilteredSummary?.mark_ranges || defaultRangeBuckets,
+    [mcq.mark_ranges, mcqFilteredSummary]
+  );
+
+  const buildRangeChartOptions = (color: string, type: "bar" | "line", categories: string[]): any => ({
+    chart: { type, toolbar: { show: false }, fontFamily: "inherit" },
+    plotOptions:
+      type === "bar"
+        ? { bar: { borderRadius: 4, columnWidth: "58%", dataLabels: { position: "top" } } }
+        : {},
+    colors: [color],
+    fill: { type: "solid", opacity: 1 },
+    stroke: { curve: "smooth", width: type === "line" ? 3 : 0 },
+    markers: { size: type === "line" ? 4 : 0, hover: { size: 6 } },
+    dataLabels: {
+      enabled: true,
+      offsetY: type === "bar" ? -15 : -6,
+      formatter: (val: number) => (val > 0 ? String(val) : ""),
+      style: { fontSize: "10px", fontWeight: "bold", colors: ["#1e293b"] },
+    },
+    xaxis: {
+      categories,
+      labels: {
+        rotate: -25,
+        style: { colors: "#64748b", fontSize: "10px", fontWeight: 600 },
+      },
+    },
+    yaxis: {
+      min: 0,
+      forceNiceScale: true,
+      labels: {
+        formatter: (val: number) => `${Math.round(val)}`,
+        style: { colors: "#64748b", fontSize: "10px" },
+      },
+    },
+    grid: { borderColor: "#f1f5f9" },
+    legend: { show: false },
+    tooltip: {
+      y: { formatter: (val: number) => `${val} student${val === 1 ? "" : "s"}` },
+    },
+  });
+
+  const ciaRangeSeries = useMemo(
+    () => [{ name: "Students (CIA)", type: ciaRangeChartType, data: Object.values(ciaMarkRanges) as number[] }],
+    [ciaMarkRanges, ciaRangeChartType]
+  );
+
+  const mcqRangeSeries = useMemo(
+    () => [{ name: "Students (MCQ & Viva)", type: mcqRangeChartType, data: Object.values(mcqMarkRanges) as number[] }],
+    [mcqMarkRanges, mcqRangeChartType]
+  );
+
+  const ciaRangeOptions = useMemo(
+    () => buildRangeChartOptions("#6366f1", ciaRangeChartType, Object.keys(ciaMarkRanges)),
+    [ciaRangeChartType, ciaMarkRanges]
+  );
+
+  const mcqRangeOptions = useMemo(
+    () => buildRangeChartOptions("#10b981", mcqRangeChartType, Object.keys(mcqMarkRanges)),
+    [mcqRangeChartType, mcqMarkRanges]
+  );
 
   // ── CIA Chart Data for Deep Dive ──────────────────────────────────────────
   const activeKLevels = useMemo(() => {
@@ -633,22 +773,30 @@ export default function ClassroomDashboard({
         />
         <StatTabCard
           icon={<BarChart3 className="h-7 w-7 shrink-0 text-color2 dark:text-indigo-400" />}
-          label="Latest CIA Avg"
-          subLabel={cia.latest_test?.test_name || (cia.has_data ? "CIA Assessment" : "No assessments")}
+          label="CIA Avg (Filtered)"
+          subLabel={
+            cia.has_data
+              ? `Pass: ${ciaFilteredSummary?.pass_rate_pct ?? cia.pass_rate_pct ?? 0}% (${(selectedCiaExamIds ?? []).length}/${allCiaTests.length} exams)`
+              : "No selected CIA exams"
+          }
           count={
-            cia.latest_test?.average_score_pct !== undefined && cia.latest_test?.average_score_pct !== null
-              ? `${cia.latest_test.average_score_pct}%`
+            cia.has_data && (ciaFilteredSummary?.average_score_pct ?? cia.average_score_pct) !== undefined
+              ? `${ciaFilteredSummary?.average_score_pct ?? cia.average_score_pct}%`
               : "—"
           }
           colorTheme="indigo"
         />
         <StatTabCard
           icon={<HelpCircle className="h-7 w-7 shrink-0 text-amber-500 dark:text-amber-400" />}
-          label="Latest MCQ & Viva Avg"
-          subLabel={mcq.latest_test?.title || (mcq.has_data ? "MCQ & Viva Drill" : "No drills")}
+          label="MCQ & Viva Avg (Filtered)"
+          subLabel={
+            mcq.has_data
+              ? `Pass: ${mcqFilteredSummary?.pass_rate_pct ?? mcq.pass_rate_pct ?? 0}% (${(selectedMcqTestIds ?? []).length}/${allMcqTests.length} tests)`
+              : "No selected MCQ tests"
+          }
           count={
-            mcq.latest_test?.average_score_pct !== undefined && mcq.latest_test?.average_score_pct !== null
-              ? `${mcq.latest_test.average_score_pct}%`
+            mcq.has_data && (mcqFilteredSummary?.average_score_pct ?? mcq.average_score_pct) !== undefined
+              ? `${mcqFilteredSummary?.average_score_pct ?? mcq.average_score_pct}%`
               : "—"
           }
           colorTheme="amber"
@@ -675,9 +823,153 @@ export default function ClassroomDashboard({
         />
       </div>
 
+      {/* ── Tick-Box Exam & Test Multi-Select Filter Bar ──────────────────────── */}
+      <div className="ui-card space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <div className="ui-icon-badge !h-8 !w-8">
+              <Filter className="h-4 w-4" />
+            </div>
+            <div>
+              <h3 className="section-ti text-sm">Assessment Tick-Box Filter (Exams Attended)</h3>
+              <p className="section-mini-cap">
+                Check one or multiple CIA exams and MCQ &amp; Viva tests to recalculate scores, score ranges, K-levels, CO &amp; all 12 POs.
+              </p>
+            </div>
+          </div>
+          {filtering && (
+            <span className="ui-badge-info inline-flex items-center gap-1.5">
+              <Loader2 className="h-3 w-3 animate-spin" />
+              Recalculating...
+            </span>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          {/* CIA Exams Tick-Box Filter */}
+          <div className="ui-subcard !p-3 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                CIA Exams Attended ({(selectedCiaExamIds ?? []).length}/{allCiaTests.length})
+              </span>
+              {allCiaTests.length > 0 && (
+                <div className="flex items-center gap-2 text-[11px] font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectAllCiaExams(true)}
+                    className="text-indigo-600 hover:underline dark:text-indigo-400"
+                  >
+                    Select All
+                  </button>
+                  <span className="text-slate-300 dark:text-slate-600">•</span>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectAllCiaExams(false)}
+                    className="text-slate-500 hover:underline dark:text-slate-400"
+                  >
+                    Clear
+                  </button>
+                </div>
+              )}
+            </div>
+            {allCiaTests.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {allCiaTests.map((t: any) => {
+                  const isChecked = (selectedCiaExamIds ?? allCiaTests.map((x: any) => x.test_id)).some(
+                    (id) => String(id) === String(t.test_id)
+                  );
+                  return (
+                    <label
+                      key={t.test_id}
+                      className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-xs transition select-none ${
+                        isChecked
+                          ? "border-indigo-400 bg-indigo-50 text-indigo-900 shadow-xs dark:border-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-100"
+                          : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300"
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => handleToggleCiaExam(t.test_id)}
+                        className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                      />
+                      <span className="font-bold">{t.test_name}</span>
+                      <span className="text-[10px] font-semibold opacity-75">
+                        Avg {t.average_score_pct}% • Pass {t.pass_rate_pct}%
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="no-content-text text-xs">No CIA exams recorded for this classroom yet.</p>
+            )}
+          </div>
+
+          {/* MCQ & Viva Tests Tick-Box Filter */}
+          <div className="ui-subcard !p-3 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                MCQ &amp; Viva Tests Attended ({(selectedMcqTestIds ?? []).length}/{allMcqTests.length})
+              </span>
+              {allMcqTests.length > 0 && (
+                <div className="flex items-center gap-2 text-[11px] font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectAllMcqTests(true)}
+                    className="text-emerald-600 hover:underline dark:text-emerald-400"
+                  >
+                    Select All
+                  </button>
+                  <span className="text-slate-300 dark:text-slate-600">•</span>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectAllMcqTests(false)}
+                    className="text-slate-500 hover:underline dark:text-slate-400"
+                  >
+                    Clear
+                  </button>
+                </div>
+              )}
+            </div>
+            {allMcqTests.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {allMcqTests.map((m: any) => {
+                  const tid = String(m.test_id);
+                  const isChecked = (selectedMcqTestIds ?? allMcqTests.map((x: any) => String(x.test_id))).includes(tid);
+                  return (
+                    <label
+                      key={tid}
+                      className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-xs transition select-none ${
+                        isChecked
+                          ? "border-emerald-400 bg-emerald-50 text-emerald-900 shadow-xs dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-100"
+                          : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300"
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => handleToggleMcqTest(tid)}
+                        className="h-3.5 w-3.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                      />
+                      <span className="font-bold">{m.title || m.test_name}</span>
+                      <span className="text-[10px] font-semibold opacity-75">
+                        Avg {m.average_score_pct}% • Pass {m.pass_rate_pct}%
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="no-content-text text-xs">No MCQ &amp; Viva tests recorded for this classroom yet.</p>
+            )}
+          </div>
+        </div>
+      </div>
+
       {/* ── Main Performance Row: CIA & MCQ Cards ────────────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* ── Left: Latest CIA Performance ──────────────────────────────────── */}
+        {/* ── Left: Filtered CIA Performance, Score Ranges & CIA K-Level Stats ── */}
         <div className="ui-card flex flex-col justify-between space-y-4">
           <div className="space-y-4">
             <div className="ui-card-header">
@@ -689,7 +981,9 @@ export default function ClassroomDashboard({
                   <h3 className="section-ti">
                     Continuous Internal Assessment (CIA)
                   </h3>
-                  <p className="section-mini-cap">Latest test performance</p>
+                  <p className="section-mini-cap">
+                    Confirmed marks • {(selectedCiaExamIds ?? []).length} selected exam{(selectedCiaExamIds ?? []).length === 1 ? "" : "s"}
+                  </p>
                 </div>
               </div>
               <button
@@ -702,43 +996,88 @@ export default function ClassroomDashboard({
               </button>
             </div>
 
-            {cia.has_data || cia.latest_test ? (
+            {cia.has_data ? (
               <div className="space-y-4">
                 <div className="ui-subcard !p-4 hover:border-indigo-300 transition">
-                  <div className="flex items-center justify-between mb-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <span className="card-ti font-bold text-slate-900 dark:text-slate-100">
-                      {cia.latest_test?.test_name || "Latest Assessment"}
+                      {ciaFilteredSummary?.test_names?.length > 1
+                        ? `Combined (${ciaFilteredSummary.test_names.join(" + ")})`
+                        : ciaFilteredSummary?.test_names?.[0] || cia.latest_test?.test_name || "CIA Assessment"}
                     </span>
                     <span className="ui-badge-code">
-                      Date: {cia.latest_test?.date || "Recent"}
+                      {ciaFilteredSummary?.appeared_students ?? 0} / {data?.classroom?.enrolled_students ?? 0} Students
                     </span>
                   </div>
                   <div className="grid grid-cols-3 gap-2 text-center pt-2.5 border-t border-slate-100 dark:border-slate-800">
                     <div>
                       <div className="text-lg font-extrabold text-[#1D0EFF] dark:text-indigo-400">
-                        {cia.latest_test?.average_score_pct ?? 0}%
+                        {ciaFilteredSummary?.average_score_pct ?? cia.average_score_pct ?? 0}%
                       </div>
                       <div className="text-[11px] text-slate-500 font-medium">Class Average</div>
                     </div>
                     <div>
                       <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
-                        {cia.latest_test?.pass_rate_pct ?? 0}%
+                        {ciaFilteredSummary?.pass_rate_pct ?? cia.pass_rate_pct ?? 0}%
                       </div>
-                      <div className="text-[11px] text-slate-500 font-medium">Pass Rate</div>
+                      <div className="text-[11px] text-slate-500 font-medium">Pass Rate (≥50%)</div>
                     </div>
                     <div>
                       <div className="text-lg font-extrabold text-indigo-600 dark:text-indigo-400">
-                        {cia.latest_test?.appeared_students ?? data?.classroom?.enrolled_students ?? 0}
+                        {ciaFilteredSummary?.highest_score_pct ?? cia.latest_test?.highest_score_pct ?? 0}%
                       </div>
-                      <div className="text-[11px] text-slate-500 font-medium">Appeared</div>
+                      <div className="text-[11px] text-slate-500 font-medium">Highest Score</div>
                     </div>
                   </div>
                 </div>
 
-                {/* Mini K-Level Quick View */}
+                {/* CIA Student Score Range Distribution Chart (0-10 .. 90-100) */}
+                <div className="ui-subcard !p-3 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                      CIA Mark Range Distribution (Students per Bucket)
+                    </span>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setCiaRangeChartType("bar")}
+                        className={`rounded-lg px-2 py-0.5 text-[10px] font-bold ${
+                          ciaRangeChartType === "bar"
+                            ? "bg-indigo-600 text-white"
+                            : "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300"
+                        }`}
+                      >
+                        Bar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCiaRangeChartType("line")}
+                        className={`rounded-lg px-2 py-0.5 text-[10px] font-bold ${
+                          ciaRangeChartType === "line"
+                            ? "bg-indigo-600 text-white"
+                            : "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300"
+                        }`}
+                      >
+                        Line
+                      </button>
+                    </div>
+                  </div>
+                  <div className="h-52 w-full">
+                    <ReactApexChart
+                      key={`cia-range-${ciaRangeChartType}-${(selectedCiaExamIds ?? []).join(",")}`}
+                      options={ciaRangeOptions}
+                      series={ciaRangeSeries}
+                      type={ciaRangeChartType}
+                      height={200}
+                      width="100%"
+                    />
+                  </div>
+                </div>
+
+                {/* CIA K-Level Stats */}
                 <div>
                   <div className="text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
-                    Cognitive (K-Level) Distribution in Latest Assessment:
+                    CIA Cognitive (K-Level) Mastery Breakdown:
                   </div>
                   <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                     {kLevels.map((k: any) => (
@@ -747,8 +1086,8 @@ export default function ClassroomDashboard({
                         className="ui-subcard !p-2 text-center hover:border-indigo-300 transition"
                       >
                         <div className="text-[10px] font-bold text-slate-500">{k.level}</div>
-                        <div className="text-xs font-extrabold text-slate-800 dark:text-slate-200">
-                          {k.score_pct}%
+                        <div className="text-xs font-extrabold text-indigo-700 dark:text-indigo-300">
+                          {k.cia_pct !== null && k.cia_pct !== undefined ? `${k.cia_pct}%` : "—"}
                         </div>
                       </div>
                     ))}
@@ -758,16 +1097,22 @@ export default function ClassroomDashboard({
             ) : (
               <div className="ui-empty-state">
                 <Info className="w-8 h-8 mx-auto mb-2 text-slate-400" />
-                <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">No data right now</p>
+                <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  {(selectedCiaExamIds ?? []).length === 0 && allCiaTests.length > 0
+                    ? "No CIA exams selected in the tick-box filter"
+                    : "No data right now"}
+                </p>
                 <p className="section-mini-cap mt-0.5">
-                  CIA assessment papers or answer sheets have not been uploaded yet
+                  {(selectedCiaExamIds ?? []).length === 0 && allCiaTests.length > 0
+                    ? "Check one or more CIA exams above to inspect score ranges, K-levels, CO & PO attainment."
+                    : "CIA assessment papers or confirmed marks have not been uploaded yet."}
                 </p>
               </div>
             )}
           </div>
 
           <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
-            <span className="section-mini-cap">Filter by K-Level &amp; toggle Bar/Line graphs</span>
+            <span className="section-mini-cap">Mark buckets (0-10 .. 90-100) • Strictly confirmed marks</span>
             <button
               type="button"
               onClick={() => setShowCiaDetailsModal(true)}
@@ -778,7 +1123,7 @@ export default function ClassroomDashboard({
           </div>
         </div>
 
-        {/* ── Right: Latest MCQ Performance ─────────────────────────────────── */}
+        {/* ── Right: Filtered MCQ & Viva Performance, Score Ranges & MCQ K-Levels ── */}
         <div className="ui-card flex flex-col justify-between space-y-4">
           <div className="space-y-4">
             <div className="ui-card-header">
@@ -790,7 +1135,9 @@ export default function ClassroomDashboard({
                   <h3 className="section-ti">
                     MCQ &amp; Viva Performance
                   </h3>
-                  <p className="section-mini-cap">Combined evaluation from test_answers &amp; viva</p>
+                  <p className="section-mini-cap">
+                    test_answers &amp; Viva • {(selectedMcqTestIds ?? []).length} selected test{(selectedMcqTestIds ?? []).length === 1 ? "" : "s"}
+                  </p>
                 </div>
               </div>
               <button
@@ -803,88 +1150,132 @@ export default function ClassroomDashboard({
               </button>
             </div>
 
-            {mcq.has_data || mcq.latest_test ? (
+            {mcq.has_data ? (
               <div className="space-y-4">
-                <div className="ui-subcard !p-4 hover:border-indigo-300 transition">
-                  <div className="flex items-center justify-between mb-2">
+                <div className="ui-subcard !p-4 hover:border-emerald-300 transition">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <span className="card-ti font-bold text-slate-900 dark:text-slate-100">
-                      {mcq.latest_test?.title || "Classroom MCQ & Viva"}
+                      {mcqFilteredSummary?.test_titles?.length > 1
+                        ? `Combined (${mcqFilteredSummary.test_titles.length} Tests)`
+                        : mcqFilteredSummary?.test_titles?.[0] || mcq.latest_test?.title || "Classroom MCQ & Viva"}
                     </span>
                     <div className="flex items-center gap-1.5">
-                      {mcq.latest_test?.viva_average_score_pct !== null && mcq.latest_test?.viva_average_score_pct !== undefined && (
-                        <span className="ui-badge-success">
-                          Viva: {mcq.latest_test.viva_average_score_pct}%
+                      {mcqFilteredSummary?.mcq_average_score_pct !== null && mcqFilteredSummary?.mcq_average_score_pct !== undefined && (
+                        <span className="ui-badge-code">
+                          MCQ: {mcqFilteredSummary.mcq_average_score_pct}%
                         </span>
                       )}
-                      <span className="ui-badge-purple">
-                        {mcq.latest_test?.total_questions || 10} Qs
-                      </span>
+                      {mcqFilteredSummary?.viva_average_score_pct !== null && mcqFilteredSummary?.viva_average_score_pct !== undefined && (
+                        <span className="ui-badge-success">
+                          Viva: {mcqFilteredSummary.viva_average_score_pct}%
+                        </span>
+                      )}
                     </div>
                   </div>
                   <div className="grid grid-cols-3 gap-2 text-center pt-2.5 border-t border-slate-100 dark:border-slate-800">
                     <div>
                       <div className="text-lg font-extrabold text-amber-600 dark:text-amber-400">
-                        {mcq.latest_test?.average_score_pct ?? 0}%
+                        {mcqFilteredSummary?.average_score_pct ?? mcq.average_score_pct ?? 0}%
                       </div>
                       <div className="text-[11px] text-slate-500 font-medium">MCQ &amp; Viva Avg</div>
                     </div>
                     <div>
                       <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
-                        {mcq.latest_test?.pass_rate_pct ?? 0}%
+                        {mcqFilteredSummary?.pass_rate_pct ?? mcq.pass_rate_pct ?? 0}%
                       </div>
-                      <div className="text-[11px] text-slate-500 font-medium">Pass Rate</div>
+                      <div className="text-[11px] text-slate-500 font-medium">Pass Rate (≥50%)</div>
                     </div>
                     <div>
                       <div className="text-lg font-extrabold text-indigo-600 dark:text-indigo-400">
-                        {mcq.latest_test?.total_attempts ?? data?.classroom?.enrolled_students ?? 0}
+                        {mcqFilteredSummary?.total_attempts ?? mcq.latest_test?.total_attempts ?? 0}
                       </div>
-                      <div className="text-[11px] text-slate-500 font-medium">Attempts</div>
+                      <div className="text-[11px] text-slate-500 font-medium">Students Attempted</div>
                     </div>
                   </div>
                 </div>
 
-                {/* Score Tiers Breakdown */}
+                {/* MCQ & Viva Score Range Distribution Chart (0-10 .. 90-100) */}
+                <div className="ui-subcard !p-3 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                      MCQ &amp; Viva Score Range Distribution (Students per Bucket)
+                    </span>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setMcqRangeChartType("bar")}
+                        className={`rounded-lg px-2 py-0.5 text-[10px] font-bold ${
+                          mcqRangeChartType === "bar"
+                            ? "bg-emerald-600 text-white"
+                            : "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300"
+                        }`}
+                      >
+                        Bar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setMcqRangeChartType("line")}
+                        className={`rounded-lg px-2 py-0.5 text-[10px] font-bold ${
+                          mcqRangeChartType === "line"
+                            ? "bg-emerald-600 text-white"
+                            : "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300"
+                        }`}
+                      >
+                        Line
+                      </button>
+                    </div>
+                  </div>
+                  <div className="h-52 w-full">
+                    <ReactApexChart
+                      key={`mcq-range-${mcqRangeChartType}-${(selectedMcqTestIds ?? []).join(",")}`}
+                      options={mcqRangeOptions}
+                      series={mcqRangeSeries}
+                      type={mcqRangeChartType}
+                      height={200}
+                      width="100%"
+                    />
+                  </div>
+                </div>
+
+                {/* MCQ K-Level Stats */}
                 <div>
                   <div className="text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
-                    Performance Distribution across Learner Cohorts:
+                    MCQ Cognitive (K-Level) Mastery Breakdown:
                   </div>
-                  <div className="grid grid-cols-4 gap-2 text-center text-xs">
-                    <div className="ui-subcard !p-2 !border-emerald-200 !bg-emerald-50/60 dark:!bg-emerald-950/30 dark:!border-emerald-800">
-                      <div className="text-[10px] text-emerald-700 font-bold">&gt; 80%</div>
-                      <div className="font-extrabold text-emerald-800 dark:text-emerald-300">{mcq.latest_test?.score_tiers?.high ?? 0}%</div>
-                      <div className="text-[9px] text-slate-500">High</div>
-                    </div>
-                    <div className="ui-subcard !p-2 !border-blue-200 !bg-blue-50/60 dark:!bg-blue-950/30 dark:!border-blue-800">
-                      <div className="text-[10px] text-blue-700 font-bold">60-80%</div>
-                      <div className="font-extrabold text-blue-800 dark:text-blue-300">{mcq.latest_test?.score_tiers?.good ?? 0}%</div>
-                      <div className="text-[9px] text-slate-500">Good</div>
-                    </div>
-                    <div className="ui-subcard !p-2 !border-amber-200 !bg-amber-50/60 dark:!bg-amber-950/30 dark:!border-amber-800">
-                      <div className="text-[10px] text-amber-700 font-bold">40-60%</div>
-                      <div className="font-extrabold text-amber-800 dark:text-amber-300">{mcq.latest_test?.score_tiers?.average ?? 0}%</div>
-                      <div className="text-[9px] text-slate-500">Average</div>
-                    </div>
-                    <div className="ui-subcard !p-2 !border-rose-200 !bg-rose-50/60 dark:!bg-rose-950/30 dark:!border-rose-800">
-                      <div className="text-[10px] text-rose-700 font-bold">&lt; 40%</div>
-                      <div className="font-extrabold text-rose-800 dark:text-rose-300">{mcq.latest_test?.score_tiers?.remedial ?? 0}%</div>
-                      <div className="text-[9px] text-slate-500">Remedial</div>
-                    </div>
+                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                    {kLevels.map((k: any) => (
+                      <div
+                        key={k.level}
+                        className="ui-subcard !p-2 text-center hover:border-emerald-300 transition"
+                      >
+                        <div className="text-[10px] font-bold text-slate-500">{k.level}</div>
+                        <div className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
+                          {k.mcq_pct !== null && k.mcq_pct !== undefined ? `${k.mcq_pct}%` : "—"}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
             ) : (
               <div className="ui-empty-state">
                 <Info className="w-8 h-8 mx-auto mb-2 text-slate-400" />
-                <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">No data right now</p>
+                <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  {(selectedMcqTestIds ?? []).length === 0 && allMcqTests.length > 0
+                    ? "No MCQ tests selected in the tick-box filter"
+                    : "No data right now"}
+                </p>
                 <p className="section-mini-cap mt-0.5">
-                  No MCQ test sessions executed yet for this classroom
+                  {(selectedMcqTestIds ?? []).length === 0 && allMcqTests.length > 0
+                    ? "Check one or more MCQ & Viva tests above to view score ranges and K-level stats."
+                    : "No MCQ test sessions executed yet for this classroom."}
                 </p>
               </div>
             )}
           </div>
 
           <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
-            <span className="section-mini-cap">Filter and graph toggle (Bar/Line) available</span>
+            <span className="section-mini-cap">Score buckets (0-10 .. 90-100) • Strictly test_answers</span>
             <button
               type="button"
               onClick={() => setShowMcqDetailsModal(true)}
@@ -896,8 +1287,8 @@ export default function ClassroomDashboard({
         </div>
       </div>
 
-      {/* ── Middle Row: Bloom's Taxonomy & CO / CO-PO Attainment ─────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      {/* ── Middle Row: Bloom's Taxonomy & CO Attainment ────────────────────── */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Student K-Level Stats Bar Chart (CIA vs MCQ & Viva) */}
         <div className="ui-card flex flex-col justify-between space-y-4">
           <div className="space-y-4">
@@ -1030,105 +1421,6 @@ export default function ClassroomDashboard({
           <p className="section-mini-cap pt-3 border-t border-slate-200/80 dark:border-slate-800">
             Outcomes meeting 70% threshold qualify for standard NBA accreditation compliance.
           </p>
-        </div>
-
-        {/* Card 3: Program Outcome (PO) Attainment */}
-        <div className="ui-card flex flex-col justify-between space-y-4">
-          <div className="space-y-4">
-            <div className="ui-card-header">
-              <div className="flex items-center gap-2.5">
-                <div className="ui-icon-badge">
-                  <Award className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="section-ti">
-                    Program Outcome (PO) Attainment
-                  </h3>
-                  <p className="section-mini-cap">NBA 3-point scale • Target: ≥ 2.10 (70%)</p>
-                </div>
-              </div>
-              {copoAttainment?.has_data && copoAttainment?.average_po_level !== undefined && copoAttainment?.average_po_level !== null && (
-                <span className="ui-badge-code">
-                  Avg: {copoAttainment.average_po_level} / 3.0 ({copoAttainment.average_po_percentage}%)
-                </span>
-              )}
-            </div>
-
-            {displayPoList.length > 0 ? (
-              <div className="ui-subcard space-y-3 max-h-[270px] overflow-y-auto pr-1.5">
-                {displayPoList.map((item: any) => {
-                  const isMapped = item.is_mapped !== false && item.percentage !== null && item.percentage !== undefined;
-                  const pct = isMapped ? Number(item.percentage) : 0;
-                  const isAtt = isMapped && (item.is_attained ?? pct >= 60);
-                  const lvl = isMapped && item.level !== null && item.level !== undefined ? Number(item.level).toFixed(2) : "—";
-                  const cleanLabel = item.label ? item.label.split("&")[0].split("/")[0].trim() : "";
-
-                  return (
-                    <div key={item.po} className="space-y-1">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 truncate max-w-[60%]">
-                          <span className="text-[#1D0EFF] dark:text-indigo-400 font-extrabold">{item.po}</span>
-                          {cleanLabel && (
-                            <span className="font-normal text-slate-400 text-[11px] truncate">
-                              ({cleanLabel})
-                            </span>
-                          )}
-                        </span>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <span className="font-semibold text-slate-700 dark:text-slate-300 text-[11px]">
-                            {lvl !== "—" ? `${lvl} / 3.0` : "—"}
-                          </span>
-                          <span className={!isMapped ? "ui-badge-code" : isAtt ? "ui-badge-success" : "ui-badge-warning"}>
-                            {isMapped ? `${pct}%` : "Unmapped"}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden relative">
-                        <div
-                          className={`h-full rounded-full transition-all duration-500 ${
-                            !isMapped
-                              ? "bg-slate-200 dark:bg-slate-600"
-                              : isAtt
-                              ? "bg-gradient-to-r from-[#1D0EFF] to-[#6E33F9]"
-                              : "bg-amber-500"
-                          }`}
-                          style={{ width: `${Math.min(100, pct)}%` }}
-                        />
-                        {/* 60% threshold benchmark line */}
-                        <div
-                          className="absolute top-0 bottom-0 w-[2px] bg-slate-400/80 dark:bg-slate-500 z-10"
-                          style={{ left: "60%" }}
-                          title="NBA 60% Benchmark"
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="ui-empty-state">
-                <Info className="w-8 h-8 mx-auto mb-2 text-slate-400" />
-                <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">No PO attainment data right now</p>
-              </div>
-            )}
-          </div>
-
-          <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-[11px]">
-            <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1 font-medium">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-              {displayPoList.length > 0
-                ? `${displayPoList.filter((p: any) => (p.is_attained ?? (p.percentage >= 70))).length} / ${displayPoList.length} POs Meeting Target`
-                : "Awaiting Assessment Calculation"}
-            </span>
-            <button
-              type="button"
-              onClick={() => setShowCopoMatrixModal(true)}
-              className="ui-btn-ghost cursor-pointer"
-            >
-              <Grid3X3 className="w-3.5 h-3.5" />
-              <span>View Articulation Matrix</span>
-            </button>
-          </div>
         </div>
       </div>
 

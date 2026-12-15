@@ -193,9 +193,28 @@ const course_instance = {
         });
     },
 
-    getClassroomDashboard: (instanceId: any) => {
+    getClassroomDashboard: (
+        instanceId: any,
+        filters?: { cia_test_ids?: (number | string)[]; mcq_test_ids?: string[] }
+    ) => {
         return new Promise<any>((resolve, reject) => {
             let url = `course-instances/${instanceId}/classroom-dashboard`;
+            const params = new URLSearchParams();
+            if (filters?.cia_test_ids !== undefined) {
+                params.append(
+                    "cia_test_ids",
+                    filters.cia_test_ids.length > 0 ? filters.cia_test_ids.join(",") : "NONE"
+                );
+            }
+            if (filters?.mcq_test_ids !== undefined) {
+                params.append(
+                    "mcq_test_ids",
+                    filters.mcq_test_ids.length > 0 ? filters.mcq_test_ids.join(",") : "NONE"
+                );
+            }
+            if (params.toString()) {
+                url += `?${params.toString()}`;
+            }
             instance()
                 .get(url)
                 .then((res) => resolve(res.data))
