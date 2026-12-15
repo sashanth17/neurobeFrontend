@@ -4,6 +4,7 @@ import { setPageTitle } from "@/store/themeConfigSlice";
 import IconSearch from "@/components/Icon/IconSearch";
 import PrivateRouter from "@/hook/privateRouter";
 import AssignedCourseCard, { AssignedCourseItem } from "@/components/academic-setup/AssignedCourseCard";
+import DepartmentFullScreenDashboard from "@/components/academic-setup/DepartmentFullScreenDashboard";
 import StyledSelect from "@/components/academic-admin/StyledSelect";
 import Models from "@/imports/models.import";
 import { useRouter } from "next/router";
@@ -883,8 +884,21 @@ const MyAssignedCourses = () => {
         </div>
       )}
 
-      {/* ─── MODAL: DEPARTMENT INTELLIGENCE DASHBOARD ─── */}
-      {selectedDeptForDashboard && (
+      {/* ─── FULL-SCREEN DEPARTMENT INTELLIGENCE DASHBOARD (NARROW & WIDE) ─── */}
+      <DepartmentFullScreenDashboard
+        isOpen={Boolean(selectedDeptForDashboard)}
+        onClose={() => {
+          setSelectedDeptForDashboard(null);
+          setDeptDashboardData(null);
+        }}
+        department={selectedDeptForDashboard}
+        loading={deptDashboardLoading}
+        error={deptDashboardError}
+        data={deptDashboardData}
+      />
+
+      {/* ─── MODAL: DEPARTMENT INTELLIGENCE DASHBOARD (REPLACED BY FULL SCREEN) ─── */}
+      {false && selectedDeptForDashboard && (
         <div
           className="ui-modal-backdrop"
           onClick={() => {
