@@ -48,20 +48,17 @@ export default function CourseCoordinatorDashboard({
   const [loading, setLoading] = useState(true);
   const [dashboardData, setDashboardData] = useState<any>(null);
   const [activeSubTab, setActiveSubTab] = useState<"overview" | "classrooms" | "drilldown">("overview");
-  const [attainmentTab, setAttainmentTab] = useState<"co" | "po">("co");
+  const [attainmentTab, setAttainmentTab] = useState<"copo" | "copso">("copo");
 
   // Dual-tab analytics (Section 5.1): "insights" vs "suggestions"
   const [analyticsTab, setAnalyticsTab] = useState<"insights" | "suggestions">("insights");
 
   // Assessment Drill-Down Modal State (Section 2.3)
   const [showDrilldownModal, setShowDrilldownModal] = useState(false);
-  const [drilldownType, setDrilldownType] = useState<"CIA" | "MCQ">("CIA");
+  const [drilldownType, setDrilldownType] = useState<"CIA" | "MCQ_VIVA">("CIA");
   const [selectedAssessmentId, setSelectedAssessmentId] = useState<string | number>("ALL");
   const [selectedKLevel, setSelectedKLevel] = useState<string>("ALL");
   const [drilldownChartType, setDrilldownChartType] = useState<"bar" | "line">("bar");
-
-  // Attainment Detail Modal State (Section 2.4)
-  const [showAttainmentModal, setShowAttainmentModal] = useState(false);
 
   // Course Generated Question Bank Modal State
   const [showQuestionBankModal, setShowQuestionBankModal] = useState(false);
@@ -72,72 +69,6 @@ export default function CourseCoordinatorDashboard({
     if (!silent) setLoading(true);
     try {
       const data: any = await Models.course.coordinator_dashboard(courseId);
-      const ap = data?.assessment_performance;
-      if (ap && (!(ap.available_mcq_tests?.length) || ap.latest_mcq?.pass_percentage === null)) {
-        try {
-          const testsRaw: any = await Models.mcq.list_tests({ course_id: Number(courseId) });
-          const testsList: any[] = Array.isArray(testsRaw)
-            ? testsRaw
-            : testsRaw?.data ?? testsRaw?.results ?? testsRaw?.tests ?? [];
-          if (testsList.length > 0) {
-            const sortedMcq = [...testsList].sort((a, b) =>
-              String(b.created_at || "").localeCompare(String(a.created_at || ""))
-            );
-            const mcqReports = await Promise.allSettled(
-              sortedMcq.map((t) => Models.mcq.get_test_report(t.test_id || t.id))
-            );
-            const buildEmptyRanges = () => ({
-              "0-39% (Fail)": 0,
-              "40-49% (Pass Boundary)": 0,
-              "50-59% (Average)": 0,
-              "60-74% (First Class)": 0,
-              "75-100% (Distinction)": 0,
-            });
-            const addToRange = (ranges: Record<string, number>, pct: number) => {
-              if (pct < 40) ranges["0-39% (Fail)"]++;
-              else if (pct < 50) ranges["40-49% (Pass Boundary)"]++;
-              else if (pct < 60) ranges["50-59% (Average)"]++;
-              else if (pct < 75) ranges["60-74% (First Class)"]++;
-              else ranges["75-100% (Distinction)"]++;
-            };
-            const mcqRangesAll = buildEmptyRanges();
-            const mcqRangesByTest: Record<string, Record<string, number>> = {};
-            sortedMcq.forEach((t, idx) => {
-              const tid = String(t.test_id || t.id);
-              const repRes = mcqReports[idx];
-              const rep = repRes?.status === "fulfilled" ? repRes.value : null;
-              const testRanges = buildEmptyRanges();
-              (rep?.students || []).forEach((st: any) => {
-                const pct = Number(st.score_pct) || 0;
-                addToRange(mcqRangesAll, pct);
-                addToRange(testRanges, pct);
-              });
-              mcqRangesByTest[tid] = testRanges;
-            });
-
-            const latest = sortedMcq[0];
-            const firstRepRes = mcqReports[0];
-            const rep: any = firstRepRes?.status === "fulfilled" ? firstRepRes.value : null;
-            const submitted = rep?.submitted_count || rep?.students?.length || 0;
-            const passPct = submitted > 0 ? Math.round(((rep?.pass_count || 0) / submitted) * 1000) / 10 : null;
-            data.assessment_performance = {
-              ...ap,
-              latest_mcq: {
-                name: latest.title || latest.test_name || latest.test_code,
-                pass_percentage: passPct,
-              },
-              available_mcq_tests: sortedMcq.map((t) => ({
-                id: t.test_id || t.id,
-                name: t.title || t.test_name || t.test_code,
-              })),
-              mcq_mark_ranges: mcqRangesAll,
-              mcq_ranges_by_test: mcqRangesByTest,
-            };
-          }
-        } catch {
-          // Non-fatal fallback
-        }
-      }
       setDashboardData(data);
     } catch (err: any) {
       console.error("Failed to load coordinator dashboard:", err);
@@ -155,7 +86,34 @@ export default function CourseCoordinatorDashboard({
   const counters = dashboardData?.metadata_counters || { total_classrooms: 0, total_instructors: 0 };
   const heatmap = dashboardData?.copo_heatmap || { has_data: false, cos: [], pos: [], cells: [] };
   const assessment = dashboardData?.assessment_performance || { has_data: false, mark_ranges: {} };
+  const ciaStats = assessment?.cia || {
+    has_data: assessment?.latest_cia?.pass_percentage !== null && assessment?.latest_cia?.pass_percentage !== undefined,
+    pass_percentage: assessment?.latest_cia?.pass_percentage ?? null,
+    average_score: null,
+    evaluated_count: 0,
+    latest_test_name: assessment?.latest_cia?.name ?? null,
+    available_tests: assessment?.available_cia_tests || [],
+    mark_ranges: assessment?.mark_ranges || {},
+    ranges_by_test: {},
+  };
+  const mcqVivaStats = assessment?.mcq_viva || {
+    has_data: assessment?.latest_mcq?.pass_percentage !== null && assessment?.latest_mcq?.pass_percentage !== undefined,
+    pass_percentage: assessment?.latest_mcq?.pass_percentage ?? null,
+    average_score: null,
+    mcq_average_score: null,
+    viva_average_score: null,
+    viva_pass_percentage: null,
+    viva_evaluated_count: 0,
+    evaluated_count: 0,
+    latest_test_name: assessment?.latest_mcq?.name ?? null,
+    available_tests: assessment?.available_mcq_tests || [],
+    mark_ranges: assessment?.mcq_mark_ranges || {},
+    ranges_by_test: assessment?.mcq_ranges_by_test || {},
+    viva_mark_ranges: {},
+  };
+  const kLevelPerf = dashboardData?.k_level_performance || { has_data: false, dominant_k_level: null, levels: [] };
   const coAttainment = dashboardData?.co_attainment || { has_data: false, attainments: [] };
+  const copsoAttainment = dashboardData?.copso_attainment || { has_data: false, has_mappings: false, pso_attainments: [] };
   const qbSummary = dashboardData?.question_bank_summary || { total_questions: 0, total_marks: 0, by_knowledge_level: {} };
   const classrooms = dashboardData?.classrooms || [];
   const keyInsights = dashboardData?.dual_tab_analytics?.key_insights || [];
@@ -238,87 +196,94 @@ export default function CourseCoordinatorDashboard({
     stroke: { width: 0 },
   }), [assessment]);
 
-  // Single Bar Chart for CO Attainment (Section 2.4)
-  const coBarSeries = useMemo(() => {
-    const vals = (coAttainment.attainments || []).map((c: any) => c.percentage || 0);
-    return [{ name: "Current Attainment (%)", data: vals }];
-  }, [coAttainment]);
+  // Student K-Level Grouped Bar Chart (CIA vs MCQ)
+  const kLevelSeries = useMemo(() => {
+    const levels = kLevelPerf.levels || [];
+    return [
+      {
+        name: "CIA (Confirmed Marks)",
+        data: levels.map((l: any) => (l.cia_pct !== null && l.cia_pct !== undefined ? Number(l.cia_pct) : 0)),
+      },
+      {
+        name: "MCQ & Viva (Test Answers)",
+        data: levels.map((l: any) => (l.mcq_pct !== null && l.mcq_pct !== undefined ? Number(l.mcq_pct) : 0)),
+      },
+    ];
+  }, [kLevelPerf]);
 
-  const coBarOptions: any = useMemo(() => ({
+  const kLevelChartOptions: any = useMemo(() => ({
     chart: { type: "bar", height: 245, toolbar: { show: false }, fontFamily: "inherit" },
     plotOptions: {
       bar: {
-        horizontal: true,
-        barHeight: "55%",
-        borderRadius: 6,
-        distributed: true,
-        dataLabels: { position: "right" },
+        borderRadius: 5,
+        columnWidth: "56%",
+        dataLabels: { position: "top" },
       },
     },
-    colors: ["#714AFF", "#76F6A6", "#72E8FE", "#FEBFAE", "#FFBDFA"],
-    fill: {
-      type: "solid",
-      opacity: 1,
-    },
+    colors: ["#714AFF", "#10B981"],
+    fill: { type: "solid", opacity: 1 },
     dataLabels: {
       enabled: true,
-      offsetX: 28,
-      formatter: (val: number, opts: any) => {
-        const item = coAttainment.attainments?.[opts.dataPointIndex];
-        return item && item.is_calculated ? `${Number(val).toFixed(1)}%` : "Pending";
-      },
-      style: { fontSize: "11px", fontWeight: "bold", colors: ["#111044"] },
+      offsetY: -16,
+      formatter: (val: number) => (val > 0 ? `${Math.round(val)}%` : ""),
+      style: { fontSize: "9px", fontWeight: "bold", colors: ["#111044"] },
     },
     xaxis: {
-      categories: (coAttainment.attainments || []).map((c: any) => c.co_code),
-      max: 100,
-      labels: {
-        formatter: (val: number) => `${val}%`,
-        style: { colors: "#64748b", fontSize: "11px", fontWeight: 600 },
-      },
+      categories: (kLevelPerf.levels || []).map((l: any) => l.level),
+      labels: { style: { colors: "#475569", fontSize: "11px", fontWeight: 700 } },
     },
     yaxis: {
-      labels: { style: { colors: "#111044", fontSize: "11px", fontWeight: 700 } },
+      max: 100,
+      labels: { formatter: (val: number) => `${val}%`, style: { colors: "#64748b", fontSize: "11px" } },
     },
-    legend: { show: false },
     annotations: {
-      xaxis: [
+      yaxis: [
         {
-          x: 60,
+          y: 60,
           borderColor: "#ec4899",
           strokeDashArray: 3,
           label: {
             borderColor: "#ec4899",
             style: { color: "#fff", background: "#ec4899", fontSize: "10px" },
-            text: "Target: 60%",
+            text: "Mastery: 60%",
           },
         },
       ],
     },
+    legend: { position: "bottom", fontSize: "11px", labels: { colors: "#475569" } },
     grid: { borderColor: "#f1f5f9" },
-  }), [coAttainment]);
+    tooltip: {
+      y: { formatter: (val: number) => `${Number(val).toFixed(1)}%` },
+    },
+  }), [kLevelPerf]);
 
-  // PO Attainment computed or extracted from dashboardData
+  // All 12 Program Outcomes (PO1–PO12) Attainment
   const poAttainments = useMemo(() => {
-    if (dashboardData?.co_attainment?.po_attainments && dashboardData.co_attainment.po_attainments.length > 0) {
-      return dashboardData.co_attainment.po_attainments;
-    }
-    // Fallback: Compute dynamically from active matrix cells and CO attainments
+    const standard12 = Array.from({ length: 12 }, (_, idx) => `PO${idx + 1}`);
+    const byCode: Record<string, any> = {};
+
+    (dashboardData?.co_attainment?.po_attainments || []).forEach((p: any) => {
+      if (p?.po_code) byCode[String(p.po_code).toUpperCase()] = p;
+    });
+
     const coMap: Record<string, any> = {};
     (coAttainment.attainments || []).forEach((c: any) => {
-      coMap[c.co_code] = c;
+      coMap[String(c.co_code).toUpperCase()] = c;
     });
 
     const poTotals: Record<string, { po_name: string; weighted_sum: number; total_weight: number; contributing_cos: string[] }> = {};
     (heatmap.cells || []).forEach((cell: any) => {
-      const pCode = cell.po_code;
-      const cCode = cell.co_code;
+      const pCode = String(cell.po_code || "").toUpperCase();
+      const cCode = String(cell.co_code || "").toUpperCase();
       const lvl = cell.correlation_level || 0;
+      if (!pCode) return;
       if (!poTotals[pCode]) {
         poTotals[pCode] = { po_name: cell.po_name || pCode, weighted_sum: 0, total_weight: 0, contributing_cos: [] };
       }
       if (lvl > 0) {
-        poTotals[pCode].contributing_cos.push(cCode);
+        if (!poTotals[pCode].contributing_cos.includes(cCode)) {
+          poTotals[pCode].contributing_cos.push(cCode);
+        }
         const cData = coMap[cCode];
         if (cData && cData.is_calculated && cData.percentage !== null) {
           poTotals[pCode].weighted_sum += Number(cData.percentage) * lvl;
@@ -327,32 +292,28 @@ export default function CourseCoordinatorDashboard({
       }
     });
 
-    return Object.entries(poTotals)
-      .sort((a, b) => {
-        const numA = parseInt(a[0].replace(/\D/g, "") || "0", 10);
-        const numB = parseInt(b[0].replace(/\D/g, "") || "0", 10);
-        return numA - numB;
-      })
-      .map(([pCode, pData]) => {
-        const isCalc = pData.total_weight > 0;
-        const avg = isCalc ? Math.round((pData.weighted_sum / pData.total_weight) * 10) / 10 : null;
-        const lvl = avg !== null ? Math.round((avg / 100) * 3 * 100) / 100 : null;
-        return {
-          po_code: pCode,
-          po_name: pData.po_name,
-          percentage: avg,
-          attainment_level: lvl,
-          contributing_cos: pData.contributing_cos,
-          is_calculated: isCalc,
-          status_text: avg !== null ? `${avg}%` : "Yet to be calculated",
-        };
-      });
+    return standard12.map((pCode) => {
+      if (byCode[pCode]) return byCode[pCode];
+      const pData = poTotals[pCode];
+      const isCalc = Boolean(pData && pData.total_weight > 0);
+      const avg = isCalc ? Math.round((pData.weighted_sum / pData.total_weight) * 10) / 10 : null;
+      const lvl = avg !== null ? Math.round((avg / 100) * 3 * 100) / 100 : null;
+      return {
+        po_code: pCode,
+        po_name: pData?.po_name || pCode,
+        percentage: avg,
+        attainment_level: lvl,
+        contributing_cos: pData?.contributing_cos || [],
+        is_calculated: isCalc,
+        status_text: avg !== null ? `${avg}%` : pData?.contributing_cos?.length ? "Yet to be calculated" : "Not mapped",
+      };
+    });
   }, [dashboardData, coAttainment, heatmap]);
 
-  // Bar Chart for PO Attainment
+  // Bar Chart for all 12 POs Attainment
   const poBarSeries = useMemo(() => {
     const vals = (poAttainments || []).map((p: any) => p.percentage || 0);
-    return [{ name: "Current Attainment (%)", data: vals }];
+    return [{ name: "Attainment (%)", data: vals }];
   }, [poAttainments]);
 
   const poBarOptions: any = useMemo(() => ({
@@ -369,10 +330,7 @@ export default function CourseCoordinatorDashboard({
       "#714AFF", "#76F6A6", "#72E8FE", "#FEBFAE", "#FFBDFA", "#714AFF",
       "#76F6A6", "#72E8FE", "#FEBFAE", "#FFBDFA", "#714AFF", "#76F6A6",
     ],
-    fill: {
-      type: "solid",
-      opacity: 1,
-    },
+    fill: { type: "solid", opacity: 1 },
     xaxis: {
       categories: (poAttainments || []).map((p: any) => p.po_code),
       labels: { style: { colors: "#64748b", fontSize: "11px", fontWeight: 600 } },
@@ -402,22 +360,80 @@ export default function CourseCoordinatorDashboard({
       offsetY: -18,
       formatter: (val: number, opts: any) => {
         const item = poAttainments?.[opts.dataPointIndex];
-        return item && item.is_calculated ? `${Number(val).toFixed(1)}%` : "Pending";
+        return item && item.is_calculated ? `${Number(val).toFixed(1)}%` : "—";
       },
       style: { fontSize: "10px", fontWeight: "bold", colors: ["#111044"] },
     },
   }), [poAttainments]);
 
+  // CO-PSO Attainment Bar Chart
+  const psoAttainments = useMemo(() => copsoAttainment?.pso_attainments || [], [copsoAttainment]);
+
+  const psoBarSeries = useMemo(() => {
+    const vals = (psoAttainments || []).map((p: any) => p.percentage || 0);
+    return [{ name: "CO-PSO Attainment (%)", data: vals }];
+  }, [psoAttainments]);
+
+  const psoBarOptions: any = useMemo(() => ({
+    chart: { type: "bar", height: 230, toolbar: { show: false }, fontFamily: "inherit" },
+    plotOptions: {
+      bar: {
+        borderRadius: 6,
+        columnWidth: "42%",
+        distributed: true,
+        dataLabels: { position: "top" },
+      },
+    },
+    colors: ["#714AFF", "#10B981", "#0EA5E9", "#F59E0B"],
+    fill: { type: "solid", opacity: 1 },
+    xaxis: {
+      categories: (psoAttainments || []).map((p: any) => p.pso_code),
+      labels: { style: { colors: "#64748b", fontSize: "11px", fontWeight: 700 } },
+    },
+    yaxis: {
+      max: 100,
+      labels: { formatter: (val: number) => `${val}%`, style: { colors: "#64748b" } },
+    },
+    annotations: {
+      yaxis: [
+        {
+          y: 60,
+          borderColor: "#ec4899",
+          strokeDashArray: 3,
+          label: {
+            borderColor: "#ec4899",
+            style: { color: "#fff", background: "#ec4899", fontSize: "10px" },
+            text: "Target: 60%",
+          },
+        },
+      ],
+    },
+    grid: { borderColor: "#f1f5f9" },
+    legend: { show: false },
+    dataLabels: {
+      enabled: true,
+      offsetY: -18,
+      formatter: (val: number, opts: any) => {
+        const item = psoAttainments?.[opts.dataPointIndex];
+        return item && item.is_calculated ? `${Number(val).toFixed(1)}%` : "—";
+      },
+      style: { fontSize: "10px", fontWeight: "bold", colors: ["#111044"] },
+    },
+  }), [psoAttainments]);
+
   // Mark Range Distribution Bar/Line Chart (Section 2.3 drilldown)
   const activeMarkRanges = useMemo(() => {
-    if (drilldownType === "MCQ") {
-      if (selectedAssessmentId !== "ALL" && assessment.mcq_ranges_by_test?.[String(selectedAssessmentId)]) {
-        return assessment.mcq_ranges_by_test[String(selectedAssessmentId)];
+    if (drilldownType === "MCQ_VIVA") {
+      if (selectedAssessmentId !== "ALL" && mcqVivaStats.ranges_by_test?.[String(selectedAssessmentId)]) {
+        return mcqVivaStats.ranges_by_test[String(selectedAssessmentId)];
       }
-      return assessment.mcq_mark_ranges || assessment.mark_ranges || {};
+      return mcqVivaStats.mark_ranges || {};
     }
-    return assessment.mark_ranges || {};
-  }, [assessment, drilldownType, selectedAssessmentId]);
+    if (selectedAssessmentId !== "ALL" && ciaStats.ranges_by_test?.[String(selectedAssessmentId)]) {
+      return ciaStats.ranges_by_test[String(selectedAssessmentId)];
+    }
+    return ciaStats.mark_ranges || assessment.mark_ranges || {};
+  }, [assessment, ciaStats, mcqVivaStats, drilldownType, selectedAssessmentId]);
 
   const markRangeSeries = useMemo(() => {
     return [{
@@ -549,9 +565,9 @@ export default function CourseCoordinatorDashboard({
         </div>
       </div>
 
-      {/* ── Top-Level Abstract Row (Section 1.4 & 2.3): Donut Pass %, CO Attainment, Question Bank Card ── */}
+      {/* ── Top-Level Abstract Row: Assessment Performance (CIA + MCQ & Viva), Student K-Level Stats, Question Bank ── */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        {/* Card 1: Assessment Performance (Academic-Admin CIA Donut Style) */}
+        {/* Card 1: Assessment Performance (CIA Section + MCQ & Viva Section) */}
         <div className="ui-card flex flex-col justify-between lg:col-span-4">
           <div>
             <div className="ui-card-header">
@@ -563,25 +579,28 @@ export default function CourseCoordinatorDashboard({
               </div>
               <button
                 type="button"
-                onClick={() => setShowDrilldownModal(true)}
+                onClick={() => {
+                  setSelectedAssessmentId("ALL");
+                  setShowDrilldownModal(true);
+                }}
                 className="ui-btn-secondary-sm"
               >
                 <span>Detail</span>
               </button>
             </div>
             <p className="section-mini-cap mt-2">
-              Evaluated student pass distribution evaluated at ≥50% threshold.
+              Combined pass distribution (≥50%) from confirmed CIA marks and MCQ &amp; Viva scores.
             </p>
 
             {/* Donut Chart */}
-            <div className="ui-subcard mt-3 flex min-h-[260px] items-center justify-center">
+            <div className="ui-subcard mt-3 flex min-h-[220px] items-center justify-center">
               {assessment.has_data && donutSeries.length > 0 ? (
                 <div className="w-full">
                   <ReactApexChart
                     options={donutOptions}
                     series={donutSeries}
                     type="donut"
-                    height={245}
+                    height={215}
                     width="100%"
                   />
                 </div>
@@ -594,92 +613,120 @@ export default function CourseCoordinatorDashboard({
             </div>
           </div>
 
-          {/* 2-Column Summary Footer Matching Academic-Admin CIA Donut Card */}
-          <div className="mt-3 grid grid-cols-2 border-t border-slate-100 pt-2.5 text-center text-xs dark:border-slate-800">
-            <div className="border-r border-slate-100 pr-2 dark:border-slate-800">
-              <span className="ui-muted-text block">Latest CIA Pass</span>
-              <strong className="text-emerald-600 dark:text-emerald-400">
-                {assessment.latest_cia?.pass_percentage !== null && assessment.latest_cia?.pass_percentage !== undefined
-                  ? `${assessment.latest_cia.pass_percentage}%`
+          {/* Explicit 2-Section Breakdown: CIA Section & MCQ & Viva Section */}
+          <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
+            <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-2.5 dark:border-emerald-900/40 dark:bg-emerald-950/20">
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                CIA Section
+              </span>
+              <strong className="mt-0.5 block text-sm text-emerald-700 dark:text-emerald-400">
+                {ciaStats.pass_percentage !== null && ciaStats.pass_percentage !== undefined
+                  ? `${ciaStats.pass_percentage}% Pass`
                   : "N/A"}
               </strong>
+              <span className="section-mini-cap block">
+                {ciaStats.average_score !== null && ciaStats.average_score !== undefined
+                  ? `Avg: ${ciaStats.average_score}% (${ciaStats.evaluated_count || 0})`
+                  : "No confirmed marks"}
+              </span>
             </div>
-            <div className="pl-2">
-              <span className="ui-muted-text block">Latest MCQ Pass</span>
-              <strong className="text-tabicon dark:text-indigo-400">
-                {assessment.latest_mcq?.pass_percentage !== null && assessment.latest_mcq?.pass_percentage !== undefined
-                  ? `${assessment.latest_mcq.pass_percentage}%`
+
+            <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-2.5 dark:border-indigo-900/40 dark:bg-indigo-950/20">
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                MCQ &amp; Viva Section
+              </span>
+              <strong className="mt-0.5 block text-sm text-tabicon dark:text-indigo-400">
+                {mcqVivaStats.pass_percentage !== null && mcqVivaStats.pass_percentage !== undefined
+                  ? `${mcqVivaStats.pass_percentage}% Pass`
                   : "N/A"}
               </strong>
+              <span className="section-mini-cap block">
+                {mcqVivaStats.mcq_average_score !== null && mcqVivaStats.mcq_average_score !== undefined
+                  ? `MCQ: ${mcqVivaStats.mcq_average_score}%${
+                      mcqVivaStats.viva_average_score !== null && mcqVivaStats.viva_average_score !== undefined
+                        ? ` • Viva: ${mcqVivaStats.viva_average_score}%`
+                        : ""
+                    }`
+                  : "No submissions"}
+              </span>
             </div>
           </div>
         </div>
 
-        {/* Card 2: CO Attainment Bar Chart (Academic-Admin CIA Horizontal K-Level Bar Style) */}
+        {/* Card 2: Student K-Level Performance (CIA vs MCQ & Viva) */}
         <div className="ui-card flex flex-col justify-between lg:col-span-4">
           <div>
             <div className="ui-card-header">
               <div className="flex items-center gap-2.5">
                 <div className="ui-icon-badge">
-                  <BarChart3  />
+                  <BarChart3 />
                 </div>
-                <h3 className="section-ti">CO Attainment</h3>
+                <h3 className="section-ti">Student K-Level Stats</h3>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="ui-badge-code">Target: ≥ 60%</span>
-                <button
-                  type="button"
-                  onClick={() => setShowAttainmentModal(true)}
-                  className="ui-btn-secondary-sm"
-                >
-                  <span>Detail</span>
-                </button>
-              </div>
+              {kLevelPerf.dominant_k_level ? (
+                <span className="ui-badge-success">
+                  At {kLevelPerf.dominant_k_level.level}
+                </span>
+              ) : (
+                <span className="ui-badge-code">Bloom&apos;s K1–K4</span>
+              )}
             </div>
             <p className="section-mini-cap mt-2">
-              Course Outcomes mastery across CO1–CO5 against the 60% benchmark.
+              Student performance by Bloom&apos;s K-level across CIA confirmed marks &amp; MCQ test answers.
             </p>
 
-            {/* Horizontal Bar Chart */}
-            <div className="ui-subcard mt-3 flex min-h-[260px] items-center justify-center">
-              {coAttainment.has_data ? (
+            {/* Grouped Bar Chart: CIA vs MCQ by K-Level */}
+            <div className="ui-subcard mt-3 flex min-h-[220px] items-center justify-center">
+              {kLevelPerf.has_data && (kLevelPerf.levels || []).length > 0 ? (
                 <div className="w-full">
                   <ReactApexChart
-                    options={coBarOptions}
-                    series={coBarSeries}
+                    options={kLevelChartOptions}
+                    series={kLevelSeries}
                     type="bar"
-                    height={245}
+                    height={235}
                     width="100%"
                   />
                 </div>
               ) : (
                 <div className="ui-empty-state w-full border-0 bg-transparent">
-                  <p className="no-content-text">Yet to be calculated</p>
-                  <p className="section-mini-cap mt-1">Awaiting direct assessment results</p>
+                  <p className="no-content-text">No K-level student data yet</p>
+                  <p className="section-mini-cap mt-1">Evaluate CIA &amp; MCQ assessments to map student K-levels</p>
                 </div>
               )}
             </div>
           </div>
 
-          <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-[11px] dark:border-slate-800">
-            <span className="ui-muted-text font-medium">Target line = 60%</span>
-            <span className="ui-badge-code">
-              CO1 – CO{(coAttainment.attainments || []).length || 5}
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px] dark:border-slate-800">
+            <span className="ui-muted-text font-medium">
+              {kLevelPerf.dominant_k_level
+                ? `Students currently at ${kLevelPerf.dominant_k_level.label} (${kLevelPerf.dominant_k_level.combined_pct}% avg)`
+                : "Target mastery = 60%"}
             </span>
+            <div className="flex items-center gap-1">
+              {(kLevelPerf.levels || [])
+                .filter((l: any) => l.combined_pct !== null)
+                .map((l: any) => (
+                  <span
+                    key={l.level}
+                    className={l.is_mastered ? "ui-badge-success" : "ui-badge-warning"}
+                    title={`${l.label}: CIA ${l.cia_pct ?? "—"}%, MCQ ${l.mcq_pct ?? "—"}%`}
+                  >
+                    {l.level}: {l.combined_pct}%
+                  </span>
+                ))}
+            </div>
           </div>
         </div>
 
-        {/* Card 3: Question Bank Summary Card (Section 2.5) */}
+        {/* Card 3: Question Bank Summary Card (CIA vs MCQ & Viva) */}
         <div className="ui-card flex flex-col justify-between lg:col-span-4">
           <div>
             <div className="ui-card-header">
               <div className="flex items-center gap-2.5">
                 <div className="ui-icon-badge">
-                  <Layers  />
+                  <Layers />
                 </div>
-                <h3 className="section-ti">
-                  Question Bank
-                </h3>
+                <h3 className="section-ti">Question Bank</h3>
               </div>
               <button
                 type="button"
@@ -691,7 +738,7 @@ export default function CourseCoordinatorDashboard({
               </button>
             </div>
 
-            {/* Sliding Window Segmented Switch: CIA Questions vs MCQ Questions */}
+            {/* Sliding Window Segmented Switch: CIA Questions vs MCQ & Viva Questions */}
             <div className="mt-3 flex items-center gap-2">
               <button
                 type="button"
@@ -709,7 +756,7 @@ export default function CourseCoordinatorDashboard({
                   qbTab === "mcq" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
                 }`}
               >
-                <span>MCQ Questions</span>
+                <span>MCQ &amp; Viva Questions</span>
               </button>
             </div>
 
@@ -721,7 +768,7 @@ export default function CourseCoordinatorDashboard({
                 </p>
                 <p className="stat-label">Total Questions</p>
                 <p className="section-mini-cap">
-                  {qbTab === "mcq" ? "MCQ Quizzes & Practice" : "CIA Blueprints & Papers"}
+                  {qbTab === "mcq" ? "MCQ & Viva Question Pool" : "CIA Blueprints & Papers"}
                 </p>
               </div>
 
@@ -731,7 +778,7 @@ export default function CourseCoordinatorDashboard({
                 </p>
                 <p className="stat-label">Total Marks</p>
                 <p className="section-mini-cap">
-                  {qbTab === "mcq" ? "From MCQ Assessments" : "From Approved Papers"}
+                  {qbTab === "mcq" ? "From MCQ & Viva Tests" : "From Approved Papers"}
                 </p>
               </div>
             </div>
@@ -766,77 +813,75 @@ export default function CourseCoordinatorDashboard({
             >
               <BookOpen className="h-3.5 w-3.5" />
               <span>
-                {qbTab === "mcq" ? "Open MCQ Generator & Quizzes" : "Open CIA Assessment"}
+                {qbTab === "mcq" ? "Open MCQ & Viva Workspace" : "Open CIA Assessment"}
               </span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* ── CO-PO Attainment Section (Section 2.4 & Continuous Evaluation) ── */}
+      {/* ── Single Unified Outcomes Attainment Section: CO-PO (CO1–CO5 & All 12 POs) + CO-PSO Attainment ── */}
       <div className="ui-card">
         <div className="ui-card-header mb-4">
           <div className="flex items-center gap-2.5">
             <div className="ui-icon-badge">
-              <Target  />
+              <Target />
             </div>
             <div>
               <h3 className="section-ti">
-                CO-PO Attainment Status (&quot;As of Now&quot;)
+                CO-PO &amp; CO-PSO Attainment
               </h3>
               <p className="section-mini-cap">
-                Course Outcomes (CO1–CO5) and NBA Program Outcomes (PO1–PO12) evaluated against the 60% benchmark
+                Course Outcomes (CO1–CO5), all 12 NBA Program Outcomes (PO1–PO12), and Program Specific Outcomes (PSO) from confirmed marks
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* View Sub-Tabs: CO Attainment vs PO Attainment */}
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() => setAttainmentTab("co")}
+                onClick={() => setAttainmentTab("copo")}
                 className={`ui-tab-pill-2 ${
-                  attainmentTab === "co" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
+                  attainmentTab === "copo" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
                 }`}
               >
                 <Award className="h-3.5 w-3.5" />
-                <span>Course Outcomes (CO)</span>
+                <span>CO-PO Attainment (PO1–PO12)</span>
               </button>
               <button
                 type="button"
-                onClick={() => setAttainmentTab("po")}
+                onClick={() => setAttainmentTab("copso")}
                 className={`ui-tab-pill-2 ${
-                  attainmentTab === "po" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
+                  attainmentTab === "copso" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
                 }`}
               >
                 <BarChart3 className="h-3.5 w-3.5" />
-                <span>Program Outcomes (PO)</span>
+                <span>CO-PSO Attainment</span>
               </button>
             </div>
 
             {onNavigateToTab && (
               <button
                 type="button"
-                onClick={() => onNavigateToTab("copo")}
+                onClick={() => onNavigateToTab(attainmentTab === "copso" ? "copso" : "copo")}
                 className="ui-btn-secondary-sm"
-                title="View full CO-PO articulation matrix in Tab 2"
               >
-                <span>Full Articulation Matrix</span>
+                <span>Edit Articulation Matrix</span>
                 <ChevronRight className="h-3 w-3" />
               </button>
             )}
           </div>
         </div>
 
-        {/* ── Sub-View 1: Course Outcomes (CO) Attainment ── */}
-        {attainmentTab === "co" && (
+        {/* ── Single CO-PO Attainment View (CO1-CO5 Summary + All 12 POs Bar Chart & Table) ── */}
+        {attainmentTab === "copo" && (
           <div className="space-y-4">
-            {/* CO Summary Cards Grid (CO1 – CO5) */}
+            {/* Compact CO1–CO5 Summary Strip */}
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3 xl:grid-cols-5">
               {(coAttainment.attainments || []).map((co: any, idx: number) => {
-                const isAttained = co.is_calculated && co.percentage !== null && co.percentage >= 60;
                 const isCalculated = co.is_calculated && co.percentage !== null;
+                const isAttained = isCalculated && co.percentage >= 60;
                 const statCardVariants = [
                   "stat-card-indigo",
                   "stat-card-cyan",
@@ -867,81 +912,38 @@ export default function CourseCoordinatorDashboard({
                         </span>
                       </div>
 
-                      <div className="mt-3">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <span className="stat-value">
-                            {isCalculated ? `${co.percentage}%` : "—"}
-                          </span>
-                          <span className="ui-muted-text">
-                            Target: 60%
-                          </span>
-                        </div>
-
-                        {/* Progress Bar */}
-                        <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-white/80 dark:bg-slate-700">
-                          <div
-                            className={`h-full rounded-full transition-all duration-500 ${
-                              !isCalculated
-                                ? "bg-slate-300 dark:bg-slate-600"
-                                : isAttained
-                                ? "bg-emerald-500"
-                                : "bg-rose-500"
-                            }`}
-                            style={{ width: `${Math.min(100, Math.max(0, co.percentage || 0))}%` }}
-                          />
-                        </div>
+                      <div className="mt-2.5 flex items-baseline justify-between gap-2">
+                        <span className="stat-value">
+                          {isCalculated ? `${co.percentage}%` : "—"}
+                        </span>
+                        <span className="ui-muted-text text-[11px]">
+                          {isCalculated && co.attainment_level !== null ? `${co.attainment_level} / 3.0` : "Target: 60%"}
+                        </span>
                       </div>
-                    </div>
 
-                    <div className="flex items-center justify-between border-t border-white/70 pt-2.5 dark:border-slate-700/60">
-                      <span className="ui-muted-text">3-Point Scale:</span>
-                      <span className="font-bold text-slate-900 dark:text-slate-100">
-                        {isCalculated && co.attainment_level !== null ? `${co.attainment_level} / 3.0` : "Pending"}
-                      </span>
+                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/80 dark:bg-slate-700">
+                        <div
+                          className={`h-full rounded-full transition-all duration-500 ${
+                            !isCalculated
+                              ? "bg-slate-300 dark:bg-slate-600"
+                              : isAttained
+                              ? "bg-emerald-500"
+                              : "bg-rose-500"
+                          }`}
+                          style={{ width: `${Math.min(100, Math.max(0, co.percentage || 0))}%` }}
+                        />
+                      </div>
                     </div>
                   </div>
                 );
               })}
             </div>
 
-            {/* CO Attainment Bar Chart */}
+            {/* All 12 POs Bar Chart */}
             <div className="ui-subcard">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h4 className="section-ti-sec">
-                  Course Outcomes Attainment Comparison (CO1 – CO5)
-                </h4>
-                <span className="ui-badge-code">
-                  NBA Attainment Target: ≥ 60%
-                </span>
-              </div>
-              {coAttainment.has_data ? (
-                <div className="min-h-[250px]">
-                  <ReactApexChart
-                    options={coBarOptions}
-                    series={coBarSeries}
-                    type="bar"
-                    height={250}
-                    width="100%"
-                  />
-                </div>
-              ) : (
-                <div className="ui-empty-state">
-                  <p className="no-content-text">No student assessment scores recorded yet</p>
-                  <p className="section-mini-cap mt-0.5">Enter or extract student marks to compute CO attainment.</p>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* ── Sub-View 2: Program Outcomes (PO) Attainment ── */}
-        {attainmentTab === "po" && (
-          <div className="space-y-4">
-            {/* PO Bar Chart */}
-            <div className="ui-subcard">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h4 className="section-ti-sec">
-                  Program Outcomes (PO1 – PO12) Attainment Profile
+                  Program Outcomes Attainment Profile (PO1 – PO12)
                 </h4>
                 <span className="ui-badge-code">
                   NBA Benchmark: ≥ 60%
@@ -958,7 +960,7 @@ export default function CourseCoordinatorDashboard({
               </div>
             </div>
 
-            {/* PO Attainment Detailed Table */}
+            {/* All 12 POs Detailed Table */}
             <div className="overflow-x-auto">
               <table className="ui-table min-w-[720px]">
                 <thead>
@@ -972,64 +974,235 @@ export default function CourseCoordinatorDashboard({
                   </tr>
                 </thead>
                 <tbody>
-                  {poAttainments.length > 0 ? (
-                    poAttainments.map((po: any) => {
-                      const isAttained = po.is_calculated && po.percentage !== null && po.percentage >= 60;
-                      const isCalc = po.is_calculated && po.percentage !== null;
+                  {poAttainments.map((po: any) => {
+                    const isCalc = po.is_calculated && po.percentage !== null;
+                    const isAttained = isCalc && po.percentage >= 60;
 
-                      return (
-                        <tr key={po.po_code}>
-                          <td className="ui-table-code">
-                            {po.po_code}
-                          </td>
-                          <td className="ui-body-text">
-                            {po.po_name}
-                          </td>
-                          <td className="text-center">
-                            {po.contributing_cos && po.contributing_cos.length > 0 ? (
-                              <div className="flex flex-wrap items-center justify-center gap-1">
-                                {po.contributing_cos.map((co: string) => (
-                                  <span key={co} className="ui-badge-code">
-                                    {co}
-                                  </span>
-                                ))}
-                              </div>
-                            ) : (
-                              <span className="no-content-text">None</span>
-                            )}
-                          </td>
-                          <td className="ui-body-text text-center font-bold">
-                            {isCalc && po.attainment_level !== null ? `${po.attainment_level} / 3.0` : "—"}
-                          </td>
-                          <td className="ui-body-text text-center font-bold">
-                            {isCalc ? `${po.percentage}%` : "—"}
-                          </td>
-                          <td className="text-right">
-                            <span
-                              className={
-                                !isCalc
-                                  ? "ui-badge-warning"
-                                  : isAttained
-                                  ? "ui-badge-success"
-                                  : "inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300"
-                              }
-                            >
-                              {!isCalc ? "Pending" : isAttained ? "Attained" : "Deficit"}
-                            </span>
-                          </td>
-                        </tr>
-                      );
-                    })
-                  ) : (
-                    <tr>
-                      <td colSpan={6} className="no-content-text text-center">
-                        No Program Outcomes mapped to this course yet.
-                      </td>
-                    </tr>
-                  )}
+                    return (
+                      <tr key={po.po_code}>
+                        <td className="ui-table-code">{po.po_code}</td>
+                        <td className="ui-body-text">{po.po_name}</td>
+                        <td className="text-center">
+                          {po.contributing_cos && po.contributing_cos.length > 0 ? (
+                            <div className="flex flex-wrap items-center justify-center gap-1">
+                              {po.contributing_cos.map((co: string) => (
+                                <span key={co} className="ui-badge-code">{co}</span>
+                              ))}
+                            </div>
+                          ) : (
+                            <span className="no-content-text">Not mapped</span>
+                          )}
+                        </td>
+                        <td className="ui-body-text text-center font-bold">
+                          {isCalc && po.attainment_level !== null ? `${po.attainment_level} / 3.0` : "—"}
+                        </td>
+                        <td className="ui-body-text text-center font-bold">
+                          {isCalc ? `${po.percentage}%` : "—"}
+                        </td>
+                        <td className="text-right">
+                          <span
+                            className={
+                              !isCalc
+                                ? "ui-badge-warning"
+                                : isAttained
+                                ? "ui-badge-success"
+                                : "inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300"
+                            }
+                          >
+                            {!isCalc ? (po.status_text || "Pending") : isAttained ? "Attained" : "Deficit"}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
+          </div>
+        )}
+
+        {/* ── CO-PSO Attainment View ── */}
+        {attainmentTab === "copso" && (
+          <div className="space-y-4">
+            {psoAttainments.length > 0 ? (
+              <>
+                <div className="ui-subcard">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <h4 className="section-ti-sec">
+                      Program Specific Outcomes Attainment (CO-PSO)
+                    </h4>
+                    <span className="ui-badge-code">NBA Benchmark: ≥ 60%</span>
+                  </div>
+                  <div className="min-h-[230px]">
+                    <ReactApexChart
+                      options={psoBarOptions}
+                      series={psoBarSeries}
+                      type="bar"
+                      height={230}
+                      width="100%"
+                    />
+                  </div>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="ui-table min-w-[720px]">
+                    <thead>
+                      <tr>
+                        <th>PSO Code</th>
+                        <th>Program Specific Outcome Description</th>
+                        <th className="text-center">Contributing COs</th>
+                        <th className="text-center">3-Point Level</th>
+                        <th className="text-center">Attainment %</th>
+                        <th className="text-right">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {psoAttainments.map((pso: any) => {
+                        const isCalc = pso.is_calculated && pso.percentage !== null;
+                        const isAttained = isCalc && pso.percentage >= 60;
+                        return (
+                          <tr key={pso.pso_code}>
+                            <td className="ui-table-code">{pso.pso_code}</td>
+                            <td className="ui-body-text max-w-md">{pso.pso_name}</td>
+                            <td className="text-center">
+                              {pso.contributing_cos && pso.contributing_cos.length > 0 ? (
+                                <div className="flex flex-wrap items-center justify-center gap-1">
+                                  {pso.contributing_cos.map((co: string) => (
+                                    <span key={co} className="ui-badge-code">{co}</span>
+                                  ))}
+                                </div>
+                              ) : (
+                                <span className="no-content-text">Not mapped</span>
+                              )}
+                            </td>
+                            <td className="ui-body-text text-center font-bold">
+                              {isCalc && pso.attainment_level !== null ? `${pso.attainment_level} / 3.0` : "—"}
+                            </td>
+                            <td className="ui-body-text text-center font-bold">
+                              {isCalc ? `${pso.percentage}%` : "—"}
+                            </td>
+                            <td className="text-right">
+                              <span
+                                className={
+                                  !isCalc
+                                    ? "ui-badge-warning"
+                                    : isAttained
+                                    ? "ui-badge-success"
+                                    : "inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300"
+                                }
+                              >
+                                {!isCalc ? (pso.status_text || "Pending") : isAttained ? "Attained" : "Deficit"}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            ) : (
+              <div className="ui-empty-state">
+                <p className="no-content-text">No Program Specific Outcomes mapped for this course yet.</p>
+                {onNavigateToTab && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigateToTab("copso")}
+                    className="ui-btn-secondary-sm mt-2"
+                  >
+                    Configure CO-PSO Mapping
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* ── CO-PO Articulation Heatmap (CO1–CO5 × PO1–PO12) ── */}
+      <div className="ui-card">
+        <div className="ui-card-header mb-4">
+          <div className="flex items-center gap-2.5">
+            <div className="ui-icon-badge">
+              <Grid3X3 />
+            </div>
+            <div>
+              <h3 className="section-ti">CO-PO Articulation Heatmap</h3>
+              <p className="section-mini-cap">
+                4-tier correlation intensity across Course Outcomes and all 12 Program Outcomes (PO1–PO12)
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+            <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-slate-500 dark:border-slate-700 dark:bg-slate-800/40 dark:text-slate-400">
+              0 = None
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-100 px-2 py-0.5 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">
+              1 = Slight
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500 px-2 py-0.5 text-white">
+              2 = Moderate
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-700 px-2 py-0.5 text-white">
+              3 = Strong
+            </span>
+          </div>
+        </div>
+
+        {(heatmap.cos || []).length > 0 && (heatmap.pos || []).length > 0 ? (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[760px] border-collapse text-center text-xs">
+              <thead>
+                <tr>
+                  <th className="border border-slate-200 bg-slate-50 px-3 py-2 text-left font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                    CO / PO
+                  </th>
+                  {(heatmap.pos || []).map((poCode: string) => (
+                    <th
+                      key={poCode}
+                      className="border border-slate-200 bg-slate-50 px-2 py-2 font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    >
+                      {poCode}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {(heatmap.cos || []).map((coCode: string) => (
+                  <tr key={coCode}>
+                    <td className="border border-slate-200 bg-slate-50/70 px-3 py-2 text-left font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
+                      {coCode}
+                    </td>
+                    {(heatmap.pos || []).map((poCode: string) => {
+                      const cell = matrixCellMap[`${coCode}-${poCode}`];
+                      const lvl = Number(cell?.correlation_level || 0);
+                      let cellClass = "bg-white text-slate-400 dark:bg-slate-900/40 dark:text-slate-500";
+                      if (lvl === 3) {
+                        cellClass = "bg-emerald-700 text-white font-extrabold";
+                      } else if (lvl === 2) {
+                        cellClass = "bg-emerald-500 text-white font-bold";
+                      } else if (lvl === 1) {
+                        cellClass = "bg-emerald-100 text-emerald-900 font-bold dark:bg-emerald-900/50 dark:text-emerald-200";
+                      }
+                      return (
+                        <td
+                          key={`${coCode}-${poCode}`}
+                          title={cell?.justification || `${coCode} → ${poCode}: Level ${lvl}`}
+                          className={`border border-slate-200 px-2 py-2.5 transition-colors dark:border-slate-700 ${cellClass}`}
+                        >
+                          {lvl > 0 ? lvl : "—"}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="ui-empty-state">
+            <p className="no-content-text">CO-PO articulation matrix not generated yet.</p>
           </div>
         )}
       </div>
@@ -1060,9 +1233,10 @@ export default function CourseCoordinatorDashboard({
                   <th>Classroom / Section</th>
                   <th>Department</th>
                   <th>Assigned Instructor</th>
-                  <th className="text-center">Enrolled Students</th>
-                  <th className="text-center">Pass % (≥50%)</th>
-                  <th className="text-center">Avg Score</th>
+                  <th className="text-center">Enrolled</th>
+                  <th className="text-center">CIA (Confirmed)</th>
+                  <th className="text-center">MCQ &amp; Viva</th>
+                  <th className="text-center">Combined Pass % (≥50%)</th>
                   <th className="text-right">Action</th>
                 </tr>
               </thead>
@@ -1077,6 +1251,16 @@ export default function CourseCoordinatorDashboard({
                     <td className="ui-body-text text-center font-semibold">
                       {c.enrolled_students}
                     </td>
+                    <td className="ui-body-text text-center font-semibold">
+                      {c.cia_average_score !== null && c.cia_average_score !== undefined
+                        ? `${c.cia_average_score}% (${c.cia_pass_percentage ?? "—"}%)`
+                        : "—"}
+                    </td>
+                    <td className="ui-body-text text-center font-semibold">
+                      {c.mcq_viva_average_score !== null && c.mcq_viva_average_score !== undefined
+                        ? `${c.mcq_viva_average_score}% (${c.mcq_viva_pass_percentage ?? "—"}%)`
+                        : "—"}
+                    </td>
                     <td className="text-center">
                       {c.has_data ? (
                         <span
@@ -1088,14 +1272,11 @@ export default function CourseCoordinatorDashboard({
                               : "inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300"
                           }
                         >
-                          {c.pass_percentage}%
+                          {c.pass_percentage}% (Avg {c.average_score}%)
                         </span>
                       ) : (
                         <span className="no-content-text">No marks</span>
                       )}
-                    </td>
-                    <td className="ui-body-text text-center font-bold">
-                      {c.average_score !== null ? `${c.average_score}%` : "—"}
                     </td>
                     <td className="text-right">
                       <button
@@ -1257,17 +1438,20 @@ export default function CourseCoordinatorDashboard({
               </button>
             </div>
 
-            {/* Filter Bar (Section 2.3: CIA Selector, MCQ Selector, Knowledge Level K1-K3) */}
+            {/* Filter Bar (CIA Section vs MCQ & Viva Section, Specific Test, Knowledge Level) */}
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
-                <label className="ui-label block">Assessment Mode</label>
+                <label className="ui-label block">Assessment Section</label>
                 <StyledSelect
                   value={drilldownType}
-                  onChange={(e) => setDrilldownType(e.target.value as any)}
+                  onChange={(e) => {
+                    setDrilldownType(e.target.value as any);
+                    setSelectedAssessmentId("ALL");
+                  }}
                   className="ui-select mt-1 w-full"
                 >
-                  <option value="CIA">CIA Question Papers</option>
-                  <option value="MCQ">MCQ Quizzes</option>
+                  <option value="CIA">CIA Section (Confirmed Marks)</option>
+                  <option value="MCQ_VIVA">MCQ &amp; Viva Section (Test Answers)</option>
                 </StyledSelect>
               </div>
 
@@ -1278,15 +1462,17 @@ export default function CourseCoordinatorDashboard({
                   onChange={(e) => setSelectedAssessmentId(e.target.value)}
                   className="ui-select mt-1 w-full"
                 >
-                  <option value="ALL">All {drilldownType} Tests (Aggregated)</option>
-                  {(drilldownType === "CIA" ? assessment.available_cia_tests : assessment.available_mcq_tests)?.map((t: any) => (
+                  <option value="ALL">
+                    All {drilldownType === "MCQ_VIVA" ? "MCQ & Viva" : "CIA"} Tests
+                  </option>
+                  {(drilldownType === "CIA" ? ciaStats.available_tests : mcqVivaStats.available_tests)?.map((t: any) => (
                     <option key={t.id} value={t.id}>{t.name}</option>
                   ))}
                 </StyledSelect>
               </div>
 
               <div>
-                <label className="ui-label block">Knowledge Level Filter</label>
+                <label className="ui-label block">Knowledge Level</label>
                 <StyledSelect
                   value={selectedKLevel}
                   onChange={(e) => setSelectedKLevel(e.target.value)}
@@ -1296,9 +1482,39 @@ export default function CourseCoordinatorDashboard({
                   <option value="K1">K1 - Remembering</option>
                   <option value="K2">K2 - Understanding</option>
                   <option value="K3">K3 - Applying</option>
+                  <option value="K4">K4 - Analyzing</option>
                 </StyledSelect>
               </div>
             </div>
+
+            {drilldownType === "MCQ_VIVA" && (
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="stat-card stat-card-indigo stat-card-stack">
+                  <p className="stat-value">
+                    {mcqVivaStats.mcq_average_score !== null && mcqVivaStats.mcq_average_score !== undefined
+                      ? `${mcqVivaStats.mcq_average_score}%`
+                      : "N/A"}
+                  </p>
+                  <p className="stat-label">MCQ Avg Score</p>
+                </div>
+                <div className="stat-card stat-card-emerald stat-card-stack">
+                  <p className="stat-value">
+                    {mcqVivaStats.viva_average_score !== null && mcqVivaStats.viva_average_score !== undefined
+                      ? `${mcqVivaStats.viva_average_score}%`
+                      : "N/A"}
+                  </p>
+                  <p className="stat-label">Viva Avg Score ({mcqVivaStats.viva_evaluated_count || 0})</p>
+                </div>
+                <div className="stat-card stat-card-purple stat-card-stack">
+                  <p className="stat-value">
+                    {mcqVivaStats.pass_percentage !== null && mcqVivaStats.pass_percentage !== undefined
+                      ? `${mcqVivaStats.pass_percentage}%`
+                      : "N/A"}
+                  </p>
+                  <p className="stat-label">Combined MCQ &amp; Viva Pass %</p>
+                </div>
+              </div>
+            )}
 
             {/* Chart Type Toggle & Mark-Range Distribution */}
             <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
@@ -1342,139 +1558,6 @@ export default function CourseCoordinatorDashboard({
               <button
                 type="button"
                 onClick={() => setShowDrilldownModal(false)}
-                className="ui-btn-secondary"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── CO Attainment Drill-Down Modal (Section 2.4) ── */}
-      {showAttainmentModal && (
-        <div className="ui-modal-backdrop" onClick={() => setShowAttainmentModal(false)}>
-          <div
-            className="ui-modal-lg max-h-[90vh] overflow-y-auto overscroll-contain"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3 dark:border-slate-800">
-              <div className="flex min-w-0 flex-1 items-start gap-2.5">
-                <div className="ui-icon-badge mt-0.5 shrink-0">
-                  <Target  />
-                </div>
-                <div className="min-w-0">
-                  <h3 className="section-ti">
-                    Detailed Course Outcome Attainment Calculations
-                  </h3>
-                  <p className="section-mini-cap mt-0.5">
-                    Course Outcome attainment levels and progress evaluated against the 60% NBA target benchmark.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowAttainmentModal(false)}
-                className="ui-btn-icon shrink-0"
-                title="Close"
-                aria-label="Close"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-100 bg-[#f9faff] px-4 py-2.5 dark:border-slate-800 dark:bg-slate-800/50">
-              <span className="ui-muted-text">
-                Total Outcomes Evaluated:{" "}
-                <strong className="text-slate-800 dark:text-white">
-                  {(coAttainment.attainments || []).length}
-                </strong>
-              </span>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="ui-badge-code">Benchmark Target: 60%</span>
-                <span className="ui-badge-success">
-                  Attained:{" "}
-                  {
-                    (coAttainment.attainments || []).filter(
-                      (c: any) => c.is_calculated && c.percentage !== null && c.percentage >= 60
-                    ).length
-                  }
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-4 space-y-2.5">
-              {(coAttainment.attainments || []).length > 0 ? (
-                (coAttainment.attainments || []).map((co: any) => {
-                  const isCalc = co.is_calculated && co.percentage !== null;
-                  const isAttained = isCalc && co.percentage >= 60;
-                  const progressWidth = isCalc
-                    ? Math.min(100, Math.max(0, Number(co.percentage) || 0))
-                    : 0;
-
-                  return (
-                    <div key={co.co_code} className="ui-subcard space-y-2.5">
-                      <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div className="flex items-center gap-2.5">
-                          <span className="ui-badge-code">{co.co_code}</span>
-                          <span
-                            className={
-                              !isCalc
-                                ? "ui-badge-warning"
-                                : isAttained
-                                ? "ui-badge-success"
-                                : "inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300"
-                            }
-                          >
-                            {!isCalc ? "Pending" : isAttained ? "Attained" : "Deficit"}
-                          </span>
-                        </div>
-
-                        <div className="text-right">
-                          <span className="text-sm font-extrabold text-tabicon dark:text-indigo-400">
-                            {isCalc ? `${co.percentage}%` : co.status_text}
-                          </span>
-                          {isCalc && co.attainment_level !== null && (
-                            <span className="ui-muted-text ml-2">
-                              ({co.attainment_level} / 3.0 scale)
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-700">
-                        <div
-                          className={`h-full rounded-full transition-all duration-500 ${
-                            !isCalc
-                              ? "bg-slate-300 dark:bg-slate-600"
-                              : isAttained
-                              ? "bg-emerald-500"
-                              : "bg-rose-500"
-                          }`}
-                          style={{ width: `${progressWidth}%` }}
-                        />
-                      </div>
-
-                      <div className="flex items-center justify-between text-[11px]">
-                        <span className="ui-muted-text">Benchmark Target: 60%</span>
-                        <span className="ui-muted-text">
-                          {isCalc ? `Evaluated Status: ${co.status_text}` : "Awaiting student marks"}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })
-              ) : (
-                <div className="ui-empty-state">
-                  <p className="no-content-text">No Course Outcome attainment records found.</p>
-                </div>
-              )}
-            </div>
-
-            <div className="ui-modal-footer">
-              <button
-                type="button"
-                onClick={() => setShowAttainmentModal(false)}
                 className="ui-btn-secondary"
               >
                 Close
