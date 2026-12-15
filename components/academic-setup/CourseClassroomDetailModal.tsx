@@ -361,14 +361,19 @@ export default function CourseClassroomDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div
-        className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-[#F8FAFC] shadow-2xl dark:border-slate-700 dark:bg-slate-900"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* ── Modal Header ─────────────────────────────────────────────────── */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
+    <div className="w-full space-y-4">
+      <div className="w-full space-y-4">
+        {/* ── Inline Header ────────────────────────────────────────────────── */}
+        <div className="ui-card-compact flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="ui-btn-secondary-sm shrink-0 cursor-pointer"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Back to Course</span>
+            </button>
             <div className="ui-icon-badge shrink-0">
               <Sliders className="h-4 w-4" />
             </div>
@@ -385,19 +390,10 @@ export default function CourseClassroomDetailModal({
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="ui-btn-icon shrink-0"
-            title="Close"
-            aria-label="Close"
-          >
-            <X className="h-4 w-4" />
-          </button>
         </div>
 
         {/* ── Controls & Classroom Filter Bar ──────────────────────────────── */}
-        <div className="border-b border-slate-200/80 bg-white/80 px-6 py-3 dark:border-slate-800 dark:bg-slate-900/70">
+        <div className="ui-card-compact">
           <div className="flex flex-wrap items-center justify-between gap-3">
             {/* Section Selector: CO Performance vs CIA vs MCQ & Viva */}
             <div className="flex flex-wrap items-center gap-2">
@@ -877,12 +873,12 @@ export default function CourseClassroomDetailModal({
         </div>
 
         {/* ── Footer ───────────────────────────────────────────────────────── */}
-        <div className="flex items-center justify-between border-t border-slate-200 bg-white px-6 py-3 dark:border-slate-800 dark:bg-slate-900">
+        <div className="ui-card-compact flex items-center justify-between">
           <span className="section-mini-cap">
             Data sourced strictly from <code>confirmed_student_marks</code> (CIA &amp; CO) and <code>test_answers</code> (MCQ &amp; Viva).
           </span>
-          <button type="button" onClick={onClose} className="ui-btn-secondary">
-            Close
+          <button type="button" onClick={onClose} className="ui-btn-secondary-sm cursor-pointer">
+            Back to Course
           </button>
         </div>
       </div>

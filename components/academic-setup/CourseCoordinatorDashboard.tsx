@@ -446,6 +446,21 @@ export default function CourseCoordinatorDashboard({
     );
   }
 
+  if (showDrilldownModal) {
+    return (
+      <CourseClassroomDetailModal
+        isOpen={showDrilldownModal}
+        onClose={() => setShowDrilldownModal(false)}
+        courseId={courseId}
+        initialMode={detailModalMode}
+        initialClassroomId={detailClassroomId}
+        classrooms={classrooms}
+        assessment={assessment}
+        coAttainment={coAttainment}
+      />
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* ── Top Summary & Metadata Counters Bar (Section 2.2) ── */}
