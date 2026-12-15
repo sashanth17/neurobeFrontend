@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import Models from "@/imports/models.import";
 import dynamic from "next/dynamic";
 import {
   ArrowLeft,
@@ -44,14 +45,43 @@ export default function DepartmentFullScreenDashboard({
   department,
   loading,
   error,
-  data,
+  data: rawData,
   onRetry,
 }: DepartmentFullScreenDashboardProps) {
+  const [liveData, setLiveData] = useState<any>(rawData);
+  useEffect(() => {
+    setLiveData(rawData);
+  }, [rawData]);
+
   const [level, setLevel] = useState<DeptDrillLevel>("overview");
   const [focusSection, setFocusSection] = useState<DeptFocusSection>("ALL");
   const [passThreshold, setPassThreshold] = useState<number>(50);
   const [kLevelThreshold, setKLevelThreshold] = useState<number>(60);
   const [syllabusThreshold, setSyllabusThreshold] = useState<number>(50);
+
+  const isFirstThresholdEffect = React.useRef(true);
+  useEffect(() => {
+    if (isFirstThresholdEffect.current) {
+      isFirstThresholdEffect.current = false;
+      return;
+    }
+    if (!isOpen || !department?.id) return;
+    const timer = setTimeout(() => {
+      Models.department
+        .getDepartmentDashboard(department.id, undefined, {
+          pass_threshold: passThreshold,
+          k_level_threshold: kLevelThreshold,
+          syllabus_threshold: syllabusThreshold,
+        })
+        .then((res: any) => {
+          setLiveData(res);
+        })
+        .catch(() => {});
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [isOpen, department?.id, passThreshold, kLevelThreshold, syllabusThreshold]);
+
+  const data = liveData || rawData;
 
   // Level 2: Tick-box filter & ordering for Courses
   const [selectedCourseIds, setSelectedCourseIds] = useState<number[] | null>(null);

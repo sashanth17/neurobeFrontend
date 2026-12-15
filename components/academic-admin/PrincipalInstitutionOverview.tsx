@@ -50,29 +50,41 @@ export default function PrincipalInstitutionOverview({
   const [deptError, setDeptError] = useState<string | null>(null);
   const [deptData, setDeptData] = useState<any>(null);
 
+  const initialFetchRef = React.useRef(true);
   useEffect(() => {
     let mounted = true;
-    setLoading(true);
+    const isInitial = initialFetchRef.current;
+    if (isInitial) {
+      initialFetchRef.current = false;
+      setLoading(true);
+    }
     setError(null);
-    Models.department
-      .getInstitutionDashboard()
-      .then((res: any) => {
-        if (!mounted) return;
-        setData(res);
-        const depts = res?.departments_comparison || [];
-        setSelectedDeptIds(depts.map((d: any) => Number(d.department_id)));
-      })
-      .catch((err: any) => {
-        if (!mounted) return;
-        setError(typeof err === "string" ? err : err?.message || "Failed to load institution dashboard.");
-      })
-      .finally(() => {
-        if (mounted) setLoading(false);
-      });
+    const timer = setTimeout(() => {
+      Models.department
+        .getInstitutionDashboard(undefined, {
+          pass_threshold: passThreshold,
+          k_level_threshold: kLevelThreshold,
+          syllabus_threshold: syllabusThreshold,
+        })
+        .then((res: any) => {
+          if (!mounted) return;
+          setData(res);
+          const depts = res?.departments_comparison || [];
+          setSelectedDeptIds((prev) => prev !== null ? prev : depts.map((d: any) => Number(d.department_id)));
+        })
+        .catch((err: any) => {
+          if (!mounted) return;
+          setError(typeof err === "string" ? err : err?.message || "Failed to load institution dashboard.");
+        })
+        .finally(() => {
+          if (mounted && isInitial) setLoading(false);
+        });
+    }, isInitial ? 0 : 200);
     return () => {
       mounted = false;
+      clearTimeout(timer);
     };
-  }, []);
+  }, [passThreshold, kLevelThreshold, syllabusThreshold]);
 
   const openDepartmentDrilldown = async (deptRow: any) => {
     setActiveDept({

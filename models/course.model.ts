@@ -318,11 +318,14 @@ const course = {
         });
     },
 
-    coordinator_dashboard: (courseId: number | string) => {
+    coordinator_dashboard: (
+        courseId: number | string,
+        thresholds?: { pass_threshold?: number; k_level_threshold?: number; syllabus_threshold?: number }
+    ) => {
         return new Promise((resolve, reject) => {
             let url = `course/dashboard/courses/${courseId}/coordinator-dashboard`;
             commonInstance()
-                .get(url)
+                .get(url, { params: thresholds })
                 .then((res) => {
                     resolve(res.data);
                 })

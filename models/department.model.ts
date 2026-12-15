@@ -149,13 +149,17 @@ const department = {
         return promise;
     },
 
-    getDepartmentDashboard: (departmentId: any, batchId?: number) => {
+    getDepartmentDashboard: (
+        departmentId: any,
+        batchId?: number,
+        thresholds?: { pass_threshold?: number; k_level_threshold?: number; syllabus_threshold?: number }
+    ) => {
         return new Promise((resolve, reject) => {
             const url = batchId
                 ? `departments/${departmentId}/department-dashboard?batch_id=${batchId}`
                 : `departments/${departmentId}/department-dashboard`;
             instance()
-                .get(url)
+                .get(url, { params: thresholds })
                 .then((res) => resolve(res.data))
                 .catch((error) => {
                     if (error.response) {
@@ -167,11 +171,14 @@ const department = {
         });
     },
 
-    getInstitutionDashboard: (organizationId?: any) => {
+    getInstitutionDashboard: (
+        organizationId?: any,
+        thresholds?: { pass_threshold?: number; k_level_threshold?: number; syllabus_threshold?: number }
+    ) => {
         return new Promise((resolve, reject) => {
             const orgId = organizationId || getOrganizationId() || 1;
             instance()
-                .get(`organizations/${orgId}/institution-dashboard`)
+                .get(`organizations/${orgId}/institution-dashboard`, { params: thresholds })
                 .then((res) => resolve(res.data))
                 .catch((error) => {
                     if (error.response) {

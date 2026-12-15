@@ -83,7 +83,11 @@ export default function CourseCoordinatorDashboard({
     if (!courseId) return;
     if (!silent) setLoading(true);
     try {
-      const data: any = await Models.course.coordinator_dashboard(courseId);
+      const data: any = await Models.course.coordinator_dashboard(courseId, {
+        pass_threshold: passThreshold,
+        k_level_threshold: kLevelThreshold,
+        syllabus_threshold: syllabusThreshold,
+      });
       setDashboardData(data);
     } catch (err: any) {
       console.error("Failed to load coordinator dashboard:", err);
@@ -91,10 +95,19 @@ export default function CourseCoordinatorDashboard({
     } finally {
       if (!silent) setLoading(false);
     }
-  }, [courseId]);
+  }, [courseId, passThreshold, kLevelThreshold, syllabusThreshold]);
 
+  const initialLoadRef = React.useRef(true);
   useEffect(() => {
-    fetchDashboard(false);
+    if (initialLoadRef.current) {
+      initialLoadRef.current = false;
+      fetchDashboard(false);
+      return;
+    }
+    const timer = setTimeout(() => {
+      fetchDashboard(true);
+    }, 200);
+    return () => clearTimeout(timer);
   }, [fetchDashboard]);
 
   // Data helpers
