@@ -23,7 +23,7 @@ import StatTabCard from "@/components/academic-setup/StatTabCard";
 
 const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
-export type DetailSectionMode = "CIA" | "MCQ_VIVA" | "CO";
+export type DetailSectionMode = "CIA" | "MCQ_VIVA" | "CO" | "K_LEVEL";
 
 interface CourseClassroomDetailModalProps {
   isOpen: boolean;
@@ -31,6 +31,7 @@ interface CourseClassroomDetailModalProps {
   courseId: number | string;
   initialMode?: DetailSectionMode;
   initialClassroomId?: string | number;
+  initialKLevel?: string;
   classrooms: any[];
   assessment: any;
   coAttainment: any;
@@ -42,6 +43,7 @@ export default function CourseClassroomDetailModal({
   courseId,
   initialMode = "CIA",
   initialClassroomId = "ALL",
+  initialKLevel = "ALL",
   classrooms = [],
   assessment = {},
   coAttainment = {},
@@ -50,15 +52,17 @@ export default function CourseClassroomDetailModal({
   const [mode, setMode] = useState<DetailSectionMode>(initialMode);
   const [selectedClassroomId, setSelectedClassroomId] = useState<string>(String(initialClassroomId || "ALL"));
   const [selectedTestId, setSelectedTestId] = useState<string>("ALL");
+  const [selectedKLevel, setSelectedKLevel] = useState<string>(initialKLevel || "ALL");
   const [chartType, setChartType] = useState<"bar" | "line">("bar");
 
   useEffect(() => {
     if (isOpen) {
       setMode(initialMode);
       setSelectedClassroomId(String(initialClassroomId || "ALL"));
+      setSelectedKLevel(initialKLevel || "ALL");
       setSelectedTestId("ALL");
     }
-  }, [isOpen, initialMode, initialClassroomId]);
+  }, [isOpen, initialMode, initialClassroomId, initialKLevel]);
 
   const ciaStats = assessment?.cia || {};
   const mcqVivaStats = assessment?.mcq_viva || {};
@@ -70,6 +74,31 @@ export default function CourseClassroomDetailModal({
 
   // Helper returning metric values for a classroom under active mode
   const getClassMetricsForMode = (c: any, activeMode: DetailSectionMode) => {
+    if (activeMode === "K_LEVEL") {
+      const kList = (c.k_levels || []).filter((k: any) =>
+        selectedKLevel === "ALL" ? true : String(k.level).toUpperCase() === selectedKLevel.toUpperCase()
+      );
+      const vals = kList
+        .map((k: any) => {
+          if (k.combined_pct !== null && k.combined_pct !== undefined) return Number(k.combined_pct);
+          if (k.cia_pct !== null && k.cia_pct !== undefined && k.mcq_pct !== null && k.mcq_pct !== undefined) {
+            return (Number(k.cia_pct) + Number(k.mcq_pct)) / 2;
+          }
+          return k.cia_pct ?? k.mcq_pct ?? null;
+        })
+        .filter((v: any) => v !== null && v !== undefined) as number[];
+      const avg = vals.length > 0 ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10 : null;
+      return {
+        avg,
+        passPct: null,
+        count: c.cia_evaluated_count ?? c.enrolled_students ?? 0,
+        delta: avg !== null && overallModeBenchmark !== null ? Math.round((avg - overallModeBenchmark) * 10) / 10 : null,
+        impactText:
+          avg !== null
+            ? `${selectedKLevel === "ALL" ? "Overall K-Level" : selectedKLevel} Avg: ${avg}%`
+            : `No ${selectedKLevel === "ALL" ? "K-level" : selectedKLevel} data recorded yet.`,
+      };
+    }
     if (activeMode === "CO") {
       return {
         avg: c.co_average_score ?? null,
@@ -99,6 +128,17 @@ export default function CourseClassroomDetailModal({
 
   // Course-level benchmark for active mode
   const overallModeBenchmark = useMemo(() => {
+    if (mode === "K_LEVEL") {
+      const allVals: number[] = [];
+      classrooms.forEach((c) => {
+        (c.k_levels || []).forEach((k: any) => {
+          if (selectedKLevel !== "ALL" && String(k.level).toUpperCase() !== selectedKLevel.toUpperCase()) return;
+          const v = k.combined_pct ?? k.cia_pct ?? k.mcq_pct;
+          if (v !== null && v !== undefined) allVals.push(Number(v));
+        });
+      });
+      return allVals.length > 0 ? Math.round((allVals.reduce((a, b) => a + b, 0) / allVals.length) * 10) / 10 : null;
+    }
     if (mode === "CO") {
       const vals = (coAttainment?.attainments || [])
         .filter((c: any) => c.is_calculated && c.percentage !== null)
@@ -109,7 +149,7 @@ export default function CourseClassroomDetailModal({
       return mcqVivaStats?.average_score ?? null;
     }
     return ciaStats?.average_score ?? null;
-  }, [mode, coAttainment, mcqVivaStats, ciaStats]);
+  }, [mode, classrooms, selectedKLevel, coAttainment, mcqVivaStats, ciaStats]);
 
   // ── Chart 1 (All Classrooms View): Classroom Contribution Comparison ──────
   const contributionChartSeries = useMemo(() => {
@@ -118,13 +158,15 @@ export default function CourseClassroomDetailModal({
       return m.avg !== null && m.avg !== undefined ? Number(m.avg) : 0;
     });
     const seriesName =
-      mode === "CO"
+      mode === "K_LEVEL"
+        ? `Classroom ${selectedKLevel === "ALL" ? "K-Level" : selectedKLevel} Avg (%)`
+        : mode === "CO"
         ? "Classroom CO Avg (%)"
         : mode === "MCQ_VIVA"
         ? "Classroom MCQ & Viva Avg (%)"
         : "Classroom CIA Avg (%)";
     return [{ name: seriesName, type: chartType, data: vals }];
-  }, [classrooms, mode, chartType]);
+  }, [classrooms, mode, selectedKLevel, chartType, overallModeBenchmark]);
 
   const contributionChartOptions: any = useMemo(
     () => ({
@@ -419,7 +461,24 @@ export default function CourseClassroomDetailModal({
                 ))}
               </StyledSelect>
 
-              {selectedClassroomId === "ALL" && mode !== "CO" && (
+              {selectedClassroomId === "ALL" && mode === "K_LEVEL" && (
+                <div className="flex items-center gap-1 rounded-full border border-slate-200 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-900">
+                  {["ALL", "K1", "K2", "K3", "K4"].map((kl) => (
+                    <button
+                      key={kl}
+                      type="button"
+                      onClick={() => setSelectedKLevel(kl)}
+                      className={`ui-tab-pill-2 !py-1 !px-2.5 text-xs ${
+                        selectedKLevel === kl ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
+                      }`}
+                    >
+                      {kl === "ALL" ? "All K" : kl}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {selectedClassroomId === "ALL" && mode !== "CO" && mode !== "K_LEVEL" && (
                 <StyledSelect
                   value={selectedTestId}
                   onChange={(e) => setSelectedTestId(e.target.value)}
@@ -490,7 +549,7 @@ export default function CourseClassroomDetailModal({
                 <div className="ui-card-header">
                   <div>
                     <h4 className="section-ti">
-                      Individual Classroom Contributions ({mode === "CO" ? "CO Attainment" : mode === "MCQ_VIVA" ? "MCQ & Viva" : "CIA"})
+                      Individual Classroom Contributions ({mode === "K_LEVEL" ? `Bloom's ${selectedKLevel === "ALL" ? "K1–K4" : selectedKLevel}` : mode === "CO" ? "CO Attainment" : mode === "MCQ_VIVA" ? "MCQ & Viva" : "CIA"})
                     </h4>
                     <p className="section-mini-cap">
                       Click any classroom card below to inspect that single classroom&apos;s complete performance view.

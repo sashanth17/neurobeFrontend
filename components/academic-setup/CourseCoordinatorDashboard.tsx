@@ -57,11 +57,13 @@ export default function CourseCoordinatorDashboard({
   const [showDrilldownModal, setShowDrilldownModal] = useState(false);
   const [detailModalMode, setDetailModalMode] = useState<DetailSectionMode>("CIA");
   const [detailClassroomId, setDetailClassroomId] = useState<string | number>("ALL");
+  const [detailKLevel, setDetailKLevel] = useState<string>("ALL");
 
   const openDetailModal = useCallback(
-    (mode: DetailSectionMode = "CIA", classroomId: string | number = "ALL") => {
+    (mode: DetailSectionMode = "CIA", classroomId: string | number = "ALL", kLevel = "ALL") => {
       setDetailModalMode(mode);
       setDetailClassroomId(classroomId);
+      setDetailKLevel(kLevel);
       setShowDrilldownModal(true);
     },
     []
@@ -219,7 +221,22 @@ export default function CourseCoordinatorDashboard({
   }, [kLevelPerf]);
 
   const kLevelChartOptions: any = useMemo(() => ({
-    chart: { type: "bar", height: 245, toolbar: { show: false }, fontFamily: "inherit" },
+    chart: {
+      type: "bar",
+      height: 245,
+      toolbar: { show: false },
+      fontFamily: "inherit",
+      events: {
+        dataPointSelection: (_e: any, _ctx: any, config: any) => {
+          const lvl = (kLevelPerf.levels || [])[config.dataPointIndex];
+          if (lvl?.level) {
+            openDetailModal("K_LEVEL", "ALL", String(lvl.level));
+          } else {
+            openDetailModal("K_LEVEL", "ALL", "ALL");
+          }
+        },
+      },
+    },
     plotOptions: {
       bar: {
         borderRadius: 5,
@@ -262,7 +279,7 @@ export default function CourseCoordinatorDashboard({
     tooltip: {
       y: { formatter: (val: number) => `${Number(val).toFixed(1)}%` },
     },
-  }), [kLevelPerf]);
+  }), [kLevelPerf, openDetailModal]);
 
   // All 12 Program Outcomes (PO1–PO12) Attainment
   const poAttainments = useMemo(() => {
@@ -454,6 +471,7 @@ export default function CourseCoordinatorDashboard({
         courseId={courseId}
         initialMode={detailModalMode}
         initialClassroomId={detailClassroomId}
+        initialKLevel={detailKLevel}
         classrooms={classrooms}
         assessment={assessment}
         coAttainment={coAttainment}
@@ -628,13 +646,22 @@ export default function CourseCoordinatorDashboard({
                 </div>
                 <h3 className="section-ti">Student K-Level Stats</h3>
               </div>
-              {kLevelPerf.dominant_k_level ? (
-                <span className="ui-badge-success">
-                  At {kLevelPerf.dominant_k_level.level}
-                </span>
-              ) : (
-                <span className="ui-badge-code">Bloom&apos;s K1–K4</span>
-              )}
+              <div className="flex items-center gap-1.5">
+                {kLevelPerf.dominant_k_level ? (
+                  <span className="ui-badge-success">
+                    At {kLevelPerf.dominant_k_level.level}
+                  </span>
+                ) : (
+                  <span className="ui-badge-code">Bloom&apos;s K1–K4</span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => openDetailModal("K_LEVEL", "ALL", "ALL")}
+                  className="ui-btn-secondary-sm"
+                >
+                  <span>Detail</span>
+                </button>
+              </div>
             </div>
             <p className="section-mini-cap mt-2">
               Student performance by Bloom&apos;s K-level across CIA confirmed marks &amp; MCQ test answers.
@@ -667,17 +694,19 @@ export default function CourseCoordinatorDashboard({
                 ? `Students currently at ${kLevelPerf.dominant_k_level.label} (${kLevelPerf.dominant_k_level.combined_pct}% avg)`
                 : "Target mastery = 60%"}
             </span>
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1">
               {(kLevelPerf.levels || [])
                 .filter((l: any) => l.combined_pct !== null)
                 .map((l: any) => (
-                  <span
+                  <button
                     key={l.level}
-                    className={l.is_mastered ? "ui-badge-success" : "ui-badge-warning"}
-                    title={`${l.label}: CIA ${l.cia_pct ?? "—"}%, MCQ ${l.mcq_pct ?? "—"}%`}
+                    type="button"
+                    onClick={() => openDetailModal("K_LEVEL", "ALL", String(l.level))}
+                    className={`${l.is_mastered ? "ui-badge-success" : "ui-badge-warning"} cursor-pointer transition hover:opacity-80`}
+                    title={`Click to narrow down ${l.label} across classrooms (CIA ${l.cia_pct ?? "—"}%, MCQ ${l.mcq_pct ?? "—"}%)`}
                   >
                     {l.level}: {l.combined_pct}%
-                  </span>
+                  </button>
                 ))}
             </div>
           </div>
@@ -1252,6 +1281,7 @@ export default function CourseCoordinatorDashboard({
         courseId={courseId}
         initialMode={detailModalMode}
         initialClassroomId={detailClassroomId}
+        initialKLevel={detailKLevel}
         classrooms={classrooms}
         assessment={assessment}
         coAttainment={coAttainment}
