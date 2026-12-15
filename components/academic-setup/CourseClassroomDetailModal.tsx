@@ -23,7 +23,7 @@ import StatTabCard from "@/components/academic-setup/StatTabCard";
 
 const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
-export type DetailSectionMode = "CIA" | "MCQ_VIVA" | "CO" | "K_LEVEL";
+export type DetailSectionMode = "CIA" | "MCQ_VIVA" | "CO" | "PO" | "PSO" | "K_LEVEL" | "SYLLABUS";
 
 interface CourseClassroomDetailModalProps {
   isOpen: boolean;
@@ -74,6 +74,39 @@ export default function CourseClassroomDetailModal({
 
   // Helper returning metric values for a classroom under active mode
   const getClassMetricsForMode = (c: any, activeMode: DetailSectionMode) => {
+    if (activeMode === "SYLLABUS") {
+      const pct = c.syllabus_coverage_pct !== null && c.syllabus_coverage_pct !== undefined ? Number(c.syllabus_coverage_pct) : null;
+      return {
+        avg: pct,
+        passPct: null,
+        count: c.completed_topics ?? 0,
+        delta: pct !== null && overallModeBenchmark !== null ? Math.round((pct - overallModeBenchmark) * 10) / 10 : null,
+        impactText:
+          pct !== null
+            ? `${c.completed_topics ?? 0}/${c.total_topics ?? 0} topics completed (${pct}%)${pct < 50 ? " — Low Syllabus Coverage" : ""}`
+            : "No syllabus completion data.",
+      };
+    }
+    if (activeMode === "PO") {
+      const avg = c.po_average_score ?? c.co_average_score ?? null;
+      return {
+        avg,
+        passPct: null,
+        count: c.cia_evaluated_count ?? 0,
+        delta: avg !== null && overallModeBenchmark !== null ? Math.round((avg - overallModeBenchmark) * 10) / 10 : null,
+        impactText: avg !== null ? `Classroom PO Contribution: ${avg}%` : "No PO attainment marks recorded yet.",
+      };
+    }
+    if (activeMode === "PSO") {
+      const avg = c.pso_average_score ?? c.co_average_score ?? null;
+      return {
+        avg,
+        passPct: null,
+        count: c.cia_evaluated_count ?? 0,
+        delta: avg !== null && overallModeBenchmark !== null ? Math.round((avg - overallModeBenchmark) * 10) / 10 : null,
+        impactText: avg !== null ? `Classroom PSO Contribution: ${avg}%` : "No PSO attainment marks recorded yet.",
+      };
+    }
     if (activeMode === "K_LEVEL") {
       const kList = (c.k_levels || []).filter((k: any) =>
         selectedKLevel === "ALL" ? true : String(k.level).toUpperCase() === selectedKLevel.toUpperCase()
@@ -128,6 +161,20 @@ export default function CourseClassroomDetailModal({
 
   // Course-level benchmark for active mode
   const overallModeBenchmark = useMemo(() => {
+    if (mode === "SYLLABUS") {
+      const vals = classrooms
+        .map((c) => c.syllabus_coverage_pct)
+        .filter((v: any) => v !== null && v !== undefined)
+        .map(Number);
+      return vals.length > 0 ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10 : null;
+    }
+    if (mode === "PO" || mode === "PSO") {
+      const vals = classrooms
+        .map((c) => (mode === "PO" ? c.po_average_score : c.pso_average_score) ?? c.co_average_score)
+        .filter((v: any) => v !== null && v !== undefined)
+        .map(Number);
+      return vals.length > 0 ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10 : null;
+    }
     if (mode === "K_LEVEL") {
       const allVals: number[] = [];
       classrooms.forEach((c) => {
@@ -158,7 +205,13 @@ export default function CourseClassroomDetailModal({
       return m.avg !== null && m.avg !== undefined ? Number(m.avg) : 0;
     });
     const seriesName =
-      mode === "K_LEVEL"
+      mode === "SYLLABUS"
+        ? "Classroom Syllabus Coverage (%)"
+        : mode === "PO"
+        ? "Classroom PO Avg (%)"
+        : mode === "PSO"
+        ? "Classroom PSO Avg (%)"
+        : mode === "K_LEVEL"
         ? `Classroom ${selectedKLevel === "ALL" ? "K-Level" : selectedKLevel} Avg (%)`
         : mode === "CO"
         ? "Classroom CO Avg (%)"
@@ -478,7 +531,7 @@ export default function CourseClassroomDetailModal({
                 </div>
               )}
 
-              {selectedClassroomId === "ALL" && mode !== "CO" && mode !== "K_LEVEL" && (
+              {selectedClassroomId === "ALL" && mode !== "CO" && mode !== "PO" && mode !== "PSO" && mode !== "SYLLABUS" && mode !== "K_LEVEL" && (
                 <StyledSelect
                   value={selectedTestId}
                   onChange={(e) => setSelectedTestId(e.target.value)}
@@ -549,7 +602,7 @@ export default function CourseClassroomDetailModal({
                 <div className="ui-card-header">
                   <div>
                     <h4 className="section-ti">
-                      Individual Classroom Contributions ({mode === "K_LEVEL" ? `Bloom's ${selectedKLevel === "ALL" ? "K1–K4" : selectedKLevel}` : mode === "CO" ? "CO Attainment" : mode === "MCQ_VIVA" ? "MCQ & Viva" : "CIA"})
+                      Individual Classroom Contributions ({mode === "SYLLABUS" ? "Syllabus Coverage" : mode === "PO" ? "PO Attainment" : mode === "PSO" ? "PSO Attainment" : mode === "K_LEVEL" ? `Bloom's ${selectedKLevel === "ALL" ? "K1–K4" : selectedKLevel}` : mode === "CO" ? "CO Attainment" : mode === "MCQ_VIVA" ? "MCQ & Viva" : "CIA"})
                     </h4>
                     <p className="section-mini-cap">
                       Click any classroom card below to inspect that single classroom&apos;s complete performance view.

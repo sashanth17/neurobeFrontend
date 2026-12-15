@@ -38,6 +38,7 @@ export default function PrincipalInstitutionOverview({
 
   // Tick-box filter for Departments
   const [selectedDeptIds, setSelectedDeptIds] = useState<number[] | null>(null);
+  const [parentFocus, setParentFocus] = useState<"ALL" | "CIA" | "MCQ" | "K_LEVEL" | "CO" | "PO" | "PSO" | "SYLLABUS">("ALL");
 
   // Drill-down into a specific department (reusing DepartmentFullScreenDashboard)
   const [activeDept, setActiveDept] = useState<any>(null);
@@ -128,6 +129,8 @@ export default function PrincipalInstitutionOverview({
   const kDist: any[] = data?.knowledge_level_stats?.distribution || [];
   const coList: any[] = data?.co_attainment?.attainments || [];
   const poList: any[] = data?.copo_attainment?.po_attainments || [];
+  const psoList: any[] = data?.copso_attainment?.pso_attainments || [];
+  const lowSyllabusClasses: any[] = data?.low_syllabus_classes || [];
   const instructors: any[] = data?.instructor_performance || [];
   const suggestions: any[] = data?.principal_suggestions || [];
   const batchPerf: any[] = data?.batch_performance || [];
@@ -140,15 +143,40 @@ export default function PrincipalInstitutionOverview({
   const topDips: any[] = outlierAnalysis?.top_dips || [];
   const keyInsights: any[] = data?.key_insights || [];
 
-  // 1. Department Comparison Chart (CIA vs MCQ & Viva)
-  const deptSeries = useMemo(
-    () => [
+  // 1. Department Comparison Chart (Parent-scoped when narrowed down)
+  const deptSeries = useMemo(() => {
+    if (parentFocus === "CIA") {
+      return [{ name: "CIA Avg (%)", data: filteredDepts.map((d) => Number(d.cia_avg_pct ?? 0)) }];
+    }
+    if (parentFocus === "MCQ") {
+      return [{ name: "MCQ & Viva Avg (%)", data: filteredDepts.map((d) => Number(d.mcq_avg_pct ?? 0)) }];
+    }
+    if (parentFocus === "CO") {
+      return [{ name: "CO Attainment Avg (%)", data: filteredDepts.map((d) => Number(d.co_attainment_pct ?? d.cia_avg_pct ?? 0)) }];
+    }
+    if (parentFocus === "PO") {
+      return [{ name: "PO Attainment Avg (%)", data: filteredDepts.map((d) => Number(d.po_attainment_pct ?? 0)) }];
+    }
+    if (parentFocus === "PSO") {
+      return [{ name: "PSO Attainment Avg (%)", data: filteredDepts.map((d) => Number(d.pso_attainment_pct ?? d.po_attainment_pct ?? 0)) }];
+    }
+    if (parentFocus === "SYLLABUS") {
+      return [{ name: "Syllabus Coverage (%)", data: filteredDepts.map((d) => Number(d.syllabus_coverage_pct ?? 0)) }];
+    }
+    if (parentFocus === "K_LEVEL") {
+      return [
+        { name: "K1 (%)", data: filteredDepts.map((d) => Number(d.k_levels?.K1 ?? 0)) },
+        { name: "K2 (%)", data: filteredDepts.map((d) => Number(d.k_levels?.K2 ?? 0)) },
+        { name: "K3 (%)", data: filteredDepts.map((d) => Number(d.k_levels?.K3 ?? 0)) },
+        { name: "K4 (%)", data: filteredDepts.map((d) => Number(d.k_levels?.K4 ?? 0)) },
+      ];
+    }
+    return [
       { name: "CIA Avg (%)", data: filteredDepts.map((d) => Number(d.cia_avg_pct ?? 0)) },
       { name: "MCQ & Viva Avg (%)", data: filteredDepts.map((d) => Number(d.mcq_avg_pct ?? 0)) },
       { name: "Syllabus / Delivery (%)", data: filteredDepts.map((d) => Number(d.syllabus_coverage_pct ?? 0)) },
-    ],
-    [filteredDepts]
-  );
+    ];
+  }, [filteredDepts, parentFocus]);
   const deptOptions: any = useMemo(
     () => ({
       chart: { type: "bar", toolbar: { show: false }, fontFamily: "inherit" },
@@ -383,11 +411,33 @@ export default function PrincipalInstitutionOverview({
       {/* Aggregated Graphs Row 1: Department Comparison & K-Level Performance */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="ui-card space-y-3">
-          <div className="flex items-center gap-2">
-            <div className="ui-icon-badge"><Building2 className="h-4 w-4" /></div>
-            <div>
-              <h4 className="section-ti text-sm">Department-Wise CIA, MCQ &amp; Delivery Comparison</h4>
-              <p className="section-mini-cap">Aggregated across selected departments</p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div className="ui-icon-badge"><Building2 className="h-4 w-4" /></div>
+              <div>
+                <h4 className="section-ti text-sm">
+                  {parentFocus === "ALL"
+                    ? "Department-Wise CIA, MCQ & Delivery Comparison"
+                    : `Department-Wise ${parentFocus.replace("_", " ")} Contribution`}
+                </h4>
+                <p className="section-mini-cap">Aggregated across selected departments</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-1">
+              {(["ALL", "CIA", "MCQ", "K_LEVEL", "CO", "PO", "PSO", "SYLLABUS"] as const).map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setParentFocus(f)}
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold transition cursor-pointer ${
+                    parentFocus === f
+                      ? "bg-indigo-600 text-white"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                  }`}
+                >
+                  {f === "ALL" ? "All" : f === "K_LEVEL" ? "K-Level" : f === "SYLLABUS" ? "Syllabus" : f}
+                </button>
+              ))}
             </div>
           </div>
           <div className="ui-subcard h-64">
@@ -396,12 +446,17 @@ export default function PrincipalInstitutionOverview({
         </div>
 
         <div className="ui-card space-y-3">
-          <div className="flex items-center gap-2">
-            <div className="ui-icon-badge"><Layers className="h-4 w-4" /></div>
-            <div>
-              <h4 className="section-ti text-sm">Institution K-Level Performance (CIA vs MCQ &amp; Viva)</h4>
-              <p className="section-mini-cap">Aggregated cognitive mastery across all departments</p>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div className="ui-icon-badge"><Layers className="h-4 w-4" /></div>
+              <div>
+                <h4 className="section-ti text-sm">Institution K-Level Performance (CIA vs MCQ &amp; Viva)</h4>
+                <p className="section-mini-cap">Aggregated cognitive mastery across all departments</p>
+              </div>
             </div>
+            <button type="button" onClick={() => setParentFocus("K_LEVEL")} className="ui-btn-secondary-sm cursor-pointer">
+              <span>Narrow Dept</span>
+            </button>
           </div>
           <div className="ui-subcard h-64">
             <ReactApexChart options={kOptions} series={kSeries} type="bar" height={240} width="100%" />
@@ -412,12 +467,17 @@ export default function PrincipalInstitutionOverview({
       {/* Aggregated Graphs Row 2: CO Attainment & Standard 12 PO Attainment */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="ui-card space-y-3">
-          <div className="flex items-center gap-2">
-            <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
-            <div>
-              <h4 className="section-ti text-sm">Institution CO Attainment (CO1–CO5)</h4>
-              <p className="section-mini-cap">Aggregated Course Outcome attainment</p>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+              <div>
+                <h4 className="section-ti text-sm">Institution CO Attainment (CO1–CO5)</h4>
+                <p className="section-mini-cap">Aggregated Course Outcome attainment</p>
+              </div>
             </div>
+            <button type="button" onClick={() => setParentFocus("CO")} className="ui-btn-secondary-sm cursor-pointer">
+              <span>Narrow Dept</span>
+            </button>
           </div>
           <div className="ui-subcard h-64">
             <ReactApexChart options={coOptions} series={coSeries} type="bar" height={240} width="100%" />
@@ -425,15 +485,97 @@ export default function PrincipalInstitutionOverview({
         </div>
 
         <div className="ui-card space-y-3">
-          <div className="flex items-center gap-2">
-            <div className="ui-icon-badge"><Award className="h-4 w-4" /></div>
-            <div>
-              <h4 className="section-ti text-sm">Institution PO Attainment (All 12 Standard POs)</h4>
-              <p className="section-mini-cap">PO1–PO12 aggregated across all departments</p>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div className="ui-icon-badge"><Award className="h-4 w-4" /></div>
+              <div>
+                <h4 className="section-ti text-sm">Institution PO Attainment (All 12 Standard POs)</h4>
+                <p className="section-mini-cap">PO1–PO12 aggregated across all departments</p>
+              </div>
             </div>
+            <button type="button" onClick={() => setParentFocus("PO")} className="ui-btn-secondary-sm cursor-pointer">
+              <span>Narrow Dept</span>
+            </button>
           </div>
           <div className="ui-subcard h-64">
             <ReactApexChart options={poOptions} series={poSeries} type="bar" height={240} width="100%" />
+          </div>
+        </div>
+      </div>
+
+      {/* Row 2b: Institution PSO Attainment + Syllabus Coverage & Low-Coverage Classes (syllabus_completions) */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="ui-card space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div className="ui-icon-badge"><Award className="h-4 w-4" /></div>
+              <div>
+                <h4 className="section-ti text-sm">Institution PSO Attainment (PSO1–PSO3)</h4>
+                <p className="section-mini-cap">Program Specific Outcomes aggregated across departments</p>
+              </div>
+            </div>
+            <button type="button" onClick={() => setParentFocus("PSO")} className="ui-btn-secondary-sm cursor-pointer">
+              <span>Narrow Dept</span>
+            </button>
+          </div>
+          <div className="ui-subcard space-y-2.5">
+            {psoList.length > 0 ? (
+              psoList.map((pso: any) => (
+                <div key={pso.pso} className="space-y-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-slate-800 dark:text-slate-200">{pso.pso}</span>
+                    <span className={pso.is_attained ? "ui-badge-success" : "ui-badge-warning"}>
+                      {pso.percentage !== null && pso.percentage !== undefined ? `${pso.percentage}%` : "—"}
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${pso.is_attained ? "bg-emerald-600" : "bg-amber-500"}`}
+                      style={{ width: `${Math.min(100, pso.percentage || 0)}%` }}
+                    />
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className="no-content-text py-8 text-center">No PSO attainment data available.</p>
+            )}
+          </div>
+        </div>
+
+        <div className="ui-card space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div className="ui-icon-badge"><Layers className="h-4 w-4" /></div>
+              <div>
+                <h4 className="section-ti text-sm">Low Syllabus Coverage Classes (&lt; 50%)</h4>
+                <p className="section-mini-cap">
+                  From <code className="font-mono">syllabus_completions</code> • Inst Avg: <strong>{summary.avg_syllabus_pct ?? 0}%</strong>
+                </p>
+              </div>
+            </div>
+            <button type="button" onClick={() => setParentFocus("SYLLABUS")} className="ui-btn-secondary-sm cursor-pointer">
+              <span>Narrow Dept</span>
+            </button>
+          </div>
+          <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
+            {lowSyllabusClasses.length > 0 ? (
+              lowSyllabusClasses.map((cl: any) => (
+                <button
+                  key={`${cl.department_id}-${cl.instance_id}`}
+                  type="button"
+                  onClick={() => openDepartmentDrilldown({ department_id: cl.department_id, department_name: cl.department_name, department_code: cl.department_code })}
+                  className="w-full ui-subcard !p-2.5 flex items-center justify-between gap-2 text-left text-xs border-rose-200/70 bg-rose-50/40 hover:bg-rose-50 dark:border-rose-900/40 dark:bg-rose-950/20 cursor-pointer"
+                >
+                  <div className="min-w-0">
+                    <div className="font-bold truncate text-slate-900 dark:text-white">{cl.course_code} • {cl.instance_name}</div>
+                    <div className="text-[10px] text-slate-500 truncate">{cl.department_code} • {cl.faculty_name} ({cl.completed_topics ?? 0}/{cl.total_topics ?? 0})</div>
+                  </div>
+                  <span className="font-extrabold text-rose-600 shrink-0">{cl.syllabus_coverage_pct ?? 0}%</span>
+                </button>
+              ))
+            ) : (
+              <p className="no-content-text py-8 text-center text-emerald-600">All classrooms across departments have ≥ 50% syllabus coverage.</p>
+            )}
           </div>
         </div>
       </div>

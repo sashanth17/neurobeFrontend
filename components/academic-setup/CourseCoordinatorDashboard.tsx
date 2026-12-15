@@ -857,11 +857,21 @@ export default function CourseCoordinatorDashboard({
 
             <button
               type="button"
-              onClick={() => openDetailModal("CO", "ALL")}
+              onClick={() => openDetailModal(attainmentTab === "copso" ? "PSO" : "CO", "ALL")}
               className="ui-btn-secondary-sm"
             >
-              <span>Detail</span>
+              <span>{attainmentTab === "copso" ? "PSO Detail" : "CO Detail"}</span>
             </button>
+
+            {attainmentTab === "copo" && (
+              <button
+                type="button"
+                onClick={() => openDetailModal("PO", "ALL")}
+                className="ui-btn-secondary-sm"
+              >
+                <span>PO Detail</span>
+              </button>
+            )}
 
             {onNavigateToTab && (
               <button
@@ -1053,6 +1063,63 @@ export default function CourseCoordinatorDashboard({
           </div>
         )}
       </div>
+
+      {/* ── Syllabus Coverage & Low-Coverage Classes (from syllabus_completions) ── */}
+      {(() => {
+        const sylProg = dashboardData?.syllabus_progress || {};
+        const lowClasses: any[] = sylProg?.low_syllabus_classes || classrooms.filter((c: any) => (c.syllabus_coverage_pct ?? 0) < 50);
+        return (
+          <div className="ui-card space-y-3">
+            <div className="ui-card-header">
+              <div className="flex items-center gap-2.5">
+                <div className="ui-icon-badge">
+                  <BookOpen />
+                </div>
+                <div>
+                  <h3 className="section-ti">Syllabus Coverage Across Classrooms</h3>
+                  <p className="section-mini-cap">
+                    Tracked from <code className="font-mono">syllabus_completions</code> • Overall: <strong>{sylProg.completion_percentage ?? 0}%</strong> ({sylProg.total_topics ?? 0} topics)
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => openDetailModal("SYLLABUS", "ALL")}
+                className="ui-btn-secondary-sm"
+              >
+                <span>Narrow Down</span>
+                <ChevronRight className="h-3 w-3" />
+              </button>
+            </div>
+            {lowClasses.length > 0 ? (
+              <div className="rounded-xl border border-rose-200 bg-rose-50/40 p-3 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                <div className="flex items-center justify-between text-xs font-bold text-rose-700 dark:text-rose-300">
+                  <span>Low Syllabus Coverage Classes (&lt; 50%)</span>
+                  <span>{lowClasses.length} Flagged</span>
+                </div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {lowClasses.map((cl: any) => (
+                    <button
+                      key={cl.instance_id}
+                      type="button"
+                      onClick={() => openDetailModal("SYLLABUS", cl.instance_id)}
+                      className="ui-subcard !p-2.5 flex items-center justify-between gap-2 text-left text-xs hover:border-rose-300 cursor-pointer"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-bold truncate text-slate-900 dark:text-white">{cl.classroom_name}</div>
+                        <div className="text-[10px] text-slate-500 truncate">{cl.instructor_name} • {cl.completed_topics ?? 0}/{cl.total_topics ?? 0} topics</div>
+                      </div>
+                      <span className="font-extrabold text-rose-600 shrink-0">{cl.syllabus_coverage_pct ?? 0}%</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <p className="text-xs text-emerald-600 font-semibold">All classrooms are at ≥ 50% syllabus coverage.</p>
+            )}
+          </div>
+        );
+      })()}
 
       {/* ── Classroom-Wise Performance Table (Section 2.6) ── */}
       <div className="ui-card">

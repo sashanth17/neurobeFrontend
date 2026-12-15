@@ -25,7 +25,7 @@ import ClassroomDashboard from "@/components/classroom-dashboard/ClassroomDashbo
 const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
 export type DeptDrillLevel = "overview" | "courses" | "classrooms" | "single_classroom";
-export type DeptFocusSection = "ALL" | "K_LEVEL" | "PASS_RATE" | "CO" | "PO";
+export type DeptFocusSection = "ALL" | "K_LEVEL" | "PASS_RATE" | "CIA" | "MCQ" | "CO" | "PO" | "PSO" | "SYLLABUS";
 
 interface DepartmentFullScreenDashboardProps {
   isOpen: boolean;
@@ -159,9 +159,35 @@ export default function DepartmentFullScreenDashboard({
     [kChartItems]
   );
 
-  // Course Contribution Comparison Chart (CIA & MCQ & Viva)
-  const courseContribSeries = useMemo(
-    () => [
+  // Course Contribution Comparison Chart (Parent-scoped when narrowed down)
+  const courseContribSeries = useMemo(() => {
+    if (focusSection === "CO") {
+      return [{ name: "CO Attainment Avg (%)", data: filteredCourses.map((c) => Number(c.co_avg_pct ?? c.cia_avg_pct ?? 0)) }];
+    }
+    if (focusSection === "PO") {
+      return [{ name: "PO Contribution Avg (%)", data: filteredCourses.map((c) => Number(c.po_avg_pct ?? c.co_avg_pct ?? c.cia_avg_pct ?? 0)) }];
+    }
+    if (focusSection === "PSO") {
+      return [{ name: "PSO Contribution Avg (%)", data: filteredCourses.map((c) => Number(c.pso_avg_pct ?? c.co_avg_pct ?? c.cia_avg_pct ?? 0)) }];
+    }
+    if (focusSection === "SYLLABUS") {
+      return [{ name: "Syllabus Coverage (%)", data: filteredCourses.map((c) => Number(c.syllabus_coverage_pct ?? 0)) }];
+    }
+    if (focusSection === "K_LEVEL") {
+      return [
+        { name: "K1 (%)", data: filteredCourses.map((c) => Number(c.k_levels?.K1 ?? c.cia_avg_pct ?? 0)) },
+        { name: "K2 (%)", data: filteredCourses.map((c) => Number(c.k_levels?.K2 ?? c.cia_avg_pct ?? 0)) },
+        { name: "K3 (%)", data: filteredCourses.map((c) => Number(c.k_levels?.K3 ?? c.cia_avg_pct ?? 0)) },
+        { name: "K4 (%)", data: filteredCourses.map((c) => Number(c.k_levels?.K4 ?? c.cia_avg_pct ?? 0)) },
+      ];
+    }
+    if (focusSection === "CIA") {
+      return [{ name: "CIA Avg (%)", data: filteredCourses.map((c) => Number(c.cia_avg_pct ?? 0)) }];
+    }
+    if (focusSection === "MCQ") {
+      return [{ name: "MCQ & Viva Avg (%)", data: filteredCourses.map((c) => Number(c.mcq_avg_pct ?? 0)) }];
+    }
+    return [
       {
         name: "CIA Avg (%)",
         data: filteredCourses.map((c) => Number(c.cia_avg_pct ?? 0)),
@@ -170,9 +196,8 @@ export default function DepartmentFullScreenDashboard({
         name: "MCQ & Viva Avg (%)",
         data: filteredCourses.map((c) => Number(c.mcq_avg_pct ?? 0)),
       },
-    ],
-    [filteredCourses]
-  );
+    ];
+  }, [filteredCourses, focusSection]);
 
   const courseContribOptions: any = useMemo(
     () => ({
@@ -701,7 +726,97 @@ export default function DepartmentFullScreenDashboard({
                 );
               })()}
 
-              {/* Row 4: Batch-Wise PO Attainment */}
+              {/* Row 4: PSO Attainment + Syllabus Coverage & Low-Coverage Classes (syllabus_completions) */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card flex flex-col justify-between space-y-4">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Award className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Aggregated PSO Attainment (PSO1–PSO3)</h3>
+                        <p className="section-mini-cap">Program Specific Outcome attainment across department courses</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => goToCourseContributions("PSO")}
+                      className="ui-btn-secondary-sm cursor-pointer"
+                    >
+                      <span>Details</span>
+                      <ChevronRight className="h-3 w-3" />
+                    </button>
+                  </div>
+                  <div className="ui-subcard space-y-2.5">
+                    {(data?.copso_attainment?.pso_attainments || []).length > 0 ? (
+                      data.copso_attainment.pso_attainments.map((pso: any) => (
+                        <div key={pso.pso} className="space-y-1">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-bold text-slate-800 dark:text-slate-200">{pso.pso} <span className="font-normal text-slate-400">({pso.label})</span></span>
+                            <span className={pso.is_attained ? "ui-badge-success" : "ui-badge-warning"}>
+                              {pso.percentage !== null && pso.percentage !== undefined ? `${pso.percentage}%` : "—"}
+                            </span>
+                          </div>
+                          <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
+                            <div
+                              className={`h-full rounded-full ${pso.is_attained ? "bg-emerald-600" : "bg-amber-500"}`}
+                              style={{ width: `${Math.min(100, pso.percentage || 0)}%` }}
+                            />
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-xs text-slate-500">No PSO attainment data available yet.</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="ui-card flex flex-col justify-between space-y-4">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><BookOpen className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Syllabus Coverage &amp; Low-Coverage Classes</h3>
+                        <p className="section-mini-cap">
+                          From <code className="font-mono">syllabus_completions</code> • Dept Avg: <strong>{data?.syllabus_progress?.completion_percentage ?? 0}%</strong>
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => goToCourseContributions("SYLLABUS")}
+                      className="ui-btn-secondary-sm cursor-pointer"
+                    >
+                      <span>Narrow Down</span>
+                      <ChevronRight className="h-3 w-3" />
+                    </button>
+                  </div>
+                  <div className="ui-subcard !p-3 space-y-2 max-h-56 overflow-y-auto">
+                    {(() => {
+                      const lowSyl = data?.syllabus_progress?.low_syllabus_classes || allClassrooms.filter((c: any) => (c.syllabus_coverage_pct ?? 0) < 50);
+                      return lowSyl.length > 0 ? (
+                        lowSyl.map((cl: any) => (
+                          <button
+                            key={cl.instance_id}
+                            type="button"
+                            onClick={() => goToSingleClassroom(cl)}
+                            className="w-full flex items-center justify-between gap-2 rounded-lg border border-rose-200/70 bg-rose-50/40 p-2 text-left text-xs hover:bg-rose-50 dark:border-rose-900/40 dark:bg-rose-950/20 cursor-pointer"
+                          >
+                            <div className="min-w-0">
+                              <div className="font-bold truncate text-slate-900 dark:text-white">{cl.instance_name}</div>
+                              <div className="text-[10px] text-slate-500 truncate">{cl.course_code} • {cl.faculty_name} ({cl.completed_topics ?? 0}/{cl.total_topics ?? 0})</div>
+                            </div>
+                            <span className="font-extrabold text-rose-600 shrink-0">{cl.syllabus_coverage_pct ?? 0}%</span>
+                          </button>
+                        ))
+                      ) : (
+                        <p className="text-xs text-emerald-600 font-semibold py-4 text-center">All classrooms have ≥ 50% syllabus coverage.</p>
+                      );
+                    })()}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 5: Batch-Wise PO Attainment */}
               {(data?.batch_performance || []).length > 0 && (
                 <div className="ui-card space-y-3">
                   <div className="ui-card-header">
@@ -813,7 +928,23 @@ export default function DepartmentFullScreenDashboard({
 
               {filteredCourses.length > 0 && (
                 <div className="ui-card space-y-3">
-                  <h4 className="section-ti text-sm">Course Performance Comparison (CIA vs MCQ &amp; Viva)</h4>
+                  <h4 className="section-ti text-sm">
+                    {focusSection === "CO"
+                      ? "Course Contribution to CO Attainment (%)"
+                      : focusSection === "PO"
+                      ? "Course Contribution to PO Attainment (%)"
+                      : focusSection === "PSO"
+                      ? "Course Contribution to PSO Attainment (%)"
+                      : focusSection === "K_LEVEL"
+                      ? "Course Contribution to Bloom's K-Levels (%)"
+                      : focusSection === "SYLLABUS"
+                      ? "Course Syllabus Coverage (%)"
+                      : focusSection === "CIA"
+                      ? "Course Contribution to CIA (%)"
+                      : focusSection === "MCQ"
+                      ? "Course Contribution to MCQ & Viva (%)"
+                      : "Course Performance Comparison (CIA vs MCQ & Viva)"}
+                  </h4>
                   <div className="ui-subcard h-64">
                     <ReactApexChart options={courseContribOptions} series={courseContribSeries} type="bar" height={240} width="100%" />
             </div>
