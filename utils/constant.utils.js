@@ -41,10 +41,6 @@ export const DROPDOWN_ROLES = [
     label: "Faculty",
   },
   {
-    value: ROLES.HOD,
-    label: "Head of Department (HOD)",
-  },
-  {
     value: ROLES.STUDENT,
     label: "Student",
   },

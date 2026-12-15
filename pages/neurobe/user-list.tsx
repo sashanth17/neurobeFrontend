@@ -25,7 +25,7 @@ const USER_TABS = [
   { key: "All Roles", label: "All Users", subLabel: "User Directory", colorTheme: "indigo", icon: Users },
   { key: ROLES.FACULTY, label: "Faculty", subLabel: "Teaching Staff", colorTheme: "cyan", icon: UserCheck },
   { key: ROLES.STUDENT, label: "Students", subLabel: "Enrolled Learners", colorTheme: "amber", icon: GraduationCap },
-  { key: ROLES.HOD, label: "HODs", subLabel: "Dept Heads", colorTheme: "purple", icon: ShieldCheck },
+  { key: ROLES.ACADEMIC_ADMIN, label: "Academic Admins", subLabel: "Principals / Deans", colorTheme: "purple", icon: ShieldCheck },
   { key: ROLES.ERP_ADMIN, label: "ERP Admins", subLabel: "System Admins", colorTheme: "emerald", icon: UserCog },
 ];
 
@@ -212,14 +212,21 @@ const UserList = () => {
           "All Roles": list.length,
           [ROLES.FACULTY]: 0,
           [ROLES.STUDENT]: 0,
-          [ROLES.HOD]: 0,
+          [ROLES.ACADEMIC_ADMIN]: 0,
           [ROLES.ERP_ADMIN]: 0,
         };
         list.forEach((u: any) => {
           const normRole = String(u.role === "ERP_ADMIN" ? ROLES.ERP_ADMIN : u.role || "").toLowerCase();
           if (normRole === ROLES.FACULTY.toLowerCase()) counts[ROLES.FACULTY] += 1;
           else if (normRole === ROLES.STUDENT.toLowerCase()) counts[ROLES.STUDENT] += 1;
-          else if (normRole === ROLES.HOD.toLowerCase() || normRole.includes("hod")) counts[ROLES.HOD] += 1;
+          else if (
+            normRole === ROLES.ACADEMIC_ADMIN.toLowerCase() ||
+            normRole === "academic_admin" ||
+            normRole === "academic admin" ||
+            normRole === "principal"
+          ) {
+            counts[ROLES.ACADEMIC_ADMIN] += 1;
+          }
           else if (normRole === ROLES.ERP_ADMIN.toLowerCase()) counts[ROLES.ERP_ADMIN] += 1;
         });
         setState({ userList: list, roleCounts: counts, loading: false });
