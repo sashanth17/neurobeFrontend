@@ -11,6 +11,7 @@ import {
 import MistakeAnalysisModal from "@/components/academic-admin/MistakeAnalysisModal";
 import StyledSelect from "@/components/academic-admin/StyledSelect";
 import PrincipalInstitutionOverview from "@/components/academic-admin/PrincipalInstitutionOverview";
+import { getOrganizationId } from "@/utils/function.utils";
 
 interface PrincipalPerformanceViewProps {
   initialDepartment?: string;
@@ -80,12 +81,13 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
     let isMounted = true;
     setFetchError(null);
     setLoading(true);
+    const orgId = Number(getOrganizationId() || 1);
 
     Promise.all([
-      academicAdminService.getPerformanceOverviewSummary(1, selectedBatch),
-      academicAdminService.getCourseComparativeAnalysis(1, selectedBatch, undefined, selectedDept, selectedMode),
+      academicAdminService.getPerformanceOverviewSummary(orgId, selectedBatch),
+      academicAdminService.getCourseComparativeAnalysis(orgId, selectedBatch, undefined, selectedDept, selectedMode),
       academicAdminService.getTopClassrooms(
-        1,
+        orgId,
         selectedBatch,
         selectedDept,
         selectedSemester !== "ALL" ? Number(selectedSemester) : undefined
@@ -94,9 +96,16 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
       .then(([summaryRes, courseRes, classRes]) => {
         if (!isMounted) return;
         setSummary(summaryRes);
-        setCourses(courseRes?.courses || []);
-        if (courseRes?.courses && courseRes.courses.length > 0 && selectedCourseId === null) {
-          setSelectedCourseId(courseRes.courses[0].course_id);
+        const fetchedCourses = courseRes?.courses || [];
+        setCourses(fetchedCourses);
+        if (fetchedCourses.length > 0) {
+          setSelectedCourseId((prev) =>
+            prev !== null && fetchedCourses.some((c) => c.course_id === prev)
+              ? prev
+              : fetchedCourses[0].course_id
+          );
+        } else {
+          setSelectedCourseId(null);
         }
         setTopClasses(classRes?.top_classes || []);
       })
@@ -623,7 +632,11 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
       {!loading && (
         <>
           {activeSubTab === "institution_overview" && (
-            <PrincipalInstitutionOverview />
+            <PrincipalInstitutionOverview
+              selectedBatch={selectedBatch}
+              selectedDept={selectedDept}
+              selectedMode={selectedMode}
+            />
           )}
 
           {/* ========================================================================= */}

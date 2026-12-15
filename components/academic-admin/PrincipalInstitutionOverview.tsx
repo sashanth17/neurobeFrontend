@@ -21,7 +21,17 @@ import DepartmentFullScreenDashboard from "@/components/academic-setup/Departmen
 
 const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
-export default function PrincipalInstitutionOverview() {
+interface PrincipalInstitutionOverviewProps {
+  selectedBatch?: string;
+  selectedDept?: string;
+  selectedMode?: "COMBINED" | "CIA" | "MCQ";
+}
+
+export default function PrincipalInstitutionOverview({
+  selectedBatch = "ALL",
+  selectedDept = "ALL",
+  selectedMode = "COMBINED",
+}: PrincipalInstitutionOverviewProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<any>(null);
@@ -78,6 +88,22 @@ export default function PrincipalInstitutionOverview() {
   };
 
   const departments: any[] = data?.departments_comparison || [];
+
+  // Narrow tick-box filter when parent Department dropdown changes
+  useEffect(() => {
+    if (!departments.length) return;
+    if (selectedDept && selectedDept !== "ALL") {
+      const matched = departments
+        .filter((d) => String(d.department_code || "").toUpperCase() === selectedDept.toUpperCase())
+        .map((d) => Number(d.department_id));
+      if (matched.length > 0) {
+        setSelectedDeptIds(matched);
+        return;
+      }
+    }
+    setSelectedDeptIds(departments.map((d) => Number(d.department_id)));
+  }, [selectedDept, departments.length]);
+
   const effectiveDeptIds = useMemo(() => {
     if (selectedDeptIds !== null) return selectedDeptIds;
     return departments.map((d) => Number(d.department_id));
@@ -104,6 +130,15 @@ export default function PrincipalInstitutionOverview() {
   const poList: any[] = data?.copo_attainment?.po_attainments || [];
   const instructors: any[] = data?.instructor_performance || [];
   const suggestions: any[] = data?.principal_suggestions || [];
+  const batchPerf: any[] = data?.batch_performance || [];
+  const filteredBatches = useMemo(() => {
+    if (!selectedBatch || selectedBatch === "ALL") return batchPerf;
+    return batchPerf.filter((b) => String(b.batch_name || "") === selectedBatch || `${b.start_year}-${b.start_year + 1}` === selectedBatch);
+  }, [batchPerf, selectedBatch]);
+  const outlierAnalysis: any = data?.outlier_analysis || {};
+  const topPerformers: any[] = outlierAnalysis?.top_performers || [];
+  const topDips: any[] = outlierAnalysis?.top_dips || [];
+  const keyInsights: any[] = data?.key_insights || [];
 
   // 1. Department Comparison Chart (CIA vs MCQ & Viva)
   const deptSeries = useMemo(
@@ -444,6 +479,127 @@ export default function PrincipalInstitutionOverview() {
           </div>
         </div>
       </div>
+
+      {/* Batch-Wise Institutional Performance */}
+      {filteredBatches.length > 0 && (
+        <div className="ui-card space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div className="ui-icon-badge"><Layers className="h-4 w-4" /></div>
+              <div>
+                <h4 className="section-ti text-sm">Batch-Wise Institutional Performance</h4>
+                <p className="section-mini-cap">
+                  CIA (confirmed_student_marks) &amp; MCQ (test_answers) performance across student batches
+                  {selectedBatch !== "ALL" ? ` • Narrowed to ${selectedBatch}` : ""}
+                </p>
+              </div>
+            </div>
+            <span className="ui-badge-code">{filteredBatches.length} Batches</span>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {filteredBatches.map((b) => (
+              <div key={b.batch_id} className="ui-subcard !p-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-xs text-slate-900 dark:text-white">{b.batch_name}</span>
+                  <span className="ui-badge-info">{b.student_count ?? 0} students</span>
+                </div>
+                <div className="grid grid-cols-3 gap-1.5 text-center border-t border-slate-100 pt-2 dark:border-slate-800">
+                  <div>
+                    <div className="text-xs font-extrabold text-indigo-600">{b.cia_avg_pct !== null && b.cia_avg_pct !== undefined ? `${b.cia_avg_pct}%` : "—"}</div>
+                    <div className="text-[10px] text-slate-500">CIA Avg</div>
+                  </div>
+                  <div>
+                    <div className="text-xs font-extrabold text-emerald-600">{b.mcq_avg_pct !== null && b.mcq_avg_pct !== undefined ? `${b.mcq_avg_pct}%` : "—"}</div>
+                    <div className="text-[10px] text-slate-500">MCQ Avg</div>
+                  </div>
+                  <div>
+                    <div className="text-xs font-extrabold text-purple-600">{b.combined_score !== null && b.combined_score !== undefined ? `${b.combined_score}%` : "—"}</div>
+                    <div className="text-[10px] text-slate-500">Combined</div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Institution Pulling Up / Pulling Down + Key Insights */}
+      {(topPerformers.length > 0 || topDips.length > 0 || keyInsights.length > 0) && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          {/* Pulling Up */}
+          <div className="ui-card space-y-2.5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <ArrowUpRight className="h-4 w-4 text-emerald-600" />
+                <h4 className="section-ti text-sm">Classrooms Pulling Up</h4>
+              </div>
+              <span className="ui-badge-success">{topPerformers.length}</span>
+            </div>
+            <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
+              {topPerformers.length === 0 ? (
+                <p className="no-content-text py-6 text-center">No positive outliers above +{outlierAnalysis?.upper_threshold ?? ""}%</p>
+              ) : (
+                topPerformers.map((p, idx) => (
+                  <div key={idx} className="ui-subcard !p-2.5 flex items-center justify-between gap-2 text-xs">
+                    <div className="min-w-0">
+                      <div className="font-bold text-slate-900 dark:text-white truncate">{p.course_code} • {p.instance_name}</div>
+                      <div className="text-[11px] text-slate-500 truncate">{p.department_code} • {p.faculty_name}</div>
+                    </div>
+                    <span className="font-extrabold text-emerald-600 shrink-0">{p.score_pct}% (+{p.delta_from_mean}%)</span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+
+          {/* Pulling Down */}
+          <div className="ui-card space-y-2.5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <ArrowDownRight className="h-4 w-4 text-rose-600" />
+                <h4 className="section-ti text-sm">Classrooms Pulling Down</h4>
+              </div>
+              <span className="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[11px] font-bold">{topDips.length}</span>
+            </div>
+            <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
+              {topDips.length === 0 ? (
+                <p className="no-content-text py-6 text-center">No classrooms below {outlierAnalysis?.lower_threshold ?? ""}%</p>
+              ) : (
+                topDips.map((d, idx) => (
+                  <div key={idx} className="ui-subcard !p-2.5 flex items-center justify-between gap-2 text-xs">
+                    <div className="min-w-0">
+                      <div className="font-bold text-slate-900 dark:text-white truncate">{d.course_code} • {d.instance_name}</div>
+                      <div className="text-[11px] text-slate-500 truncate">{d.department_code} • {d.faculty_name}</div>
+                    </div>
+                    <span className="font-extrabold text-rose-600 shrink-0">{d.score_pct}% ({d.delta_from_mean}%)</span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+
+          {/* Key Insights */}
+          <div className="ui-card space-y-2.5">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-indigo-600" />
+              <h4 className="section-ti text-sm">Institutional Key Insights</h4>
+            </div>
+            <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
+              {keyInsights.length === 0 ? (
+                <p className="no-content-text py-6 text-center">No insights available.</p>
+              ) : (
+                keyInsights.map((ins, idx) => (
+                  <div key={idx} className="ui-subcard !p-2.5 space-y-1 text-xs">
+                    <div className="font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                    <p className="text-slate-600 dark:text-slate-300">{ins.description}</p>
+                    {ins.detail && <p className="text-[11px] text-slate-500">{ins.detail}</p>}
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Clickable Department Cards (Contribution Impact + Narrow Down) */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
