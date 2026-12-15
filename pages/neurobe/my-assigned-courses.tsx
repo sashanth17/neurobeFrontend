@@ -641,7 +641,7 @@ const MyAssignedCourses = () => {
       )}
 
       {/* ─── TAB 2: MY ASSIGNED DEPARTMENTS (HOD DASHBOARD) ─── */}
-      {mainTab === "departments" && (
+      {mainTab === "departments" && !selectedDeptForDashboard && (
         <div className="space-y-4">
           {/* Department KPI Summary Banner */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">

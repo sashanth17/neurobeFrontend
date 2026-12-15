@@ -57,11 +57,9 @@ export default function DepartmentFullScreenDashboard({
   const [selectedClassroomIds, setSelectedClassroomIds] = useState<number[] | null>(null);
   const [activeClassroom, setActiveClassroom] = useState<any>(null);
 
-  if (!isOpen || !department) return null;
-
-  const courses: any[] = data?.courses_breakdown || [];
-  const allClassrooms: any[] = data?.classrooms_comparison || [];
-  const kDist: any[] = data?.knowledge_level_stats?.distribution || [];
+  const courses: any[] = useMemo(() => data?.courses_breakdown || [], [data?.courses_breakdown]);
+  const allClassrooms: any[] = useMemo(() => data?.classrooms_comparison || [], [data?.classrooms_comparison]);
+  const kDist: any[] = useMemo(() => data?.knowledge_level_stats?.distribution || [], [data?.knowledge_level_stats?.distribution]);
   const coList: any[] = data?.co_attainment?.attainments || [];
   const poList: any[] = data?.copo_attainment?.po_attainments || [];
   const ciaPerf = data?.cia_performance || {};
@@ -97,47 +95,6 @@ export default function DepartmentFullScreenDashboard({
     () => courseClassrooms.filter((cl) => effectiveClassroomIds.includes(Number(cl.instance_id))),
     [courseClassrooms, effectiveClassroomIds]
   );
-
-  // Navigation helpers (Narrow & Wide)
-  const goToCourseContributions = (section: DeptFocusSection = "ALL") => {
-    setFocusSection(section);
-    setSelectedCourseIds(courses.map((c) => Number(c.course_id)));
-    setLevel("courses");
-  };
-
-  const goToCourseClassrooms = (course: any) => {
-    setActiveCourse(course);
-    const matching = allClassrooms.filter(
-      (cl) =>
-        Number(cl.course_id) === Number(course.course_id) ||
-        String(cl.course_code || "").toLowerCase() === String(course.course_code || "").toLowerCase()
-    );
-    setSelectedClassroomIds(matching.map((cl) => Number(cl.instance_id)));
-    setLevel("classrooms");
-  };
-
-  const goToSingleClassroom = (classroom: any) => {
-    setActiveClassroom(classroom);
-    setLevel("single_classroom");
-  };
-
-  const toggleCourseCheckbox = (courseId: number) => {
-    const exists = effectiveCourseIds.includes(courseId);
-    setSelectedCourseIds(
-      exists
-        ? effectiveCourseIds.filter((id) => id !== courseId)
-        : [...effectiveCourseIds, courseId]
-    );
-  };
-
-  const toggleClassroomCheckbox = (instanceId: number) => {
-    const exists = effectiveClassroomIds.includes(instanceId);
-    setSelectedClassroomIds(
-      exists
-        ? effectiveClassroomIds.filter((id) => id !== instanceId)
-        : [...effectiveClassroomIds, instanceId]
-    );
-  };
 
   // Aggregated K-Level Chart (CIA vs MCQ & Viva)
   const kChartItems = useMemo(
@@ -230,11 +187,55 @@ export default function DepartmentFullScreenDashboard({
     [filteredCourses]
   );
 
+  // Guard placed AFTER all hooks so hook execution order never changes across renders
+  if (!isOpen || !department) return null;
+
+  // Navigation helpers (Narrow & Wide)
+  const goToCourseContributions = (section: DeptFocusSection = "ALL") => {
+    setFocusSection(section);
+    setSelectedCourseIds(courses.map((c) => Number(c.course_id)));
+    setLevel("courses");
+  };
+
+  const goToCourseClassrooms = (course: any) => {
+    setActiveCourse(course);
+    const matching = allClassrooms.filter(
+      (cl) =>
+        Number(cl.course_id) === Number(course.course_id) ||
+        String(cl.course_code || "").toLowerCase() === String(course.course_code || "").toLowerCase()
+    );
+    setSelectedClassroomIds(matching.map((cl) => Number(cl.instance_id)));
+    setLevel("classrooms");
+  };
+
+  const goToSingleClassroom = (classroom: any) => {
+    setActiveClassroom(classroom);
+    setLevel("single_classroom");
+  };
+
+  const toggleCourseCheckbox = (courseId: number) => {
+    const exists = effectiveCourseIds.includes(courseId);
+    setSelectedCourseIds(
+      exists
+        ? effectiveCourseIds.filter((id) => id !== courseId)
+        : [...effectiveCourseIds, courseId]
+    );
+  };
+
+  const toggleClassroomCheckbox = (instanceId: number) => {
+    const exists = effectiveClassroomIds.includes(instanceId);
+    setSelectedClassroomIds(
+      exists
+        ? effectiveClassroomIds.filter((id) => id !== instanceId)
+        : [...effectiveClassroomIds, instanceId]
+    );
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-slate-50 dark:bg-slate-950 overflow-hidden">
-      {/* ── Top Full-Screen Sticky Header + Narrow/Wide Breadcrumb Bar ── */}
-      <div className="border-b border-slate-200 bg-white px-4 py-3 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:px-6">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
+    <div className="w-full space-y-5">
+      {/* ── Inline Header + Narrow/Wide Breadcrumb Bar ── */}
+      <div className="ui-card-compact">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             {level !== "overview" && (
               <button
@@ -309,14 +310,13 @@ export default function DepartmentFullScreenDashboard({
             className="ui-btn-secondary-sm shrink-0 cursor-pointer"
           >
             <X className="h-4 w-4" />
-            <span>Close Full Screen</span>
+            <span>Back to List</span>
           </button>
         </div>
       </div>
 
-      {/* ── Main Scrollable Full-Screen Body ── */}
-      <div className="flex-1 overflow-y-auto px-4 py-5 sm:px-6">
-        <div className="mx-auto max-w-7xl space-y-5">
+      {/* ── Inline Body ── */}
+      <div className="space-y-5">
           {loading ? (
             <div className="flex flex-col items-center justify-center py-24 text-slate-500">
               <Loader2 className="h-10 w-10 animate-spin text-indigo-600 mb-3" />
@@ -811,7 +811,6 @@ export default function DepartmentFullScreenDashboard({
               />
             )
           )}
-        </div>
       </div>
     </div>
   );

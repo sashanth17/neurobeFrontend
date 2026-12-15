@@ -10,6 +10,7 @@ import {
 } from "@/services/academicAdminAnalytics.service";
 import MistakeAnalysisModal from "@/components/academic-admin/MistakeAnalysisModal";
 import StyledSelect from "@/components/academic-admin/StyledSelect";
+import PrincipalInstitutionOverview from "@/components/academic-admin/PrincipalInstitutionOverview";
 
 interface PrincipalPerformanceViewProps {
   initialDepartment?: string;
@@ -17,6 +18,7 @@ interface PrincipalPerformanceViewProps {
 }
 
 type PerformanceSubTab =
+  | "institution_overview"
   | "course_faculty_abnormalities"
   | "classroom_multicourse_abnormalities"
   | "course_comparative";
@@ -37,8 +39,8 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
   const [departments, setDepartments] = useState<Array<{ id: number; code: string; name: string }>>([]);
   const [batches, setBatches] = useState<Array<{ year: string }>>([]);
 
-  // Active Sub-Tab: "course_faculty_abnormalities" | "classroom_multicourse_abnormalities" | "course_comparative"
-  const [activeSubTab, setActiveSubTab] = useState<PerformanceSubTab>("course_faculty_abnormalities");
+  // Active Sub-Tab
+  const [activeSubTab, setActiveSubTab] = useState<PerformanceSubTab>("institution_overview");
 
   // State for Overview Summary
   const [summary, setSummary] = useState<PerformanceOverviewSummary | null>(null);
@@ -440,8 +442,24 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
 
       {/* ── 2. Filters & Sub-Tab Toolbar ── */}
       <div className="ui-card-compact !py-2 flex flex-wrap items-center justify-between gap-3">
-        {/* Sub-tab Switcher: Abnormality Focused */}
+        {/* Sub-tab Switcher: All Departments & Abnormality Focused */}
         <div className="inline-flex items-center flex-wrap gap-1 rounded-full border border-[#eceffb] bg-white p-0.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+          {/* Sub-Tab 0: All Departments Aggregated & Narrow-Down */}
+          <button
+            type="button"
+            onClick={() => setActiveSubTab("institution_overview")}
+            className={`ui-tab-pill !py-1 !px-3 ${
+              activeSubTab === "institution_overview" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+            }`}
+            style={
+              activeSubTab === "institution_overview"
+                ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+                : undefined
+            }
+          >
+            <span>All Departments</span>
+          </button>
+
           {/* Sub-Tab 1: Course-Level Faculty Abnormalities */}
           <button
             type="button"
@@ -604,6 +622,10 @@ const PrincipalPerformanceView: React.FC<PrincipalPerformanceViewProps> = ({
       {/* ── 3. Sub-Tab Content ── */}
       {!loading && (
         <>
+          {activeSubTab === "institution_overview" && (
+            <PrincipalInstitutionOverview />
+          )}
+
           {/* ========================================================================= */}
           {/* SUB-TAB 1: Course-Level Faculty Abnormality Detection (Across All Courses) */}
           {/* Replaces the old Leaderboard: Shows multiple classrooms per course,       */}
