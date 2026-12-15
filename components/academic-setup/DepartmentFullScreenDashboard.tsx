@@ -403,13 +403,20 @@ export default function DepartmentFullScreenDashboard({
                     </button>
                   </div>
 
-                  <div className="ui-subcard h-64 flex items-center justify-center">
+                  <div className="ui-subcard h-64 w-full !p-3">
                     {kChartItems.length > 0 ? (
-                      <div className="w-full">
-                        <ReactApexChart options={kChartOptions} series={kChartSeries} type="bar" height={240} width="100%" />
-                      </div>
+                      <ReactApexChart
+                        key={`dept-k-${department?.id}-${kChartItems.length}`}
+                        options={kChartOptions}
+                        series={kChartSeries}
+                        type="bar"
+                        height={230}
+                        width="100%"
+                      />
                     ) : (
-                      <p className="no-content-text">No K-level telemetry recorded yet</p>
+                      <div className="flex h-full items-center justify-center">
+                        <p className="no-content-text">No K-level telemetry recorded yet</p>
+                      </div>
                     )}
                   </div>
                 </div>
