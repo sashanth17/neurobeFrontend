@@ -4784,53 +4784,6 @@ const InsCourseArtifacts = () => {
                           </tbody>
                         </table>
                       </div>
-
-                      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-                        <h4 className="text-[15px] font-bold text-slate-900 dark:text-slate-100 border-b border-slate-100 pb-2.5 dark:border-slate-800">
-                          Matrix Correlation Justifications (
-                          {
-                            entries.filter(
-                              (e: any) =>
-                                Boolean(e.justification) ||
-                                Boolean(copoDirtyCells[e.id]?.justification)
-                            ).length
-                          }
-                          )
-                        </h4>
-                        <div className="mt-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-80 overflow-y-auto pr-1">
-                          {entries
-                            .filter(
-                              (e: any) =>
-                                Boolean(copoDirtyCells[e.id]?.justification) ||
-                                Boolean(e.justification)
-                            )
-                            .map((e: any) => {
-                              const val =
-                                copoDirtyCells[e.id]?.matrix_value ?? e.matrix_value;
-                              const just =
-                                copoDirtyCells[e.id]?.justification ?? e.justification;
-                              return (
-                                <div
-                                  key={e.id}
-                                  className="rounded-lg border border-slate-200 bg-[#F8FAFC] p-3 text-[13px] dark:border-slate-800 dark:bg-slate-800/40"
-                                >
-                                  <div className="flex items-center justify-between gap-1 font-bold text-slate-900 dark:text-slate-100">
-                                    <span className="font-bold text-blue-700">
-                                      {e.co_code ?? `CO${e.course_outcome_id}`} →{" "}
-                                      {e.po_code ?? `PO${e.po_id}`}
-                                    </span>
-                                    <span className="rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-bold text-blue-700 dark:border-blue-900/50 dark:bg-blue-950 dark:text-blue-300">
-                                      Level {val}
-                                    </span>
-                                  </div>
-                                  <p className="mt-4 text-sm font-medium text-[#040e1d] dark:text-slate-300 leading-relaxed">
-                                    {just}
-                                  </p>
-                                </div>
-                              );
-                            })}
-                        </div>
-                      </div>
                     </div>
                   );
                 })()}

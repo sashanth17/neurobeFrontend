@@ -1150,21 +1150,35 @@ export default function CourseCoordinatorDashboard({
                     {(heatmap.pos || []).map((poCode: string) => {
                       const cell = matrixCellMap[`${coCode}-${poCode}`];
                       const lvl = Number(cell?.correlation_level || 0);
+                      const coObj = (coAttainment?.attainments || []).find((c: any) => c.co_code === coCode);
+                      const hasCoAtt = coObj && coObj.is_calculated && coObj.percentage !== null && coObj.percentage !== undefined;
+                      const coLvl = hasCoAtt ? (Number(coObj.percentage) / 100) * 3.0 : 0;
+                      const attLvl = lvl > 0 && hasCoAtt ? Number(((coLvl * lvl) / 3.0).toFixed(2)) : null;
+                      const attPct = attLvl !== null ? Math.round((attLvl / 3.0) * 100) : null;
+
                       let cellClass = "bg-white text-slate-400 dark:bg-slate-900/40 dark:text-slate-500";
-                      if (lvl === 3) {
-                        cellClass = "bg-emerald-700 text-white font-extrabold";
-                      } else if (lvl === 2) {
-                        cellClass = "bg-emerald-500 text-white font-bold";
-                      } else if (lvl === 1) {
-                        cellClass = "bg-emerald-100 text-emerald-900 font-bold dark:bg-emerald-900/50 dark:text-emerald-200";
+                      if (attPct !== null) {
+                        if (attPct >= 70) {
+                          cellClass = "bg-emerald-700 text-white font-extrabold";
+                        } else if (attPct >= 50) {
+                          cellClass = "bg-emerald-500 text-white font-bold";
+                        } else {
+                          cellClass = "bg-amber-100 text-amber-900 font-bold dark:bg-amber-900/50 dark:text-amber-200";
+                        }
+                      } else if (lvl > 0) {
+                        cellClass = "bg-slate-100 text-slate-600 font-semibold dark:bg-slate-800 dark:text-slate-300";
                       }
                       return (
                         <td
                           key={`${coCode}-${poCode}`}
-                          title={cell?.justification || `${coCode} → ${poCode}: Level ${lvl}`}
+                          title={
+                            attPct !== null
+                              ? `${coCode} → ${poCode}: ${attPct}% attainment (Lvl ${attLvl}/3.0, Weight ${lvl})`
+                              : cell?.justification || `${coCode} → ${poCode}: Weight ${lvl}`
+                          }
                           className={`border border-slate-200 px-2 py-2.5 transition-colors dark:border-slate-700 ${cellClass}`}
                         >
-                          {lvl > 0 ? lvl : "—"}
+                          {attPct !== null ? `${attPct}%` : lvl > 0 ? `W:${lvl}` : "—"}
                         </td>
                       );
                     })}

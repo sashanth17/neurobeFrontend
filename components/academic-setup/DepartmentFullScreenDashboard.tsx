@@ -49,12 +49,14 @@ export default function DepartmentFullScreenDashboard({
   const [level, setLevel] = useState<DeptDrillLevel>("overview");
   const [focusSection, setFocusSection] = useState<DeptFocusSection>("ALL");
 
-  // Level 2: Tick-box filter for Courses
+  // Level 2: Tick-box filter & ordering for Courses
   const [selectedCourseIds, setSelectedCourseIds] = useState<number[] | null>(null);
+  const [courseSortBy, setCourseSortBy] = useState<"contrib_desc" | "contrib_asc" | "score_desc" | "score_asc">("contrib_desc");
   const [activeCourse, setActiveCourse] = useState<any>(null);
 
-  // Level 3: Tick-box filter for Classrooms
+  // Level 3: Tick-box filter & ordering for Classrooms
   const [selectedClassroomIds, setSelectedClassroomIds] = useState<number[] | null>(null);
+  const [classroomSortBy, setClassroomSortBy] = useState<"score_desc" | "score_asc">("score_desc");
   const [activeClassroom, setActiveClassroom] = useState<any>(null);
 
   const courses: any[] = useMemo(() => data?.courses_breakdown || [], [data?.courses_breakdown]);
@@ -71,10 +73,15 @@ export default function DepartmentFullScreenDashboard({
     return courses.map((c) => Number(c.course_id));
   }, [selectedCourseIds, courses]);
 
-  const filteredCourses = useMemo(
-    () => courses.filter((c) => effectiveCourseIds.includes(Number(c.course_id))),
-    [courses, effectiveCourseIds]
-  );
+  const filteredCourses = useMemo(() => {
+    const list = courses.filter((c) => effectiveCourseIds.includes(Number(c.course_id)));
+    return [...list].sort((a, b) => {
+      if (courseSortBy === "contrib_desc") return (b.cia_contribution_delta ?? -999) - (a.cia_contribution_delta ?? -999);
+      if (courseSortBy === "contrib_asc") return (a.cia_contribution_delta ?? 999) - (b.cia_contribution_delta ?? 999);
+      if (courseSortBy === "score_asc") return (a.cia_avg_pct ?? 999) - (b.cia_avg_pct ?? 999);
+      return (b.cia_avg_pct ?? -1) - (a.cia_avg_pct ?? -1);
+    });
+  }, [courses, effectiveCourseIds, courseSortBy]);
 
   // Classrooms for activeCourse (or all if none)
   const courseClassrooms = useMemo(() => {
@@ -91,10 +98,13 @@ export default function DepartmentFullScreenDashboard({
     return courseClassrooms.map((cl) => Number(cl.instance_id));
   }, [selectedClassroomIds, courseClassrooms]);
 
-  const filteredClassrooms = useMemo(
-    () => courseClassrooms.filter((cl) => effectiveClassroomIds.includes(Number(cl.instance_id))),
-    [courseClassrooms, effectiveClassroomIds]
-  );
+  const filteredClassrooms = useMemo(() => {
+    const list = courseClassrooms.filter((cl) => effectiveClassroomIds.includes(Number(cl.instance_id)));
+    return [...list].sort((a, b) => {
+      if (classroomSortBy === "score_asc") return (a.cia_avg_pct ?? 999) - (b.cia_avg_pct ?? 999);
+      return (b.cia_avg_pct ?? -1) - (a.cia_avg_pct ?? -1);
+    });
+  }, [courseClassrooms, effectiveClassroomIds, classroomSortBy]);
 
   // Aggregated K-Level Chart (CIA vs MCQ & Viva)
   const kChartItems = useMemo(
@@ -253,12 +263,216 @@ export default function DepartmentFullScreenDashboard({
             )}
             <div className="ui-icon-badge !h-10 !w-10 shrink-0">
               <Building2 className="h-5 w-5" />
+              {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="section-ti truncate">{department.department_name}</h2>
                 <span className="ui-badge-code">{department.department_short_name || "DEPT"}</span>
+                {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
               {/* Interactive Breadcrumb (Move Narrow & Wide) */}
               <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
                 <button
@@ -300,7 +514,211 @@ export default function DepartmentFullScreenDashboard({
                     </span>
                   </>
                 )}
+                {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+              {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
@@ -321,6 +739,108 @@ export default function DepartmentFullScreenDashboard({
             <div className="flex flex-col items-center justify-center py-24 text-slate-500">
               <Loader2 className="h-10 w-10 animate-spin text-indigo-600 mb-3" />
               <p className="text-sm font-medium">Loading department intelligence dashboard...</p>
+              {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           ) : error ? (
             <div className="ui-card text-center py-12 space-y-3">
@@ -329,6 +849,108 @@ export default function DepartmentFullScreenDashboard({
                 <button type="button" onClick={onRetry} className="ui-btn-primary">
                   Retry
                 </button>
+              )}
+              {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               )}
             </div>
           ) : level === "overview" ? (
@@ -380,7 +1002,109 @@ export default function DepartmentFullScreenDashboard({
                   count={data?.copo_attainment?.average_po_percentage !== null && data?.copo_attainment?.average_po_percentage !== undefined ? `${data.copo_attainment.average_po_percentage}%` : "—"}
                   colorTheme="rose"
                 />
+                {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
               {/* Row 1: Aggregated K-Level Performance (CIA vs MCQ) + Aggregated Pass Percentage (CIA & MCQ) */}
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -391,8 +1115,212 @@ export default function DepartmentFullScreenDashboard({
                       <div>
                         <h3 className="section-ti">Aggregated K-Level Performance (CIA vs MCQ &amp; Viva)</h3>
                         <p className="section-mini-cap">Combined cognitive mastery across all department courses</p>
+                        {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
                       </div>
                     </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                      {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
                     <button
                       type="button"
                       onClick={() => goToCourseContributions("K_LEVEL")}
@@ -401,7 +1329,109 @@ export default function DepartmentFullScreenDashboard({
                       <span>Details</span>
                       <ChevronRight className="h-3 w-3" />
                     </button>
+                    {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
                   </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
                   <div className="ui-subcard h-64 w-full !p-3">
                     {kChartItems.length > 0 ? (
@@ -416,10 +1446,316 @@ export default function DepartmentFullScreenDashboard({
                     ) : (
                       <div className="flex h-full items-center justify-center">
                         <p className="no-content-text">No K-level telemetry recorded yet</p>
+                        {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
                       </div>
-                    )}
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
                   </div>
                 </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                    )}
+                    {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                  {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
                 <div className="ui-card flex flex-col justify-between space-y-4">
                   <div className="ui-card-header">
@@ -428,8 +1764,212 @@ export default function DepartmentFullScreenDashboard({
                       <div>
                         <h3 className="section-ti">Aggregated Pass Percentage &amp; Assessment Summary</h3>
                         <p className="section-mini-cap">Combined CIA &amp; MCQ/Viva pass rates across all courses</p>
+                        {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
                       </div>
                     </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                      {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
                     <button
                       type="button"
                       onClick={() => goToCourseContributions("PASS_RATE")}
@@ -438,7 +1978,109 @@ export default function DepartmentFullScreenDashboard({
                       <span>Details</span>
                       <ChevronRight className="h-3 w-3" />
                     </button>
+                    {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
                   </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="ui-subcard !p-4 space-y-2 border-indigo-100 dark:border-indigo-900/40">
@@ -447,11 +2089,215 @@ export default function DepartmentFullScreenDashboard({
                       </span>
                       <div className="text-2xl font-extrabold text-indigo-700 dark:text-indigo-300">
                         {ciaPerf.pass_rate_pct !== null && ciaPerf.pass_rate_pct !== undefined ? `${ciaPerf.pass_rate_pct}% Pass` : "—"}
+                        {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
                       </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
                       <p className="section-mini-cap">
                         Avg Score: {ciaPerf.average_score_pct ?? "—"}% • {ciaPerf.appeared_students || 0} appeared
                       </p>
+                      {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
                     </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
                     <div className="ui-subcard !p-4 space-y-2 border-emerald-100 dark:border-emerald-900/40">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
@@ -459,12 +2305,318 @@ export default function DepartmentFullScreenDashboard({
                       </span>
                       <div className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-300">
                         {mcqPerf.average_score_pct !== null && mcqPerf.average_score_pct !== undefined ? `${mcqPerf.average_score_pct}% Avg` : "—"}
+                        {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
                       </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
                       <p className="section-mini-cap">
                         {mcqPerf.total_attempts || 0} submissions across {mcqPerf.total_tests || 0} tests
                       </p>
+                      {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
                     </div>
                   </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                    {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
                   <div className="ui-subcard !p-3 flex items-center justify-between text-xs">
                     <span className="font-semibold text-slate-600 dark:text-slate-300">
@@ -477,9 +2629,315 @@ export default function DepartmentFullScreenDashboard({
                     >
                       View Course Breakdown →
                     </button>
+                    {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                  {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
               {/* Row 2: Aggregated CO Attainment & Standard 12 PO Attainment */}
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -490,8 +2948,212 @@ export default function DepartmentFullScreenDashboard({
                       <div>
                         <h3 className="section-ti">Aggregated CO Attainment (CO1–CO5)</h3>
                         <p className="section-mini-cap">Department-wide Course Outcome attainment across all courses</p>
+                        {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
                       </div>
                     </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                      {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
                     <button
                       type="button"
                       onClick={() => goToCourseContributions("CO")}
@@ -500,7 +3162,109 @@ export default function DepartmentFullScreenDashboard({
                       <span>Details</span>
                       <ChevronRight className="h-3 w-3" />
                     </button>
+                    {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
                   </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
                   <div className="ui-subcard space-y-3">
                     {coList.map((co: any) => (
@@ -512,17 +3276,527 @@ export default function DepartmentFullScreenDashboard({
                           <span className={co.is_attained ? "font-extrabold text-emerald-600" : "font-extrabold text-amber-600"}>
                             {co.percentage !== null && co.percentage !== undefined ? `${co.percentage}%` : "—"}
                           </span>
+                          {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
                         </div>
-                        <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
-                          <div
-                            className={`h-full rounded-full ${co.is_attained ? "bg-emerald-500" : "bg-amber-500"}`}
-                            style={{ width: `${Math.min(100, co.percentage || 0)}%` }}
-                          />
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
                         </div>
                       </div>
                     ))}
                   </div>
                 </div>
+              )}
+            </div>
+                        <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${co.is_attained ? "bg-emerald-500" : "bg-amber-500"}`}
+                            style={{ width: `${Math.min(100, co.percentage || 0)}%` }}
+                          />
+                          {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                        {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                    ))}
+                    {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                  {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
                 <div className="ui-card flex flex-col justify-between space-y-4">
                   <div className="ui-card-header">
@@ -531,8 +3805,212 @@ export default function DepartmentFullScreenDashboard({
                       <div>
                         <h3 className="section-ti">Aggregated PO Attainment (All 12 Standard POs)</h3>
                         <p className="section-mini-cap">PO1–PO12 attainment across all department courses</p>
+                        {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
                       </div>
                     </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                      {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
                     <button
                       type="button"
                       onClick={() => goToCourseContributions("PO")}
@@ -541,7 +4019,109 @@ export default function DepartmentFullScreenDashboard({
                       <span>Details</span>
                       <ChevronRight className="h-3 w-3" />
                     </button>
+                    {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
                   </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
                   <div className="ui-subcard max-h-64 overflow-y-auto space-y-2.5 pr-1">
                     {poList.map((po: any) => (
@@ -554,18 +4134,732 @@ export default function DepartmentFullScreenDashboard({
                           <span className={po.is_attained ? "ui-badge-success" : "ui-badge-warning"}>
                             {po.percentage !== null && po.percentage !== undefined ? `${po.percentage}%` : "—"}
                           </span>
-                        </div>
-                        <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
-                          <div
-                            className={`h-full rounded-full ${po.is_attained ? "bg-indigo-600" : "bg-amber-500"}`}
-                            style={{ width: `${Math.min(100, po.percentage || 0)}%` }}
-                          />
-                        </div>
+                          {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
                       </div>
                     ))}
                   </div>
                 </div>
               </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                        <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${po.is_attained ? "bg-indigo-600" : "bg-amber-500"}`}
+                            style={{ width: `${Math.min(100, po.percentage || 0)}%` }}
+                          />
+                          {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                        {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                    ))}
+                    {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                  {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+              {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           ) : level === "courses" ? (
             /* ═══════════════════════════════════════════════════════════════
@@ -583,9 +4877,223 @@ export default function DepartmentFullScreenDashboard({
                       <p className="section-mini-cap">
                         Tick-box filter for courses. Click any course card to narrow down to its classrooms.
                       </p>
+                      {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 text-xs font-semibold">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                    {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                    <select
+                      value={courseSortBy}
+                      onChange={(e) => setCourseSortBy(e.target.value as any)}
+                      className="ui-select !h-8 !py-1 text-xs"
+                    >
+                      <option value="contrib_desc">Order: Contribution High → Low</option>
+                      <option value="contrib_asc">Order: Contribution Low → High</option>
+                      <option value="score_desc">Order: Score High → Low</option>
+                      <option value="score_asc">Order: Score Low → High</option>
+                    </select>
                     <button
                       type="button"
                       onClick={() => setSelectedCourseIds(courses.map((c) => Number(c.course_id)))}
@@ -601,8 +5109,212 @@ export default function DepartmentFullScreenDashboard({
                     >
                       Clear
                     </button>
+                    {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
                   </div>
                 </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                  {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
                 <div className="flex flex-wrap gap-2">
                   {courses.map((c) => {
@@ -628,16 +5340,424 @@ export default function DepartmentFullScreenDashboard({
                       </label>
                     );
                   })}
+                  {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
               {filteredCourses.length > 0 && (
                 <div className="ui-card space-y-3">
                   <h4 className="section-ti text-sm">Course Performance Comparison (CIA vs MCQ &amp; Viva)</h4>
                   <div className="ui-subcard h-64">
                     <ReactApexChart options={courseContribOptions} series={courseContribSeries} type="bar" height={240} width="100%" />
+                    {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
                   </div>
                 </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                  {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
               )}
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -655,27 +5775,639 @@ export default function DepartmentFullScreenDashboard({
                         <p className="section-mini-cap">
                           {c.classrooms_count} classroom{c.classrooms_count === 1 ? "" : "s"} • {c.enrolled_students} students
                         </p>
+                        {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
                       </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
                       <span className="ui-btn-secondary-sm shrink-0">
                         <span>Classrooms</span>
                         <ChevronRight className="h-3 w-3" />
                       </span>
+                      {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
                     </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
                     <div className="grid grid-cols-3 gap-2 text-center border-t border-slate-100 pt-2.5 dark:border-slate-800">
                       <div>
                         <div className="text-base font-extrabold text-indigo-600">{c.cia_avg_pct ?? "—"}%</div>
                         <div className="text-[10px] text-slate-500">CIA Avg</div>
+                        {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
                       </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
                       <div>
                         <div className="text-base font-extrabold text-emerald-600">{c.cia_pass_rate ?? "—"}%</div>
                         <div className="text-[10px] text-slate-500">CIA Pass %</div>
+                        {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
                       </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
                       <div>
                         <div className="text-base font-extrabold text-amber-600">{c.mcq_avg_pct ?? "—"}%</div>
                         <div className="text-[10px] text-slate-500">MCQ &amp; Viva Avg</div>
+                        {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
                       </div>
                     </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                      {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
                     <div className="space-y-1.5 text-xs">
                       {c.cia_impact_text && (
@@ -686,7 +6418,109 @@ export default function DepartmentFullScreenDashboard({
                             <ArrowDownRight className="h-4 w-4 shrink-0 text-rose-600" />
                           )}
                           <span>{c.cia_impact_text}</span>
+                          {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
                         </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
                       )}
                       {c.mcq_impact_text && (
                         <div className="flex items-start gap-1.5 rounded-lg bg-emerald-50/60 p-2 text-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200">
@@ -696,12 +6530,420 @@ export default function DepartmentFullScreenDashboard({
                             <ArrowDownRight className="h-4 w-4 shrink-0 text-rose-600" />
                           )}
                           <span>{c.mcq_impact_text}</span>
-                        </div>
+                          {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
                       )}
                     </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                      )}
+                      {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
                   </button>
                 ))}
+                {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+              {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           ) : level === "classrooms" ? (
             /* ═══════════════════════════════════════════════════════════════
@@ -719,9 +6961,221 @@ export default function DepartmentFullScreenDashboard({
                       <p className="section-mini-cap">
                         Tick-box filter for classrooms. Click any classroom to open its full Single Classroom Dashboard.
                       </p>
+                      {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 text-xs font-semibold">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                    {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                    <select
+                      value={classroomSortBy}
+                      onChange={(e) => setClassroomSortBy(e.target.value as any)}
+                      className="ui-select !h-8 !py-1 text-xs"
+                    >
+                      <option value="score_desc">Order: Score High → Low</option>
+                      <option value="score_asc">Order: Score Low → High</option>
+                    </select>
                     <button
                       type="button"
                       onClick={() => setSelectedClassroomIds(courseClassrooms.map((cl) => Number(cl.instance_id)))}
@@ -737,8 +7191,212 @@ export default function DepartmentFullScreenDashboard({
                     >
                       Clear
                     </button>
+                    {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
                   </div>
                 </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                  {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
                 <div className="flex flex-wrap gap-2">
                   {courseClassrooms.map((cl) => {
@@ -763,8 +7421,212 @@ export default function DepartmentFullScreenDashboard({
                       </label>
                     );
                   })}
+                  {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {filteredClassrooms.map((cl) => (
@@ -779,30 +7641,846 @@ export default function DepartmentFullScreenDashboard({
                         <span className="ui-badge-code">{cl.course_code}</span>
                         <h4 className="section-ti mt-1">{cl.instance_name}</h4>
                         <p className="section-mini-cap">{cl.enrolled_students || 0} enrolled students</p>
+                        {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
                       </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
                       <span className="ui-btn-secondary-sm shrink-0">
                         <span>Open Classroom</span>
                         <ChevronRight className="h-3 w-3" />
                       </span>
+                      {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
                     </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
                     <div className="grid grid-cols-3 gap-2 text-center border-t border-slate-100 pt-2.5 dark:border-slate-800">
                       <div>
                         <div className="text-base font-extrabold text-indigo-600">{cl.cia_avg_pct ?? "—"}%</div>
                         <div className="text-[10px] text-slate-500">CIA Avg</div>
+                        {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
                       </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
                       <div>
                         <div className="text-base font-extrabold text-emerald-600">{cl.cia_pass_rate ?? "—"}%</div>
                         <div className="text-[10px] text-slate-500">CIA Pass %</div>
+                        {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
                       </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
                       <div>
                         <div className="text-base font-extrabold text-amber-600">{cl.mcq_avg_pct ?? "—"}%</div>
                         <div className="text-[10px] text-slate-500">MCQ &amp; Viva Avg</div>
+                        {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
                       </div>
                     </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+                      {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
                   </button>
                 ))}
+                {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+              {/* Row 3: Improving & Descending Classrooms + Department Insights + Batch-Wise PO Attainment */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><GraduationCap className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Improving &amp; Descending Classrooms</h3>
+                        <p className="section-mini-cap">Top performing vs low performing classrooms in this department</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="ui-subcard !p-3 border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                        Top / Improving Classrooms
+                      </span>
+                      {(data?.outlier_analysis?.top_performers || []).length > 0 ? (
+                        data.outlier_analysis.top_performers.map((tp: any) => (
+                          <div key={tp.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{tp.instance_name}</span>
+                            <span className="font-extrabold text-emerald-600">{tp.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No upper outliers flagged.</p>
+                      )}
+                    </div>
+                    <div className="ui-subcard !p-3 border-rose-200 bg-rose-50/40 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
+                      <span className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">
+                        Descending / Low Performing
+                      </span>
+                      {(data?.outlier_analysis?.top_dips || []).length > 0 ? (
+                        data.outlier_analysis.top_dips.map((td: any) => (
+                          <div key={td.instance_id} className="flex items-center justify-between rounded-lg bg-white p-2 text-xs dark:bg-slate-800">
+                            <span className="font-bold truncate">{td.instance_name}</span>
+                            <span className="font-extrabold text-rose-600">{td.score}%</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-500">No low-performing outliers flagged.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Target className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Department Performance Insights</h3>
+                        <p className="section-mini-cap">Courses &amp; outcomes requiring attention</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {(data?.key_insights || []).map((ins: any, idx: number) => (
+                      <div key={idx} className="ui-subcard !p-3 space-y-1">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">{ins.title}</div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{ins.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Batch-Wise PO Attainment */}
+              {(data?.batch_performance || []).length > 0 && (
+                <div className="ui-card space-y-3">
+                  <div className="ui-card-header">
+                    <div className="flex items-center gap-2.5">
+                      <div className="ui-icon-badge"><Users className="h-4 w-4" /></div>
+                      <div>
+                        <h3 className="section-ti">Batch-Wise PO Attainment (PO1–PO12)</h3>
+                        <p className="section-mini-cap">Program Outcome attainment segmented by student batch</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {data.batch_performance.map((b: any, idx: number) => (
+                      <div key={b.batch_id || idx} className="ui-subcard !p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{b.batch_name}</span>
+                          <span className="ui-badge-indigo">{b.student_count} Students</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-500">CIA Avg: <strong>{b.cia_avg_pct ?? "—"}%</strong></span>
+                          <span className="text-slate-500">Pass: <strong>{b.cia_pass_rate ?? "—"}%</strong></span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {(b.po_attainments || []).slice(0, 6).map((po: any) => (
+                            <span key={po.po} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {po.po}: {po.percentage !== null ? `${po.percentage}%` : "—"}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             /* ═══════════════════════════════════════════════════════════════

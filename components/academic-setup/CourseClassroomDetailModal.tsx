@@ -395,41 +395,10 @@ export default function CourseClassroomDetailModal({
         {/* ── Controls & Classroom Filter Bar ──────────────────────────────── */}
         <div className="ui-card-compact">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            {/* Section Selector: CO Performance vs CIA vs MCQ & Viva */}
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("CIA");
-                  setSelectedTestId("ALL");
-                }}
-                className={`ui-tab-pill-2 ${mode === "CIA" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"}`}
-              >
-                <BarChart3 className="h-3.5 w-3.5" />
-                <span>CIA Section</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("MCQ_VIVA");
-                  setSelectedTestId("ALL");
-                }}
-                className={`ui-tab-pill-2 ${mode === "MCQ_VIVA" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"}`}
-              >
-                <HelpCircle className="h-3.5 w-3.5" />
-                <span>MCQ &amp; Viva Section</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("CO");
-                  setSelectedTestId("ALL");
-                }}
-                className={`ui-tab-pill-2 ${mode === "CO" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"}`}
-              >
-                <Target className="h-3.5 w-3.5" />
-                <span>CO Attainment</span>
-              </button>
+            <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+              {selectedClassroom
+                ? `Viewing ${selectedClassroom.classroom_name}`
+                : "Filter by classroom or click any class below"}
             </div>
 
             {/* Classroom Dropdown + Chart Toggle */}
