@@ -18,6 +18,7 @@ import {
 import Models from "@/imports/models.import";
 import StatTabCard from "@/components/academic-setup/StatTabCard";
 import DepartmentFullScreenDashboard from "@/components/academic-setup/DepartmentFullScreenDashboard";
+import ThresholdControlsBar from "@/components/academic-admin/ThresholdControlsBar";
 
 const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
@@ -39,6 +40,9 @@ export default function PrincipalInstitutionOverview({
   // Tick-box filter for Departments
   const [selectedDeptIds, setSelectedDeptIds] = useState<number[] | null>(null);
   const [parentFocus, setParentFocus] = useState<"ALL" | "CIA" | "MCQ" | "K_LEVEL" | "CO" | "PO" | "PSO" | "SYLLABUS">("ALL");
+  const [passThreshold, setPassThreshold] = useState<number>(50);
+  const [kLevelThreshold, setKLevelThreshold] = useState<number>(60);
+  const [syllabusThreshold, setSyllabusThreshold] = useState<number>(50);
 
   // Drill-down into a specific department (reusing DepartmentFullScreenDashboard)
   const [activeDept, setActiveDept] = useState<any>(null);
@@ -130,7 +134,14 @@ export default function PrincipalInstitutionOverview({
   const coList: any[] = data?.co_attainment?.attainments || [];
   const poList: any[] = data?.copo_attainment?.po_attainments || [];
   const psoList: any[] = data?.copso_attainment?.pso_attainments || [];
-  const lowSyllabusClasses: any[] = data?.low_syllabus_classes || [];
+  const allClassroomsSyllabus: any[] = data?.all_classrooms_syllabus || data?.low_syllabus_classes || [];
+  const lowSyllabusClasses = useMemo(
+    () =>
+      allClassroomsSyllabus
+        .filter((cl: any) => (cl.syllabus_coverage_pct ?? 0) < syllabusThreshold)
+        .sort((a: any, b: any) => (a.syllabus_coverage_pct ?? 0) - (b.syllabus_coverage_pct ?? 0)),
+    [allClassroomsSyllabus, syllabusThreshold]
+  );
   const instructors: any[] = data?.instructor_performance || [];
   const suggestions: any[] = data?.principal_suggestions || [];
   const batchPerf: any[] = data?.batch_performance || [];
@@ -208,9 +219,19 @@ export default function PrincipalInstitutionOverview({
       colors: ["#6366f1", "#10b981"],
       xaxis: { categories: kItems.map((k) => k.level) },
       yaxis: { min: 0, max: 100, labels: { formatter: (v: number) => `${Math.round(v)}%` } },
+      annotations: {
+        yaxis: [
+          {
+            y: kLevelThreshold,
+            borderColor: "#ec4899",
+            strokeDashArray: 3,
+            label: { borderColor: "#ec4899", style: { color: "#fff", background: "#ec4899", fontSize: "10px" }, text: `Target: ${kLevelThreshold}%` },
+          },
+        ],
+      },
       legend: { position: "bottom", fontSize: "11px" },
     }),
-    [kItems]
+    [kItems, kLevelThreshold]
   );
 
   // 3. CO & 12-PO Charts
@@ -349,6 +370,16 @@ export default function PrincipalInstitutionOverview({
           colorTheme="rose"
         />
       </div>
+
+      {/* Interactive Threshold Controls */}
+      <ThresholdControlsBar
+        passThreshold={passThreshold}
+        onPassThresholdChange={setPassThreshold}
+        kLevelThreshold={kLevelThreshold}
+        onKLevelThresholdChange={setKLevelThreshold}
+        syllabusThreshold={syllabusThreshold}
+        onSyllabusThresholdChange={setSyllabusThreshold}
+      />
 
       {/* Tick-Box Filter for Departments */}
       <div className="ui-card space-y-3">
@@ -547,7 +578,7 @@ export default function PrincipalInstitutionOverview({
             <div className="flex items-center gap-2">
               <div className="ui-icon-badge"><Layers className="h-4 w-4" /></div>
               <div>
-                <h4 className="section-ti text-sm">Low Syllabus Coverage Classes (&lt; 50%)</h4>
+                <h4 className="section-ti text-sm">Low Syllabus Coverage Classes (&lt; {syllabusThreshold}%)</h4>
                 <p className="section-mini-cap">
                   From <code className="font-mono">syllabus_completions</code> • Inst Avg: <strong>{summary.avg_syllabus_pct ?? 0}%</strong>
                 </p>
@@ -574,7 +605,7 @@ export default function PrincipalInstitutionOverview({
                 </button>
               ))
             ) : (
-              <p className="no-content-text py-8 text-center text-emerald-600">All classrooms across departments have ≥ 50% syllabus coverage.</p>
+              <p className="no-content-text py-8 text-center text-emerald-600">All classrooms across departments have ≥ {syllabusThreshold}% syllabus coverage.</p>
             )}
           </div>
         </div>

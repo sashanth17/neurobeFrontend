@@ -27,6 +27,7 @@ import {
 import Models from "@/imports/models.import";
 import { Success, Failure, getErrorMessage } from "@/utils/function.utils";
 import CourseQuestionBankModal from "./CourseQuestionBankModal";
+import ThresholdControlsBar from "@/components/academic-admin/ThresholdControlsBar";
 import CourseClassroomDetailModal, {
   DetailSectionMode,
 } from "./CourseClassroomDetailModal";
@@ -52,6 +53,11 @@ export default function CourseCoordinatorDashboard({
 
   // Dual-tab analytics (Section 5.1): "insights" vs "suggestions"
   const [analyticsTab, setAnalyticsTab] = useState<"insights" | "suggestions">("insights");
+
+  // Interactive Threshold Controls
+  const [passThreshold, setPassThreshold] = useState<number>(50);
+  const [kLevelThreshold, setKLevelThreshold] = useState<number>(60);
+  const [syllabusThreshold, setSyllabusThreshold] = useState<number>(50);
 
   // Assessment & CO Classroom Detail Modal State
   const [showDrilldownModal, setShowDrilldownModal] = useState(false);
@@ -263,13 +269,13 @@ export default function CourseCoordinatorDashboard({
     annotations: {
       yaxis: [
         {
-          y: 60,
+          y: kLevelThreshold,
           borderColor: "#ec4899",
           strokeDashArray: 3,
           label: {
             borderColor: "#ec4899",
             style: { color: "#fff", background: "#ec4899", fontSize: "10px" },
-            text: "Mastery: 60%",
+            text: `Mastery: ${kLevelThreshold}%`,
           },
         },
       ],
@@ -279,7 +285,7 @@ export default function CourseCoordinatorDashboard({
     tooltip: {
       y: { formatter: (val: number) => `${Number(val).toFixed(1)}%` },
     },
-  }), [kLevelPerf, openDetailModal]);
+  }), [kLevelPerf, kLevelThreshold, openDetailModal]);
 
   // All 12 Program Outcomes (PO1–PO12) Attainment
   const poAttainments = useMemo(() => {
@@ -541,6 +547,16 @@ export default function CourseCoordinatorDashboard({
         </div>
       </div>
 
+      {/* ── Interactive Threshold Controls ── */}
+      <ThresholdControlsBar
+        passThreshold={passThreshold}
+        onPassThresholdChange={setPassThreshold}
+        kLevelThreshold={kLevelThreshold}
+        onKLevelThresholdChange={setKLevelThreshold}
+        syllabusThreshold={syllabusThreshold}
+        onSyllabusThresholdChange={setSyllabusThreshold}
+      />
+
       {/* ── Top-Level Abstract Row: Assessment Performance (CIA + MCQ & Viva), Student K-Level Stats, Question Bank ── */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Card 1: Assessment Performance (CIA Section + MCQ & Viva Section) */}
@@ -562,7 +578,7 @@ export default function CourseCoordinatorDashboard({
               </button>
             </div>
             <p className="section-mini-cap mt-2">
-              Combined pass distribution (≥50%) from confirmed CIA marks and MCQ &amp; Viva scores.
+              Combined pass distribution (≥{passThreshold}%) from confirmed CIA marks and MCQ &amp; Viva scores.
             </p>
 
             {/* Donut Chart */}
@@ -692,7 +708,7 @@ export default function CourseCoordinatorDashboard({
             <span className="ui-muted-text font-medium">
               {kLevelPerf.dominant_k_level
                 ? `Students currently at ${kLevelPerf.dominant_k_level.label} (${kLevelPerf.dominant_k_level.combined_pct}% avg)`
-                : "Target mastery = 60%"}
+                : `Target mastery = ${kLevelThreshold}%`}
             </span>
             <div className="flex flex-wrap items-center gap-1">
               {(kLevelPerf.levels || [])
@@ -702,7 +718,7 @@ export default function CourseCoordinatorDashboard({
                     key={l.level}
                     type="button"
                     onClick={() => openDetailModal("K_LEVEL", "ALL", String(l.level))}
-                    className={`${l.is_mastered ? "ui-badge-success" : "ui-badge-warning"} cursor-pointer transition hover:opacity-80`}
+                    className={`${Number(l.combined_pct ?? 0) >= kLevelThreshold ? "ui-badge-success" : "ui-badge-warning"} cursor-pointer transition hover:opacity-80`}
                     title={`Click to narrow down ${l.label} across classrooms (CIA ${l.cia_pct ?? "—"}%, MCQ ${l.mcq_pct ?? "—"}%)`}
                   >
                     {l.level}: {l.combined_pct}%
@@ -1067,7 +1083,9 @@ export default function CourseCoordinatorDashboard({
       {/* ── Syllabus Coverage & Low-Coverage Classes (from syllabus_completions) ── */}
       {(() => {
         const sylProg = dashboardData?.syllabus_progress || {};
-        const lowClasses: any[] = sylProg?.low_syllabus_classes || classrooms.filter((c: any) => (c.syllabus_coverage_pct ?? 0) < 50);
+        const lowClasses: any[] = classrooms
+          .filter((c: any) => (c.syllabus_coverage_pct ?? 0) < syllabusThreshold)
+          .sort((a: any, b: any) => (a.syllabus_coverage_pct ?? 0) - (b.syllabus_coverage_pct ?? 0));
         return (
           <div className="ui-card space-y-3">
             <div className="ui-card-header">
@@ -1094,7 +1112,7 @@ export default function CourseCoordinatorDashboard({
             {lowClasses.length > 0 ? (
               <div className="rounded-xl border border-rose-200 bg-rose-50/40 p-3 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold text-rose-700 dark:text-rose-300">
-                  <span>Low Syllabus Coverage Classes (&lt; 50%)</span>
+                  <span>Low Syllabus Coverage Classes (&lt; {syllabusThreshold}%)</span>
                   <span>{lowClasses.length} Flagged</span>
                 </div>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -1115,7 +1133,7 @@ export default function CourseCoordinatorDashboard({
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-emerald-600 font-semibold">All classrooms are at ≥ 50% syllabus coverage.</p>
+              <p className="text-xs text-emerald-600 font-semibold">All classrooms are at ≥ {syllabusThreshold}% syllabus coverage.</p>
             )}
           </div>
         );
@@ -1151,7 +1169,7 @@ export default function CourseCoordinatorDashboard({
                   <th className="text-center">CIA (Confirmed)</th>
                   <th className="text-center">MCQ &amp; Viva</th>
                   <th className="text-center">Syllabus %</th>
-                  <th className="text-center">Combined Pass % (≥50%)</th>
+                  <th className="text-center">Combined Pass % (≥{passThreshold}%)</th>
                   <th className="text-right">Action</th>
                 </tr>
               </thead>
@@ -1186,7 +1204,7 @@ export default function CourseCoordinatorDashboard({
                     <td className="text-center">
                       <span
                         className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                          (c.syllabus_coverage_pct ?? 0) < 50
+                          (c.syllabus_coverage_pct ?? 0) < syllabusThreshold
                             ? "border border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300"
                             : "ui-badge-success"
                         }`}
@@ -1200,7 +1218,7 @@ export default function CourseCoordinatorDashboard({
                           className={
                             c.pass_percentage >= 70
                               ? "ui-badge-success"
-                              : c.pass_percentage >= 50
+                              : c.pass_percentage >= passThreshold
                               ? "ui-badge-warning"
                               : "inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300"
                           }

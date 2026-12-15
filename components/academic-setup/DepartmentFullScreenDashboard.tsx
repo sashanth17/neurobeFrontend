@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import StatTabCard from "@/components/academic-setup/StatTabCard";
 import ClassroomDashboard from "@/components/classroom-dashboard/ClassroomDashboard";
+import ThresholdControlsBar from "@/components/academic-admin/ThresholdControlsBar";
 
 const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
@@ -48,6 +49,9 @@ export default function DepartmentFullScreenDashboard({
 }: DepartmentFullScreenDashboardProps) {
   const [level, setLevel] = useState<DeptDrillLevel>("overview");
   const [focusSection, setFocusSection] = useState<DeptFocusSection>("ALL");
+  const [passThreshold, setPassThreshold] = useState<number>(50);
+  const [kLevelThreshold, setKLevelThreshold] = useState<number>(60);
+  const [syllabusThreshold, setSyllabusThreshold] = useState<number>(50);
 
   // Level 2: Tick-box filter & ordering for Courses
   const [selectedCourseIds, setSelectedCourseIds] = useState<number[] | null>(null);
@@ -154,9 +158,19 @@ export default function DepartmentFullScreenDashboard({
         labels: { style: { colors: "#475569", fontSize: "11px", fontWeight: 700 } },
       },
       yaxis: { min: 0, max: 100, labels: { formatter: (v: number) => `${Math.round(v)}%` } },
+      annotations: {
+        yaxis: [
+          {
+            y: kLevelThreshold,
+            borderColor: "#ec4899",
+            strokeDashArray: 3,
+            label: { borderColor: "#ec4899", style: { color: "#fff", background: "#ec4899", fontSize: "10px" }, text: `Target: ${kLevelThreshold}%` },
+          },
+        ],
+      },
       legend: { position: "bottom", fontSize: "11px" },
     }),
-    [kChartItems]
+    [kChartItems, kLevelThreshold]
   );
 
   // Course Contribution Comparison Chart (Parent-scoped when narrowed down)
@@ -371,6 +385,16 @@ export default function DepartmentFullScreenDashboard({
                LEVEL 1: DEPARTMENT OVERVIEW (AGGREGATED ACROSS ALL COURSES)
                ═══════════════════════════════════════════════════════════════ */
             <div className="space-y-5">
+              {/* Interactive Threshold Controls */}
+              <ThresholdControlsBar
+                passThreshold={passThreshold}
+                onPassThresholdChange={setPassThreshold}
+                kLevelThreshold={kLevelThreshold}
+                onKLevelThresholdChange={setKLevelThreshold}
+                syllabusThreshold={syllabusThreshold}
+                onSyllabusThresholdChange={setSyllabusThreshold}
+              />
+
               {/* Top KPI Row */}
               <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
                 <StatTabCard
@@ -619,8 +643,8 @@ export default function DepartmentFullScreenDashboard({
                 const improvingList =
                   rawTop.length > 0
                     ? rawTop
-                    : sortedDesc.filter((c: any) => Number(c._score) >= 60).slice(0, 4).length > 0
-                    ? sortedDesc.filter((c: any) => Number(c._score) >= 60).slice(0, 4)
+                    : sortedDesc.filter((c: any) => Number(c._score) >= passThreshold).slice(0, 4).length > 0
+                    ? sortedDesc.filter((c: any) => Number(c._score) >= passThreshold).slice(0, 4)
                     : sortedDesc.slice(0, 3);
 
                 const improvingIds = new Set(improvingList.map((c: any) => c.instance_id));
@@ -628,7 +652,7 @@ export default function DepartmentFullScreenDashboard({
                   rawDips.length > 0
                     ? rawDips
                     : sortedAsc
-                        .filter((c: any) => Number(c._score) < 60 || !improvingIds.has(c.instance_id))
+                        .filter((c: any) => Number(c._score) < passThreshold || !improvingIds.has(c.instance_id))
                         .slice(0, 4);
 
                 return (
@@ -775,7 +799,7 @@ export default function DepartmentFullScreenDashboard({
                     <div className="flex items-center gap-2.5">
                       <div className="ui-icon-badge"><BookOpen className="h-4 w-4" /></div>
                       <div>
-                        <h3 className="section-ti">Syllabus Coverage &amp; Low-Coverage Classes</h3>
+                        <h3 className="section-ti">Syllabus Coverage &amp; Low-Coverage Classes (&lt; {syllabusThreshold}%)</h3>
                         <p className="section-mini-cap">
                           From <code className="font-mono">syllabus_completions</code> • Dept Avg: <strong>{data?.syllabus_progress?.completion_percentage ?? 0}%</strong>
                         </p>
@@ -792,7 +816,9 @@ export default function DepartmentFullScreenDashboard({
                   </div>
                   <div className="ui-subcard !p-3 space-y-2 max-h-56 overflow-y-auto">
                     {(() => {
-                      const lowSyl = data?.syllabus_progress?.low_syllabus_classes || allClassrooms.filter((c: any) => (c.syllabus_coverage_pct ?? 0) < 50);
+                      const lowSyl = allClassrooms
+                        .filter((c: any) => (c.syllabus_coverage_pct ?? 0) < syllabusThreshold)
+                        .sort((a: any, b: any) => (a.syllabus_coverage_pct ?? 0) - (b.syllabus_coverage_pct ?? 0));
                       return lowSyl.length > 0 ? (
                         lowSyl.map((cl: any) => (
                           <button
@@ -809,7 +835,7 @@ export default function DepartmentFullScreenDashboard({
                           </button>
                         ))
                       ) : (
-                        <p className="text-xs text-emerald-600 font-semibold py-4 text-center">All classrooms have ≥ 50% syllabus coverage.</p>
+                        <p className="text-xs text-emerald-600 font-semibold py-4 text-center">All classrooms have ≥ {syllabusThreshold}% syllabus coverage.</p>
                       );
                     })()}
                   </div>
