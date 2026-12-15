@@ -1150,6 +1150,7 @@ export default function CourseCoordinatorDashboard({
                   <th className="text-center">Enrolled</th>
                   <th className="text-center">CIA (Confirmed)</th>
                   <th className="text-center">MCQ &amp; Viva</th>
+                  <th className="text-center">Syllabus %</th>
                   <th className="text-center">Combined Pass % (≥50%)</th>
                   <th className="text-right">Action</th>
                 </tr>
@@ -1181,6 +1182,17 @@ export default function CourseCoordinatorDashboard({
                       {c.mcq_viva_average_score !== null && c.mcq_viva_average_score !== undefined
                         ? `${c.mcq_viva_average_score}% (${c.mcq_viva_pass_percentage ?? "—"}%)`
                         : "—"}
+                    </td>
+                    <td className="text-center">
+                      <span
+                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                          (c.syllabus_coverage_pct ?? 0) < 50
+                            ? "border border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300"
+                            : "ui-badge-success"
+                        }`}
+                      >
+                        {c.syllabus_coverage_pct ?? 0}%
+                      </span>
                     </td>
                     <td className="text-center">
                       {c.has_data ? (
