@@ -80,6 +80,8 @@ const MyAssignedCourses = () => {
   } | null>(null);
   const [deptSearch, setDeptSearch] = useState<string>("");
   const [deptStatusFilter, setDeptStatusFilter] = useState<string>("all");
+  const [deptBatchFilter, setDeptBatchFilter] = useState<string>("ALL");
+  const [deptBatches, setDeptBatches] = useState<Array<{ id: number; name: string }>>([]);
 
   // State for Department Intelligence Dashboard Modal
   const [selectedDeptForDashboard, setSelectedDeptForDashboard] = useState<any | null>(null);
@@ -95,7 +97,8 @@ const MyAssignedCourses = () => {
     setDeptDashboardError(null);
     setDeptActiveSection("courses");
     try {
-      const res: any = await Models.department.getDepartmentDashboard(dept.id);
+      const batchIdParam = deptBatchFilter !== "ALL" ? Number(deptBatchFilter) : undefined;
+      const res: any = await Models.department.getDepartmentDashboard(dept.id, batchIdParam);
       setDeptDashboardData(res);
     } catch (err: any) {
       console.error("Failed to load department dashboard:", err);
@@ -144,13 +147,17 @@ const MyAssignedCourses = () => {
     try {
       setDeptLoading(true);
       setDeptError(null);
+      const batchIdParam = deptBatchFilter !== "ALL" ? Number(deptBatchFilter) : undefined;
       let res: any;
       try {
-        res = await Models.department.my_assigned_departments();
+        res = await Models.department.my_assigned_departments(batchIdParam ? { batch_id: batchIdParam } : undefined);
       } catch (e) {
         res = await Models.course.my_assigned_departments();
       }
       setDepartmentsData(res || { summary: { total_departments: 0, active_departments: 0 }, departments: [] });
+      if (Array.isArray(res?.batches)) {
+        setDeptBatches(res.batches);
+      }
     } catch (err: any) {
       console.error("Failed fetching assigned departments:", err);
       setDeptError(typeof err === "string" ? err : err?.message || "Failed to fetch assigned departments.");
@@ -161,8 +168,11 @@ const MyAssignedCourses = () => {
 
   useEffect(() => {
     fetchCourses();
-    fetchAssignedDepartments();
   }, []);
+
+  useEffect(() => {
+    fetchAssignedDepartments();
+  }, [deptBatchFilter]);
 
   const coursesList = data?.courses || [];
 
@@ -721,7 +731,20 @@ const MyAssignedCourses = () => {
               )}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <StyledSelect
+                value={deptBatchFilter}
+                onChange={(e) => setDeptBatchFilter(e.target.value)}
+                className="ui-select min-w-[155px]"
+              >
+                <option value="ALL">All Batches</option>
+                {deptBatches.map((b) => (
+                  <option key={b.id} value={String(b.id)}>
+                    {b.name}
+                  </option>
+                ))}
+              </StyledSelect>
+
               <StyledSelect
                 value={deptStatusFilter}
                 onChange={(e) => setDeptStatusFilter(e.target.value)}

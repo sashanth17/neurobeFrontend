@@ -120,11 +120,18 @@ const department = {
         return promise;
     },
 
-    my_assigned_departments: (params?: { faculty_id?: number }) => {
+    my_assigned_departments: (params?: { faculty_id?: number; batch_id?: number }) => {
         let promise = new Promise((resolve, reject) => {
             let url = `departments/my-assigned-departments`;
+            const q = new URLSearchParams();
             if (params?.faculty_id) {
-                url += `?faculty_id=${params.faculty_id}`;
+                q.append("faculty_id", String(params.faculty_id));
+            }
+            if (params?.batch_id) {
+                q.append("batch_id", String(params.batch_id));
+            }
+            if (q.toString()) {
+                url += `?${q.toString()}`;
             }
             instance()
                 .get(url)
@@ -142,10 +149,13 @@ const department = {
         return promise;
     },
 
-    getDepartmentDashboard: (departmentId: any) => {
+    getDepartmentDashboard: (departmentId: any, batchId?: number) => {
         return new Promise((resolve, reject) => {
+            const url = batchId
+                ? `departments/${departmentId}/department-dashboard?batch_id=${batchId}`
+                : `departments/${departmentId}/department-dashboard`;
             instance()
-                .get(`departments/${departmentId}/department-dashboard`)
+                .get(url)
                 .then((res) => resolve(res.data))
                 .catch((error) => {
                     if (error.response) {
