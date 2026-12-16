@@ -191,8 +191,8 @@ export default function ClassroomDashboard({
                 </div>
                 <div className="text-sm font-extrabold text-slate-800 dark:text-slate-100 leading-tight">
                   {mcqAttended.total_attended}
-                  <span className="ml-1 text-[9px] font-medium text-slate-400">
-                    (V:{mcqAttended.with_viva_count} / NV:{mcqAttended.without_viva_count})
+                  <span className="ml-1 text-[9px] font-medium text-slate-500 dark:text-slate-400">
+                    (Viva: {mcqAttended.with_viva_count} / No Viva: {mcqAttended.without_viva_count})
                   </span>
                 </div>
               </div>
