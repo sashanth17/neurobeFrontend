@@ -116,15 +116,6 @@ export const AssemblyHeader: React.FC<AssemblyHeaderProps> = ({
             <Eye className="h-4 w-4" />
             <span>Live Exam Paper Preview</span>
           </button>
-
-          <button
-            type="button"
-            onClick={onOpenUploadPdf}
-            className="ui-btn-primary w-full sm:w-auto"
-          >
-            <UploadCloud className="h-4 w-4" />
-            <span>Store Final Paper PDF</span>
-          </button>
         </div>
       </div>
 

@@ -55,6 +55,23 @@ const cia_test = {
     });
   },
 
+  // 2b. Create Draft CIA Test at Course level
+  createDraft: (courseId: number | string, payload?: Partial<CreateCIATestPayload>) => {
+    return new Promise((resolve, reject) => {
+      const url = `courses/${courseId}/cia-tests/draft`;
+      instance()
+        .post(url, payload || {})
+        .then((res) => resolve(res.data))
+        .catch((error) => {
+          if (error?.response?.data) {
+            reject(error.response.data);
+          } else {
+            reject(error);
+          }
+        });
+    });
+  },
+
   // 3. Get full details of a CIA test
   details: (testId: number | string) => {
     return new Promise((resolve, reject) => {
@@ -113,6 +130,7 @@ const cia_test = {
       question_paper_template_id?: number | null;
       question_paper_id?: number | null;
       question_paper_file_url?: string | null;
+      clone_for_instance?: boolean;
     }
   ) => {
     return new Promise((resolve, reject) => {
@@ -303,13 +321,26 @@ const cia_test = {
     });
   },
 
-  // 18. Update question paper template
-  // PATCH /api/v1/question-paper-templates/{template_id}
-  updateTemplate: (templateId: number | string, payload: any) => {
+  // 18. Update question paper template (supports fork_if_assigned to avoid mutating assigned exams)
+  // PATCH /api/v1/question-paper-templates/{template_id}?fork_if_assigned=...
+  updateTemplate: (templateId: number | string, payload: any, forkIfAssigned = false) => {
     return new Promise((resolve, reject) => {
-      const url = `question-paper-templates/${templateId}`;
+      const url = `question-paper-templates/${templateId}${forkIfAssigned ? '?fork_if_assigned=true' : ''}`;
       instance()
         .patch(url, payload)
+        .then((res) => resolve(res.data))
+        .catch((error) => reject(error?.response?.data || error));
+    });
+  },
+
+  // 18b. Clone a question paper template into an isolated instance
+  // POST /api/v1/question-paper-templates/{template_id}/clone
+  cloneTemplate: (templateId: number | string, newName?: string) => {
+    return new Promise((resolve, reject) => {
+      let url = `question-paper-templates/${templateId}/clone`;
+      if (newName) url += `?new_name=${encodeURIComponent(newName)}`;
+      instance()
+        .post(url)
         .then((res) => resolve(res.data))
         .catch((error) => reject(error?.response?.data || error));
     });

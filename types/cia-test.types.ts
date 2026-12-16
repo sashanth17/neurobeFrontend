@@ -55,6 +55,12 @@ export interface CIATestItem {
   has_template?: boolean;
   has_question_paper?: boolean;
   assigned_instances?: CIATestAssignedInstance[];
+  approved_marksheets_count?: number;
+  pending_marksheets_count?: number;
+  extraction_jobs_count?: number;
+  current_state?: string;
+  last_step?: string;
+  template_name?: string | null;
 }
 
 export interface CreateCIATestPayload {
