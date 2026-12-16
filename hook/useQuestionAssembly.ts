@@ -638,10 +638,81 @@ export const useQuestionAssembly = (courseId: string | number, templateId: strin
     setPreviewLoading(true);
     try {
       const data = await ciaAssessmentService.getExamPaperPreview(validTemplateId);
+      if (data && Array.isArray(data.sections) && data.sections.length > 0) {
+        setPreviewData(data);
+        return data;
+      }
+      // Fallback to current template & candidates if backend preview is empty
+      if (template) {
+        const fallback: ExamPaperPreviewData = {
+          template_id: template.id,
+          template_name: template.template_name,
+          course_code: template.course_code || "",
+          course_title: "",
+          total_maximum_marks: template.total_maximum_marks,
+          sections: (template.sections || []).map((sec) => ({
+            id: sec.id,
+            section_name: sec.section_name,
+            section_title: sec.section_title,
+            allocated_marks: sec.allocated_marks,
+            questions: (sec.questions || []).map((q) => {
+              const matched = q.actual_question_id
+                ? candidates.find((c) => c.id === q.actual_question_id) || null
+                : null;
+              return {
+                slot_id: q.id,
+                question_number: q.question_number,
+                allocated_marks: q.max_marks,
+                max_marks: q.max_marks,
+                target_co: q.target_co,
+                sub_question_structure: q.sub_question_structure,
+                actual_question_id: q.actual_question_id,
+                is_assigned: Boolean(q.actual_question_id || matched),
+                question: matched,
+              };
+            }),
+          })),
+        } as any;
+        setPreviewData(fallback);
+        return fallback;
+      }
       setPreviewData(data);
       return data;
     } catch (err: any) {
       console.error("Failed to fetch exam paper preview:", err);
+      if (template) {
+        const fallback: ExamPaperPreviewData = {
+          template_id: template.id,
+          template_name: template.template_name,
+          course_code: template.course_code || "",
+          course_title: "",
+          total_maximum_marks: template.total_maximum_marks,
+          sections: (template.sections || []).map((sec) => ({
+            id: sec.id,
+            section_name: sec.section_name,
+            section_title: sec.section_title,
+            allocated_marks: sec.allocated_marks,
+            questions: (sec.questions || []).map((q) => {
+              const matched = q.actual_question_id
+                ? candidates.find((c) => c.id === q.actual_question_id) || null
+                : null;
+              return {
+                slot_id: q.id,
+                question_number: q.question_number,
+                allocated_marks: q.max_marks,
+                max_marks: q.max_marks,
+                target_co: q.target_co,
+                sub_question_structure: q.sub_question_structure,
+                actual_question_id: q.actual_question_id,
+                is_assigned: Boolean(q.actual_question_id || matched),
+                question: matched,
+              };
+            }),
+          })),
+        } as any;
+        setPreviewData(fallback);
+        return fallback;
+      }
       toast.error(err.response?.data?.detail || "Failed to load exam paper preview");
       return null;
     } finally {

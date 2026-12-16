@@ -478,6 +478,7 @@ export const QuestionAssemblyStudio: React.FC<QuestionAssemblyStudioProps> = ({
         isOpen={isPreviewModalOpen}
         previewData={previewData}
         template={template}
+        candidates={candidates}
         courseCode={courseInfo.code}
         courseTitle={courseInfo.title}
         organizationName={organizationName}

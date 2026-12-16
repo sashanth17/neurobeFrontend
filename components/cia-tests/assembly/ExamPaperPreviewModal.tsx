@@ -9,7 +9,7 @@ import {
   Image as ImageIcon,
   CheckCircle2,
 } from "lucide-react";
-import { ExamPaperPreviewData, QuestionPaperTemplate } from "@/types/cia-test.types";
+import { CandidateQuestion, ExamPaperPreviewData, QuestionPaperTemplate } from "@/types/cia-test.types";
 import FormattedMathText from "@/components/common-components/FormattedMathText";
 import instance from "@/utils/axios.utils";
 import { getOrganizationId } from "@/utils/function.utils";
@@ -19,6 +19,7 @@ interface ExamPaperPreviewModalProps {
   isOpen: boolean;
   previewData: ExamPaperPreviewData | null;
   template: QuestionPaperTemplate | null;
+  candidates?: CandidateQuestion[];
   courseCode: string;
   courseTitle: string;
   loading: boolean;
@@ -31,6 +32,7 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
   isOpen,
   previewData,
   template,
+  candidates = [],
   courseCode,
   courseTitle,
   loading,
@@ -42,7 +44,41 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
 
   const [printImageSize, setPrintImageSize] = React.useState<"compact" | "standard" | "large">("standard");
   const paperRef = React.useRef<HTMLDivElement | null>(null);
-  const sections = previewData?.sections || [];
+
+  const sections = React.useMemo(() => {
+    const previewTemplateId = (previewData as any)?.template_id;
+    const hasMatchingPreview =
+      previewData?.sections &&
+      previewData.sections.length > 0 &&
+      (!template?.id || !previewTemplateId || Number(previewTemplateId) === Number(template.id));
+
+    if (hasMatchingPreview) {
+      return previewData!.sections;
+    }
+
+    return (template?.sections || []).map((sec) => ({
+      id: sec.id,
+      section_name: sec.section_name,
+      section_title: sec.section_title,
+      allocated_marks: sec.allocated_marks,
+      questions: (sec.questions || []).map((q) => {
+        const matched = q.actual_question_id
+          ? candidates.find((c) => c.id === q.actual_question_id) || null
+          : null;
+        return {
+          slot_id: q.id,
+          question_number: q.question_number,
+          allocated_marks: q.max_marks,
+          max_marks: q.max_marks,
+          target_co: q.target_co,
+          sub_question_structure: q.sub_question_structure,
+          actual_question_id: q.actual_question_id,
+          is_assigned: Boolean(q.actual_question_id || matched),
+          question: matched,
+        };
+      }),
+    }));
+  }, [previewData, template, candidates]);
 
   // Resolve Organization Name dynamically
   const [orgName, setOrgName] = React.useState<string>(organizationName || "");
