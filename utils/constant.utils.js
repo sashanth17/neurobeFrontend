@@ -198,27 +198,10 @@ OwnmenuConfig.STUDENT = [
 
 OwnmenuConfig.ACADEMIC_ADMIN = [
   {
-    type: "heading",
-    label: "PRINCIPAL MANAGEMENT",
-    className: "pb-2",
-  },
-  {
-    type: "link",
-    icon: "IconMenuCharts",
-    label: "Teaching Learning Effectiveness",
-    href: "/neurobe/academic-admin?tab=cia",
-  },
-  {
     type: "link",
     icon: "IconMenuDashboard",
-    label: "Faculty & Class Performance",
-    href: "/neurobe/academic-admin?tab=performance",
-  },
-  {
-    type: "link",
-    icon: "IconMenuNotes",
-    label: "Attainment Analysis",
-    href: "/neurobe/academic-admin?tab=attainment",
+    label: "Dashboard",
+    href: "/neurobe/academic-admin",
   },
 ];
 
