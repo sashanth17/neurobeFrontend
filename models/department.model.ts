@@ -328,6 +328,62 @@ const department = {
                 .catch((error) => reject(error.response?.data?.detail || error.response?.data?.message || error.message || error));
         });
     },
+
+    analytics_batch_cia: (departmentIds?: (number | string)[]) => {
+        return new Promise<any>((resolve, reject) => {
+            const params = new URLSearchParams();
+            if (departmentIds !== undefined) {
+                params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            const qs = params.toString();
+            instance()
+                .get(`departments/analytics/batch-cia${qs ? `?${qs}` : ""}`)
+                .then((res) => resolve(res.data))
+                .catch((error) => reject(error.response?.data?.detail || error.response?.data?.message || error.message || error));
+        });
+    },
+
+    analytics_batch_mcq: (departmentIds?: (number | string)[]) => {
+        return new Promise<any>((resolve, reject) => {
+            const params = new URLSearchParams();
+            if (departmentIds !== undefined) {
+                params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            const qs = params.toString();
+            instance()
+                .get(`departments/analytics/batch-mcq${qs ? `?${qs}` : ""}`)
+                .then((res) => resolve(res.data))
+                .catch((error) => reject(error.response?.data?.detail || error.response?.data?.message || error.message || error));
+        });
+    },
+
+    analytics_batch_k_level: (departmentIds?: (number | string)[], threshold: number = 50) => {
+        return new Promise<any>((resolve, reject) => {
+            const params = new URLSearchParams();
+            if (departmentIds !== undefined) {
+                params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            params.append("threshold", String(threshold));
+            instance()
+                .get(`departments/analytics/batch-k-level?${params.toString()}`)
+                .then((res) => resolve(res.data))
+                .catch((error) => reject(error.response?.data?.detail || error.response?.data?.message || error.message || error));
+        });
+    },
+
+    analytics_classes_performance: (departmentIds?: (number | string)[]) => {
+        return new Promise<any>((resolve, reject) => {
+            const params = new URLSearchParams();
+            if (departmentIds !== undefined) {
+                params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            const qs = params.toString();
+            instance()
+                .get(`departments/analytics/classes-performance${qs ? `?${qs}` : ""}`)
+                .then((res) => resolve(res.data))
+                .catch((error) => reject(error.response?.data?.detail || error.response?.data?.message || error.message || error));
+        });
+    },
 };
 
 export default department;

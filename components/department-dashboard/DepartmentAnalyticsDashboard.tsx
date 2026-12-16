@@ -21,6 +21,10 @@ import DeptMcqKLevelCard from "./DeptMcqKLevelCard";
 import DeptCoAttainmentCard from "./DeptCoAttainmentCard";
 import DeptOutcomesMatrixCard from "./DeptOutcomesMatrixCard";
 import DeptCoursesBreakdownCard from "./DeptCoursesBreakdownCard";
+import DeptBatchCiaCard from "./DeptBatchCiaCard";
+import DeptBatchMcqCard from "./DeptBatchMcqCard";
+import DeptBatchKLevelCard from "./DeptBatchKLevelCard";
+import DeptClassesPerformanceCard from "./DeptClassesPerformanceCard";
 import DeptInsightsCard from "./DeptInsightsCard";
 
 const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false });
@@ -308,6 +312,16 @@ export default function DepartmentAnalyticsDashboard() {
           <DeptOutcomesMatrixCard selectedDeptIds={selectedDeptIds} />
         </div>
       </div>
+
+      {/* ── Batch-Wise Sections (CIA, MCQ, K-Level) ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
+        <DeptBatchCiaCard selectedDeptIds={selectedDeptIds} />
+        <DeptBatchMcqCard selectedDeptIds={selectedDeptIds} />
+        <DeptBatchKLevelCard selectedDeptIds={selectedDeptIds} />
+      </div>
+
+      {/* ── Classes Performance & Anomaly Detection ── */}
+      <DeptClassesPerformanceCard selectedDeptIds={selectedDeptIds} />
 
       {/* ── Courses Breakdown Table ── */}
       <DeptCoursesBreakdownCard selectedDeptIds={selectedDeptIds} />
