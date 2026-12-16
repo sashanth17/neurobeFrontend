@@ -189,6 +189,145 @@ const department = {
                 });
         });
     },
+
+    analytics_overview: (departmentIds?: (number | string)[]) => {
+        return new Promise<any>((resolve, reject) => {
+            const params = new URLSearchParams();
+            if (departmentIds !== undefined) {
+                params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            const qs = params.toString();
+            instance()
+                .get(`departments/analytics/overview${qs ? `?${qs}` : ""}`)
+                .then((res) => resolve(res.data))
+                .catch((error) => reject(error.response?.data?.detail || error.response?.data?.message || error.message || error));
+        });
+    },
+
+    analytics_syllabus_completion: (departmentIds?: (number | string)[]) => {
+        return new Promise<any>((resolve, reject) => {
+            const params = new URLSearchParams();
+            if (departmentIds !== undefined) {
+                params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            const qs = params.toString();
+            instance()
+                .get(`departments/analytics/syllabus-completion${qs ? `?${qs}` : ""}`)
+                .then((res) => resolve(res.data))
+                .catch((error) => reject(error.response?.data?.detail || error.response?.data?.message || error.message || error));
+        });
+    },
+
+    analytics_cia_distribution: (departmentIds?: (number | string)[]) => {
+        return new Promise<any>((resolve, reject) => {
+            const params = new URLSearchParams();
+            if (departmentIds !== undefined) {
+                params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            const qs = params.toString();
+            instance()
+                .get(`departments/analytics/cia-distribution${qs ? `?${qs}` : ""}`)
+                .then((res) => resolve(res.data))
+                .catch((error) => reject(error.response?.data?.detail || error.response?.data?.message || error.message || error));
+        });
+    },
+
+    analytics_mcq_distribution: (departmentIds?: (number | string)[]) => {
+        return new Promise<any>((resolve, reject) => {
+            const params = new URLSearchParams();
+            if (departmentIds !== undefined) {
+                params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            const qs = params.toString();
+            instance()
+                .get(`departments/analytics/mcq-distribution${qs ? `?${qs}` : ""}`)
+                .then((res) => resolve(res.data))
+                .catch((error) => reject(error.response?.data?.detail || error.response?.data?.message || error.message || error));
+        });
+    },
+
+    analytics_cia_k_level: (departmentIds?: (number | string)[], threshold: number = 50) => {
+        return new Promise<any>((resolve, reject) => {
+            const params = new URLSearchParams();
+            if (departmentIds !== undefined) {
+                params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            params.append("threshold", String(threshold));
+            instance()
+                .get(`departments/analytics/cia-k-level?${params.toString()}`)
+                .then((res) => resolve(res.data))
+                .catch((error) => reject(error.response?.data?.detail || error.response?.data?.message || error.message || error));
+        });
+    },
+
+    analytics_mcq_k_level: (departmentIds?: (number | string)[], threshold: number = 50) => {
+        return new Promise<any>((resolve, reject) => {
+            const params = new URLSearchParams();
+            if (departmentIds !== undefined) {
+                params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            params.append("threshold", String(threshold));
+            instance()
+                .get(`departments/analytics/mcq-k-level?${params.toString()}`)
+                .then((res) => resolve(res.data))
+                .catch((error) => reject(error.response?.data?.detail || error.response?.data?.message || error.message || error));
+        });
+    },
+
+    analytics_co_attainment: (departmentIds?: (number | string)[]) => {
+        return new Promise<any>((resolve, reject) => {
+            const params = new URLSearchParams();
+            if (departmentIds !== undefined) {
+                params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            const qs = params.toString();
+            instance()
+                .get(`departments/analytics/co-attainment${qs ? `?${qs}` : ""}`)
+                .then((res) => resolve(res.data))
+                .catch((error) => reject(error.response?.data?.detail || error.response?.data?.message || error.message || error));
+        });
+    },
+
+    analytics_outcomes_matrix: (departmentIds?: (number | string)[]) => {
+        return new Promise<any>((resolve, reject) => {
+            const params = new URLSearchParams();
+            if (departmentIds !== undefined) {
+                params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            const qs = params.toString();
+            instance()
+                .get(`departments/analytics/outcomes-matrix${qs ? `?${qs}` : ""}`)
+                .then((res) => resolve(res.data))
+                .catch((error) => reject(error.response?.data?.detail || error.response?.data?.message || error.message || error));
+        });
+    },
+
+    analytics_courses_breakdown: (departmentIds?: (number | string)[]) => {
+        return new Promise<any>((resolve, reject) => {
+            const params = new URLSearchParams();
+            if (departmentIds !== undefined) {
+                params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            const qs = params.toString();
+            instance()
+                .get(`departments/analytics/courses-breakdown${qs ? `?${qs}` : ""}`)
+                .then((res) => resolve(res.data))
+                .catch((error) => reject(error.response?.data?.detail || error.response?.data?.message || error.message || error));
+        });
+    },
+
+    analytics_insights: (payload: {
+        department_ids?: (number | string)[];
+        cia_k_threshold?: number;
+        mcq_k_threshold?: number;
+    }) => {
+        return new Promise<any>((resolve, reject) => {
+            instance()
+                .post(`departments/analytics/insights`, payload)
+                .then((res) => resolve(res.data))
+                .catch((error) => reject(error.response?.data?.detail || error.response?.data?.message || error.message || error));
+        });
+    },
 };
 
 export default department;

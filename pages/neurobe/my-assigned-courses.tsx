@@ -5,6 +5,7 @@ import IconSearch from "@/components/Icon/IconSearch";
 import PrivateRouter from "@/hook/privateRouter";
 import AssignedCourseCard, { AssignedCourseItem } from "@/components/academic-setup/AssignedCourseCard";
 import DepartmentFullScreenDashboard from "@/components/academic-setup/DepartmentFullScreenDashboard";
+import DepartmentAnalyticsDashboard from "@/components/department-dashboard/DepartmentAnalyticsDashboard";
 import StyledSelect from "@/components/academic-admin/StyledSelect";
 import Models from "@/imports/models.import";
 import { useRouter } from "next/router";
@@ -650,8 +651,11 @@ const MyAssignedCourses = () => {
         </div>
       )}
 
-      {/* ─── TAB 2: MY ASSIGNED DEPARTMENTS (HOD DASHBOARD) ─── */}
+      {/* ─── TAB 2: MY ASSIGNED DEPARTMENTS (REDESIGNED ANALYTICS DASHBOARD) ─── */}
       {mainTab === "departments" && !selectedDeptForDashboard && (
+        <DepartmentAnalyticsDashboard />
+      )}
+      {false && mainTab === "departments" && !selectedDeptForDashboard && (
         <div className="space-y-4">
           {/* Department KPI Summary Banner */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
