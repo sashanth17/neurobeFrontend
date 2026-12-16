@@ -95,6 +95,10 @@ export default function DeptCiaKLevelCard({
       },
       grid: { borderColor: "#f1f5f9", padding: { top: 4, bottom: 0, left: 10, right: 8 } },
       tooltip: {
+        x: {
+          formatter: (val: string, opts: any) =>
+            departments[opts?.dataPointIndex]?.department_name || val,
+        },
         y: {
           formatter: (val: number, { seriesIndex, dataPointIndex }: any) => {
             const k = K_CODES[seriesIndex];
