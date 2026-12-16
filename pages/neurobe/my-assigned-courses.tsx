@@ -276,94 +276,49 @@ const MyAssignedCourses = () => {
   };
 
   return (
-    <div className="min-h-screen space-y-4 pb-10">
-      {/* ── Hero Header Card (Matched to course-artifacts) ── */}
-      <div className="ui-hero-card">
-        <img
-          src="/assets/images/neurobe/pageHeader/header-book.png"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-2 left-[57%] h-44 w-auto -translate-x-1/2 select-none object-contain opacity-90 dark:opacity-40 sm:h-52"
-        />
-        <div className="relative z-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-          <div className="flex min-w-0 items-center gap-3.5">
-            <img
-              src="/assets/images/neurobe-new/header/my-assign-head.png"
-              alt={mainTab === "courses" ? "My Assigned Courses" : "My Assigned Departments"}
-              className="h-14 w-24 shrink-0 rounded-xl object-cover shadow-sm sm:h-24 sm:w-32"
-            />
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="page-ti">
-                  {mainTab === "courses" ? "My Assigned Courses" : "My Assigned Departments"}
-                </h1>
-                <span className={mainTab === "courses" ? "ui-badge-code" : "ui-badge-purple"}>
-                  {mainTab === "courses"
-                    ? `${summary.total_courses} Enrolled`
-                    : `${deptList.length} Assigned as HOD`}
-                </span>
-                {mainTab === "courses" && lastRefreshed && (
-                  <span className="ui-muted-text hidden sm:inline">
-                    • Updated{" "}
-                    {lastRefreshed.toLocaleTimeString([], {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </span>
-                )}
-              </div>
-              <p className="section-mini-cap mt-0.5">
-                {mainTab === "courses"
-                  ? "Access course workspaces, syllabus artifacts, CO-PO articulation, pedagogy, and assessments."
-                  : "Monitor department-level courses, classroom performance telemetry, faculty, and accreditation readiness."}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={mainTab === "courses" ? fetchCourses : fetchAssignedDepartments}
-              disabled={mainTab === "courses" ? loading : deptLoading}
-              className="ui-btn-secondary"
-            >
-              <RefreshCw
-                className={`h-4 w-4 ${
-                  (mainTab === "courses" ? loading : deptLoading) ? "animate-spin text-color2" : ""
-                }`}
-              />
-              <span>
-                {(mainTab === "courses" ? loading : deptLoading) ? "Refreshing..." : "Refresh"}
-              </span>
-            </button>
-          </div>
+    <div className="min-h-screen space-y-3 pb-8">
+      {/* ── Compact 10% Top Panel ── */}
+      <div className="ui-card !py-2 !px-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2.5">
+          {mainTab === "courses" ? (
+            <BookOpen className="h-5 w-5 text-[#2E24F6] shrink-0" />
+          ) : (
+            <Building2 className="h-5 w-5 text-[#6E33F9] shrink-0" />
+          )}
+          <h1 className="text-sm font-extrabold text-slate-800 dark:text-slate-100 truncate">
+            {mainTab === "courses" ? "My Assigned Courses" : "My Assigned Departments"}
+          </h1>
+          <span className={`${mainTab === "courses" ? "ui-badge-code" : "ui-badge-purple"} !text-[10px] !py-0.5 !px-1.5 shrink-0`}>
+            {mainTab === "courses"
+              ? `${summary.total_courses} Enrolled`
+              : `${deptList.length} Assigned`}
+          </span>
+          {mainTab === "courses" && lastRefreshed && (
+            <span className="text-[11px] text-slate-400 hidden sm:inline">
+              • Updated{" "}
+              {lastRefreshed.toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </span>
+          )}
         </div>
 
-        {/* Pill Navigation Bar */}
-        <nav className="ui-tab-bar relative z-10">
+        <div className="flex items-center gap-1.5 overflow-x-auto">
           <button
             type="button"
             onClick={() => {
               setMainTab("courses");
               router.push("/neurobe/my-assigned-courses?tab=courses", undefined, { shallow: true });
             }}
-            className={`ui-tab-pill ${
-              mainTab === "courses" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold whitespace-nowrap cursor-pointer transition ${
+              mainTab === "courses"
+                ? "bg-[#2E24F6] text-white"
+                : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
-            <BookOpen
-              className={`${mainTab === "courses" ? "text-white" : "text-tabicon"} h-4 w-4`}
-            />
-            <span>My Assigned Courses</span>
-            <span
-              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                mainTab === "courses"
-                  ? "bg-white/20 !text-white"
-                  : "bg-indigo-50 text-indigo-700 dark:bg-slate-800 dark:text-slate-300"
-              }`}
-            >
-              {summary.total_courses}
-            </span>
+            <BookOpen className="h-3.5 w-3.5" />
+            <span>My Assigned Courses ({summary.total_courses})</span>
           </button>
 
           <button
@@ -374,25 +329,30 @@ const MyAssignedCourses = () => {
                 shallow: true,
               });
             }}
-            className={`ui-tab-pill ${
-              mainTab === "departments" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold whitespace-nowrap cursor-pointer transition ${
+              mainTab === "departments"
+                ? "bg-[#6E33F9] text-white"
+                : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
-            <Building2
-              className={`${mainTab === "departments" ? "text-white" : "text-tabicon"} h-4 w-4`}
-            />
-            <span>My Assigned Departments</span>
-            <span
-              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                mainTab === "departments"
-                  ? "bg-white/20 !text-white"
-                  : "bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300"
-              }`}
-            >
-              {deptList.length}
-            </span>
+            <Building2 className="h-3.5 w-3.5" />
+            <span>My Assigned Departments ({deptList.length})</span>
           </button>
-        </nav>
+
+          <button
+            type="button"
+            onClick={mainTab === "courses" ? fetchCourses : fetchAssignedDepartments}
+            disabled={mainTab === "courses" ? loading : deptLoading}
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1 text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition ml-1"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${
+                (mainTab === "courses" ? loading : deptLoading) ? "animate-spin text-color2" : ""
+              }`}
+            />
+            <span>{(mainTab === "courses" ? loading : deptLoading) ? "Refreshing..." : "Refresh"}</span>
+          </button>
+        </div>
       </div>
 
       {/* ─── TAB 1: MY COURSES ─── */}
