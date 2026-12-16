@@ -49,7 +49,43 @@ const STATE_BADGE_MAP: Record<string, string> = {
   "Pending Schedule": "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800",
   "Pending Extraction": "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-800",
   "Pending Approval": "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/40 dark:text-orange-300 dark:border-orange-800",
+  "Assembly Completed": "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800",
   Approved: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800",
+};
+
+const isTemplateFullyAssembled = (tmpl: QuestionPaperTemplate | null): boolean => {
+  if (!tmpl || !tmpl.sections || tmpl.sections.length === 0) return false;
+  const allSlots = tmpl.sections.flatMap((s) => s.questions || []);
+  if (allSlots.length === 0) return false;
+
+  return allSlots.every((q: any) => {
+    const struct =
+      typeof q.sub_question_structure === "string"
+        ? (() => {
+            try {
+              return JSON.parse(q.sub_question_structure);
+            } catch {
+              return null;
+            }
+          })()
+        : q.sub_question_structure;
+
+    const qType = (q.question_type || "direct").toLowerCase();
+    if (qType === "either_or" || (struct && ("option_a" in struct || "option_b" in struct))) {
+      const optA = struct?.option_a?.sub_questions || [];
+      const optB = struct?.option_b?.sub_questions || [];
+      if (optA.length === 0 || optB.length === 0) return false;
+      return [...optA, ...optB].every(
+        (sq: any) => Boolean(sq?.assigned_question_id || sq?.assigned_question?.id || sq?.question_id)
+      );
+    }
+    if (Array.isArray(struct?.sub_questions) && struct.sub_questions.length > 0) {
+      return struct.sub_questions.every(
+        (sq: any) => Boolean(sq?.assigned_question_id || sq?.assigned_question?.id || sq?.question_id)
+      );
+    }
+    return Boolean(q.actual_question_id);
+  });
 };
 
 export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProps> = ({
@@ -134,6 +170,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
   const { coCodes } = useCourseOutcomes(validCourseId);
 
   const activeTemplate = templates.find((t) => t.id === selectedTemplateId) || null;
+  const canSchedule = Boolean(selectedTemplateId && isTemplateFullyAssembled(activeTemplate));
 
   const loadCourseInstances = useCallback(async () => {
     try {
@@ -322,6 +359,11 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
   const handleSaveSchedule = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeAssessment) return;
+    if (!canSchedule) {
+      Failure("Please assign questions to all template slots in Assembly Studio before scheduling.");
+      setFlowStep("assembly");
+      return;
+    }
     if (!schedForm.test_name.trim() || !schedForm.test_code.trim()) {
       Failure("Test Name and Test Code are required");
       return;
@@ -501,7 +543,9 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {filteredTests.map((test) => {
-                const stateLabel = test.current_state || test.status || "Pending";
+                const rawStateLabel = test.current_state || test.status || "Pending";
+                const stateLabel =
+                  rawStateLabel === "Approved" ? "Assembly Completed" : rawStateLabel;
                 const stateClass =
                   STATE_BADGE_MAP[stateLabel] || STATE_BADGE_MAP["Pending Schedule"];
                 const approvedCount = test.approved_marksheets_count ?? 0;
@@ -686,11 +730,16 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
             <ArrowRight className="h-3.5 w-3.5 text-slate-400 shrink-0" />
             <button
               type="button"
-              disabled={!selectedTemplateId}
-              onClick={() => selectedTemplateId && setFlowStep("schedule")}
-              className={`ui-tab-pill-2 !py-1 !px-2.5 !text-xs cursor-pointer ${
+              disabled={!canSchedule}
+              title={
+                canSchedule
+                  ? "Schedule & Assign Sections"
+                  : "Assign questions to all template slots in Assembly Studio first"
+              }
+              onClick={() => canSchedule && setFlowStep("schedule")}
+              className={`ui-tab-pill-2 !py-1 !px-2.5 !text-xs ${
                 flowStep === "schedule" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
-              } ${!selectedTemplateId ? "opacity-50 cursor-not-allowed" : ""}`}
+              } ${!canSchedule ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
             >
               <span>3. Schedule &amp; Sections</span>
             </button>
@@ -725,7 +774,9 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                     STATE_BADGE_MAP["Pending Schedule"]
                   }`}
                 >
-                  {activeAssessment.current_state || activeAssessment.status}
+                  {(activeAssessment.current_state || activeAssessment.status) === "Approved"
+                    ? "Assembly Completed"
+                    : activeAssessment.current_state || activeAssessment.status}
                 </span>
               </div>
               <p className="section-mini-cap mt-1">
@@ -1038,7 +1089,10 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
             courseCode={courseCode}
             courseTitle={courseTitle}
             onBackToTemplates={() => setFlowStep("template_selection")}
-            onProceedToSchedule={() => setFlowStep("schedule")}
+            onProceedToSchedule={async () => {
+              await Promise.all([refreshTemplates(), refreshCiaTests()]);
+              setFlowStep("schedule");
+            }}
             onEditTemplateBlueprint={() => {
               if (activeTemplate) {
                 setEditingTemplate(activeTemplate);

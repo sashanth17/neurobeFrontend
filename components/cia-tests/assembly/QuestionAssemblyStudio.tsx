@@ -228,16 +228,33 @@ export const QuestionAssemblyStudio: React.FC<QuestionAssemblyStudioProps> = ({
           </span>
         </div>
 
-        {onProceedToSchedule && (
-          <button
-            type="button"
-            onClick={onProceedToSchedule}
-            className="ui-btn-primary w-full sm:w-auto"
-          >
-            <span>Schedule CIA Test with this Paper</span>
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        )}
+        {onProceedToSchedule && (() => {
+          const allAssigned =
+            assemblyStats.totalSlots > 0 &&
+            assemblyStats.assignedSlots >= assemblyStats.totalSlots;
+          return (
+            <button
+              type="button"
+              disabled={!allAssigned}
+              onClick={onProceedToSchedule}
+              title={
+                allAssigned
+                  ? "Proceed to schedule this CIA test"
+                  : `Assign questions to all ${assemblyStats.totalSlots} template slots first (${assemblyStats.assignedSlots}/${assemblyStats.totalSlots} assigned)`
+              }
+              className={`ui-btn-primary w-full sm:w-auto ${
+                !allAssigned ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
+              }`}
+            >
+              <span>
+                {allAssigned
+                  ? "Schedule CIA Test with this Paper"
+                  : `Assign All Questions (${assemblyStats.assignedSlots}/${assemblyStats.totalSlots})`}
+              </span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          );
+        })()}
       </div>
 
       {/* Assembly Studio Header & Progress */}
