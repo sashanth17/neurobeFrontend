@@ -193,40 +193,111 @@ const course_instance = {
         });
     },
 
-    getClassroomDashboard: (
-        instanceId: any,
-        filters?: { cia_test_ids?: (number | string)[]; mcq_test_ids?: string[] }
-    ) => {
+    getAnalyticsOverview: (instanceId: any) => {
         return new Promise<any>((resolve, reject) => {
-            let url = `course-instances/${instanceId}/classroom-dashboard`;
-            const params = new URLSearchParams();
-            if (filters?.cia_test_ids !== undefined) {
-                params.append(
-                    "cia_test_ids",
-                    filters.cia_test_ids.length > 0 ? filters.cia_test_ids.join(",") : "NONE"
-                );
-            }
-            if (filters?.mcq_test_ids !== undefined) {
-                params.append(
-                    "mcq_test_ids",
-                    filters.mcq_test_ids.length > 0 ? filters.mcq_test_ids.join(",") : "NONE"
-                );
-            }
-            if (params.toString()) {
-                url += `?${params.toString()}`;
-            }
             instance()
-                .get(url)
+                .get(`course-instances/${instanceId}/analytics/overview`)
                 .then((res) => resolve(res.data))
                 .catch((error) => reject(error.response?.data?.message || error.response?.data?.detail || error.message || error));
         });
     },
 
-    generateAiRemedies: (instanceId: any) => {
+    getCiaDistribution: (instanceId: any, ciaTestIds?: (number | string)[]) => {
         return new Promise<any>((resolve, reject) => {
-            let url = `course-instances/${instanceId}/ai-remedy`;
+            const params = new URLSearchParams();
+            if (ciaTestIds !== undefined) {
+                params.append("cia_test_ids", ciaTestIds.length > 0 ? ciaTestIds.join(",") : "NONE");
+            }
+            const qs = params.toString();
             instance()
-                .post(url, {})
+                .get(`course-instances/${instanceId}/analytics/cia-distribution${qs ? `?${qs}` : ""}`)
+                .then((res) => resolve(res.data))
+                .catch((error) => reject(error.response?.data?.message || error.response?.data?.detail || error.message || error));
+        });
+    },
+
+    getMcqDistribution: (instanceId: any, mcqTestIds?: string[]) => {
+        return new Promise<any>((resolve, reject) => {
+            const params = new URLSearchParams();
+            if (mcqTestIds !== undefined) {
+                params.append("mcq_test_ids", mcqTestIds.length > 0 ? mcqTestIds.join(",") : "NONE");
+            }
+            const qs = params.toString();
+            instance()
+                .get(`course-instances/${instanceId}/analytics/mcq-distribution${qs ? `?${qs}` : ""}`)
+                .then((res) => resolve(res.data))
+                .catch((error) => reject(error.response?.data?.message || error.response?.data?.detail || error.message || error));
+        });
+    },
+
+    getCiaKLevel: (instanceId: any, ciaTestIds?: (number | string)[], threshold: number = 50) => {
+        return new Promise<any>((resolve, reject) => {
+            const params = new URLSearchParams();
+            if (ciaTestIds !== undefined) {
+                params.append("cia_test_ids", ciaTestIds.length > 0 ? ciaTestIds.join(",") : "NONE");
+            }
+            params.append("threshold", String(threshold));
+            instance()
+                .get(`course-instances/${instanceId}/analytics/cia-k-level?${params.toString()}`)
+                .then((res) => resolve(res.data))
+                .catch((error) => reject(error.response?.data?.message || error.response?.data?.detail || error.message || error));
+        });
+    },
+
+    getMcqKLevel: (instanceId: any, mcqTestIds?: string[], threshold: number = 50) => {
+        return new Promise<any>((resolve, reject) => {
+            const params = new URLSearchParams();
+            if (mcqTestIds !== undefined) {
+                params.append("mcq_test_ids", mcqTestIds.length > 0 ? mcqTestIds.join(",") : "NONE");
+            }
+            params.append("threshold", String(threshold));
+            instance()
+                .get(`course-instances/${instanceId}/analytics/mcq-k-level?${params.toString()}`)
+                .then((res) => resolve(res.data))
+                .catch((error) => reject(error.response?.data?.message || error.response?.data?.detail || error.message || error));
+        });
+    },
+
+    getCoAttainment: (instanceId: any, ciaTestIds?: (number | string)[]) => {
+        return new Promise<any>((resolve, reject) => {
+            const params = new URLSearchParams();
+            if (ciaTestIds !== undefined) {
+                params.append("cia_test_ids", ciaTestIds.length > 0 ? ciaTestIds.join(",") : "NONE");
+            }
+            const qs = params.toString();
+            instance()
+                .get(`course-instances/${instanceId}/analytics/co-attainment${qs ? `?${qs}` : ""}`)
+                .then((res) => resolve(res.data))
+                .catch((error) => reject(error.response?.data?.message || error.response?.data?.detail || error.message || error));
+        });
+    },
+
+    getCopoAttainment: (instanceId: any, ciaTestIds?: (number | string)[]) => {
+        return new Promise<any>((resolve, reject) => {
+            const params = new URLSearchParams();
+            if (ciaTestIds !== undefined) {
+                params.append("cia_test_ids", ciaTestIds.length > 0 ? ciaTestIds.join(",") : "NONE");
+            }
+            const qs = params.toString();
+            instance()
+                .get(`course-instances/${instanceId}/analytics/copo-attainment${qs ? `?${qs}` : ""}`)
+                .then((res) => resolve(res.data))
+                .catch((error) => reject(error.response?.data?.message || error.response?.data?.detail || error.message || error));
+        });
+    },
+
+    generateAnalyticsInsights: (
+        instanceId: any,
+        payload: {
+            cia_test_ids?: (number | string)[];
+            mcq_test_ids?: string[];
+            cia_k_threshold?: number;
+            mcq_k_threshold?: number;
+        }
+    ) => {
+        return new Promise<any>((resolve, reject) => {
+            instance()
+                .post(`course-instances/${instanceId}/analytics/insights`, payload)
                 .then((res) => resolve(res.data))
                 .catch((error) => reject(error.response?.data?.message || error.response?.data?.detail || error.message || error));
         });

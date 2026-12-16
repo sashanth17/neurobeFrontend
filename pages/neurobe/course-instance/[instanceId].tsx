@@ -152,12 +152,70 @@ function InstanceDashboardPage() {
 
   return (
     <div
-      className={`flex flex-col space-y-4 ${activeTab === "co-po-attainment" || activeTab === "dashboard" || activeTab === "question-sets" || activeTab === "mcq-test-execution"
+      className={`flex flex-col space-y-2 ${activeTab === "co-po-attainment" || activeTab === "question-sets" || activeTab === "mcq-test-execution"
           ? "min-h-full pb-8"
-          : "h-[calc(100vh-80px)] overflow-hidden"
+          : "h-[calc(100vh-72px)] overflow-hidden"
         }`}
     >
-      {/* ── Standard PageHeader + Pill Tabs (Matches course-artifacts ref) ── */}
+      {/* ── Compact 10% Top Panel on Dashboard Tab, Standard PageHeader on Others ── */}
+      {activeTab === "dashboard" ? (
+        <div className="flex-shrink-0 ui-card !py-1.5 !px-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => router.push(`/neurobe/course-offering`)}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back
+            </button>
+            <GraduationCap className="h-5 w-5 text-[#2E24F6] flex-shrink-0" />
+            <div className="min-w-0 flex items-center gap-2">
+              <h1 className="text-sm font-extrabold text-slate-800 dark:text-slate-100 truncate">
+                {instanceDetail?.course_title || instanceDetail?.course_name || "Classroom Dashboard"}
+              </h1>
+              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate hidden sm:inline">
+                • {instanceDetail?.instance_name || `Classroom #${instanceId}`}
+              </span>
+              {instanceDetail?.course_code && (
+                <span className="ui-badge-code !text-[10px] !py-0.5 !px-1.5 hidden md:inline-flex">
+                  {instanceDetail.course_code}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 overflow-x-auto">
+            {TABS.map((t) => {
+              const TabIcon = t.icon;
+              const isActive = activeTab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setActiveTab(t.id)}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold whitespace-nowrap cursor-pointer transition ${
+                    isActive
+                      ? "bg-[#2E24F6] text-white"
+                      : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  }`}
+                >
+                  <TabIcon className="h-3.5 w-3.5" />
+                  <span>{t.label}</span>
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => setIsSyllabusModalOpen(true)}
+              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 text-[11px] font-bold whitespace-nowrap cursor-pointer ml-1"
+            >
+              {isCreator ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
+              <span>Syllabus</span>
+            </button>
+          </div>
+        </div>
+      ) : (
       <div className="flex-shrink-0 space-y-4">
         <PageHeader
           className="ui-hero-card-curve-bottom !mb-0"
@@ -255,18 +313,19 @@ function InstanceDashboardPage() {
           </div>
         )}
       </div>
+      )}
 
       {/* ── Tab Content ──────────────────────────────────────────────────────── */}
       <div
         className={
-          activeTab === "co-po-attainment" || activeTab === "dashboard" || activeTab === "question-sets" || activeTab === "mcq-test-execution"
+          activeTab === "co-po-attainment" || activeTab === "question-sets" || activeTab === "mcq-test-execution"
             ? "flex-1 min-h-0"
             : "flex-1 min-h-0 overflow-hidden"
         }
       >
         {/* Classroom Dashboard — primary intelligence view */}
         {activeTab === "dashboard" && (
-          <div className="w-full">
+          <div className="w-full h-full min-h-0">
             <ClassroomDashboard
               instanceId={instanceId as string}
               courseId={courseId as string}
