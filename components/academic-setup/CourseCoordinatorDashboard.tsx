@@ -1,36 +1,26 @@
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import { useRouter } from "next/router";
 import {
-  GraduationCap,
-  Users,
-  Layers,
-  Sparkles,
-  RefreshCw,
-  ChevronRight,
-  Filter,
-  AlertTriangle,
-  Lightbulb,
-  ArrowUpRight,
-  ArrowDownRight,
-  Info,
   CheckCircle2,
-  Calendar,
-  Grid3X3,
-  BookOpen,
-  PieChart,
-  BarChart3,
-  ExternalLink,
-  Target,
-  Award,
+  ClipboardCheck,
+  GraduationCap,
+  Loader2,
+  Maximize2,
+  Minimize2,
+  UserCheck,
+  Users,
 } from "lucide-react";
 import Models from "@/imports/models.import";
-import { Success, Failure, getErrorMessage } from "@/utils/function.utils";
-import CourseQuestionBankModal from "./CourseQuestionBankModal";
-import ThresholdControlsBar from "@/components/academic-admin/ThresholdControlsBar";
-import CourseClassroomDetailModal, {
-  DetailSectionMode,
-} from "./CourseClassroomDetailModal";
+import CourseSyllabusCompletionCard from "@/components/course-dashboard/CourseSyllabusCompletionCard";
+import CourseCiaDistributionCard from "@/components/course-dashboard/CourseCiaDistributionCard";
+import CourseMcqDistributionCard from "@/components/course-dashboard/CourseMcqDistributionCard";
+import CourseCiaKLevelCard from "@/components/course-dashboard/CourseCiaKLevelCard";
+import CourseMcqKLevelCard from "@/components/course-dashboard/CourseMcqKLevelCard";
+import CourseCoAttainmentCard from "@/components/course-dashboard/CourseCoAttainmentCard";
+import CourseOutcomesMatrixCard from "@/components/course-dashboard/CourseOutcomesMatrixCard";
+import CourseClassroomPerformanceCard from "@/components/course-dashboard/CourseClassroomPerformanceCard";
+import CourseQuestionBankCard from "@/components/course-dashboard/CourseQuestionBankCard";
+import CourseInsightsCard from "@/components/course-dashboard/CourseInsightsCard";
 
 const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
@@ -42,1370 +32,335 @@ interface CourseCoordinatorDashboardProps {
 
 export default function CourseCoordinatorDashboard({
   courseId,
-  courseMetadata,
-  onNavigateToTab,
 }: CourseCoordinatorDashboardProps) {
-  const router = useRouter();
   const [loading, setLoading] = useState(true);
-  const [dashboardData, setDashboardData] = useState<any>(null);
-  const [activeSubTab, setActiveSubTab] = useState<"overview" | "classrooms" | "drilldown">("overview");
-  const [attainmentTab, setAttainmentTab] = useState<"copo" | "copso">("copo");
+  const [overview, setOverview] = useState<any>(null);
+  const [allClassrooms, setAllClassrooms] = useState<any[]>([]);
+  const [selectedInstanceIds, setSelectedInstanceIds] = useState<(number | string)[] | undefined>(
+    undefined
+  );
+  const [filterExpanded, setFilterExpanded] = useState(false);
 
-  // Dual-tab analytics (Section 5.1): "insights" vs "suggestions"
-  const [analyticsTab, setAnalyticsTab] = useState<"insights" | "suggestions">("insights");
+  const [ciaKThreshold, setCiaKThreshold] = useState<number>(50);
+  const [mcqKThreshold, setMcqKThreshold] = useState<number>(50);
 
-  // Interactive Threshold Controls
-  const [passThreshold, setPassThreshold] = useState<number>(50);
-  const [kLevelThreshold, setKLevelThreshold] = useState<number>(60);
-  const [syllabusThreshold, setSyllabusThreshold] = useState<number>(50);
+  // Initial load: fetch overview to populate classroom list + select all classrooms
+  useEffect(() => {
+    if (!courseId) return;
+    let cancelled = false;
+    setLoading(true);
+    Models.course
+      .analytics_overview(courseId)
+      .then((res) => {
+        if (cancelled) return;
+        setOverview(res);
+        const cls = res?.classrooms || [];
+        setAllClassrooms(cls);
+        setSelectedInstanceIds(cls.map((c: any) => c.instance_id));
+      })
+      .catch((err) => {
+        console.error("Failed to fetch course analytics overview", err);
+        if (!cancelled) setOverview(null);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [courseId]);
 
-  // Assessment & CO Classroom Detail Modal State
-  const [showDrilldownModal, setShowDrilldownModal] = useState(false);
-  const [detailModalMode, setDetailModalMode] = useState<DetailSectionMode>("CIA");
-  const [detailClassroomId, setDetailClassroomId] = useState<string | number>("ALL");
-  const [detailKLevel, setDetailKLevel] = useState<string>("ALL");
+  // Refetch summary counters whenever classroom filter changes
+  useEffect(() => {
+    if (!courseId || selectedInstanceIds === undefined) return;
+    let cancelled = false;
+    Models.course
+      .analytics_overview(courseId, selectedInstanceIds)
+      .then((res) => {
+        if (!cancelled) setOverview(res);
+      })
+      .catch((err) => {
+        console.error("Failed to refresh course overview summary", err);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [courseId, selectedInstanceIds]);
 
-  const openDetailModal = useCallback(
-    (mode: DetailSectionMode = "CIA", classroomId: string | number = "ALL", kLevel = "ALL") => {
-      setDetailModalMode(mode);
-      setDetailClassroomId(classroomId);
-      setDetailKLevel(kLevel);
-      setShowDrilldownModal(true);
-    },
+  const toggleClassroom = (id: number | string) => {
+    setSelectedInstanceIds((prev) => {
+      const current = prev ?? allClassrooms.map((c) => c.instance_id);
+      return current.includes(id)
+        ? current.filter((x) => x !== id)
+        : [...current, id];
+    });
+  };
+
+  const summary = overview?.summary || {};
+  const mcqAttended = summary?.mcq_attended || {
+    total_attended: 0,
+    with_viva_count: 0,
+    without_viva_count: 0,
+  };
+
+  const mcqPieSeries = useMemo(
+    () => [mcqAttended.with_viva_count || 0, mcqAttended.without_viva_count || 0],
+    [mcqAttended]
+  );
+
+  const mcqPieOptions: any = useMemo(
+    () => ({
+      chart: { type: "pie", toolbar: { show: false }, fontFamily: "inherit" },
+      labels: ["With Viva", "Without Viva"],
+      colors: ["#2E24F6", "#94a3b8"],
+      legend: { show: false },
+      dataLabels: { enabled: false },
+      stroke: { width: 1 },
+      tooltip: { y: { formatter: (v: number) => `${v} attended` } },
+    }),
     []
   );
 
-  // Course Generated Question Bank Modal State
-  const [showQuestionBankModal, setShowQuestionBankModal] = useState(false);
-
-  // Fetch coordinator dashboard analytics
-  const fetchDashboard = useCallback(async (silent = false) => {
-    if (!courseId) return;
-    if (!silent) setLoading(true);
-    try {
-      const data: any = await Models.course.coordinator_dashboard(courseId, {
-        pass_threshold: passThreshold,
-        k_level_threshold: kLevelThreshold,
-        syllabus_threshold: syllabusThreshold,
-      });
-      setDashboardData(data);
-    } catch (err: any) {
-      console.error("Failed to load coordinator dashboard:", err);
-      Failure(getErrorMessage(err, "Failed to load course coordinator dashboard"));
-    } finally {
-      if (!silent) setLoading(false);
-    }
-  }, [courseId, passThreshold, kLevelThreshold, syllabusThreshold]);
-
-  const initialLoadRef = React.useRef(true);
-  useEffect(() => {
-    if (initialLoadRef.current) {
-      initialLoadRef.current = false;
-      fetchDashboard(false);
-      return;
-    }
-    const timer = setTimeout(() => {
-      fetchDashboard(true);
-    }, 200);
-    return () => clearTimeout(timer);
-  }, [fetchDashboard]);
-
-  // Data helpers
-  const counters = dashboardData?.metadata_counters || { total_classrooms: 0, total_instructors: 0 };
-  const heatmap = dashboardData?.copo_heatmap || { has_data: false, cos: [], pos: [], cells: [] };
-  const assessment = dashboardData?.assessment_performance || { has_data: false, mark_ranges: {} };
-  const ciaStats = assessment?.cia || {
-    has_data: assessment?.latest_cia?.pass_percentage !== null && assessment?.latest_cia?.pass_percentage !== undefined,
-    pass_percentage: assessment?.latest_cia?.pass_percentage ?? null,
-    average_score: null,
-    evaluated_count: 0,
-    latest_test_name: assessment?.latest_cia?.name ?? null,
-    available_tests: assessment?.available_cia_tests || [],
-    mark_ranges: assessment?.mark_ranges || {},
-    ranges_by_test: {},
-  };
-  const mcqVivaStats = assessment?.mcq_viva || {
-    has_data: assessment?.latest_mcq?.pass_percentage !== null && assessment?.latest_mcq?.pass_percentage !== undefined,
-    pass_percentage: assessment?.latest_mcq?.pass_percentage ?? null,
-    average_score: null,
-    mcq_average_score: null,
-    viva_average_score: null,
-    viva_pass_percentage: null,
-    viva_evaluated_count: 0,
-    evaluated_count: 0,
-    latest_test_name: assessment?.latest_mcq?.name ?? null,
-    available_tests: assessment?.available_mcq_tests || [],
-    mark_ranges: assessment?.mcq_mark_ranges || {},
-    ranges_by_test: assessment?.mcq_ranges_by_test || {},
-    viva_mark_ranges: {},
-  };
-  const kLevelPerf = dashboardData?.k_level_performance || { has_data: false, dominant_k_level: null, levels: [] };
-  const coAttainment = dashboardData?.co_attainment || { has_data: false, attainments: [] };
-  const copsoAttainment = dashboardData?.copso_attainment || { has_data: false, has_mappings: false, pso_attainments: [] };
-  const qbSummary = dashboardData?.question_bank_summary || { total_questions: 0, total_marks: 0, by_knowledge_level: {} };
-  const classrooms = dashboardData?.classrooms || [];
-  const keyInsights = dashboardData?.dual_tab_analytics?.key_insights || [];
-  const suggestions = dashboardData?.dual_tab_analytics?.suggestions_remedies || [];
-
-  // Sliding window tab state for Question Bank Summary (CIA vs MCQ)
-  const [qbTab, setQbTab] = useState<"cia" | "mcq">("cia");
-  const ciaQb = qbSummary.cia || qbSummary;
-  const mcqQb = qbSummary.mcq || {
-    total_questions: 0,
-    total_marks: 0,
-    by_knowledge_level: {},
-  };
-  const activeQb = qbTab === "mcq" ? mcqQb : ciaQb;
-
-  const handleOpenQb = () => {
-    const targetTab = qbTab === "mcq" ? "mcq_generation" : "cia";
-    if (onNavigateToTab) {
-      onNavigateToTab(targetTab);
-      return;
-    }
-    router.push(`/neurobe/course-artifacts?course_id=${courseId}&tab=${targetTab}`);
-  };
-
-  // Abstract Donut Chart for Assessment Performance (Section 2.3)
-  const donutSeries = useMemo(() => {
-    if (!assessment.has_data || assessment.overall_pass_percentage === null) return [];
-    const pass = assessment.overall_pass_percentage;
-    const fail = Math.max(0, 100 - pass);
-    return [pass, fail];
-  }, [assessment]);
-
-  const donutOptions: any = useMemo(() => ({
-    chart: { type: "donut", height: 245, fontFamily: "inherit" },
-    labels: ["Passed (≥50%)", "Failed (<50%)"],
-    colors: ["#76F6A6", "#FFBDFA"],
-    fill: {
-      type: "solid",
-      opacity: 1,
-    },
-    legend: { position: "bottom", fontSize: "12px", labels: { colors: "#475569" } },
-    dataLabels: {
-      enabled: true,
-      style: { colors: ["#111044"], fontWeight: "bold", fontSize: "11px" },
-      dropShadow: { enabled: false },
-      formatter: (val: number) => `${val.toFixed(1)}%`,
-    },
-    plotOptions: {
-      pie: {
-        donut: {
-          size: "65%",
-          labels: {
-            show: true,
-            total: {
-              show: true,
-              label: "Overall Pass",
-              fontSize: "12px",
-              color: "#64748b",
-              formatter: () =>
-                assessment.overall_pass_percentage !== null
-                  ? `${assessment.overall_pass_percentage}%`
-                  : "No Data",
-            },
-            value: {
-              fontSize: "20px",
-              fontWeight: 700,
-              color: "#111044",
-              formatter: () =>
-                assessment.overall_pass_percentage !== null
-                  ? `${assessment.overall_pass_percentage}%`
-                  : "N/A",
-            },
-          },
-        },
-      },
-    },
-    tooltip: {
-      y: { formatter: (val: number) => `${val.toFixed(1)}%` },
-    },
-    stroke: { width: 0 },
-  }), [assessment]);
-
-  // Student K-Level Grouped Bar Chart (CIA vs MCQ)
-  const kLevelSeries = useMemo(() => {
-    const levels = kLevelPerf.levels || [];
-    return [
-      {
-        name: "CIA (Confirmed Marks)",
-        data: levels.map((l: any) => (l.cia_pct !== null && l.cia_pct !== undefined ? Number(l.cia_pct) : 0)),
-      },
-      {
-        name: "MCQ & Viva (Test Answers)",
-        data: levels.map((l: any) => (l.mcq_pct !== null && l.mcq_pct !== undefined ? Number(l.mcq_pct) : 0)),
-      },
-    ];
-  }, [kLevelPerf]);
-
-  const kLevelChartOptions: any = useMemo(() => ({
-    chart: {
-      type: "bar",
-      height: 245,
-      toolbar: { show: false },
-      fontFamily: "inherit",
-      events: {
-        dataPointSelection: (_e: any, _ctx: any, config: any) => {
-          const lvl = (kLevelPerf.levels || [])[config.dataPointIndex];
-          if (lvl?.level) {
-            openDetailModal("K_LEVEL", "ALL", String(lvl.level));
-          } else {
-            openDetailModal("K_LEVEL", "ALL", "ALL");
-          }
-        },
-      },
-    },
-    plotOptions: {
-      bar: {
-        borderRadius: 5,
-        columnWidth: "56%",
-        dataLabels: { position: "top" },
-      },
-    },
-    colors: ["#714AFF", "#10B981"],
-    fill: { type: "solid", opacity: 1 },
-    dataLabels: {
-      enabled: true,
-      offsetY: -16,
-      formatter: (val: number) => (val > 0 ? `${Math.round(val)}%` : ""),
-      style: { fontSize: "9px", fontWeight: "bold", colors: ["#111044"] },
-    },
-    xaxis: {
-      categories: (kLevelPerf.levels || []).map((l: any) => l.level),
-      labels: { style: { colors: "#475569", fontSize: "11px", fontWeight: 700 } },
-    },
-    yaxis: {
-      max: 100,
-      labels: { formatter: (val: number) => `${val}%`, style: { colors: "#64748b", fontSize: "11px" } },
-    },
-    annotations: {
-      yaxis: [
-        {
-          y: kLevelThreshold,
-          borderColor: "#ec4899",
-          strokeDashArray: 3,
-          label: {
-            borderColor: "#ec4899",
-            style: { color: "#fff", background: "#ec4899", fontSize: "10px" },
-            text: `Mastery: ${kLevelThreshold}%`,
-          },
-        },
-      ],
-    },
-    legend: { position: "bottom", fontSize: "11px", labels: { colors: "#475569" } },
-    grid: { borderColor: "#f1f5f9" },
-    tooltip: {
-      y: { formatter: (val: number) => `${Number(val).toFixed(1)}%` },
-    },
-  }), [kLevelPerf, kLevelThreshold, openDetailModal]);
-
-  // All 12 Program Outcomes (PO1–PO12) Attainment
-  const poAttainments = useMemo(() => {
-    const standard12 = Array.from({ length: 12 }, (_, idx) => `PO${idx + 1}`);
-    const byCode: Record<string, any> = {};
-
-    (dashboardData?.co_attainment?.po_attainments || []).forEach((p: any) => {
-      if (p?.po_code) byCode[String(p.po_code).toUpperCase()] = p;
-    });
-
-    const coMap: Record<string, any> = {};
-    (coAttainment.attainments || []).forEach((c: any) => {
-      coMap[String(c.co_code).toUpperCase()] = c;
-    });
-
-    const poTotals: Record<string, { po_name: string; weighted_sum: number; total_weight: number; contributing_cos: string[] }> = {};
-    (heatmap.cells || []).forEach((cell: any) => {
-      const pCode = String(cell.po_code || "").toUpperCase();
-      const cCode = String(cell.co_code || "").toUpperCase();
-      const lvl = cell.correlation_level || 0;
-      if (!pCode) return;
-      if (!poTotals[pCode]) {
-        poTotals[pCode] = { po_name: cell.po_name || pCode, weighted_sum: 0, total_weight: 0, contributing_cos: [] };
-      }
-      if (lvl > 0) {
-        if (!poTotals[pCode].contributing_cos.includes(cCode)) {
-          poTotals[pCode].contributing_cos.push(cCode);
-        }
-        const cData = coMap[cCode];
-        if (cData && cData.is_calculated && cData.percentage !== null) {
-          poTotals[pCode].weighted_sum += Number(cData.percentage) * lvl;
-          poTotals[pCode].total_weight += lvl;
-        }
-      }
-    });
-
-    return standard12.map((pCode) => {
-      if (byCode[pCode]) return byCode[pCode];
-      const pData = poTotals[pCode];
-      const isCalc = Boolean(pData && pData.total_weight > 0);
-      const avg = isCalc ? Math.round((pData.weighted_sum / pData.total_weight) * 10) / 10 : null;
-      const lvl = avg !== null ? Math.round((avg / 100) * 3 * 100) / 100 : null;
-      return {
-        po_code: pCode,
-        po_name: pData?.po_name || pCode,
-        percentage: avg,
-        attainment_level: lvl,
-        contributing_cos: pData?.contributing_cos || [],
-        is_calculated: isCalc,
-        status_text: avg !== null ? `${avg}%` : pData?.contributing_cos?.length ? "Yet to be calculated" : "Not mapped",
-      };
-    });
-  }, [dashboardData, coAttainment, heatmap]);
-
-  // Bar Chart for all 12 POs Attainment
-  const poBarSeries = useMemo(() => {
-    const vals = (poAttainments || []).map((p: any) => p.percentage || 0);
-    return [{ name: "Attainment (%)", data: vals }];
-  }, [poAttainments]);
-
-  const poBarOptions: any = useMemo(() => ({
-    chart: { type: "bar", height: 250, toolbar: { show: false }, fontFamily: "inherit" },
-    plotOptions: {
-      bar: {
-        borderRadius: 6,
-        columnWidth: "48%",
-        distributed: true,
-        dataLabels: { position: "top" },
-      },
-    },
-    colors: [
-      "#714AFF", "#76F6A6", "#72E8FE", "#FEBFAE", "#FFBDFA", "#714AFF",
-      "#76F6A6", "#72E8FE", "#FEBFAE", "#FFBDFA", "#714AFF", "#76F6A6",
-    ],
-    fill: { type: "solid", opacity: 1 },
-    xaxis: {
-      categories: (poAttainments || []).map((p: any) => p.po_code),
-      labels: { style: { colors: "#64748b", fontSize: "11px", fontWeight: 600 } },
-    },
-    yaxis: {
-      max: 100,
-      labels: { formatter: (val: number) => `${val}%`, style: { colors: "#64748b" } },
-    },
-    annotations: {
-      yaxis: [
-        {
-          y: 60,
-          borderColor: "#ec4899",
-          strokeDashArray: 3,
-          label: {
-            borderColor: "#ec4899",
-            style: { color: "#fff", background: "#ec4899", fontSize: "10px" },
-            text: "Target: 60%",
-          },
-        },
-      ],
-    },
-    grid: { borderColor: "#f1f5f9" },
-    legend: { show: false },
-    dataLabels: {
-      enabled: true,
-      offsetY: -18,
-      formatter: (val: number, opts: any) => {
-        const item = poAttainments?.[opts.dataPointIndex];
-        return item && item.is_calculated ? `${Number(val).toFixed(1)}%` : "—";
-      },
-      style: { fontSize: "10px", fontWeight: "bold", colors: ["#111044"] },
-    },
-  }), [poAttainments]);
-
-  // CO-PSO Attainment Bar Chart
-  const psoAttainments = useMemo(() => copsoAttainment?.pso_attainments || [], [copsoAttainment]);
-
-  const psoBarSeries = useMemo(() => {
-    const vals = (psoAttainments || []).map((p: any) => p.percentage || 0);
-    return [{ name: "CO-PSO Attainment (%)", data: vals }];
-  }, [psoAttainments]);
-
-  const psoBarOptions: any = useMemo(() => ({
-    chart: { type: "bar", height: 230, toolbar: { show: false }, fontFamily: "inherit" },
-    plotOptions: {
-      bar: {
-        borderRadius: 6,
-        columnWidth: "42%",
-        distributed: true,
-        dataLabels: { position: "top" },
-      },
-    },
-    colors: ["#714AFF", "#10B981", "#0EA5E9", "#F59E0B"],
-    fill: { type: "solid", opacity: 1 },
-    xaxis: {
-      categories: (psoAttainments || []).map((p: any) => p.pso_code),
-      labels: { style: { colors: "#64748b", fontSize: "11px", fontWeight: 700 } },
-    },
-    yaxis: {
-      max: 100,
-      labels: { formatter: (val: number) => `${val}%`, style: { colors: "#64748b" } },
-    },
-    annotations: {
-      yaxis: [
-        {
-          y: 60,
-          borderColor: "#ec4899",
-          strokeDashArray: 3,
-          label: {
-            borderColor: "#ec4899",
-            style: { color: "#fff", background: "#ec4899", fontSize: "10px" },
-            text: "Target: 60%",
-          },
-        },
-      ],
-    },
-    grid: { borderColor: "#f1f5f9" },
-    legend: { show: false },
-    dataLabels: {
-      enabled: true,
-      offsetY: -18,
-      formatter: (val: number, opts: any) => {
-        const item = psoAttainments?.[opts.dataPointIndex];
-        return item && item.is_calculated ? `${Number(val).toFixed(1)}%` : "—";
-      },
-      style: { fontSize: "10px", fontWeight: "bold", colors: ["#111044"] },
-    },
-  }), [psoAttainments]);
-
-  // Build matrix lookup for 4-tier heatmap
-  const matrixCellMap = useMemo(() => {
-    const map: Record<string, any> = {};
-    (heatmap.cells || []).forEach((c: any) => {
-      map[`${c.co_code}-${c.po_code}`] = c;
-    });
-    return map;
-  }, [heatmap]);
-
   if (loading) {
     return (
-      <div className="ui-card flex h-64 flex-col items-center justify-center gap-3 p-8">
-        <RefreshCw className="h-6 w-6 animate-spin text-tabicon" />
-        <p className="ui-muted-text">Loading course coordinator intelligence...</p>
+      <div className="w-full flex items-center justify-center py-16">
+        <Loader2 className="w-7 h-7 animate-spin text-[#2E24F6]" />
       </div>
-    );
-  }
-
-  if (showDrilldownModal) {
-    return (
-      <CourseClassroomDetailModal
-        isOpen={showDrilldownModal}
-        onClose={() => setShowDrilldownModal(false)}
-        courseId={courseId}
-        initialMode={detailModalMode}
-        initialClassroomId={detailClassroomId}
-        initialKLevel={detailKLevel}
-        classrooms={classrooms}
-        assessment={assessment}
-        coAttainment={coAttainment}
-      />
     );
   }
 
   return (
-    <div className="space-y-6">
-      {/* ── Top Summary & Metadata Counters Bar (Section 2.2) ── */}
-      <div className="flex flex-col gap-4 py-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:max-w-2xl">
-          {/* <div>
-            <div className="flex items-center gap-2">
-              <span className="rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-[11px] font-bold text-indigo-300 ring-1 ring-indigo-500/30">
-                Course Coordinator Workspace
-              </span>
-              <span className="text-xs text-slate-300">•</span>
-              <span className="text-xs text-slate-300">{dashboardData?.course_code}</span>
+    <div className="w-full flex flex-col gap-4">
+      {/* ── Always-Visible Sticky Parent Section (#1 Classroom Filter + #2 Summary Cards) ── */}
+      <div className="sticky top-0 z-20 flex flex-col gap-2.5 py-1 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm">
+        {/* #2: Small Summary Cards */}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5">
+          <div className="ui-card !p-2.5 flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center flex-shrink-0">
+              <GraduationCap className="w-4 h-4 text-[#2E24F6]" />
             </div>
-            <h1 className="mt-1.5 text-xl font-extrabold tracking-tight sm:text-2xl">
-              {dashboardData?.course_title || "Course Dashboard"}
-            </h1>
-            <p className="mt-1 text-xs text-slate-300">
-              Department of {dashboardData?.department_name} • {dashboardData?.programme_name}
-            </p>
-          </div> */}
-          <div className="stat-card stat-card-indigo !py-6">
-            <div className="ui-icon-badge shrink-0">
-              <Grid3X3 />
-            </div>
-            <div>
-              <p className="stat-value">{counters.total_classrooms ?? 0}</p>
-              <p className="stat-label">Total Classrooms</p>
-            </div>
-          </div>
-
-          <div className="stat-card stat-card-emerald">
-            <div className="ui-icon-badge shrink-0">
-              <Users />
-            </div>
-            <div>
-              <p className="stat-value">
-                {counters.total_instructors ?? 0}
-              </p>
-              <p className="stat-label">Assigned Instructors</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5 lg:justify-end">
-          {/* {dashboardData?.course_code && (
-            <span className="ui-badge-code">{dashboardData.course_code}</span>
-          )}
-          {dashboardData?.department_name && (
-            <span className="ui-badge-purple">{dashboardData.department_name}</span>
-          )} */}
-          <button
-            type="button"
-            onClick={() => fetchDashboard(false)}
-            className="ui-btn-secondary"
-            title="Refresh Dashboard"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            <span>Refresh</span>
-          </button>
-        </div>
-      </div>
-
-      {/* ── Interactive Threshold Controls ── */}
-      <ThresholdControlsBar
-        passThreshold={passThreshold}
-        onPassThresholdChange={setPassThreshold}
-        kLevelThreshold={kLevelThreshold}
-        onKLevelThresholdChange={setKLevelThreshold}
-        syllabusThreshold={syllabusThreshold}
-        onSyllabusThresholdChange={setSyllabusThreshold}
-      />
-
-      {/* ── Top-Level Abstract Row: Assessment Performance (CIA + MCQ & Viva), Student K-Level Stats, Question Bank ── */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        {/* Card 1: Assessment Performance (CIA Section + MCQ & Viva Section) */}
-        <div className="ui-card flex flex-col justify-between lg:col-span-4">
-          <div>
-            <div className="ui-card-header">
-              <div className="flex items-center gap-2.5">
-                <div className="ui-icon-badge">
-                  <PieChart />
-                </div>
-                <h3 className="section-ti">Assessment Performance</h3>
+            <div className="min-w-0">
+              <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                Classrooms
               </div>
-              <button
-                type="button"
-                onClick={() => openDetailModal("CIA", "ALL")}
-                className="ui-btn-secondary-sm"
-              >
-                <span>Detail</span>
-              </button>
-            </div>
-            <p className="section-mini-cap mt-2">
-              Combined pass distribution (≥{passThreshold}%) from confirmed CIA marks and MCQ &amp; Viva scores.
-            </p>
-
-            {/* Donut Chart */}
-            <div className="ui-subcard mt-3 flex min-h-[220px] items-center justify-center">
-              {assessment.has_data && donutSeries.length > 0 ? (
-                <div className="w-full">
-                  <ReactApexChart
-                    options={donutOptions}
-                    series={donutSeries}
-                    type="donut"
-                    height={215}
-                    width="100%"
-                  />
-                </div>
-              ) : (
-                <div className="ui-empty-state w-full border-0 bg-transparent">
-                  <p className="no-content-text">No assessment scores recorded</p>
-                  <p className="section-mini-cap mt-1">Threshold: 50% pass mark</p>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Explicit 2-Section Breakdown: CIA Section & MCQ & Viva Section (Click to inspect class contributions) */}
-          <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
-            <button
-              type="button"
-              onClick={() => openDetailModal("CIA", "ALL")}
-              className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-2.5 text-left transition hover:border-emerald-300 hover:bg-emerald-50 dark:border-emerald-900/40 dark:bg-emerald-950/20 dark:hover:border-emerald-700"
-            >
-              <span className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                <span>CIA Section</span>
-                <ChevronRight className="h-3 w-3 opacity-70" />
-              </span>
-              <strong className="mt-0.5 block text-sm text-emerald-700 dark:text-emerald-400">
-                {ciaStats.pass_percentage !== null && ciaStats.pass_percentage !== undefined
-                  ? `${ciaStats.pass_percentage}% Pass`
-                  : "N/A"}
-              </strong>
-              <span className="section-mini-cap block">
-                {ciaStats.average_score !== null && ciaStats.average_score !== undefined
-                  ? `Avg: ${ciaStats.average_score}% (${ciaStats.evaluated_count || 0})`
-                  : "No confirmed marks"}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => openDetailModal("MCQ_VIVA", "ALL")}
-              className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-2.5 text-left transition hover:border-indigo-300 hover:bg-indigo-50 dark:border-indigo-900/40 dark:bg-indigo-950/20 dark:hover:border-indigo-700"
-            >
-              <span className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
-                <span>MCQ &amp; Viva Section</span>
-                <ChevronRight className="h-3 w-3 opacity-70" />
-              </span>
-              <strong className="mt-0.5 block text-sm text-tabicon dark:text-indigo-400">
-                {mcqVivaStats.pass_percentage !== null && mcqVivaStats.pass_percentage !== undefined
-                  ? `${mcqVivaStats.pass_percentage}% Pass`
-                  : "N/A"}
-              </strong>
-              <span className="section-mini-cap block">
-                {mcqVivaStats.mcq_average_score !== null && mcqVivaStats.mcq_average_score !== undefined
-                  ? `MCQ: ${mcqVivaStats.mcq_average_score}%${
-                      mcqVivaStats.viva_average_score !== null && mcqVivaStats.viva_average_score !== undefined
-                        ? ` • Viva: ${mcqVivaStats.viva_average_score}%`
-                        : ""
-                    }`
-                  : "No submissions"}
-              </span>
-            </button>
-          </div>
-        </div>
-
-        {/* Card 2: Student K-Level Performance (CIA vs MCQ & Viva) */}
-        <div className="ui-card flex flex-col justify-between lg:col-span-4">
-          <div>
-            <div className="ui-card-header">
-              <div className="flex items-center gap-2.5">
-                <div className="ui-icon-badge">
-                  <BarChart3 />
-                </div>
-                <h3 className="section-ti">Student K-Level Stats</h3>
+              <div className="text-sm font-extrabold text-slate-800 dark:text-slate-100">
+                {summary.total_classrooms ?? 0}
+                <span className="ml-1 text-[10px] font-medium text-slate-400">
+                  / {summary.all_classrooms_count ?? allClassrooms.length}
+                </span>
               </div>
-              <div className="flex items-center gap-1.5">
-                {kLevelPerf.dominant_k_level ? (
-                  <span className="ui-badge-success">
-                    At {kLevelPerf.dominant_k_level.level}
+            </div>
+          </div>
+
+          <div className="ui-card !p-2.5 flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 flex items-center justify-center flex-shrink-0">
+              <UserCheck className="w-4 h-4 text-emerald-600" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                Faculties Assigned
+              </div>
+              <div className="text-sm font-extrabold text-slate-800 dark:text-slate-100">
+                {summary.total_faculties_assigned ?? 0}
+              </div>
+            </div>
+          </div>
+
+          <div className="ui-card !p-2.5 flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 flex items-center justify-center flex-shrink-0">
+              <Users className="w-4 h-4 text-amber-600" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                Students Assigned
+              </div>
+              <div className="text-sm font-extrabold text-slate-800 dark:text-slate-100">
+                {summary.total_students_assigned ?? 0}
+              </div>
+            </div>
+          </div>
+
+          <div className="ui-card !p-2.5 flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-sky-50 dark:bg-sky-950/60 flex items-center justify-center flex-shrink-0">
+              <CheckCircle2 className="w-4 h-4 text-sky-600" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                CIA Completed
+              </div>
+              <div className="text-sm font-extrabold text-slate-800 dark:text-slate-100">
+                {summary.cia_completed_count ?? 0}
+                <span className="ml-1 text-[10px] font-medium text-slate-400">
+                  / {summary.cia_total_count ?? 0}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="ui-card !p-2.5 flex items-center justify-between gap-2 col-span-2 md:col-span-1">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-950/60 flex items-center justify-center flex-shrink-0">
+                <ClipboardCheck className="w-4 h-4 text-purple-600" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                  MCQ Attended
+                </div>
+                <div className="text-sm font-extrabold text-slate-800 dark:text-slate-100 leading-tight">
+                  {mcqAttended.total_attended}
+                  <span className="ml-1 text-[9px] font-medium text-slate-500 dark:text-slate-400">
+                    (Viva: {mcqAttended.with_viva_count} / No Viva: {mcqAttended.without_viva_count})
                   </span>
+                </div>
+              </div>
+            </div>
+            <div className="w-9 h-9 flex-shrink-0">
+              {mcqPieSeries.some((v) => v > 0) ? (
+                <ReactApexChart options={mcqPieOptions} series={mcqPieSeries} type="pie" height={36} width={36} />
+              ) : (
+                <div className="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-700" />
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* #1: Extendable Classroom Filter Box */}
+        <div className="ui-card !p-2.5 flex flex-col gap-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-extrabold text-slate-700 dark:text-slate-200">
+              Classrooms Filter ({selectedInstanceIds?.length ?? 0}/{allClassrooms.length})
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setSelectedInstanceIds(allClassrooms.map((c) => c.instance_id))}
+                className="text-[10px] font-bold text-[#2E24F6] hover:underline cursor-pointer"
+              >
+                All
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedInstanceIds([])}
+                className="text-[10px] font-bold text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                onClick={() => setFilterExpanded((v) => !v)}
+                className="inline-flex items-center gap-1 rounded border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                {filterExpanded ? (
+                  <>
+                    <Minimize2 className="w-2.5 h-2.5" />
+                    Normalize
+                  </>
                 ) : (
-                  <span className="ui-badge-code">Bloom&apos;s K1–K4</span>
+                  <>
+                    <Maximize2 className="w-2.5 h-2.5" />
+                    Extend
+                  </>
                 )}
-                <button
-                  type="button"
-                  onClick={() => openDetailModal("K_LEVEL", "ALL", "ALL")}
-                  className="ui-btn-secondary-sm"
-                >
-                  <span>Detail</span>
-                </button>
-              </div>
-            </div>
-            <p className="section-mini-cap mt-2">
-              Student performance by Bloom&apos;s K-level across CIA confirmed marks &amp; MCQ test answers.
-            </p>
-
-            {/* Grouped Bar Chart: CIA vs MCQ by K-Level */}
-            <div className="ui-subcard mt-3 flex min-h-[220px] items-center justify-center">
-              {kLevelPerf.has_data && (kLevelPerf.levels || []).length > 0 ? (
-                <div className="w-full">
-                  <ReactApexChart
-                    options={kLevelChartOptions}
-                    series={kLevelSeries}
-                    type="bar"
-                    height={235}
-                    width="100%"
-                  />
-                </div>
-              ) : (
-                <div className="ui-empty-state w-full border-0 bg-transparent">
-                  <p className="no-content-text">No K-level student data yet</p>
-                  <p className="section-mini-cap mt-1">Evaluate CIA &amp; MCQ assessments to map student K-levels</p>
-                </div>
-              )}
+              </button>
             </div>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px] dark:border-slate-800">
-            <span className="ui-muted-text font-medium">
-              {kLevelPerf.dominant_k_level
-                ? `Students currently at ${kLevelPerf.dominant_k_level.label} (${kLevelPerf.dominant_k_level.combined_pct}% avg)`
-                : `Target mastery = ${kLevelThreshold}%`}
-            </span>
-            <div className="flex flex-wrap items-center gap-1">
-              {(kLevelPerf.levels || [])
-                .filter((l: any) => l.combined_pct !== null)
-                .map((l: any) => (
-                  <button
-                    key={l.level}
-                    type="button"
-                    onClick={() => openDetailModal("K_LEVEL", "ALL", String(l.level))}
-                    className={`${Number(l.combined_pct ?? 0) >= kLevelThreshold ? "ui-badge-success" : "ui-badge-warning"} cursor-pointer transition hover:opacity-80`}
-                    title={`Click to narrow down ${l.label} across classrooms (CIA ${l.cia_pct ?? "—"}%, MCQ ${l.mcq_pct ?? "—"}%)`}
-                  >
-                    {l.level}: {l.combined_pct}%
-                  </button>
-                ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Card 3: Question Bank Summary Card (CIA vs MCQ & Viva) */}
-        <div className="ui-card flex flex-col justify-between lg:col-span-4">
-          <div>
-            <div className="ui-card-header">
-              <div className="flex items-center gap-2.5">
-                <div className="ui-icon-badge">
-                  <Layers />
-                </div>
-                <h3 className="section-ti">Question Bank</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowQuestionBankModal(true)}
-                className="ui-btn-secondary-sm"
-              >
-                <span>View Bank</span>
-                <ChevronRight className="h-3 w-3" />
-              </button>
-            </div>
-
-            {/* Sliding Window Segmented Switch: CIA Questions vs MCQ & Viva Questions */}
-            <div className="mt-3 flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setQbTab("cia")}
-                className={`ui-tab-pill-2 flex-1 justify-center ${
-                  qbTab === "cia" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
-                }`}
-              >
-                <span>CIA Questions</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setQbTab("mcq")}
-                className={`ui-tab-pill-2 flex-1 justify-center ${
-                  qbTab === "mcq" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
-                }`}
-              >
-                <span>MCQ &amp; Viva Questions</span>
-              </button>
-            </div>
-
-            {/* Total Questions & Total Marks */}
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <div className="stat-card stat-card-indigo stat-card-stack">
-                <p className="stat-value">
-                  {activeQb.total_questions || 0}
-                </p>
-                <p className="stat-label">Total Questions</p>
-                <p className="section-mini-cap">
-                  {qbTab === "mcq" ? "MCQ & Viva Question Pool" : "CIA Blueprints & Papers"}
-                </p>
-              </div>
-
-              <div className="stat-card stat-card-cyan stat-card-stack">
-                <p className="stat-value">
-                  {activeQb.total_marks || 0}
-                </p>
-                <p className="stat-label">Total Marks</p>
-                <p className="section-mini-cap">
-                  {qbTab === "mcq" ? "From MCQ & Viva Tests" : "From Approved Papers"}
-                </p>
-              </div>
-            </div>
-
-            {/* Knowledge Level Breakdown (K1, K2, K3, K4) */}
-            <div className="mt-4 space-y-1.5">
-              {["K1", "K2", "K3", "K4"].map((k) => {
-                const stat = activeQb.by_knowledge_level?.[k] || { questions: 0, marks: 0 };
+          <div
+            className={`overflow-y-auto flex flex-wrap gap-1.5 pr-1 transition-all ${
+              filterExpanded ? "max-h-32" : "max-h-10"
+            }`}
+          >
+            {allClassrooms.length > 0 ? (
+              allClassrooms.map((c) => {
+                const checked = (selectedInstanceIds ?? []).includes(c.instance_id);
                 return (
-                  <div
-                    key={k}
-                    className="flex items-center justify-between border-b border-slate-100 py-1.5 text-xs last:border-none dark:border-slate-800/60"
-                  >
-                    <span className="font-bold text-slate-700 dark:text-slate-300">{k} Level</span>
-                    <div className="flex items-center gap-2">
-                      <span className="ui-muted-text font-semibold">{stat.questions} Qs</span>
-                      <span className="text-slate-300 dark:text-slate-600">•</span>
-                      <span className="ui-badge-purple">{stat.marks} Marks</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Action Trigger */}
-          <div className="mt-4 border-t border-slate-100 pt-3 dark:border-slate-800">
-            <button
-              type="button"
-              onClick={handleOpenQb}
-              className="ui-btn-secondary w-full"
-            >
-              <BookOpen className="h-3.5 w-3.5" />
-              <span>
-                {qbTab === "mcq" ? "Open MCQ & Viva Workspace" : "Open CIA Assessment"}
-              </span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Single Unified Outcomes Attainment Section: CO-PO (CO1–CO5 & All 12 POs) + CO-PSO Attainment ── */}
-      <div className="ui-card">
-        <div className="ui-card-header mb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="ui-icon-badge">
-              <Target />
-            </div>
-            <div>
-              <h3 className="section-ti">
-                CO-PO &amp; CO-PSO Attainment
-              </h3>
-              <p className="section-mini-cap">
-                Course Outcomes (CO1–CO5), all 12 NBA Program Outcomes (PO1–PO12), and Program Specific Outcomes (PSO) from confirmed marks
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setAttainmentTab("copo")}
-                className={`ui-tab-pill-2 ${
-                  attainmentTab === "copo" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
-                }`}
-              >
-                <Award className="h-3.5 w-3.5" />
-                <span>CO-PO Attainment (PO1–PO12)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setAttainmentTab("copso")}
-                className={`ui-tab-pill-2 ${
-                  attainmentTab === "copso" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
-                }`}
-              >
-                <BarChart3 className="h-3.5 w-3.5" />
-                <span>CO-PSO Attainment</span>
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => openDetailModal(attainmentTab === "copso" ? "PSO" : "CO", "ALL")}
-              className="ui-btn-secondary-sm"
-            >
-              <span>{attainmentTab === "copso" ? "PSO Detail" : "CO Detail"}</span>
-            </button>
-
-            {attainmentTab === "copo" && (
-              <button
-                type="button"
-                onClick={() => openDetailModal("PO", "ALL")}
-                className="ui-btn-secondary-sm"
-              >
-                <span>PO Detail</span>
-              </button>
-            )}
-
-            {onNavigateToTab && (
-              <button
-                type="button"
-                onClick={() => onNavigateToTab(attainmentTab === "copso" ? "copso" : "copo")}
-                className="ui-btn-secondary-sm"
-              >
-                <span>Edit Articulation Matrix</span>
-                <ChevronRight className="h-3 w-3" />
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* ── Single CO-PO Attainment View (CO1-CO5 Summary + All 12 POs Bar Chart & Table) ── */}
-        {attainmentTab === "copo" && (
-          <div className="space-y-4">
-            {/* Compact CO1–CO5 Summary Strip */}
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-3 xl:grid-cols-5">
-              {(coAttainment.attainments || []).map((co: any, idx: number) => {
-                const isCalculated = co.is_calculated && co.percentage !== null;
-                const isAttained = isCalculated && co.percentage >= 60;
-                const statCardVariants = [
-                  "stat-card-indigo",
-                  "stat-card-cyan",
-                  "stat-card-purple",
-                  "stat-card-emerald",
-                  "stat-card-amber",
-                ];
-                const cardVariant = statCardVariants[idx % statCardVariants.length];
-
-                return (
-                  <div
-                    key={co.co_code}
-                    className={`stat-card ${cardVariant} stat-card-col`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="ui-badge-code">{co.co_code}</span>
-                        <span
-                          className={
-                            !isCalculated
-                              ? "ui-badge-warning"
-                              : isAttained
-                              ? "ui-badge-success"
-                              : "inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300"
-                          }
-                        >
-                          {!isCalculated ? "Pending" : isAttained ? "Attained" : "Deficit"}
-                        </span>
-                      </div>
-
-                      <div className="mt-2.5 flex items-baseline justify-between gap-2">
-                        <span className="stat-value">
-                          {isCalculated ? `${co.percentage}%` : "—"}
-                        </span>
-                        <span className="ui-muted-text text-[11px]">
-                          {isCalculated && co.attainment_level !== null ? `${co.attainment_level} / 3.0` : "Target: 60%"}
-                        </span>
-                      </div>
-
-                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/80 dark:bg-slate-700">
-                        <div
-                          className={`h-full rounded-full transition-all duration-500 ${
-                            !isCalculated
-                              ? "bg-slate-300 dark:bg-slate-600"
-                              : isAttained
-                              ? "bg-emerald-500"
-                              : "bg-rose-500"
-                          }`}
-                          style={{ width: `${Math.min(100, Math.max(0, co.percentage || 0))}%` }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* All 12 POs Bar Chart */}
-            
-
-            {/* All 12 POs Detailed Table */}
-
-          </div>
-        )}
-
-        {/* ── CO-PSO Attainment View ── */}
-      </div>
-
-      {/* ── CO-PO Articulation Heatmap (CO1–CO5 × PO1–PO12) ── */}
-      <div className="ui-card">
-        <div className="ui-card-header mb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="ui-icon-badge">
-              <Grid3X3 />
-            </div>
-            <div>
-              <h3 className="section-ti">CO-PO Articulation Heatmap</h3>
-              <p className="section-mini-cap">
-                4-tier correlation intensity across Course Outcomes and all 12 Program Outcomes (PO1–PO12)
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-            <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-slate-500 dark:border-slate-700 dark:bg-slate-800/40 dark:text-slate-400">
-              0 = None
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-100 px-2 py-0.5 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">
-              1 = Slight
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500 px-2 py-0.5 text-white">
-              2 = Moderate
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-700 px-2 py-0.5 text-white">
-              3 = Strong
-            </span>
-          </div>
-        </div>
-
-        {(heatmap.cos || []).length > 0 && (heatmap.pos || []).length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] border-collapse text-center text-xs">
-              <thead>
-                <tr>
-                  <th className="border border-slate-200 bg-slate-50 px-3 py-2 text-left font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                    CO / PO
-                  </th>
-                  {(heatmap.pos || []).map((poCode: string) => (
-                    <th
-                      key={poCode}
-                      className="border border-slate-200 bg-slate-50 px-2 py-2 font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                    >
-                      {poCode}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {(heatmap.cos || []).map((coCode: string) => (
-                  <tr key={coCode}>
-                    <td className="border border-slate-200 bg-slate-50/70 px-3 py-2 text-left font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
-                      {coCode}
-                    </td>
-                    {(heatmap.pos || []).map((poCode: string) => {
-                      const cell = matrixCellMap[`${coCode}-${poCode}`];
-                      const lvl = Number(cell?.correlation_level || 0);
-                      const coObj = (coAttainment?.attainments || []).find((c: any) => c.co_code === coCode);
-                      const hasCoAtt = coObj && coObj.is_calculated && coObj.percentage !== null && coObj.percentage !== undefined;
-                      const coLvl = hasCoAtt ? (Number(coObj.percentage) / 100) * 3.0 : 0;
-                      const attLvl = lvl > 0 && hasCoAtt ? Number(((coLvl * lvl) / 3.0).toFixed(2)) : null;
-                      const attPct = attLvl !== null ? Math.round((attLvl / 3.0) * 100) : null;
-
-                      let cellClass = "bg-white text-slate-400 dark:bg-slate-900/40 dark:text-slate-500";
-                      if (attPct !== null) {
-                        if (attPct >= 70) {
-                          cellClass = "bg-emerald-700 text-white font-extrabold";
-                        } else if (attPct >= 50) {
-                          cellClass = "bg-emerald-500 text-white font-bold";
-                        } else {
-                          cellClass = "bg-amber-100 text-amber-900 font-bold dark:bg-amber-900/50 dark:text-amber-200";
-                        }
-                      } else if (lvl > 0) {
-                        cellClass = "bg-slate-100 text-slate-600 font-semibold dark:bg-slate-800 dark:text-slate-300";
-                      }
-                      return (
-                        <td
-                          key={`${coCode}-${poCode}`}
-                          title={
-                            attPct !== null
-                              ? `${coCode} → ${poCode}: ${attPct}% attainment (Lvl ${attLvl}/3.0, Weight ${lvl})`
-                              : cell?.justification || `${coCode} → ${poCode}: Weight ${lvl}`
-                          }
-                          className={`border border-slate-200 px-2 py-2.5 transition-colors dark:border-slate-700 ${cellClass}`}
-                        >
-                          {attPct !== null ? `${attPct}%` : lvl > 0 ? `W:${lvl}` : "—"}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="ui-empty-state">
-            <p className="no-content-text">CO-PO articulation matrix not generated yet.</p>
-          </div>
-        )}
-      </div>
-
-      {/* ── Syllabus Coverage & Low-Coverage Classes (from syllabus_completions) ── */}
-      {(() => {
-        const sylProg = dashboardData?.syllabus_progress || {};
-        const lowClasses: any[] = classrooms
-          .filter((c: any) => (c.syllabus_coverage_pct ?? 0) < syllabusThreshold)
-          .sort((a: any, b: any) => (a.syllabus_coverage_pct ?? 0) - (b.syllabus_coverage_pct ?? 0));
-        return (
-          <div className="ui-card space-y-3">
-            <div className="ui-card-header">
-              <div className="flex items-center gap-2.5">
-                <div className="ui-icon-badge">
-                  <BookOpen />
-                </div>
-                <div>
-                  <h3 className="section-ti">Syllabus Coverage Across Classrooms</h3>
-                  <p className="section-mini-cap">
-                    Tracked from <code className="font-mono">syllabus_completions</code> • Overall: <strong>{sylProg.completion_percentage ?? 0}%</strong> ({sylProg.total_topics ?? 0} topics)
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => openDetailModal("SYLLABUS", "ALL")}
-                className="ui-btn-secondary-sm"
-              >
-                <span>Narrow Down</span>
-                <ChevronRight className="h-3 w-3" />
-              </button>
-            </div>
-            {lowClasses.length > 0 ? (
-              <div className="rounded-xl border border-rose-200 bg-rose-50/40 p-3 dark:border-rose-900/40 dark:bg-rose-950/20 space-y-2">
-                <div className="flex items-center justify-between text-xs font-bold text-rose-700 dark:text-rose-300">
-                  <span>Low Syllabus Coverage Classes (&lt; {syllabusThreshold}%)</span>
-                  <span>{lowClasses.length} Flagged</span>
-                </div>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                  {lowClasses.map((cl: any) => (
-                    <button
-                      key={cl.instance_id}
-                      type="button"
-                      onClick={() => openDetailModal("SYLLABUS", cl.instance_id)}
-                      className="ui-subcard !p-2.5 flex items-center justify-between gap-2 text-left text-xs hover:border-rose-300 cursor-pointer"
-                    >
-                      <div className="min-w-0">
-                        <div className="font-bold truncate text-slate-900 dark:text-white">{cl.classroom_name}</div>
-                        <div className="text-[10px] text-slate-500 truncate">{cl.instructor_name} • {cl.completed_topics ?? 0}/{cl.total_topics ?? 0} topics</div>
-                      </div>
-                      <span className="font-extrabold text-rose-600 shrink-0">{cl.syllabus_coverage_pct ?? 0}%</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <p className="text-xs text-emerald-600 font-semibold">All classrooms are at ≥ {syllabusThreshold}% syllabus coverage.</p>
-            )}
-          </div>
-        );
-      })()}
-
-      {/* ── Classroom-Wise Performance Table (Section 2.6) ── */}
-      <div className="ui-card">
-        <div className="ui-card-header mb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="ui-icon-badge">
-              <Users  />
-            </div>
-            <div>
-              <h3 className="section-ti">
-                Classroom-Wise Performance
-              </h3>
-              <p className="section-mini-cap">
-                Active classrooms mapped to this course across all participating sections & batches
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {classrooms.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="ui-table min-w-[780px]">
-              <thead>
-                <tr>
-                  <th>Classroom / Section</th>
-                  <th>Department</th>
-                  <th>Assigned Instructor</th>
-                  <th className="text-center">Enrolled</th>
-                  <th className="text-center">CIA (Confirmed)</th>
-                  <th className="text-center">MCQ &amp; Viva</th>
-                  <th className="text-center">Syllabus %</th>
-                  <th className="text-center">Combined Pass % (≥{passThreshold}%)</th>
-                  <th className="text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {classrooms.map((c: any) => (
-                  <tr
+                  <label
                     key={c.instance_id}
-                    onClick={() => openDetailModal("CIA", c.instance_id)}
-                    className="cursor-pointer transition hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
-                    title="Click to inspect single-classroom performance and contribution"
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] font-semibold cursor-pointer transition ${
+                      checked
+                        ? "bg-indigo-50 border-indigo-300 text-[#2E24F6] dark:bg-indigo-950/60 dark:border-indigo-700 dark:text-indigo-300"
+                        : "bg-white border-slate-200 text-slate-600 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-400"
+                    }`}
                   >
-                    <td className="ui-table-code">
-                      <span className="underline decoration-dotted underline-offset-2">
-                        {c.classroom_name}
-                      </span>
-                    </td>
-                    <td className="ui-body-text">{c.department_name}</td>
-                    <td className="ui-body-text">{c.instructor_name}</td>
-                    <td className="ui-body-text text-center font-semibold">
-                      {c.enrolled_students}
-                    </td>
-                    <td className="ui-body-text text-center font-semibold">
-                      {c.cia_average_score !== null && c.cia_average_score !== undefined
-                        ? `${c.cia_average_score}% (${c.cia_pass_percentage ?? "—"}%)`
-                        : "—"}
-                    </td>
-                    <td className="ui-body-text text-center font-semibold">
-                      {c.mcq_viva_average_score !== null && c.mcq_viva_average_score !== undefined
-                        ? `${c.mcq_viva_average_score}% (${c.mcq_viva_pass_percentage ?? "—"}%)`
-                        : "—"}
-                    </td>
-                    <td className="text-center">
-                      <span
-                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                          (c.syllabus_coverage_pct ?? 0) < syllabusThreshold
-                            ? "border border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300"
-                            : "ui-badge-success"
-                        }`}
-                      >
-                        {c.syllabus_coverage_pct ?? 0}%
-                      </span>
-                    </td>
-                    <td className="text-center">
-                      {c.has_data ? (
-                        <span
-                          className={
-                            c.pass_percentage >= 70
-                              ? "ui-badge-success"
-                              : c.pass_percentage >= passThreshold
-                              ? "ui-badge-warning"
-                              : "inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300"
-                          }
-                        >
-                          {c.pass_percentage}% (Avg {c.average_score}%)
-                        </span>
-                      ) : (
-                        <span className="no-content-text">No marks</span>
-                      )}
-                    </td>
-                    <td className="text-right">
-                      <div
-                        className="inline-flex items-center justify-end gap-1.5"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => openDetailModal("CIA", c.instance_id)}
-                          className="ui-btn-secondary-sm"
-                        >
-                          <span>View Class</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            router.push(`/neurobe/course-instance/${c.instance_id}?courseId=${courseId}`)
-                          }
-                          className="ui-btn-secondary-sm"
-                        >
-                          <span>Full Page</span>
-                          <ChevronRight className="h-3 w-3" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleClassroom(c.instance_id)}
+                      className="accent-[#2E24F6] w-3 h-3"
+                    />
+                    <span>{c.classroom_name}</span>
+                  </label>
+                );
+              })
+            ) : (
+              <span className="text-[11px] text-slate-400">No active classrooms mapped to this course</span>
+            )}
           </div>
-        ) : (
-          <div className="ui-empty-state">
-            <p className="no-content-text">No classrooms created for this course</p>
-          </div>
-        )}
-      </div>
-
-      {/* ── Dual-Tab Analytics Component: Key Insights & Actionable Suggestions (Sections 5.1 – 5.3) ── */}
-      <div className="ui-card">
-        <div className="ui-card-header mb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="ui-icon-badge">
-              <Sparkles  />
-            </div>
-            <div>
-              <h3 className="section-ti">Insights &amp; Actionable Remedies</h3>
-              <p className="section-mini-cap">
-                Deterministic course diagnostics and AI-assisted pedagogical recommendations
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setAnalyticsTab("insights")}
-              className={`ui-tab-pill-2 ${
-                analyticsTab === "insights" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
-              }`}
-            >
-              <Lightbulb className="h-3.5 w-3.5" />
-              <span>Key Insights ({keyInsights.length})</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setAnalyticsTab("suggestions")}
-              className={`ui-tab-pill-2 ${
-                analyticsTab === "suggestions" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
-              }`}
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Suggestions &amp; Remedies ({suggestions.length})</span>
-            </button>
-          </div>
-        </div>
-
-        <div>
-          {analyticsTab === "insights" && (
-            <div className="space-y-3">
-              {keyInsights.length > 0 ? (
-                keyInsights.map((ins: any, idx: number) => {
-                  let badgeClass = "ui-badge-info";
-                  let borderTint = "border-blue-200/80 bg-blue-50/40 dark:border-blue-900/50 dark:bg-blue-950/20";
-                  if (ins.type === "danger") {
-                    badgeClass =
-                      "inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300";
-                    borderTint = "border-rose-200/80 bg-rose-50/40 dark:border-rose-900/50 dark:bg-rose-950/20";
-                  } else if (ins.type === "warning") {
-                    badgeClass = "ui-badge-warning";
-                    borderTint = "border-amber-200/80 bg-amber-50/40 dark:border-amber-900/50 dark:bg-amber-950/20";
-                  } else if (ins.type === "success") {
-                    badgeClass = "ui-badge-success";
-                    borderTint = "border-emerald-200/80 bg-emerald-50/40 dark:border-emerald-900/50 dark:bg-emerald-950/20";
-                  }
-
-                  return (
-                    <div key={idx} className={`rounded-xl border p-4 transition-all ${borderTint}`}>
-                      <div className="flex items-center justify-between">
-                        <span className={`${badgeClass} uppercase tracking-wider`}>{ins.category}</span>
-                      </div>
-                      <h4 className="section-ti-sec mt-2">{ins.title}</h4>
-                      <p className="ui-body-text mt-1">{ins.detail}</p>
-                    </div>
-                  );
-                })
-              ) : (
-                <div className="ui-empty-state">
-                  <p className="no-content-text">No deterministic insights generated yet.</p>
-                </div>
-              )}
-            </div>
-          )}
-
-          {analyticsTab === "suggestions" && (
-            <div className="space-y-3">
-              {suggestions.length > 0 ? (
-                suggestions.map((sug: any, idx: number) => (
-                  <div key={idx} className="ui-subcard border-purple-200/70 bg-purple-50/30 dark:border-purple-900/40 dark:bg-purple-950/20">
-                    <div className="flex items-center justify-between">
-                      <span className="ui-badge-purple">Priority: {sug.priority}</span>
-                    </div>
-                    <h4 className="section-ti-sec mt-2">{sug.title}</h4>
-                    <p className="ui-body-text mt-1">
-                      <strong>Rationale:</strong> {sug.rationale}
-                    </p>
-                    <div className="mt-3 rounded-xl border border-purple-100 bg-white p-3 dark:border-purple-900/50 dark:bg-slate-900">
-                      <p className="text-xs font-medium text-purple-900 dark:text-purple-300">
-                        <strong>Action Plan:</strong> {sug.recommended_action}
-                      </p>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="ui-empty-state">
-                  <p className="no-content-text">No remediation suggestions available yet.</p>
-                </div>
-              )}
-            </div>
-          )}
         </div>
       </div>
 
-      {/* ── Classroom Filter, Contribution Impact & Single-Classroom Detail Modal ── */}
-      <CourseClassroomDetailModal
-        isOpen={showDrilldownModal}
-        onClose={() => setShowDrilldownModal(false)}
+      {/* ── #9: Syllabus Completion Section on Top ── */}
+      <CourseSyllabusCompletionCard
         courseId={courseId}
-        initialMode={detailModalMode}
-        initialClassroomId={detailClassroomId}
-        initialKLevel={detailKLevel}
-        classrooms={classrooms}
-        assessment={assessment}
-        coAttainment={coAttainment}
+        selectedInstanceIds={selectedInstanceIds}
       />
 
-      {/* ── Course Generated Question Bank Modal ── */}
-      <CourseQuestionBankModal
-        isOpen={showQuestionBankModal}
+      {/* ── #3, #4, #5, #6: Distributions & Per-Classroom K-Level Stats ── */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+        <CourseCiaDistributionCard
+          courseId={courseId}
+          selectedInstanceIds={selectedInstanceIds}
+        />
+        <CourseMcqDistributionCard
+          courseId={courseId}
+          selectedInstanceIds={selectedInstanceIds}
+        />
+        <CourseCiaKLevelCard
+          courseId={courseId}
+          selectedInstanceIds={selectedInstanceIds}
+          threshold={ciaKThreshold}
+          onThresholdChange={setCiaKThreshold}
+        />
+        <CourseMcqKLevelCard
+          courseId={courseId}
+          selectedInstanceIds={selectedInstanceIds}
+          threshold={mcqKThreshold}
+          onThresholdChange={setMcqKThreshold}
+        />
+      </div>
+
+      {/* ── #7 & #8: Aggregated CO Attainment & Toggleable CO-PO / CO-PSO Matrix ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div className="lg:col-span-4">
+          <CourseCoAttainmentCard
+            courseId={courseId}
+            selectedInstanceIds={selectedInstanceIds}
+          />
+        </div>
+        <div className="lg:col-span-8">
+          <CourseOutcomesMatrixCard
+            courseId={courseId}
+            selectedInstanceIds={selectedInstanceIds}
+          />
+        </div>
+      </div>
+
+      {/* ── Classroom-Wise Performance (Full Page only) ── */}
+      <CourseClassroomPerformanceCard
         courseId={courseId}
-        initialTab={qbTab}
-        onClose={() => setShowQuestionBankModal(false)}
-        onNavigateToTab={onNavigateToTab}
+        selectedInstanceIds={selectedInstanceIds}
+      />
+
+      {/* ── Question Bank Section at Last ── */}
+      <CourseQuestionBankCard courseId={courseId} />
+
+      {/* ── Key Insights & Suggestions / Remedies at Last ── */}
+      <CourseInsightsCard
+        courseId={courseId}
+        selectedInstanceIds={selectedInstanceIds}
+        ciaKThreshold={ciaKThreshold}
+        mcqKThreshold={mcqKThreshold}
       />
     </div>
   );
 }
-

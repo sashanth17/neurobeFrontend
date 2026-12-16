@@ -2947,72 +2947,55 @@ const InsCourseArtifacts = () => {
     }
   };
   return (
-    <div className="min-h-screen space-y-4 pb-10">
-      {/* Course Hero Header Card */}
-      <div className="ui-hero-card">
-        <img
-          src="/assets/images/neurobe/pageHeader/header-book.png"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-2 left-[57%] h-44 w-auto -translate-x-1/2 select-none object-contain opacity-90 dark:opacity-40 sm:h-52"
-        />
-        <div className="relative z-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-          {/* Left: Back + Thumbnail + Title + Code Badge */}
-          <div className="flex min-w-0 items-center gap-3.5">
-
-
-            <img
-              src="/assets/images/neurobe-new/header/course-artifacts.webp"
-              alt={course.course_title ?? "Course"}
-              className="h-14 w-24 shrink-0 rounded-xl object-cover shadow-sm sm:h-24 sm:w-32"
-            />
-
-            <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-              <h1 className="page-ti">
-                {course.course_title ?? "Course Artifacts"}
-              </h1>
-              <span className="ui-badge-code">
-                {course.course_code ?? "Course"}
-              </span>
-              {isCoord ? (
-                <span className="ui-badge-success">
-                  <ShieldCheck className="h-3 w-3" />
-                  Coordinator
-                </span>
-              ) : (
-                <span className="ui-badge-info">
-                  <UserCheck className="h-3 w-3" />
-                  Instructor
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* Right: Action Buttons */}
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
+    <div className="min-h-screen space-y-3 pb-8">
+      {/* Compact 10% Course Header & Navigation Panel (Shared Across All Sections) */}
+      <div className="ui-card !py-2 !px-3 space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {/* Left: Back + Title + Badges */}
+          <div className="flex min-w-0 items-center gap-2">
             <button
               type="button"
               onClick={() => router.push("/neurobe/my-assigned-courses")}
-              className="ui-btn-icon shrink-0 !py-1 !px-4 flex gap-2"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
               title="Back to My Courses"
             >
-              <ArrowLeft className="h-3 w-3" /> Back
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back
             </button>
+            <GraduationCap className="h-5 w-5 text-[#2E24F6] shrink-0" />
+            <h1 className="text-sm font-extrabold text-slate-800 dark:text-slate-100 truncate">
+              {course.course_title ?? "Course Artifacts"}
+            </h1>
+            <span className="ui-badge-code !text-[10px] !py-0.5 !px-1.5 shrink-0">
+              {course.course_code ?? "Course"}
+            </span>
+            {isCoord ? (
+              <span className="ui-badge-success !text-[10px] !py-0.5 !px-1.5 shrink-0">
+                <ShieldCheck className="h-3 w-3" />
+                Coordinator
+              </span>
+            ) : (
+              <span className="ui-badge-info !text-[10px] !py-0.5 !px-1.5 shrink-0">
+                <UserCheck className="h-3 w-3" />
+                Instructor
+              </span>
+            )}
+          </div>
+
+          {/* Right: Compact Action Buttons */}
+          <div className="flex shrink-0 flex-wrap items-center gap-1.5">
             {activeSyllabus && isSplitViewAllowed && (
               <button
                 type="button"
                 onClick={() => setSplitScreenView(!splitScreenView)}
-                className={`ui-btn-secondary ${splitScreenView
-                  ? "!border-indigo-400 !bg-indigo-50 !text-indigo-700 dark:!bg-indigo-950/60 dark:!text-indigo-300"
-                  : ""
-                  }`}
-                title={
+                className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold cursor-pointer transition ${
                   splitScreenView
-                    ? "Close split screen view"
-                    : "View source document in split screen"
-                }
+                    ? "border-indigo-400 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
+                    : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                }`}
+                title={splitScreenView ? "Close split screen view" : "View source document in split screen"}
               >
-                <Columns className="!h-4 !w-4 ui-icon-badge-2" />
+                <Columns className="h-3.5 w-3.5" />
                 <span>{splitScreenView ? "Close Split" : "Split View"}</span>
               </button>
             )}
@@ -3022,24 +3005,22 @@ const InsCourseArtifacts = () => {
                 type="button"
                 onClick={() => {
                   if (isExtractionBusy) {
-                    Failure(
-                      "An extraction job is already in progress for this course.",
-                    );
+                    Failure("An extraction job is already in progress for this course.");
                     return;
                   }
                   setShowUploadModal(true);
                 }}
                 disabled={isExtractionBusy}
-                className="ui-btn-primary"
+                className="inline-flex items-center gap-1 rounded-lg bg-[#2E24F6] hover:bg-[#2319d4] disabled:opacity-60 text-white px-2.5 py-1 text-[11px] font-bold cursor-pointer transition"
               >
                 {isExtractionBusy ? (
                   <>
-                    <RefreshCw className="h-4 w-4 animate-spin" />
+                    <RefreshCw className="h-3.5 w-3.5 animate-spin" />
                     <span>Extracting...</span>
                   </>
                 ) : (
                   <>
-                    <Upload className="h-4 w-4" />
+                    <Upload className="h-3.5 w-3.5" />
                     <span>Upload Syllabus</span>
                   </>
                 )}
@@ -3050,12 +3031,9 @@ const InsCourseArtifacts = () => {
               type="button"
               onClick={() => fetchPortfolio(true)}
               disabled={refreshing || loading}
-              className="ui-btn-secondary"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1 text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition"
             >
-              <RefreshCw
-                className={`h-4 w-4 ${refreshing ? "animate-spin text-color2" : ""
-                  }`}
-              />
+              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin text-color2" : ""}`} />
               <span>{refreshing ? "Refreshing..." : "Refresh"}</span>
             </button>
 
@@ -3072,19 +3050,51 @@ const InsCourseArtifacts = () => {
                       [activeTab]: !prev[activeTab],
                     }))
                   }
-                  className="ui-btn-icon"
+                  className="inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 p-1 text-gray-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                   title="Toggle version history"
                 >
-                  <MoreHorizontal className="h-4 w-4 text-gray-500" />
+                  <MoreHorizontal className="h-3.5 w-3.5" />
                 </button>
               )}
           </div>
         </div>
 
+        {/* Compact Pill Navigation Bar */}
+        <nav className="flex items-center gap-1 overflow-x-auto pt-1 border-t border-slate-100 dark:border-slate-800">
+          {[
+            { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, active: activeTab === "dashboard" },
+            { id: "syllabus", label: "1. Syllabus", icon: BookOpen, active: activeTab === "syllabus" },
+            { id: "copo", label: "2. CO-PO", icon: GraduationCap, active: activeTab === "copo" },
+            { id: "copso", label: "2b. CO-PSO", icon: Users, active: activeTab === "copso" },
+            { id: "pedagogy", label: "3. Pedagogy", icon: Presentation, active: activeTab === "pedagogy" },
+            { id: "lesson_plan", label: "4. Lesson Plan", icon: Calendar, active: activeTab === "lesson_plan" },
+            { id: "mcq_generation", label: "5. MCQ & Viva", icon: ClipboardList, active: activeTab === "mcq_generation" || activeTab === "mcq_viva" },
+            { id: "cia", label: isCoord ? "6. CIA Assessment" : "5. CIA Assessment", icon: BarChart2, active: activeTab === "cia" || activeTab === "cia_analytics" },
+            { id: "report", label: isCoord ? "7. Report" : "6. Report", icon: FileBarChart2, active: activeTab === "report" },
+          ].map((tabItem) => {
+            const TabIcon = tabItem.icon;
+            return (
+              <button
+                key={tabItem.id}
+                type="button"
+                onClick={() => handleTabChange(tabItem.id as any)}
+                className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold whitespace-nowrap cursor-pointer transition ${
+                  tabItem.active
+                    ? "bg-[#2E24F6] text-white"
+                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                }`}
+              >
+                <TabIcon className="h-3.5 w-3.5" />
+                <span>{tabItem.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
         {jobNotice && (
-          <div className="mt-3 flex items-center justify-between gap-2.5 rounded-xl border border-indigo-200 bg-indigo-50/80 px-3.5 py-2.5 text-xs text-indigo-900 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-200">
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-indigo-200 bg-indigo-50/80 px-3 py-1.5 text-xs text-indigo-900 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-200">
             <div className="flex min-w-0 items-center gap-2">
-              <Sparkles className="h-4 w-4 shrink-0 text-indigo-500" />
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-indigo-500" />
               <span className="truncate">{jobNotice}</span>
             </div>
             <button
@@ -3098,120 +3108,11 @@ const InsCourseArtifacts = () => {
         )}
 
         {error && (
-          <div className="mt-3 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-400">
-            <AlertCircle className="h-4 w-4 shrink-0" />
+          <div className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-400">
+            <AlertCircle className="h-3.5 w-3.5 shrink-0" />
             <span>{error}</span>
           </div>
         )}
-
-        {/* Pill Navigation Bar */}
-        <nav className="ui-tab-bar relative z-10">
-          <button
-            type="button"
-            onClick={() => handleTabChange("dashboard")}
-            className={`ui-tab-pill ${activeTab === "dashboard"
-              ? "ui-tab-pill-active"
-              : "ui-tab-pill-idle"
-              }`}
-          >
-            <LayoutDashboard className={`${activeTab === "dashboard" ? "text-white" : "text-tabicon"} h-4 w-4`} />
-            <span>Dashboard</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange("syllabus")}
-            className={`ui-tab-pill ${activeTab === "syllabus"
-              ? "ui-tab-pill-active"
-              : "ui-tab-pill-idle"
-              }`}
-          >
-            <BookOpen className={`${activeTab === "syllabus" ? "text-white" : "text-tabicon"} h-4 w-4`} />
-            <span>1. Syllabus</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange("copo")}
-            className={`ui-tab-pill ${activeTab === "copo" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
-              }`}
-          >
-            <GraduationCap className={`${activeTab === "copo" ? "text-white" : "text-tabicon"} h-4 w-4`} />
-            <span>2. CO-PO</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange("copso")}
-            className={`ui-tab-pill ${activeTab === "copso" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
-              }`}
-          >
-            <Users className={`${activeTab === "copso" ? "text-white" : "text-tabicon"} h-4 w-4`} />
-            <span>2b. CO-PSO</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange("pedagogy")}
-            className={`ui-tab-pill ${activeTab === "pedagogy"
-              ? "ui-tab-pill-active"
-              : "ui-tab-pill-idle"
-              }`}
-          >
-            <Presentation className={`${activeTab === "pedagogy" ? "text-white" : "text-tabicon"} h-4 w-4`} />
-            <span>3. Pedagogy</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange("lesson_plan")}
-            className={`ui-tab-pill ${activeTab === "lesson_plan"
-              ? "ui-tab-pill-active"
-              : "ui-tab-pill-idle"
-              }`}
-          >
-            <Calendar className={`${activeTab === "lesson_plan" ? "text-white" : "text-tabicon"} h-4 w-4`} />
-            <span>4. Lesson Plan</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange("mcq_generation")}
-            className={`ui-tab-pill ${activeTab === "mcq_generation" || activeTab === "mcq_viva"
-              ? "ui-tab-pill-active"
-              : "ui-tab-pill-idle"
-              }`}
-          >
-            <ClipboardList className={`${activeTab === "mcq_generation" || activeTab === "mcq_viva" ? "text-white" : "text-tabicon"} h-4 w-4`} />
-            <span>5. MCQ & Viva</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange("cia")}
-            className={`ui-tab-pill ${activeTab === "cia" || activeTab === "cia_analytics"
-              ? "ui-tab-pill-active"
-              : "ui-tab-pill-idle"
-              }`}
-          >
-            <BarChart2 className={`${activeTab === "cia" || activeTab === "cia_analytics" ? "text-white" : "text-tabicon"} h-4 w-4`} />
-            <span>
-              {isCoord ? "6. CIA Assessment" : "5. CIA Assessment"}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange("report")}
-            className={`ui-tab-pill ${activeTab === "report"
-              ? "ui-tab-pill-active"
-              : "ui-tab-pill-idle"
-              }`}
-          >
-            <FileBarChart2 className={`${activeTab === "report" ? "text-white" : "text-tabicon"}  h-4 w-4`} />
-            <span>{isCoord ? "7. Report" : "6. Report"}</span>
-          </button>
-        </nav>
       </div>
 
       {(() => {
