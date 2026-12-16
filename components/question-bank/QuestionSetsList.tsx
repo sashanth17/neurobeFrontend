@@ -57,10 +57,10 @@ export const QuestionSetsList: React.FC<QuestionSetsListProps> = ({
             <Layers className="h-7 w-7" />
           </div>
           <h3 className="section-ti">
-            No Question Sets Created Yet
+            No MCQ Question Sets Created Yet
           </h3>
           <p className="section-mini-cap mt-1.5 max-w-md">
-            Question Sets group curated questions together for semester tests, CIA assessments, or unit-wise practice tests.
+            MCQ Question Sets group curated questions together for quizzes, MCQ assessments, or unit-wise practice tests.
           </p>
           <button
             type="button"
@@ -68,7 +68,7 @@ export const QuestionSetsList: React.FC<QuestionSetsListProps> = ({
             className="ui-btn-primary mt-5 cursor-pointer"
           >
             <Plus className="h-4 w-4" />
-            <span>Create First Question Set</span>
+            <span>Create First MCQ Question Set</span>
           </button>
         </div>
       </div>
@@ -84,10 +84,10 @@ export const QuestionSetsList: React.FC<QuestionSetsListProps> = ({
           </div>
           <div>
             <h3 className="section-ti">
-              Curated Course Question Sets
+              Curated Course MCQ Question Sets
             </h3>
             <p className="section-mini-cap">
-              Select a question set to review assigned questions, add items, or attach to MCQ/CIA tests.
+              Select an MCQ question set to review assigned questions, add items, or attach to MCQ tests.
             </p>
           </div>
         </div>

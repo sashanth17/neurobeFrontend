@@ -33,45 +33,46 @@ export const MCQStatsBanner: React.FC<MCQStatsBannerProps> = ({
       label: "Total Questions",
       count: questions.length,
       colorTheme: "indigo" as const,
-      icon: <BarChart3 className="h-7 w-7 text-indigo-600 dark:text-indigo-400" />,
+      icon: <BarChart3 className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />,
     },
     {
       id: "approved" as const,
       label: "Approved",
       count: approvedCount,
       colorTheme: "emerald" as const,
-      icon: <CheckCircle2 className="h-7 w-7 text-emerald-600 dark:text-emerald-400" />,
+      icon: <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />,
     },
     {
       id: "archived" as const,
       label: "Archived",
       count: archivedCount,
       colorTheme: "purple" as const,
-      icon: <Archive className="h-7 w-7 text-purple-600 dark:text-purple-400" />,
+      icon: <Archive className="h-4 w-4 text-purple-600 dark:text-purple-400" />,
     },
     {
       id: "review" as const,
       label: "Need Review",
       count: reviewCount,
       colorTheme: "amber" as const,
-      icon: <Clock className="h-7 w-7 text-amber-600 dark:text-amber-400" />,
+      icon: <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400" />,
     },
     {
       id: "drafted" as const,
       label: "Drafted",
       count: draftedCount,
       colorTheme: "cyan" as const,
-      icon: <FileCheck2 className="h-7 w-7 text-cyan-600 dark:text-cyan-400" />,
+      icon: <FileCheck2 className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />,
     },
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
       {stats.map((stat) => {
         const isSelected = selectedFilter === stat.id;
         return (
           <StatTabCard
             key={stat.id}
+            compact
             icon={stat.icon}
             label={stat.label}
             count={stat.count}

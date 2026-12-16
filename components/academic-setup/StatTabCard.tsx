@@ -9,6 +9,7 @@ interface StatTabCardProps {
   onClick?: () => void;
   colorTheme?: "indigo" | "cyan" | "amber" | "purple" | "emerald" | "rose" | string;
   valueClassName?: string;
+  compact?: boolean;
 }
 
 const THEME_CLASSES: Record<string, string> = {
@@ -29,6 +30,7 @@ const StatTabCard = ({
   onClick,
   colorTheme = "indigo",
   valueClassName,
+  compact = false,
 }: StatTabCardProps) => {
   const themeClass =
     THEME_CLASSES[colorTheme] ||
@@ -37,7 +39,9 @@ const StatTabCard = ({
   return (
     <div
       onClick={onClick}
-      className={`stat-card ${themeClass} !gap-4 ${
+      className={`stat-card ${themeClass} ${
+        compact ? "!min-h-0 !py-2 !px-3 !gap-2.5 !rounded-lg" : "!gap-4"
+      } ${
         onClick ? "cursor-pointer" : ""
       } ${
         active
@@ -53,9 +57,9 @@ const StatTabCard = ({
         </div>
       )}
       <div className="min-w-0 flex-1">
-        <p className={`stat-value truncate ${valueClassName || ""}`}>{count}</p>
-        <p className="stat-label truncate">{label}</p>
-        {subLabel && (
+        <p className={`stat-value truncate ${compact ? "!text-base" : ""} ${valueClassName || ""}`}>{count}</p>
+        <p className={`stat-label truncate ${compact ? "!text-[11px] !mt-0.5" : ""}`}>{label}</p>
+        {subLabel && !compact && (
           <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
             {subLabel}
           </p>

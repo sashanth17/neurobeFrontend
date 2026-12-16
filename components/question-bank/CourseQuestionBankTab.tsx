@@ -455,21 +455,21 @@ export const CourseQuestionBankTab: React.FC<CourseQuestionBankTabProps> = ({
   }, [selectedSet, questions]);
 
   return (
-    <div className="space-y-4">
-      {/* Sub-navigation bar inside Course Question Bank tab (ui-card-compact) */}
-      <div className="ui-card-compact flex flex-col gap-3">
+    <div className="space-y-3">
+      {/* Sub-navigation bar inside MCQ Question Sets tab (ui-card-compact) */}
+      <div className="ui-card-compact !py-2.5 !px-3.5 flex flex-col gap-2">
         {/* Top Row: Heading + Action Buttons */}
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="ui-icon-badge !h-10 !w-10 rounded-xl bg-[#D9DDFF] text-[#2E24F6] shrink-0">
-              <Layers className="h-5 w-5" />
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="ui-icon-badge !h-8 !w-8 rounded-lg bg-[#D9DDFF] text-[#2E24F6] shrink-0">
+              <Layers className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <h2 className="section-ti truncate">
-                Course Question Sets &amp; Question Bank
+              <h2 className="section-ti !text-sm truncate">
+                MCQ Question Sets &amp; Question Bank
               </h2>
-              <p className="section-mini-cap truncate">
-                Manage curriculum question sets for CIA papers, quizzes, and final exams.
+              <p className="section-mini-cap !text-[11px] truncate">
+                Manage curriculum MCQ question sets for quizzes, tests, and assessments.
               </p>
             </div>
           </div>
@@ -485,7 +485,7 @@ export const CourseQuestionBankTab: React.FC<CourseQuestionBankTabProps> = ({
                   router.push(courseKey ? `/neurobe/mcq-generation?course_id=${courseKey}` : "/neurobe/mcq-generation");
                 }
               }}
-              className="ui-btn-secondary !h-9 !py-1.5 !px-3.5 cursor-pointer"
+              className="ui-btn-secondary !h-8 !py-1 !px-3 !text-xs cursor-pointer"
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>Generate MCQs</span>
@@ -495,7 +495,7 @@ export const CourseQuestionBankTab: React.FC<CourseQuestionBankTabProps> = ({
             <button
               type="button"
               onClick={() => setIsAuthorModalOpen(true)}
-              className="ui-btn-secondary !h-9 !py-1.5 !px-3.5 cursor-pointer"
+              className="ui-btn-secondary !h-8 !py-1 !px-3 !text-xs cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Author Manually</span>
@@ -505,10 +505,10 @@ export const CourseQuestionBankTab: React.FC<CourseQuestionBankTabProps> = ({
             <button
               type="button"
               onClick={() => setIsCreateSetModalOpen(true)}
-              className="ui-btn-primary !h-9 !py-1.5 !px-4 cursor-pointer"
+              className="ui-btn-primary !h-8 !py-1 !px-3.5 !text-xs cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
-              <span>Create Question Set</span>
+              <span>Create MCQ Question Set</span>
             </button>
           </div>
         </div>
@@ -532,7 +532,7 @@ export const CourseQuestionBankTab: React.FC<CourseQuestionBankTabProps> = ({
               }`}
             >
               <Layers className={`h-3.5 w-3.5 ${activeSubView === "sets" || activeSubView === "detail" ? "text-white" : "text-tabicon"}`} />
-              <span>Question Sets</span>
+              <span>MCQ Question Sets</span>
               <span
                 className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
                   activeSubView === "sets" || activeSubView === "detail"

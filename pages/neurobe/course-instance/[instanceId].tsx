@@ -42,16 +42,43 @@ const CIA_INDEPENDENT_TABS = new Set([
   "co-po-attainment",
 ]);
 
-const TABS = [
-  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { id: "question-sets", label: "CIA Question Sets", icon: Layers },
+const MAIN_SECTIONS = [
+  { id: "dashboard" as const, label: "Dashboard", icon: LayoutDashboard },
+  { id: "mcq" as const, label: "MCQ Section", icon: Layers },
+  { id: "cia" as const, label: "CIA Section", icon: FileSpreadsheet },
+];
+
+const MCQ_SUB_TABS = [
+  { id: "question-sets", label: "MCQ Question Sets", icon: Layers },
   { id: "mcq-test-execution", label: "MCQ Test Execution", icon: ClipboardList },
+];
+
+const CIA_SUB_TABS = [
   { id: "extraction", label: "Extraction", icon: Upload },
   { id: "extracted-view", label: "Extracted View", icon: FileSpreadsheet },
   { id: "result", label: "Result Page", icon: BarChart3 },
-  { id: "assignment-upload", label: "Upload Assignments", icon: BookOpen },
+  { id: "assignment-upload", label: "Upload Assignment", icon: BookOpen },
   { id: "co-po-attainment", label: "CO/PO Attainment", icon: Target },
 ];
+
+type MainSectionId = "dashboard" | "mcq" | "cia";
+
+const getMainSectionForTab = (tabId: string): MainSectionId => {
+  if (tabId === "question-sets" || tabId === "mcq-test-execution" || tabId === "mcq") {
+    return "mcq";
+  }
+  if (
+    tabId === "extraction" ||
+    tabId === "extracted-view" ||
+    tabId === "result" ||
+    tabId === "assignment-upload" ||
+    tabId === "co-po-attainment" ||
+    tabId === "cia"
+  ) {
+    return "cia";
+  }
+  return "dashboard";
+};
 
 const EMPTY_METADATA: Record<string, any> = {};
 
@@ -60,7 +87,17 @@ function InstanceDashboardPage() {
   const router = useRouter();
   const { courseId, instanceId, tab: queryTab } = router.query;
 
-  const [activeTab, setActiveTab] = useState((queryTab as string) || "dashboard");
+  const initialTab = (queryTab as string) || "dashboard";
+  const [activeTab, setActiveTab] = useState(
+    initialTab === "mcq" ? "question-sets" : initialTab === "cia" ? "extraction" : initialTab
+  );
+  const [lastMcqTab, setLastMcqTab] = useState<string>(
+    initialTab === "mcq-test-execution" ? "mcq-test-execution" : "question-sets"
+  );
+  const [lastCiaTab, setLastCiaTab] = useState<string>(
+    getMainSectionForTab(initialTab) === "cia" && initialTab !== "cia" ? initialTab : "extraction"
+  );
+  const mainSection = getMainSectionForTab(activeTab);
   const [instanceDetail, setInstanceDetail] = useState<any>(null);
   const [isSyllabusModalOpen, setIsSyllabusModalOpen] = useState(false);
   const currentUser = useMemo(() => getAuthUser(), []);
@@ -85,9 +122,39 @@ function InstanceDashboardPage() {
 
   useEffect(() => {
     if (queryTab && typeof queryTab === "string") {
-      setActiveTab(queryTab);
+      const resolved =
+        queryTab === "mcq"
+          ? lastMcqTab
+          : queryTab === "cia"
+            ? lastCiaTab
+            : queryTab;
+      setActiveTab(resolved);
+      if (resolved === "question-sets" || resolved === "mcq-test-execution") {
+        setLastMcqTab(resolved);
+      } else if (getMainSectionForTab(resolved) === "cia") {
+        setLastCiaTab(resolved);
+      }
     }
   }, [queryTab]);
+
+  const handleSelectMainSection = (sectionId: MainSectionId) => {
+    if (sectionId === "dashboard") {
+      setActiveTab("dashboard");
+    } else if (sectionId === "mcq") {
+      setActiveTab(lastMcqTab);
+    } else {
+      setActiveTab(lastCiaTab);
+    }
+  };
+
+  const handleSelectSubTab = (tabId: string) => {
+    setActiveTab(tabId);
+    if (tabId === "question-sets" || tabId === "mcq-test-execution") {
+      setLastMcqTab(tabId);
+    } else if (getMainSectionForTab(tabId) === "cia") {
+      setLastCiaTab(tabId);
+    }
+  };
   const [ciaTests, setCiaTests] = useState<CiaTestStatus[]>([]);
   const [selectedCiaTest, setSelectedCiaTest] = useState<CiaTestStatus | null>(null);
   const [loadingTests, setLoadingTests] = useState(true);
@@ -151,13 +218,13 @@ function InstanceDashboardPage() {
 
   return (
     <div
-      className={`flex flex-col space-y-3 ${activeTab === "co-po-attainment" || activeTab === "dashboard" || activeTab === "question-sets" || activeTab === "mcq-test-execution"
+      className={`flex flex-col space-y-2 ${activeTab === "co-po-attainment" || activeTab === "dashboard" || activeTab === "question-sets" || activeTab === "mcq-test-execution"
           ? "min-h-full pb-6"
           : "h-[calc(100vh-80px)] overflow-hidden"
         }`}
     >
-      {/* ── Compact 10% Top Panel Across All Sections ── */}
-      <div className="flex-shrink-0 space-y-2">
+      {/* ── Compact Top Panel Across All Sections ── */}
+      <div className="flex-shrink-0 space-y-1.5">
         <div className="ui-card !py-1.5 !px-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
@@ -185,29 +252,29 @@ function InstanceDashboardPage() {
           </div>
 
           <div className="flex items-center gap-1.5 overflow-x-auto">
-            {TABS.map((t) => {
-              const TabIcon = t.icon;
-              const isActive = activeTab === t.id;
+            {MAIN_SECTIONS.map((sec) => {
+              const SecIcon = sec.icon;
+              const isActive = mainSection === sec.id;
               return (
                 <button
-                  key={t.id}
+                  key={sec.id}
                   type="button"
-                  onClick={() => setActiveTab(t.id)}
-                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold whitespace-nowrap cursor-pointer transition ${
+                  onClick={() => handleSelectMainSection(sec.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold whitespace-nowrap cursor-pointer transition ${
                     isActive
-                      ? "bg-[#2E24F6] text-white"
+                      ? "bg-[#2E24F6] text-white shadow-xs"
                       : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                   }`}
                 >
-                  <TabIcon className="h-3.5 w-3.5" />
-                  <span>{t.label}</span>
+                  <SecIcon className="h-3.5 w-3.5" />
+                  <span>{sec.label}</span>
                 </button>
               );
             })}
             <button
               type="button"
               onClick={() => setIsSyllabusModalOpen(true)}
-              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 text-[11px] font-bold whitespace-nowrap cursor-pointer ml-1"
+              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 text-xs font-bold whitespace-nowrap cursor-pointer ml-1"
             >
               {isCreator ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
               <span>Syllabus</span>
@@ -215,48 +282,73 @@ function InstanceDashboardPage() {
           </div>
         </div>
 
-        {/* Assessment selector bar — only shown for CIA-dependent tabs */}
-        {!isCiaIndependent && (
-          <div className="ui-card-compact flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-3">
-              <label className="ui-label !mb-0 inline-flex items-center uppercase leading-none whitespace-nowrap">
-                Assessment:
-              </label>
-              {loadingTests ? (
-                <Loader2 className="h-4 w-4 animate-spin text-[#1D0EFF]" />
-              ) : (
-                <StyledSelect
-                  className="ui-select cursor-pointer !h-9 !py-1.5 !pr-3.5 min-w-[220px] max-w-[360px]"
-                  value={selectedCiaTest?.cia_test_id ?? ""}
-                  onChange={handleCiaTestChange}
-                >
-                  {ciaTests.map((t) => (
-                    <option key={t.cia_test_id} value={t.cia_test_id}>
-                      {t.test_name}
-                      {!t.has_template ? " (No Template)" : ""}
-                      {t.job_status
-                        ? ` — ${t.job_status === "COMPLETED"
-                          ? "✓ Extracted"
-                          : t.job_status === "PROCESSING"
-                            ? "⟳ Processing"
-                            : "Pending"
-                        }`
-                        : ""}
-                    </option>
-                  ))}
-                </StyledSelect>
-              )}
-              {selectedCiaTest && !selectedCiaTest.has_template && (
-                <span className="ui-badge-warning">
-                  No Template Assigned
-                </span>
-              )}
-              {selectedCiaTest?.job_status && (
-                <span className={getStatusBadgeClass(selectedCiaTest.job_status)}>
-                  {selectedCiaTest.job_status}
-                </span>
-              )}
+        {/* Sub-section bar for MCQ Section and CIA Section */}
+        {mainSection !== "dashboard" && (
+          <div className="ui-card !py-1.5 !px-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 overflow-x-auto">
+              {(mainSection === "mcq" ? MCQ_SUB_TABS : CIA_SUB_TABS).map((sub) => {
+                const SubIcon = sub.icon;
+                const isSubActive = activeTab === sub.id;
+                return (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    onClick={() => handleSelectSubTab(sub.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold whitespace-nowrap cursor-pointer transition ${
+                      isSubActive
+                        ? "bg-indigo-50 text-[#2E24F6] border border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800"
+                        : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent"
+                    }`}
+                  >
+                    <SubIcon className="h-3.5 w-3.5" />
+                    <span>{sub.label}</span>
+                  </button>
+                );
+              })}
             </div>
+
+            {/* Assessment selector inline on CIA-dependent tabs to save vertical space */}
+            {!isCiaIndependent && (
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="ui-label !mb-0 !text-[10px] inline-flex items-center uppercase leading-none whitespace-nowrap">
+                  Assessment:
+                </label>
+                {loadingTests ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#1D0EFF]" />
+                ) : (
+                  <StyledSelect
+                    className="ui-select cursor-pointer !h-7 !py-0.5 !text-xs !pr-3 min-w-[200px] max-w-[320px]"
+                    value={selectedCiaTest?.cia_test_id ?? ""}
+                    onChange={handleCiaTestChange}
+                  >
+                    {ciaTests.map((t) => (
+                      <option key={t.cia_test_id} value={t.cia_test_id}>
+                        {t.test_name}
+                        {!t.has_template ? " (No Template)" : ""}
+                        {t.job_status
+                          ? ` — ${t.job_status === "COMPLETED"
+                            ? "✓ Extracted"
+                            : t.job_status === "PROCESSING"
+                              ? "⟳ Processing"
+                              : "Pending"
+                          }`
+                          : ""}
+                      </option>
+                    ))}
+                  </StyledSelect>
+                )}
+                {selectedCiaTest && !selectedCiaTest.has_template && (
+                  <span className="ui-badge-warning !text-[10px] !py-0.5">
+                    No Template Assigned
+                  </span>
+                )}
+                {selectedCiaTest?.job_status && (
+                  <span className={`${getStatusBadgeClass(selectedCiaTest.job_status)} !text-[10px] !py-0.5`}>
+                    {selectedCiaTest.job_status}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -283,7 +375,7 @@ function InstanceDashboardPage() {
           </div>
         )}
 
-        {/* CIA Question Sets — instructor-authored/assembled sets scoped to this course & classroom (Section 1.3) */}
+        {/* MCQ Question Sets — instructor-authored/assembled sets scoped to this course & classroom */}
         {activeTab === "question-sets" && (
           <div className="w-full pb-16">
             <CourseQuestionBankTab

@@ -39,7 +39,7 @@ const QuestionSetCard = ({
         <span
           className="rounded-lg px-2.5 py-1 text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300"
         >
-          Question Set
+          MCQ Question Set
         </span>
         <div className="flex items-center gap-1.5 text-xs text-slate-500">
           <Calendar className="h-3.5 w-3.5" />
@@ -86,7 +86,7 @@ const QuestionSetCard = ({
         onClick={onOpen}
         className="flex w-full items-center justify-center gap-2 rounded-xl bg-gray-900 py-3 text-sm font-semibold text-white hover:opacity-90"
       >
-        Open Question Set <ArrowRight className="h-4 w-4" />
+        Open MCQ Question Set <ArrowRight className="h-4 w-4" />
       </button>
     </div>
   </div>

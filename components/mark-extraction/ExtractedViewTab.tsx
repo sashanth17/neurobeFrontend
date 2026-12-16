@@ -993,7 +993,7 @@ export default function ExtractedViewTab({ ciaTestId, instanceId, onGoToExtracti
   };
 
   return (
-    <div className="h-full flex flex-col overflow-y-auto bg-[#f8f9ff]/60 dark:bg-gray-900 p-4 xl:p-5 space-y-4">
+    <div className="h-full flex flex-col overflow-hidden bg-[#f8f9ff]/60 dark:bg-gray-900 p-2 xl:p-2.5 space-y-1.5">
 
       {/* Partial Extraction Warning Banner */}
       {(results?.job_status === 'PARTIAL' || (results?.job_status === 'FAILED' && (results?.students?.length || 0) > 0)) && (
@@ -1024,10 +1024,10 @@ export default function ExtractedViewTab({ ciaTestId, instanceId, onGoToExtracti
 
       {/* ── 0. Job Selector Bar (Switch between multiple extraction jobs) ── */}
       {availableJobs.length > 0 && (
-        <div className="ui-card-compact flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <Layers className="w-4 h-4 text-[#1D0EFF] dark:text-indigo-400 shrink-0" />
-            <span className="ui-label uppercase">Extraction Job:</span>
+        <div className="ui-card-compact !py-1 !px-2.5 flex flex-wrap items-center justify-between gap-2 flex-shrink-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <Layers className="w-3.5 h-3.5 text-[#1D0EFF] dark:text-indigo-400 shrink-0" />
+            <span className="ui-label !text-[10px] uppercase">Extraction Job:</span>
             <StyledSelect
               value={String(selectedJobId ?? results?.job_id ?? '')}
               onChange={(e) => {
@@ -1035,7 +1035,7 @@ export default function ExtractedViewTab({ ciaTestId, instanceId, onGoToExtracti
                 setSelectedJobId(newJobId);
                 fetchResults(newJobId);
               }}
-              className="ui-select cursor-pointer !h-9 !py-1.5 !pr-3.5 min-w-[240px]"
+              className="ui-select cursor-pointer !h-7 !py-0.5 !text-xs !pr-3 min-w-[220px]"
             >
               {availableJobs.map((j, idx) => {
                 const dateStr = j.created_at ? new Date(j.created_at).toLocaleString('en-US', {
@@ -1055,8 +1055,8 @@ export default function ExtractedViewTab({ ciaTestId, instanceId, onGoToExtracti
             </StyledSelect>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="ui-badge-pill !py-1 !px-2.5 font-mono text-[11px]">
+          <div className="flex items-center gap-1.5">
+            <span className="ui-badge-pill !py-0.5 !px-2 font-mono text-[10px]">
               {availableJobs.length} {availableJobs.length === 1 ? 'batch job' : 'batch jobs'} recorded
             </span>
             <button
@@ -1065,23 +1065,23 @@ export default function ExtractedViewTab({ ciaTestId, instanceId, onGoToExtracti
                 fetchJobs();
                 fetchResults(selectedJobId ?? undefined);
               }}
-              className="ui-btn-secondary-sm !h-9 !px-2.5 cursor-pointer"
+              className="ui-btn-secondary-sm !h-7 !px-2 cursor-pointer"
               title="Refresh job list & results"
             >
-              <RefreshCw className="w-3.5 h-3.5" />
+              <RefreshCw className="w-3 h-3" />
             </button>
           </div>
         </div>
       )}
 
       {/* ── 1. Filter Bar & Share Task Action (ui-card-compact) ──────────────── */}
-      <div className="ui-card-compact flex flex-wrap items-center justify-between gap-3 flex-shrink-0">
-        <div className="ui-tab-bar-in !flex-nowrap max-w-full overflow-x-auto scrollbar-thin">
+      <div className="ui-card-compact !py-1 !px-2.5 flex flex-wrap items-center justify-between gap-2 flex-shrink-0">
+        <div className="ui-tab-bar-in !p-0.5 !flex-nowrap max-w-full overflow-x-auto scrollbar-thin">
           {/* All */}
           <button
             type="button"
             onClick={() => setActiveFilter('ALL')}
-            className={`ui-tab-pill !px-3 !py-1.5 cursor-pointer ${
+            className={`ui-tab-pill !px-2.5 !py-1 !text-[11px] cursor-pointer ${
               activeFilter === 'ALL' ? 'ui-tab-pill-active' : 'ui-tab-pill-idle'
             }`}
           >
@@ -1186,24 +1186,24 @@ export default function ExtractedViewTab({ ciaTestId, instanceId, onGoToExtracti
         </div>
 
         {/* Share Button, Delete Job & Search */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="ui-search-wrap w-56">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+        <div className="flex flex-wrap items-center gap-1.5">
+          <div className="ui-search-wrap w-48">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3 w-3 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               placeholder="Search student or reg no..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="ui-search-input !h-9"
+              className="ui-search-input !h-7 !text-[11px] !pl-8"
             />
           </div>
 
           <button
             type="button"
             onClick={handleShareTask}
-            className="ui-btn-secondary-sm cursor-pointer"
+            className="ui-btn-secondary-sm !h-7 !px-2.5 !text-[11px] cursor-pointer"
           >
-            <Share2 className="h-3.5 w-3.5" />
+            <Share2 className="h-3 w-3" />
             <span>Share</span>
           </button>
 
@@ -1211,36 +1211,36 @@ export default function ExtractedViewTab({ ciaTestId, instanceId, onGoToExtracti
             <button
               type="button"
               onClick={() => setShowDeleteModal(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-rose-200 dark:border-rose-900/60 bg-rose-50/80 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/60 transition shadow-2xs cursor-pointer"
+              className="inline-flex items-center gap-1 h-7 px-2.5 rounded-xl text-[11px] font-semibold border border-rose-200 dark:border-rose-900/60 bg-rose-50/80 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/60 transition shadow-2xs cursor-pointer"
               title="Delete this extraction job and all associated files"
             >
-              <Trash2 className="h-3.5 w-3.5 text-rose-500" />
+              <Trash2 className="h-3 w-3 text-rose-500" />
               <span>Delete Job</span>
             </button>
           )}
         </div>
       </div>
 
-      {/* ── 2. Horizontal Student Cards Rail / Carousel ────────────────────── */}
+      {/* ── 2. Compact Horizontal Student Cards Rail ────────────────────── */}
       <div className="relative flex items-center flex-shrink-0 group">
         {/* Left Scroll Button */}
         <button
           type="button"
           onClick={() => scrollRail('left')}
           title="Scroll Left"
-          className="absolute -left-2 z-10 p-2 rounded-full bg-white dark:bg-gray-800 border border-[#eceffb] dark:border-gray-700 shadow-sm text-slate-500 hover:text-[#1D0EFF] hover:border-indigo-300 transition cursor-pointer"
+          className="absolute -left-1.5 z-10 p-1 rounded-full bg-white dark:bg-gray-800 border border-[#eceffb] dark:border-gray-700 shadow-sm text-slate-500 hover:text-[#1D0EFF] hover:border-indigo-300 transition cursor-pointer"
         >
-          <ChevronLeft className="h-4 w-4" />
+          <ChevronLeft className="h-3.5 w-3.5" />
         </button>
 
         {/* Horizontal Scroll Area */}
         <div
           ref={studentRailRef}
-          className="w-full flex items-center space-x-3 overflow-x-auto py-2 px-1 scroll-smooth no-scrollbar"
+          className="w-full flex items-center space-x-2 overflow-x-auto py-0.5 px-1 scroll-smooth no-scrollbar"
           style={{ scrollbarWidth: 'none' }}
         >
           {filteredStudents.length === 0 ? (
-            <div className="ui-subcard w-full py-6 text-center text-xs text-slate-400">
+            <div className="ui-subcard w-full py-2 text-center text-xs text-slate-400">
               No students match the selected filter.
             </div>
           ) : (
@@ -1262,50 +1262,48 @@ export default function ExtractedViewTab({ ciaTestId, instanceId, onGoToExtracti
                       setActivePage(student.source_pages[0]);
                     }
                   }}
-                  className={`ui-subcard w-56 shrink-0 !p-3 cursor-pointer text-left transition-all duration-150 relative ${isSelected
-                    ? '!border-[#1D0EFF] !bg-indigo-50/40 dark:!bg-indigo-950/30 ring-2 ring-[#1D0EFF]/15 shadow-md'
+                  className={`ui-subcard w-44 shrink-0 !px-2.5 !py-1.5 !rounded-lg cursor-pointer text-left transition-all duration-150 relative ${isSelected
+                    ? '!border-[#1D0EFF] !bg-indigo-50/40 dark:!bg-indigo-950/30 ring-1 ring-[#1D0EFF]/25 shadow-sm'
                     : isPaperMismatch
-                      ? '!border-amber-400 !bg-amber-50/70 dark:!bg-amber-950/30 hover:!border-amber-500 hover:shadow-md'
+                      ? '!border-amber-400 !bg-amber-50/70 dark:!bg-amber-950/30 hover:!border-amber-500'
                       : isUnmapped
-                        ? '!border-indigo-200 !bg-indigo-50/20 dark:!bg-indigo-950/15 hover:!border-indigo-300 hover:shadow-md'
-                        : 'hover:!border-indigo-300 dark:hover:!border-indigo-700 hover:shadow-md'
+                        ? '!border-indigo-200 !bg-indigo-50/20 dark:!bg-indigo-950/15 hover:!border-indigo-300'
+                        : 'hover:!border-indigo-300 dark:hover:!border-indigo-700'
                     }`}
                 >
-                  {/* Student Name */}
-                  <div className={`font-bold text-xs truncate ${isUnmapped ? 'text-indigo-900 dark:text-indigo-200' : 'text-slate-900 dark:text-white'
-                    }`}>
-                    {student.student_name || (isUnmapped ? 'Unmapped Answer Sheet' : 'Unknown Student')}
-                  </div>
-
-                  {/* Register Number */}
-                  <div className="text-[11px] text-slate-400 font-mono mt-0.5 truncate">
-                    {student.actual_reg_number || student.register_number || 'No reg number detected'}
-                  </div>
-
-                  {/* Marks & Status Badge */}
-                  <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-slate-100 dark:border-gray-700/60">
-                    <span className={`text-xs font-black font-mono ${isSelected ? 'text-[#1D0EFF] dark:text-indigo-300' : 'text-slate-900 dark:text-white'}`}>
+                  {/* Line 1: Student Name + Marks */}
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className={`font-bold text-[11px] truncate ${isUnmapped ? 'text-indigo-900 dark:text-indigo-200' : 'text-slate-900 dark:text-white'}`}>
+                      {student.student_name || (isUnmapped ? 'Unmapped Sheet' : 'Unknown Student')}
+                    </span>
+                    <span className={`text-[11px] font-black font-mono shrink-0 ${isSelected ? 'text-[#1D0EFF] dark:text-indigo-300' : 'text-slate-900 dark:text-white'}`}>
                       {student.final_total_mark !== undefined ? student.final_total_mark : '-'}/{student.actual_max_mark || 50}
                     </span>
+                  </div>
 
-                    {/* Status Pill Badge */}
+                  {/* Line 2: Register Number + Status Pill */}
+                  <div className="flex items-center justify-between gap-1 mt-0.5">
+                    <span className="text-[10px] text-slate-400 font-mono truncate">
+                      {student.actual_reg_number || student.register_number || 'No reg no'}
+                    </span>
+
                     {isConfirmed ? (
-                      <span className="ui-badge-success !text-[10px] !py-0.5">
-                        <CheckCircle2 className="h-3 w-3" />
+                      <span className="ui-badge-success !text-[9px] !py-0 !px-1.5 shrink-0">
+                        <CheckCircle2 className="h-2.5 w-2.5" />
                         Confirmed
                       </span>
                     ) : isUnmapped ? (
-                      <span className="ui-badge-purple !text-[10px] !py-0.5">
-                        <UserPlus className="h-3 w-3" />
+                      <span className="ui-badge-purple !text-[9px] !py-0 !px-1.5 shrink-0">
+                        <UserPlus className="h-2.5 w-2.5" />
                         Unmapped
                       </span>
                     ) : isPaperMismatch ? (
-                      <span className="ui-badge-warning !text-[10px] !py-0.5">
-                        <AlertTriangle className="h-3 w-3" />
+                      <span className="ui-badge-warning !text-[9px] !py-0 !px-1.5 shrink-0">
+                        <AlertTriangle className="h-2.5 w-2.5" />
                         Mismatch
                       </span>
                     ) : (
-                      <span className="ui-badge-code !text-[10px] !py-0.5 !text-slate-600 !bg-slate-100 !border-slate-200">
+                      <span className="ui-badge-code !text-[9px] !py-0 !px-1.5 !text-slate-600 !bg-slate-100 !border-slate-200 shrink-0">
                         <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
                         Pending
                       </span>
@@ -1322,9 +1320,9 @@ export default function ExtractedViewTab({ ciaTestId, instanceId, onGoToExtracti
           type="button"
           onClick={() => scrollRail('right')}
           title="Scroll Right"
-          className="absolute -right-2 z-10 p-2 rounded-full bg-white dark:bg-gray-800 border border-[#eceffb] dark:border-gray-700 shadow-sm text-slate-500 hover:text-[#1D0EFF] hover:border-indigo-300 transition cursor-pointer"
+          className="absolute -right-1.5 z-10 p-1 rounded-full bg-white dark:bg-gray-800 border border-[#eceffb] dark:border-gray-700 shadow-sm text-slate-500 hover:text-[#1D0EFF] hover:border-indigo-300 transition cursor-pointer"
         >
-          <ChevronRight className="h-4 w-4" />
+          <ChevronRight className="h-3.5 w-3.5" />
         </button>
       </div>
 
@@ -1359,14 +1357,14 @@ export default function ExtractedViewTab({ ciaTestId, instanceId, onGoToExtracti
         </div>
       )}
 
-      {/* ── 3. Main Workspace Layout (2 Columns: Left = Document, Right = Verification) ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 min-h-[620px]">
+      {/* ── 3. Main Workspace Layout (2 Columns: Left = Document, Right = Verification, ~80% height) ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-0">
 
         {/* ── Left Column: Physical Answer Script Viewer (Dark Canvas) ─────── */}
-        <div className="lg:col-span-6 xl:col-span-6 bg-gray-950 rounded-2xl border border-gray-800 shadow-sm flex flex-col overflow-hidden h-[680px]">
+        <div className="lg:col-span-6 xl:col-span-6 bg-gray-950 rounded-xl border border-gray-800 shadow-sm flex flex-col overflow-hidden h-full min-h-0">
 
           {/* Canvas Top Bar */}
-          <div className="px-4 py-2.5 bg-gray-900/90 backdrop-blur-md border-b border-gray-800 flex items-center justify-between text-xs text-gray-300 flex-shrink-0">
+          <div className="px-3 py-1.5 bg-gray-900/90 backdrop-blur-md border-b border-gray-800 flex items-center justify-between text-xs text-gray-300 flex-shrink-0">
             {/* File info */}
             <div className="flex items-center space-x-2 truncate">
               <FileText className="h-4 w-4 text-violet-400 flex-shrink-0" />
@@ -1492,15 +1490,15 @@ export default function ExtractedViewTab({ ciaTestId, instanceId, onGoToExtracti
         </div>
 
         {/* ── Right Column: Marks Verification & Student Details ──────────── */}
-        <div className="lg:col-span-6 xl:col-span-6 ui-subcard !p-5 xl:!p-6 flex flex-col h-[680px] overflow-hidden">
+        <div className="lg:col-span-6 xl:col-span-6 ui-subcard !p-3 xl:!p-4 flex flex-col h-full min-h-0 overflow-hidden">
           {selectedStudent ? (
-            <div className="flex-1 flex flex-col h-full overflow-hidden">
+            <div className="flex-1 flex flex-col h-full min-h-0 overflow-hidden">
 
               {/* Student Header */}
-              <div className="flex items-start justify-between pb-4 border-b border-slate-100 dark:border-gray-700/60 flex-shrink-0">
+              <div className="flex items-start justify-between pb-2.5 border-b border-slate-100 dark:border-gray-700/60 flex-shrink-0">
                 <div>
-                  <div className="flex items-center gap-2.5 flex-wrap">
-                    <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
                       {selectedStudent.student_name || (isSelectedUnmapped ? 'Unmapped Answer Sheet' : 'Unknown Student')}
                     </h2>
                     {isSelectedUnmapped && (
@@ -1544,11 +1542,11 @@ export default function ExtractedViewTab({ ciaTestId, instanceId, onGoToExtracti
 
                 {/* Final Total Display */}
                 <div className="text-right">
-                  <div className="text-2xl font-black text-slate-900 dark:text-white font-mono">
+                  <div className="text-xl font-black text-slate-900 dark:text-white font-mono">
                     <span className="text-[#1D0EFF] dark:text-indigo-400">{selectedStudent.final_total_mark}</span>
-                    <span className="text-slate-400 text-lg font-bold"> / {selectedStudent.actual_max_mark || 50}</span>
+                    <span className="text-slate-400 text-sm font-bold"> / {selectedStudent.actual_max_mark || 50}</span>
                   </div>
-                  <div className="text-[11px] text-slate-400 font-medium">
+                  <div className="text-[10px] text-slate-400 font-medium">
                     Final Total Mark
                   </div>
                 </div>
