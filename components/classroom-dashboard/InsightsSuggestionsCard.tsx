@@ -66,8 +66,8 @@ export default function InsightsSuggestionsCard({
   const suggestions = data?.suggestions || [];
 
   return (
-    <div className="ui-card !p-2.5 flex flex-col h-full min-h-0">
-      <div className="flex items-center justify-between gap-2 mb-1.5 flex-shrink-0">
+    <div className="ui-card !p-3.5 flex flex-col">
+      <div className="flex items-center justify-between gap-2 mb-2.5 flex-shrink-0">
         <div className="flex items-center gap-2 min-w-0">
           <Lightbulb className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
           <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">
@@ -104,13 +104,13 @@ export default function InsightsSuggestionsCard({
           <Loader2 className="w-5 h-5 animate-spin text-[#2E24F6]" />
         </div>
       ) : (
-        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 gap-2 overflow-y-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
           {/* Key Insights */}
-          <div className="grid grid-cols-2 gap-1.5 content-start">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 content-start">
             {insights.map((ins: any, idx: number) => (
               <div
                 key={idx}
-                className={`rounded-lg border p-1.5 text-[10px] ${
+                className={`rounded-lg border p-2.5 text-[11px] ${
                   ins.status === "warning"
                     ? "bg-amber-50/60 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800"
                     : ins.status === "success"
@@ -127,11 +127,11 @@ export default function InsightsSuggestionsCard({
           </div>
 
           {/* Suggestions */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 content-start">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 content-start">
             {suggestions.map((sug: any, idx: number) => (
               <div
                 key={idx}
-                className="rounded-lg border border-indigo-200/70 dark:border-indigo-900/60 bg-indigo-50/30 dark:bg-indigo-950/20 p-1.5 text-[10px] flex flex-col justify-between"
+                className="rounded-lg border border-indigo-200/70 dark:border-indigo-900/60 bg-indigo-50/30 dark:bg-indigo-950/20 p-2.5 text-[11px] flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between gap-1">

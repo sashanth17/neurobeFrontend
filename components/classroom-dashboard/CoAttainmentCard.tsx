@@ -38,8 +38,8 @@ export default function CoAttainmentCard({
   const attainments = data?.attainments || [];
 
   return (
-    <div className="ui-card !p-2.5 flex flex-col h-full min-h-0">
-      <div className="flex items-center justify-between gap-2 mb-1.5 flex-shrink-0">
+    <div className="ui-card !p-3.5 flex flex-col h-full min-h-[250px] max-h-[340px]">
+      <div className="flex items-center justify-between gap-2 mb-2.5 flex-shrink-0">
         <div className="flex items-center gap-1.5 min-w-0">
           <Target className="w-3.5 h-3.5 text-[#2E24F6] flex-shrink-0" />
           <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">

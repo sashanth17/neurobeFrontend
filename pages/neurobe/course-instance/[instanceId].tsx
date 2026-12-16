@@ -152,9 +152,9 @@ function InstanceDashboardPage() {
 
   return (
     <div
-      className={`flex flex-col space-y-2 ${activeTab === "co-po-attainment" || activeTab === "question-sets" || activeTab === "mcq-test-execution"
-          ? "min-h-full pb-8"
-          : "h-[calc(100vh-72px)] overflow-hidden"
+      className={`flex flex-col space-y-3 ${activeTab === "co-po-attainment" || activeTab === "dashboard" || activeTab === "question-sets" || activeTab === "mcq-test-execution"
+          ? "min-h-full pb-6"
+          : "h-[calc(100vh-80px)] overflow-hidden"
         }`}
     >
       {/* ── Compact 10% Top Panel on Dashboard Tab, Standard PageHeader on Others ── */}
@@ -318,14 +318,14 @@ function InstanceDashboardPage() {
       {/* ── Tab Content ──────────────────────────────────────────────────────── */}
       <div
         className={
-          activeTab === "co-po-attainment" || activeTab === "question-sets" || activeTab === "mcq-test-execution"
+          activeTab === "co-po-attainment" || activeTab === "dashboard" || activeTab === "question-sets" || activeTab === "mcq-test-execution"
             ? "flex-1 min-h-0"
             : "flex-1 min-h-0 overflow-hidden"
         }
       >
         {/* Classroom Dashboard — primary intelligence view */}
         {activeTab === "dashboard" && (
-          <div className="w-full h-full min-h-0">
+          <div className="w-full">
             <ClassroomDashboard
               instanceId={instanceId as string}
               courseId={courseId as string}

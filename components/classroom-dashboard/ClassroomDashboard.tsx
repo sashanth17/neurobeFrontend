@@ -127,11 +127,11 @@ export default function ClassroomDashboard({
   }
 
   return (
-    <div className="h-full w-full flex flex-col gap-2 overflow-hidden">
+    <div className="w-full flex flex-col gap-4">
       {/* ── Always-Visible Parent Section (#2 Summary Cards + #1 Filtering) ── */}
-      <div className="sticky top-0 z-20 flex-shrink-0 flex flex-col gap-1.5 bg-slate-50/90 dark:bg-slate-950/90 backdrop-blur-sm">
+      <div className="sticky top-0 z-20 flex flex-col gap-2.5 py-1 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm">
         {/* #2: One Row, Four Summary Columns */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="ui-card !p-2 flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center flex-shrink-0">
               <BookOpen className="w-4 h-4 text-[#2E24F6]" />
@@ -214,9 +214,9 @@ export default function ClassroomDashboard({
         </div>
 
         {/* #1: Extendable Scrollable Filtering Boxes */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {/* CIA Assessments Filter Box */}
-          <div className="ui-card !p-2 flex flex-col gap-1">
+          <div className="ui-card !p-2.5 flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-extrabold text-slate-700 dark:text-slate-200">
                 CIA Assessments ({selectedCiaIds?.length ?? 0}/{ciaTests.length})
@@ -289,7 +289,7 @@ export default function ClassroomDashboard({
           </div>
 
           {/* MCQ Tests Filter Box */}
-          <div className="ui-card !p-2 flex flex-col gap-1">
+          <div className="ui-card !p-2.5 flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-extrabold text-slate-700 dark:text-slate-200">
                 MCQ Tests ({selectedMcqIds?.length ?? 0}/{mcqTests.length})
@@ -364,10 +364,10 @@ export default function ClassroomDashboard({
         </div>
       </div>
 
-      {/* ── Single-View Dashboard Grid (Zero Outer Scroll) ── */}
-      <div className="flex-1 min-h-0 grid grid-rows-[1.15fr_1fr_0.75fr] gap-2">
+      {/* ── Dashboard Grid (Spacious, Gently Scrollable) ── */}
+      <div className="flex flex-col gap-4">
         {/* Row 1: Components #3, #4, #5, #6 */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2 min-h-0">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
           <CiaDistributionCard instanceId={instanceId} selectedCiaIds={selectedCiaIds} />
           <McqDistributionCard instanceId={instanceId} selectedMcqIds={selectedMcqIds} />
           <CiaKLevelCard
@@ -385,17 +385,17 @@ export default function ClassroomDashboard({
         </div>
 
         {/* Row 2: Components #7 (CO Attainment) & #8 (CO-PO Matrix) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-2 min-h-0">
-          <div className="lg:col-span-4 min-h-0 h-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <div className="lg:col-span-4">
             <CoAttainmentCard instanceId={instanceId} selectedCiaIds={selectedCiaIds} />
           </div>
-          <div className="lg:col-span-8 min-h-0 h-full">
+          <div className="lg:col-span-8">
             <CopoMatrixCard instanceId={instanceId} selectedCiaIds={selectedCiaIds} />
           </div>
         </div>
 
         {/* Row 3: Component #9 (Key Insights & Suggestions) */}
-        <div className="min-h-0 h-full">
+        <div>
           <InsightsSuggestionsCard
             instanceId={instanceId}
             selectedCiaIds={selectedCiaIds}
