@@ -100,17 +100,17 @@ export default function InsightsSuggestionsCard({
       </div>
 
       {loading && !data ? (
-        <div className="flex-1 flex items-center justify-center py-3">
+        <div className="flex-1 flex items-center justify-center py-6">
           <Loader2 className="w-5 h-5 animate-spin text-[#2E24F6]" />
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* Key Insights */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 content-start">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 content-start">
             {insights.map((ins: any, idx: number) => (
               <div
                 key={idx}
-                className={`rounded-lg border p-2.5 text-[11px] ${
+                className={`rounded-lg border p-3 text-xs ${
                   ins.status === "warning"
                     ? "bg-amber-50/60 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800"
                     : ins.status === "success"
@@ -118,8 +118,10 @@ export default function InsightsSuggestionsCard({
                     : "bg-slate-50/70 border-slate-200 dark:bg-slate-800/50 dark:border-slate-700"
                 }`}
               >
-                <div className="font-bold text-slate-800 dark:text-slate-100 truncate">{ins.title}</div>
-                <div className="text-slate-600 dark:text-slate-300 line-clamp-2 mt-0.5 leading-snug">
+                <div className="font-bold text-slate-800 dark:text-slate-100 leading-snug">
+                  {ins.title}
+                </div>
+                <div className="text-slate-600 dark:text-slate-300 mt-1 leading-relaxed break-words">
                   {ins.description}
                 </div>
               </div>
@@ -127,20 +129,20 @@ export default function InsightsSuggestionsCard({
           </div>
 
           {/* Suggestions */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 content-start">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 content-start">
             {suggestions.map((sug: any, idx: number) => (
               <div
                 key={idx}
-                className="rounded-lg border border-indigo-200/70 dark:border-indigo-900/60 bg-indigo-50/30 dark:bg-indigo-950/20 p-2.5 text-[11px] flex flex-col justify-between"
+                className="rounded-lg border border-indigo-200/70 dark:border-indigo-900/60 bg-indigo-50/30 dark:bg-indigo-950/20 p-3 text-xs flex flex-col justify-between gap-2"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="font-bold text-slate-800 dark:text-slate-100 truncate flex items-center gap-1">
-                      <Sparkles className="w-2.5 h-2.5 text-amber-500 flex-shrink-0" />
-                      {sug.title}
+                  <div className="flex items-start justify-between gap-1.5">
+                    <span className="font-bold text-slate-800 dark:text-slate-100 leading-snug flex items-start gap-1">
+                      <Sparkles className="w-3 h-3 text-amber-500 flex-shrink-0 mt-0.5" />
+                      <span>{sug.title}</span>
                     </span>
                     <span
-                      className={`px-1 py-0.2 rounded text-[8px] font-bold flex-shrink-0 ${
+                      className={`px-1.5 py-0.5 rounded text-[9px] font-bold flex-shrink-0 ${
                         sug.priority === "High"
                           ? "bg-rose-100 text-rose-700"
                           : sug.priority === "Medium"
@@ -151,12 +153,12 @@ export default function InsightsSuggestionsCard({
                       {sug.priority}
                     </span>
                   </div>
-                  <p className="text-slate-600 dark:text-slate-300 line-clamp-2 mt-0.5 leading-snug">
+                  <p className="text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed break-words">
                     {sug.action}
                   </p>
                 </div>
                 {sug.timeline && (
-                  <div className="text-[9px] font-semibold text-indigo-600 dark:text-indigo-400 mt-1">
+                  <div className="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400">
                     {sug.timeline}
                   </div>
                 )}
