@@ -25,11 +25,18 @@ import DeptBatchCiaCard from "./DeptBatchCiaCard";
 import DeptBatchMcqCard from "./DeptBatchMcqCard";
 import DeptBatchKLevelCard from "./DeptBatchKLevelCard";
 import DeptClassesPerformanceCard from "./DeptClassesPerformanceCard";
+import DeptAttentionRequiredCard from "./DeptAttentionRequiredCard";
 import DeptInsightsCard from "./DeptInsightsCard";
 
 const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
-export default function DepartmentAnalyticsDashboard() {
+interface DepartmentAnalyticsDashboardProps {
+  showAttentionRequired?: boolean;
+}
+
+export default function DepartmentAnalyticsDashboard({
+  showAttentionRequired = false,
+}: DepartmentAnalyticsDashboardProps) {
   const [loading, setLoading] = useState(true);
   const [overview, setOverview] = useState<any>(null);
   const [allDepts, setAllDepts] = useState<any[]>([]);
@@ -319,6 +326,11 @@ export default function DepartmentAnalyticsDashboard() {
         <DeptBatchMcqCard selectedDeptIds={selectedDeptIds} />
         <DeptBatchKLevelCard selectedDeptIds={selectedDeptIds} />
       </div>
+
+      {/* ── Attention Required (Academic Admin View) ── */}
+      {showAttentionRequired && (
+        <DeptAttentionRequiredCard selectedDeptIds={selectedDeptIds} syllabusThreshold={50} />
+      )}
 
       {/* ── Classes Performance & Anomaly Detection ── */}
       <DeptClassesPerformanceCard selectedDeptIds={selectedDeptIds} />

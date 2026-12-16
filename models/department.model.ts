@@ -384,6 +384,20 @@ const department = {
                 .catch((error) => reject(error.response?.data?.detail || error.response?.data?.message || error.message || error));
         });
     },
+
+    analytics_attention_required: (departmentIds?: (number | string)[], syllabusThreshold: number = 50) => {
+        return new Promise<any>((resolve, reject) => {
+            const params = new URLSearchParams();
+            if (departmentIds !== undefined) {
+                params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            params.append("syllabus_threshold", String(syllabusThreshold));
+            instance()
+                .get(`departments/analytics/attention-required?${params.toString()}`)
+                .then((res) => resolve(res.data))
+                .catch((error) => reject(error.response?.data?.detail || error.response?.data?.message || error.message || error));
+        });
+    },
 };
 
 export default department;
