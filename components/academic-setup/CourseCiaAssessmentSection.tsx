@@ -66,6 +66,17 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
   const [creatingDraft, setCreatingDraft] = useState(false);
   const [assigningTemplate, setAssigningTemplate] = useState(false);
 
+  // Create Assessment Basic Details Modal state
+  const [isCreateBasicModalOpen, setIsCreateBasicModalOpen] = useState(false);
+  const [basicDraftForm, setBasicDraftForm] = useState({
+    test_name: "",
+    test_code: "",
+    test_type: "CIA",
+    test_date: "",
+    start_time: "",
+    end_time: "",
+  });
+
   // Template modal state
   const [isCreateTemplateModalOpen, setIsCreateTemplateModalOpen] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState<QuestionPaperTemplate | null>(null);
@@ -141,10 +152,14 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
     loadCourseInstances();
   }, [loadCourseInstances]);
 
-  const populateScheduleForm = (test: CIATestItem) => {
+  const populateScheduleForm = (test: CIATestItem, instancesList: CourseInstanceOption[] = availableInstances) => {
     const instIds = (test.assigned_instances || [])
       .map((i) => i.course_instance_id || i.id)
       .filter((id): id is number => Boolean(id));
+
+    // Default to all available sections selected if none are assigned yet
+    const defaultIds =
+      instIds.length > 0 ? instIds : instancesList.map((inst) => inst.id);
 
     setSchedForm({
       test_name: test.test_name || "",
@@ -158,21 +173,61 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
       start_time: test.start_time || "",
       end_time: test.end_time || "",
       duration_minutes: test.duration_minutes || 90,
-      course_instance_ids: instIds,
+      course_instance_ids: defaultIds,
     });
   };
 
-  // ── Create New Assessment: immediately creates a Draft CIA entry ──────────
-  const handleCreateNewAssessment = async () => {
+  // Ensure all sections are selected by default once availableInstances finishes loading for an unassigned assessment
+  useEffect(() => {
+    if (
+      activeAssessment &&
+      (activeAssessment.assigned_instances?.length || 0) === 0 &&
+      availableInstances.length > 0 &&
+      schedForm.course_instance_ids.length === 0
+    ) {
+      setSchedForm((prev) => ({
+        ...prev,
+        course_instance_ids: availableInstances.map((inst) => inst.id),
+      }));
+    }
+  }, [availableInstances, activeAssessment, schedForm.course_instance_ids.length]);
+
+  // ── Open Basic Details Modal before creating a Draft CIA entry ──────────
+  const handleOpenCreateModal = () => {
+    const nextNum = activeTests.length + archivedTests.length + 1;
+    setBasicDraftForm({
+      test_name: `CIA - ${nextNum}`,
+      test_code: `${courseCode || "CIA"}-CIA${nextNum}`,
+      test_type: "CIA",
+      test_date: "",
+      start_time: "",
+      end_time: "",
+    });
+    setIsCreateBasicModalOpen(true);
+  };
+
+  // ── Create New Assessment: persists Draft CIA entry with basic details ──
+  const handleCreateNewAssessment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!basicDraftForm.test_name.trim()) {
+      Failure("Assessment name is required");
+      return;
+    }
     try {
       setCreatingDraft(true);
       const draft: any = await Models.cia_test.createDraft(validCourseId, {
-        test_type: "CIA",
+        test_name: basicDraftForm.test_name.trim(),
+        test_code: basicDraftForm.test_code.trim() || `${courseCode}-CIA`,
+        test_type: basicDraftForm.test_type || "CIA",
+        test_date: basicDraftForm.test_date || undefined,
+        start_time: basicDraftForm.start_time || undefined,
+        end_time: basicDraftForm.end_time || undefined,
       });
       await refreshCiaTests();
+      setIsCreateBasicModalOpen(false);
       setActiveAssessment(draft);
       setSelectedTemplateId(draft.question_paper_template_id || null);
-      populateScheduleForm(draft);
+      populateScheduleForm(draft, availableInstances);
       setFlowStep("template_selection");
       Success("New CIA assessment draft created");
     } catch (err: any) {
@@ -362,7 +417,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
           <button
             type="button"
             disabled={creatingDraft}
-            onClick={handleCreateNewAssessment}
+            onClick={handleOpenCreateModal}
             className={`ui-btn-primary !h-9 cursor-pointer ${
               flowStep !== "list" ? "ring-2 ring-indigo-300 dark:ring-indigo-700" : ""
             }`}
@@ -1047,6 +1102,134 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
         }}
         onSubmit={handleTemplateModalSubmit}
       />
+
+      {/* ── Create Assessment Basic Details Modal ──────────────────────────── */}
+      {isCreateBasicModalOpen && (
+        <div
+          className="ui-modal-backdrop"
+          onClick={() => !creatingDraft && setIsCreateBasicModalOpen(false)}
+        >
+          <form
+            onSubmit={handleCreateNewAssessment}
+            onClick={(e) => e.stopPropagation()}
+            className="ui-card max-w-lg w-full space-y-4 !p-5"
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="section-ti">New CIA Assessment Details</h3>
+                <p className="section-mini-cap mt-0.5">
+                  Enter the assessment name, date, and timing before selecting a template.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="sm:col-span-2">
+                <label className="ui-label">Assessment Name *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. CIA - I"
+                  value={basicDraftForm.test_name}
+                  onChange={(e) =>
+                    setBasicDraftForm({ ...basicDraftForm, test_name: e.target.value })
+                  }
+                  className="ui-input w-full"
+                />
+              </div>
+
+              <div>
+                <label className="ui-label">Assessment Code *</label>
+                <input
+                  type="text"
+                  required
+                  value={basicDraftForm.test_code}
+                  onChange={(e) =>
+                    setBasicDraftForm({ ...basicDraftForm, test_code: e.target.value })
+                  }
+                  className="ui-input w-full"
+                />
+              </div>
+
+              <div>
+                <label className="ui-label">Assessment Type</label>
+                <StyledSelect
+                  value={basicDraftForm.test_type}
+                  onChange={(e) =>
+                    setBasicDraftForm({ ...basicDraftForm, test_type: e.target.value })
+                  }
+                  className="ui-select w-full"
+                >
+                  <option value="CIA">CIA</option>
+                  <option value="MODEL">MODEL</option>
+                  <option value="RETEST">RETEST</option>
+                  <option value="QUIZ">QUIZ</option>
+                </StyledSelect>
+              </div>
+
+              <div>
+                <label className="ui-label">Exam Date</label>
+                <input
+                  type="date"
+                  value={basicDraftForm.test_date}
+                  onChange={(e) =>
+                    setBasicDraftForm({ ...basicDraftForm, test_date: e.target.value })
+                  }
+                  className="ui-input w-full"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="ui-label">Start Time</label>
+                  <input
+                    type="time"
+                    value={basicDraftForm.start_time}
+                    onChange={(e) =>
+                      setBasicDraftForm({ ...basicDraftForm, start_time: e.target.value })
+                    }
+                    className="ui-input w-full"
+                  />
+                </div>
+                <div>
+                  <label className="ui-label">End Time</label>
+                  <input
+                    type="time"
+                    value={basicDraftForm.end_time}
+                    onChange={(e) =>
+                      setBasicDraftForm({ ...basicDraftForm, end_time: e.target.value })
+                    }
+                    className="ui-input w-full"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                disabled={creatingDraft}
+                onClick={() => setIsCreateBasicModalOpen(false)}
+                className="ui-btn-secondary-sm cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={creatingDraft}
+                className="ui-btn-primary-sm cursor-pointer"
+              >
+                {creatingDraft ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <ArrowRight className="h-3.5 w-3.5" />
+                )}
+                <span>Create &amp; Choose Template</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* ── Cascade Delete Confirmation Modal ──────────────────────────────── */}
       {deleteTarget && (
