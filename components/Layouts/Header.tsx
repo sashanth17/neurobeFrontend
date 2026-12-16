@@ -281,7 +281,7 @@ const Header = () => {
   return (
     <>
     <header
-      className={`z-40 bg-[#faf9fe]/90 px-4 pt-3 backdrop-blur-sm dark:bg-[#060818]/90 lg:px-5 lg:pt-4 ${
+      className={`relative z-50 bg-[#faf9fe]/90 px-4 pt-3 backdrop-blur-sm dark:bg-[#060818]/90 lg:px-5 lg:pt-4 ${
         themeConfig.semidark && themeConfig.menu === "horizontal" ? "dark" : ""
       }`}
     >

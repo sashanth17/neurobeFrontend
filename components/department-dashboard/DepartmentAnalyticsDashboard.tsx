@@ -134,7 +134,7 @@ export default function DepartmentAnalyticsDashboard({
   return (
     <div className="w-full flex flex-col gap-4">
       {/* ── Always-Visible Sticky Parent Section ── */}
-      <div className="sticky top-0 z-20 flex flex-col gap-2.5 py-1 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm">
+      <div className="sticky top-0 z-10 flex flex-col gap-2.5 py-1 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm">
         {/* Summary Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2">
           <div className="ui-card !p-2 flex items-center gap-2">

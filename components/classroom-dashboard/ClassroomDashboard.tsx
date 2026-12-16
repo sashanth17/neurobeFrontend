@@ -129,7 +129,7 @@ export default function ClassroomDashboard({
   return (
     <div className="w-full flex flex-col gap-4">
       {/* ── Always-Visible Parent Section (#2 Summary Cards + #1 Filtering) ── */}
-      <div className="sticky top-0 z-20 flex flex-col gap-2.5 py-1 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm">
+      <div className="sticky top-0 z-10 flex flex-col gap-2.5 py-1 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm">
         {/* #2: One Row, Four Summary Columns */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="ui-card !p-2 flex items-center gap-2.5">

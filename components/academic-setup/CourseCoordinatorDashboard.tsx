@@ -132,7 +132,7 @@ export default function CourseCoordinatorDashboard({
   return (
     <div className="w-full flex flex-col gap-4">
       {/* ── Always-Visible Sticky Parent Section (#1 Classroom Filter + #2 Summary Cards) ── */}
-      <div className="sticky top-0 z-20 flex flex-col gap-2.5 py-1 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm">
+      <div className="sticky top-0 z-10 flex flex-col gap-2.5 py-1 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm">
         {/* #2: Small Summary Cards */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5">
           <div className="ui-card !p-2.5 flex items-center gap-2.5">
