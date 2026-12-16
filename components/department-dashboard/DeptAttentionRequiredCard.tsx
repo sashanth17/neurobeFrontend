@@ -6,11 +6,13 @@ import Models from "@/imports/models.import";
 interface DeptAttentionRequiredCardProps {
   selectedDeptIds: (number | string)[] | undefined;
   syllabusThreshold?: number;
+  hideRedirectActions?: boolean;
 }
 
 export default function DeptAttentionRequiredCard({
   selectedDeptIds,
   syllabusThreshold = 50,
+  hideRedirectActions = false,
 }: DeptAttentionRequiredCardProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
@@ -87,16 +89,18 @@ export default function DeptAttentionRequiredCard({
                       <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-extrabold text-[10px]">
                         {c.syllabus_pct}%
                       </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          router.push(`/neurobe/course-instance/${c.instance_id}?courseId=${c.course_id}`)
-                        }
-                        className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-                        title="View Classroom"
-                      >
-                        <ChevronRight className="w-3.5 h-3.5 text-slate-500" />
-                      </button>
+                      {!hideRedirectActions && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            router.push(`/neurobe/course-instance/${c.instance_id}?courseId=${c.course_id}`)
+                          }
+                          className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                          title="View Classroom"
+                        >
+                          <ChevronRight className="w-3.5 h-3.5 text-slate-500" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))
@@ -138,16 +142,18 @@ export default function DeptAttentionRequiredCard({
                       <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-extrabold text-[10px]">
                         {c.combined_score}%
                       </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          router.push(`/neurobe/course-instance/${c.instance_id}?courseId=${c.course_id}`)
-                        }
-                        className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-                        title="View Classroom"
-                      >
-                        <ChevronRight className="w-3.5 h-3.5 text-slate-500" />
-                      </button>
+                      {!hideRedirectActions && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            router.push(`/neurobe/course-instance/${c.instance_id}?courseId=${c.course_id}`)
+                          }
+                          className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                          title="View Classroom"
+                        >
+                          <ChevronRight className="w-3.5 h-3.5 text-slate-500" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))
@@ -189,16 +195,18 @@ export default function DeptAttentionRequiredCard({
                       <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-extrabold text-[10px]">
                         {c.combined_score}%
                       </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          router.push(`/neurobe/course-instance/${c.instance_id}?courseId=${c.course_id}`)
-                        }
-                        className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-                        title="View Classroom"
-                      >
-                        <ChevronRight className="w-3.5 h-3.5 text-slate-500" />
-                      </button>
+                      {!hideRedirectActions && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            router.push(`/neurobe/course-instance/${c.instance_id}?courseId=${c.course_id}`)
+                          }
+                          className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                          title="View Classroom"
+                        >
+                          <ChevronRight className="w-3.5 h-3.5 text-slate-500" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))

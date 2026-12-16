@@ -13,10 +13,12 @@ import Models from "@/imports/models.import";
 
 interface DeptClassesPerformanceCardProps {
   selectedDeptIds: (number | string)[] | undefined;
+  hideRedirectActions?: boolean;
 }
 
 export default function DeptClassesPerformanceCard({
   selectedDeptIds,
+  hideRedirectActions = false,
 }: DeptClassesPerformanceCardProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
@@ -93,7 +95,7 @@ export default function DeptClassesPerformanceCard({
                 <th className="text-center">Combined</th>
                 <th className="text-center">Delta vs Dept μ</th>
                 <th className="text-center">Impact / Anomaly</th>
-                <th className="text-right">Action</th>
+                {!hideRedirectActions && <th className="text-right">Action</th>}
               </tr>
             </thead>
             <tbody>
@@ -162,20 +164,22 @@ export default function DeptClassesPerformanceCard({
                       )}
                     </div>
                   </td>
-                  <td className="text-right">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        router.push(
-                          `/neurobe/course-instance/${c.instance_id}${c.course_id ? `?courseId=${c.course_id}` : ""}`
-                        )
-                      }
-                      className="ui-btn-secondary-sm cursor-pointer inline-flex items-center gap-1"
-                    >
-                      <span>View Full Page</span>
-                      <ChevronRight className="h-3 w-3" />
-                    </button>
-                  </td>
+                  {!hideRedirectActions && (
+                    <td className="text-right">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          router.push(
+                            `/neurobe/course-instance/${c.instance_id}${c.course_id ? `?courseId=${c.course_id}` : ""}`
+                          )
+                        }
+                        className="ui-btn-secondary-sm cursor-pointer inline-flex items-center gap-1"
+                      >
+                        <span>View Full Page</span>
+                        <ChevronRight className="h-3 w-3" />
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

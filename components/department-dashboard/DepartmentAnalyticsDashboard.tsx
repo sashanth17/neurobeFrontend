@@ -32,10 +32,12 @@ const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false })
 
 interface DepartmentAnalyticsDashboardProps {
   showAttentionRequired?: boolean;
+  hideRedirectActions?: boolean;
 }
 
 export default function DepartmentAnalyticsDashboard({
   showAttentionRequired = false,
+  hideRedirectActions = false,
 }: DepartmentAnalyticsDashboardProps) {
   const [loading, setLoading] = useState(true);
   const [overview, setOverview] = useState<any>(null);
@@ -329,14 +331,24 @@ export default function DepartmentAnalyticsDashboard({
 
       {/* ── Attention Required (Academic Admin View) ── */}
       {showAttentionRequired && (
-        <DeptAttentionRequiredCard selectedDeptIds={selectedDeptIds} syllabusThreshold={50} />
+        <DeptAttentionRequiredCard
+          selectedDeptIds={selectedDeptIds}
+          syllabusThreshold={50}
+          hideRedirectActions={hideRedirectActions}
+        />
       )}
 
       {/* ── Classes Performance & Anomaly Detection ── */}
-      <DeptClassesPerformanceCard selectedDeptIds={selectedDeptIds} />
+      <DeptClassesPerformanceCard
+        selectedDeptIds={selectedDeptIds}
+        hideRedirectActions={hideRedirectActions}
+      />
 
       {/* ── Courses Breakdown Table ── */}
-      <DeptCoursesBreakdownCard selectedDeptIds={selectedDeptIds} />
+      <DeptCoursesBreakdownCard
+        selectedDeptIds={selectedDeptIds}
+        hideRedirectActions={hideRedirectActions}
+      />
 
       {/* ── Key Insights & Suggestions / Remedies ── */}
       <DeptInsightsCard

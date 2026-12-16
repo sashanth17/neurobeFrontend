@@ -5,10 +5,12 @@ import Models from "@/imports/models.import";
 
 interface DeptCoursesBreakdownCardProps {
   selectedDeptIds: (number | string)[] | undefined;
+  hideRedirectActions?: boolean;
 }
 
 export default function DeptCoursesBreakdownCard({
   selectedDeptIds,
+  hideRedirectActions = false,
 }: DeptCoursesBreakdownCardProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
@@ -68,7 +70,7 @@ export default function DeptCoursesBreakdownCard({
                 <th className="text-center">Enrolled</th>
                 <th className="text-center">CIA Avg</th>
                 <th className="text-center">MCQ Avg</th>
-                <th className="text-right">Action</th>
+                {!hideRedirectActions && <th className="text-right">Action</th>}
               </tr>
             </thead>
             <tbody>
@@ -85,16 +87,18 @@ export default function DeptCoursesBreakdownCard({
                   <td className="ui-body-text text-center font-semibold">
                     {c.mcq_avg !== null && c.mcq_avg !== undefined ? `${c.mcq_avg}%` : "—"}
                   </td>
-                  <td className="text-right">
-                    <button
-                      type="button"
-                      onClick={() => router.push(`/neurobe/course-artifacts?course_id=${c.course_id}`)}
-                      className="ui-btn-secondary-sm cursor-pointer inline-flex items-center gap-1"
-                    >
-                      <span>View Full Page</span>
-                      <ChevronRight className="h-3 w-3" />
-                    </button>
-                  </td>
+                  {!hideRedirectActions && (
+                    <td className="text-right">
+                      <button
+                        type="button"
+                        onClick={() => router.push(`/neurobe/course-artifacts?course_id=${c.course_id}`)}
+                        className="ui-btn-secondary-sm cursor-pointer inline-flex items-center gap-1"
+                      >
+                        <span>View Full Page</span>
+                        <ChevronRight className="h-3 w-3" />
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
