@@ -1050,6 +1050,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
       {flowStep === "assembly" && selectedTemplateId && (
         <div className="space-y-2">
           <QuestionAssemblyStudio
+            key={`assembly-${activeAssessment?.id || "new"}-${selectedTemplateId}`}
             courseId={validCourseId}
             templateId={selectedTemplateId}
             courseCode={courseCode}
