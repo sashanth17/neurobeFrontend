@@ -75,15 +75,25 @@ export default function DeptMcqKLevelCard({
       colors: K_COLORS,
       plotOptions: { bar: { borderRadius: 2, columnWidth: "72%" } },
       dataLabels: { enabled: false },
-      xaxis: { categories, labels: { style: { fontSize: "9px", fontWeight: 600, colors: "#64748b" } } },
+      xaxis: {
+        categories,
+        labels: {
+          rotate: 0,
+          trim: true,
+          maxHeight: 42,
+          formatter: (v: string) =>
+            typeof v === "string" && v.length > 18 ? `${v.slice(0, 16)}…` : v,
+          style: { fontSize: "10px", fontWeight: 600, colors: "#64748b" },
+        },
+      },
       yaxis: { labels: { style: { fontSize: "9px", colors: "#64748b" } }, min: 0, forceNiceScale: true },
       legend: {
         position: "bottom",
-        fontSize: "9px",
+        fontSize: "10px",
         markers: { width: 8, height: 8 },
-        itemMargin: { horizontal: 4, vertical: 0 },
+        itemMargin: { horizontal: 6, vertical: 2 },
       },
-      grid: { borderColor: "#f1f5f9", padding: { top: -6, bottom: 0, left: 4, right: 4 } },
+      grid: { borderColor: "#f1f5f9", padding: { top: 4, bottom: 0, left: 10, right: 8 } },
       tooltip: {
         y: {
           formatter: (val: number, { seriesIndex, dataPointIndex }: any) => {
@@ -99,7 +109,7 @@ export default function DeptMcqKLevelCard({
   );
 
   return (
-    <div className="ui-card !p-3.5 flex flex-col justify-between h-full min-h-[300px]">
+    <div className="ui-card !p-3.5 flex flex-col h-full min-h-[300px]">
       <div className="flex items-center justify-between gap-2 mb-1.5">
         <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">
           MCQ K-Level by Department
@@ -143,12 +153,12 @@ export default function DeptMcqKLevelCard({
         </div>
       </div>
 
-      <div className="flex-1 min-h-[185px] flex items-center justify-center">
+      <div className="flex-1 min-h-[210px] flex items-center justify-center">
         {loading ? (
           <Loader2 className="w-5 h-5 animate-spin text-violet-600" />
         ) : data?.has_data ? (
           <div className="w-full h-full">
-            <ReactApexChart options={chartOptions} series={series} type="bar" height={195} />
+            <ReactApexChart options={chartOptions} series={series} type="bar" height={215} />
           </div>
         ) : (
           <p className="text-[11px] text-slate-400 font-medium">No MCQ K-level data for selection</p>
