@@ -17,7 +17,6 @@ import { Success, Failure, getAuthUser } from "@/utils/function.utils";
 import IconSearch from "@/components/Icon/IconSearch";
 import IconPlus from "@/components/Icon/IconPlus";
 import AcademicTable from "@/components/common-components/TableComponent";
-import PageHeader from "@/components/common-components/PageHeader";
 import StatTabCard from "@/components/academic-setup/StatTabCard";
 import StyledSelect from "@/components/academic-admin/StyledSelect";
 import { makeCourseOfferingColumns } from "@/components/course-offering/courseOfferingColumns";
@@ -445,29 +444,46 @@ const CourseOfferingPage = () => {
 
   return (
     <div className="min-h-screen space-y-4 pb-8">
-      {/* ── Hero Header ──────────────────────────────────────────────────── */}
-      <PageHeader
-        className="ui-hero-card-curve-bottom !mb-0"
-        title="Classrooms"
-        subtitle={`Manage section deliveries, monitor student rosters, and assign faculty.${
-          lastRefreshed
-            ? ` &nbsp;&bull;&nbsp; <span class="font-semibold text-slate-700 dark:text-slate-200">Synced ${lastRefreshed.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>`
-            : ""
-        }`}
-        icon={<Layers className="h-6 w-6 text-[#2E24F6]" />}
-        records={`${totalCount} Total`}
-        actionBtn2={{
-          label: "Enroll Students",
-          icon: <Users className="h-4 w-4" />,
-          onClick: () => router.push("/neurobe/student-enrollment"),
-          outline: true,
-        }}
-        actionBtn1={{
-          label: "Create Classroom",
-          icon: <IconPlus className="h-4 w-4" />,
-          onClick: openCreate,
-        }}
-      />
+      {/* ── Compact Top Header ───────────────────────────────────────────── */}
+      <div className="ui-card !py-2 !px-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Layers className="h-5 w-5 text-[#2E24F6] shrink-0" />
+          <h1 className="text-sm font-extrabold text-slate-800 dark:text-slate-100 truncate">
+            Classrooms
+          </h1>
+          <span className="ui-badge-code !text-[10px] !py-0.5 !px-1.5 shrink-0">
+            {totalCount} Total
+          </span>
+          {lastRefreshed && (
+            <span className="text-[11px] text-slate-400 hidden sm:inline">
+              • Synced{" "}
+              {lastRefreshed.toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => router.push("/neurobe/student-enrollment")}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition"
+          >
+            <Users className="h-3.5 w-3.5" />
+            <span>Enroll Students</span>
+          </button>
+          <button
+            type="button"
+            onClick={openCreate}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#2E24F6] hover:bg-[#2319d4] text-white px-2.5 py-1 text-[11px] font-bold cursor-pointer transition"
+          >
+            <IconPlus className="h-3.5 w-3.5" />
+            <span>Create Classroom</span>
+          </button>
+        </div>
+      </div>
 
       {/* ── Summary Stat Cards ───────────────────────────────────────────── */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
