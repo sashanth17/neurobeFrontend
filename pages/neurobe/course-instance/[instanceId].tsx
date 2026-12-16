@@ -18,7 +18,6 @@ import {
   BarChart3,
   Target,
 } from "lucide-react";
-import PageHeader from "@/components/common-components/PageHeader";
 import StyledSelect from "@/components/academic-admin/StyledSelect";
 import ExtractionTab from "@/components/mark-extraction/ExtractionTab";
 import ExtractedViewTab from "@/components/mark-extraction/ExtractedViewTab";
@@ -157,9 +156,9 @@ function InstanceDashboardPage() {
           : "h-[calc(100vh-80px)] overflow-hidden"
         }`}
     >
-      {/* ── Compact 10% Top Panel on Dashboard Tab, Standard PageHeader on Others ── */}
-      {activeTab === "dashboard" ? (
-        <div className="flex-shrink-0 ui-card !py-1.5 !px-3 flex flex-wrap items-center justify-between gap-2">
+      {/* ── Compact 10% Top Panel Across All Sections ── */}
+      <div className="flex-shrink-0 space-y-2">
+        <div className="ui-card !py-1.5 !px-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
@@ -215,58 +214,6 @@ function InstanceDashboardPage() {
             </button>
           </div>
         </div>
-      ) : (
-      <div className="flex-shrink-0 space-y-4">
-        <PageHeader
-          className="ui-hero-card-curve-bottom !mb-0"
-          title={
-            instanceDetail?.course_title ||
-            instanceDetail?.course_name ||
-            "Classroom Dashboard"
-          }
-          subtitle={`Classroom Intelligence &amp; Evaluation &bull; Section: <span class="font-semibold text-slate-700 dark:text-slate-200">${instanceDetail?.instance_name || `Classroom #${instanceId}`
-            }</span>${instanceDetail?.created_by_name
-              ? ` &bull; Faculty: <span class="font-semibold text-slate-700 dark:text-slate-200">${instanceDetail.created_by_name}</span>`
-              : ""
-            }`}
-          icon={<GraduationCap className="h-6 w-6 text-[#2E24F6]" />}
-          records={
-            instanceDetail?.course_code || (courseId ? `Course #${courseId}` : undefined)
-          }
-          record2={
-            instanceDetail?.semester ? `Sem ${instanceDetail.semester}` : undefined
-          }
-          record3={instanceDetail?.department_name || undefined}
-          actionBtn2={{
-            label: "Back",
-            icon: <ArrowLeft className="h-4 w-4" />,
-            onClick: () => router.push(`/neurobe/course-offering`),
-            outline: true,
-          }}
-          actionBtn1={{
-            label: "Update Syllabus Status",
-            icon: isCreator ? (
-              <CheckCircle2 className="h-4 w-4" />
-            ) : (
-              <Lock className="h-4 w-4" />
-            ),
-            onClick: () => setIsSyllabusModalOpen(true),
-          }}
-          tabs={TABS.map((t) => {
-            const TabIcon = t.icon;
-            return {
-              key: t.id,
-              label: t.label,
-              icon: (
-                <TabIcon
-                  className={`h-4 w-4 ${activeTab === t.id ? "text-white" : "text-tabicon"}`}
-                />
-              ),
-            };
-          })}
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-        />
 
         {/* Assessment selector bar — only shown for CIA-dependent tabs */}
         {!isCiaIndependent && (
@@ -313,7 +260,6 @@ function InstanceDashboardPage() {
           </div>
         )}
       </div>
-      )}
 
       {/* ── Tab Content ──────────────────────────────────────────────────────── */}
       <div
