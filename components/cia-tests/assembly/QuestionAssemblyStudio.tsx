@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import Models from "@/imports/models.import";
 import useQuestionAssembly from "@/hook/useQuestionAssembly";
-import AssemblyHeader from "@/components/cia-tests/assembly/AssemblyHeader";
 import BlueprintSlotsPane from "@/components/cia-tests/assembly/BlueprintSlotsPane";
 import CandidatePoolPane from "@/components/cia-tests/assembly/CandidatePoolPane";
 import AiGeneratorDrawer from "@/components/cia-tests/assembly/AiGeneratorDrawer";
@@ -10,7 +9,7 @@ import ManualQuestionModal from "@/components/cia-tests/assembly/ManualQuestionM
 import ExamPaperPreviewModal from "@/components/cia-tests/assembly/ExamPaperPreviewModal";
 import UploadPdfModal from "@/components/cia-tests/assembly/UploadPdfModal";
 import { CandidateQuestion } from "@/types/cia-test.types";
-import { Loader2, Sparkles, XCircle, AlertCircle, ArrowRight, ArrowLeft } from "lucide-react";
+import { Loader2, Sparkles, XCircle, AlertCircle, ArrowRight, ArrowLeft, Eye } from "lucide-react";
 
 import { useCourseOutcomes } from "@/hook/useCourseOutcomes";
 import ciaAssessmentService from "@/services/ciaAssessment.service";
@@ -207,15 +206,20 @@ export const QuestionAssemblyStudio: React.FC<QuestionAssemblyStudioProps> = ({
 
   return (
     <div className="space-y-2.5">
-      {/* Single-Row Compact Action Bar: Left = Template + Swap/Edit, Right = Schedule */}
+      {/* Single-Row Compact Action Bar: Left = Icon Back + Swap/Edit + Template, Right = Live Preview + Schedule */}
       <div className="ui-card-compact !py-1.5 !px-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2 min-w-0">
-          <span className="text-[11px] font-semibold text-slate-500">
-            Template:
-          </span>
-          <span className="ui-badge-code !text-[10px] !py-0.5 !px-2 truncate max-w-[260px]">
-            {template?.template_name || `Template #${validTemplateId}`}
-          </span>
+        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+          {onBackToTemplates && (
+            <button
+              type="button"
+              onClick={onBackToTemplates}
+              title="Back"
+              aria-label="Back"
+              className="ui-btn-secondary-sm !h-7 !w-7 !p-0 inline-flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+            </button>
+          )}
           {onBackToTemplates && (
             <button
               type="button"
@@ -234,48 +238,59 @@ export const QuestionAssemblyStudio: React.FC<QuestionAssemblyStudioProps> = ({
               <span>Edit Template</span>
             </button>
           )}
+          <span className="ui-badge-code !text-[10px] !py-0.5 !px-2 truncate max-w-[240px]">
+            {template?.template_name || `Template #${validTemplateId}`}
+          </span>
         </div>
 
-        {onProceedToSchedule && (() => {
-          const allAssigned =
-            assemblyStats.totalSlots > 0 &&
-            assemblyStats.assignedSlots >= assemblyStats.totalSlots;
-          return (
-            <button
-              type="button"
-              disabled={!allAssigned}
-              onClick={onProceedToSchedule}
-              title={
-                allAssigned
-                  ? "Proceed to schedule this CIA test"
-                  : `Assign questions to all ${assemblyStats.totalSlots} template slots first (${assemblyStats.assignedSlots}/${assemblyStats.totalSlots} assigned)`
-              }
-              className={`ui-btn-primary !h-7 !px-3 !text-[11px] ${
-                !allAssigned ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
-              }`}
-            >
-              <span>
-                {allAssigned
-                  ? "Schedule CIA Test with this Paper"
-                  : `Assign All Questions (${assemblyStats.assignedSlots}/${assemblyStats.totalSlots})`}
-              </span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-          );
-        })()}
-      </div>
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={handleOpenPreviewModal}
+            className="ui-btn-secondary-sm !h-7 !px-2.5 !text-[11px] cursor-pointer"
+          >
+            <Eye className="h-3.5 w-3.5" />
+            <span>Live Exam Paper Preview</span>
+          </button>
 
-      {/* Assembly Studio Header & Progress */}
-      <AssemblyHeader
-        courseId={validCourseId}
-        courseCode={courseInfo.code}
-        courseTitle={courseInfo.title}
-        template={template}
-        assemblyStats={assemblyStats}
-        onOpenPreview={handleOpenPreviewModal}
-        onOpenUploadPdf={() => setIsUploadPdfModalOpen(true)}
-        onBack={onBackToTemplates}
-      />
+          {onProceedToSchedule && (() => {
+            const hasSections = Boolean(template?.sections && template.sections.length > 0);
+            const allSectionsHaveSlots =
+              hasSections &&
+              template!.sections!.every((sec) => (sec.questions?.length || 0) > 0);
+            const allAssigned =
+              allSectionsHaveSlots &&
+              assemblyStats.totalSlots > 0 &&
+              assemblyStats.assignedSlots >= assemblyStats.totalSlots;
+            return (
+              <button
+                type="button"
+                disabled={!allAssigned}
+                onClick={() => {
+                  if (allAssigned) onProceedToSchedule();
+                }}
+                title={
+                  allAssigned
+                    ? "Proceed to schedule this CIA test"
+                    : `Assign questions to all ${assemblyStats.totalSlots} template slots first (${assemblyStats.assignedSlots}/${assemblyStats.totalSlots} assigned)`
+                }
+                className={`ui-btn-primary !h-7 !px-3 !text-[11px] ${
+                  !allAssigned
+                    ? "!opacity-45 !cursor-not-allowed !shadow-none"
+                    : "cursor-pointer"
+                }`}
+              >
+                <span>
+                  {allAssigned
+                    ? "Schedule CIA Test with this Paper"
+                    : `Assign All Questions (${assemblyStats.assignedSlots}/${assemblyStats.totalSlots})`}
+                </span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            );
+          })()}
+        </div>
+      </div>
 
       {/* CO Finalization Guard Banner */}
       {!isCoFinalized && (
