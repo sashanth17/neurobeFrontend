@@ -41,7 +41,7 @@ interface CourseCiaAssessmentSectionProps {
   initialSubTab?: string;
 }
 
-export type CiaFlowStep = "list" | "template_selection" | "assembly" | "schedule";
+export type CiaFlowStep = "list" | "template_selection" | "assembly" | "schedule" | "proceedings";
 
 const STATE_BADGE_MAP: Record<string, string> = {
   "Pending Template": "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
@@ -248,8 +248,11 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
       setFlowStep("template_selection");
     } else if (step === "assembly") {
       setFlowStep("assembly");
-    } else {
+    } else if (test.current_state === "Pending Schedule" || (test.status || "").toLowerCase() === "draft") {
       setFlowStep("schedule");
+    } else {
+      // Already scheduled/active -> show current CIA assessment proceedings
+      setFlowStep("proceedings");
     }
   };
 
@@ -656,7 +659,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
       )}
 
       {/* ── FLOW STEPPER (Visible during Steps 1, 2, 3) ────────────────────── */}
-      {flowStep !== "list" && (
+      {flowStep !== "list" && flowStep !== "proceedings" && (
         <div className="ui-card-compact !py-2 !px-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 overflow-x-auto">
             <button
@@ -705,6 +708,138 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Assessments</span>
           </button>
+        </div>
+      )}
+
+      {/* ── PROCEEDINGS VIEW (For already-scheduled / active CIA assessments) ─ */}
+      {flowStep === "proceedings" && activeAssessment && (
+        <div className="ui-card space-y-4">
+          <div className="ui-card-header">
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="section-ti">{activeAssessment.test_name}</h3>
+                <span className="ui-badge-code">{activeAssessment.test_code}</span>
+                <span
+                  className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+                    STATE_BADGE_MAP[activeAssessment.current_state || ""] ||
+                    STATE_BADGE_MAP["Pending Schedule"]
+                  }`}
+                >
+                  {activeAssessment.current_state || activeAssessment.status}
+                </span>
+              </div>
+              <p className="section-mini-cap mt-1">
+                Current state of CIA assessment proceedings &amp; isolated template instance
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setFlowStep("list");
+                setActiveAssessment(null);
+                setSelectedTemplateId(null);
+              }}
+              className="ui-btn-secondary-sm cursor-pointer"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Back to Assessments</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="ui-subcard !p-3">
+              <p className="text-[11px] font-semibold text-slate-500 uppercase">Marksheets Approved</p>
+              <p className="text-xl font-bold text-emerald-600 mt-1">
+                {activeAssessment.approved_marksheets_count ?? 0}
+              </p>
+            </div>
+            <div className="ui-subcard !p-3">
+              <p className="text-[11px] font-semibold text-slate-500 uppercase">Pending Approval</p>
+              <p className="text-xl font-bold text-amber-600 mt-1">
+                {activeAssessment.pending_marksheets_count ?? 0}
+              </p>
+            </div>
+            <div className="ui-subcard !p-3">
+              <p className="text-[11px] font-semibold text-slate-500 uppercase">Extraction Jobs</p>
+              <p className="text-xl font-bold text-indigo-600 mt-1">
+                {activeAssessment.extraction_jobs_count ?? 0}
+              </p>
+            </div>
+          </div>
+
+          <div className="ui-subcard !p-3.5 space-y-2 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-bold text-slate-700 dark:text-slate-200">
+                Schedule &amp; Assigned Sections
+              </span>
+              <button
+                type="button"
+                onClick={() => setFlowStep("schedule")}
+                className="ui-btn-secondary-sm cursor-pointer"
+              >
+                <Edit3 className="h-3.5 w-3.5" />
+                <span>Edit Schedule &amp; Sections</span>
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-slate-600 dark:text-slate-400">
+              <span>Date: <strong>{activeAssessment.test_date || "Not set"}</strong></span>
+              <span>
+                Time:{" "}
+                <strong>
+                  {[activeAssessment.start_time, activeAssessment.end_time].filter(Boolean).join(" - ") || "Not set"}
+                </strong>
+              </span>
+              <span>Max Marks: <strong>{activeAssessment.max_marks}</strong></span>
+              {activeAssessment.academic_year && (
+                <span>Batch/Year: <strong>{activeAssessment.academic_year}</strong></span>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              <span className="text-slate-500 font-semibold">Sections:</span>
+              {(activeAssessment.assigned_instances || []).length === 0 ? (
+                <span className="text-slate-400 italic">None assigned</span>
+              ) : (
+                (activeAssessment.assigned_instances || []).map((s) => (
+                  <span
+                    key={s.id || s.course_instance_id}
+                    className="rounded bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:text-slate-300"
+                  >
+                    {s.course_instance_name || `Section #${s.course_instance_id}`}
+                  </span>
+                ))
+              )}
+            </div>
+          </div>
+
+          <div className="ui-subcard !p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                Isolated Template Instance
+              </p>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                {activeAssessment.template_name || `Template #${activeAssessment.question_paper_template_id}`}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setFlowStep("template_selection")}
+                className="ui-btn-secondary-sm cursor-pointer"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                <span>Swap Template</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setFlowStep("assembly")}
+                className="ui-btn-primary-sm cursor-pointer"
+              >
+                <Layers className="h-3.5 w-3.5" />
+                <span>Open Assembly Studio</span>
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
