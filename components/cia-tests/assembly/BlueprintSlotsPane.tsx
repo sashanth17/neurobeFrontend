@@ -642,18 +642,18 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
   };
 
   return (
-    <div className="ui-card flex flex-col lg:h-[calc(100vh-180px)]">
+    <div className="ui-card !p-3 flex flex-col lg:h-[calc(100vh-120px)] min-h-[680px]">
       {/* ── 1. Pane Header ────────────────────────────────────────────────────── */}
-      <div className="ui-card-header mb-3 !pb-3">
-        <div className="flex items-center gap-2.5">
-          <div className="ui-icon-badge shrink-0">
-            <Layers />
+      <div className="ui-card-header mb-2 !pb-2">
+        <div className="flex items-center gap-2">
+          <div className="ui-icon-badge !h-7 !w-7 shrink-0">
+            <Layers className="h-3.5 w-3.5" />
           </div>
           <div>
-            <h2 className="section-ti">
+            <h2 className="text-xs font-bold text-slate-900 dark:text-white">
               Question Paper Blueprint Slots
             </h2>
-            <p className="section-mini-cap">
+            <p className="text-[10px] text-slate-500">
               Enforce CO Mark Attainment &amp; Either/Or Invariants
             </p>
           </div>
@@ -661,20 +661,20 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
       </div>
 
       {/* ── 2. Live CO Budget Tracker Header ─────────────────────────────────── */}
-      <div className="ui-subcard mb-4 space-y-2.5 border-indigo-200/80 bg-[#EEF2FF]/45 p-3.5 dark:border-slate-700 dark:bg-slate-800/60">
+      <div className="ui-subcard mb-2.5 space-y-1.5 border-indigo-200/80 bg-[#EEF2FF]/45 !p-2.5 dark:border-slate-700 dark:bg-slate-800/60">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Award className="h-4 w-4 text-tabicon" />
-            <span className="section-ti-sec uppercase tracking-wider !text-xs">
-              Course Outcome (CO) Marks Budget
+          <div className="flex items-center gap-1.5">
+            <Award className="h-3.5 w-3.5 text-tabicon" />
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+              CO Marks Budget
             </span>
           </div>
-          <span className="ui-badge-code">
+          <span className="ui-badge-code !text-[10px] !py-0 !px-1.5">
             {liveCoSummary.filter((c) => c.is_fulfilled).length}/{liveCoSummary.length} COs Balanced
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+        <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 xl:grid-cols-5">
           {liveCoSummary.map((item) => {
             const isFulfilled = item.is_fulfilled;
             const diff = item.allocated_marks - item.assigned_marks;
@@ -683,7 +683,7 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
             return (
               <div
                 key={item.co_code}
-                className={`rounded-xl border p-2 text-xs transition-all ${
+                className={`rounded-lg border p-1.5 text-[10px] transition-all ${
                   isFulfilled
                     ? "border-emerald-300 bg-emerald-50/80 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200"
                     : isExceeded
@@ -692,24 +692,24 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-extrabold uppercase tracking-wide">
+                  <span className="text-[10px] font-extrabold uppercase">
                     {item.co_code}
                   </span>
                   {isFulfilled ? (
-                    <span className="flex items-center text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
-                      <CheckCircle2 className="mr-0.5 h-3 w-3" /> OK
+                    <span className="flex items-center text-[9px] font-bold text-emerald-700 dark:text-emerald-400">
+                      <CheckCircle2 className="mr-0.5 h-2.5 w-2.5" /> OK
                     </span>
                   ) : isExceeded ? (
-                    <span className="text-[10px] font-bold text-rose-600">+{Math.abs(diff)}M</span>
+                    <span className="text-[9px] font-bold text-rose-600">+{Math.abs(diff)}M</span>
                   ) : (
-                    <span className="text-[10px] font-bold text-amber-600">-{diff}M</span>
+                    <span className="text-[9px] font-bold text-amber-600">-{diff}M</span>
                   )}
                 </div>
-                <div className="mt-1 flex items-baseline justify-between text-[11px]">
+                <div className="mt-0.5 flex items-baseline justify-between text-[10px]">
                   <span className="font-bold text-color1 dark:text-white">
                     {item.assigned_marks}M
                   </span>
-                  <span className="ui-muted-text !text-[10px]">/ {item.allocated_marks}M</span>
+                  <span className="ui-muted-text !text-[9px]">/ {item.allocated_marks}M</span>
                 </div>
               </div>
             );

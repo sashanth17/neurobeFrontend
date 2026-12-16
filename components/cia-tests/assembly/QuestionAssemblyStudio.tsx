@@ -206,26 +206,34 @@ export const QuestionAssemblyStudio: React.FC<QuestionAssemblyStudioProps> = ({
   }
 
   return (
-    <div className="space-y-4">
-      {/* Linear Stepper Action Bar (When embedded) */}
-      <div className="ui-card-compact flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div className="flex flex-wrap items-center gap-2.5">
+    <div className="space-y-2.5">
+      {/* Single-Row Compact Action Bar: Left = Template + Swap/Edit, Right = Schedule */}
+      <div className="ui-card-compact !py-1.5 !px-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
+          <span className="text-[11px] font-semibold text-slate-500">
+            Template:
+          </span>
+          <span className="ui-badge-code !text-[10px] !py-0.5 !px-2 truncate max-w-[260px]">
+            {template?.template_name || `Template #${validTemplateId}`}
+          </span>
           {onBackToTemplates && (
             <button
               type="button"
               onClick={onBackToTemplates}
-              className="ui-btn-secondary-sm"
+              className="ui-btn-secondary-sm !h-7 !px-2.5 !text-[11px] cursor-pointer"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Change Template</span>
+              <span>Swap Template</span>
             </button>
           )}
-          <span className="section-mini-cap flex items-center gap-1.5">
-            <span>Current Blueprint:</span>
-            <span className="ui-badge-code">
-              {template?.template_name || `Template #${validTemplateId}`}
-            </span>
-          </span>
+          {onEditTemplateBlueprint && (
+            <button
+              type="button"
+              onClick={onEditTemplateBlueprint}
+              className="ui-btn-secondary-sm !h-7 !px-2.5 !text-[11px] cursor-pointer"
+            >
+              <span>Edit Template</span>
+            </button>
+          )}
         </div>
 
         {onProceedToSchedule && (() => {
@@ -242,7 +250,7 @@ export const QuestionAssemblyStudio: React.FC<QuestionAssemblyStudioProps> = ({
                   ? "Proceed to schedule this CIA test"
                   : `Assign questions to all ${assemblyStats.totalSlots} template slots first (${assemblyStats.assignedSlots}/${assemblyStats.totalSlots} assigned)`
               }
-              className={`ui-btn-primary w-full sm:w-auto ${
+              className={`ui-btn-primary !h-7 !px-3 !text-[11px] ${
                 !allAssigned ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
               }`}
             >
@@ -251,7 +259,7 @@ export const QuestionAssemblyStudio: React.FC<QuestionAssemblyStudioProps> = ({
                   ? "Schedule CIA Test with this Paper"
                   : `Assign All Questions (${assemblyStats.assignedSlots}/${assemblyStats.totalSlots})`}
               </span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-3.5 w-3.5" />
             </button>
           );
         })()}
@@ -366,9 +374,9 @@ export const QuestionAssemblyStudio: React.FC<QuestionAssemblyStudioProps> = ({
       )}
 
       {/* Main Dual-Pane Assembly Workspace */}
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-2.5 lg:grid-cols-12">
         {/* LEFT PANE: Blueprint Slots */}
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-6">
           <BlueprintSlotsPane
             courseId={validCourseId}
             templateId={validTemplateId}
@@ -390,7 +398,7 @@ export const QuestionAssemblyStudio: React.FC<QuestionAssemblyStudioProps> = ({
         </div>
 
         {/* RIGHT PANE: Question Studio & Candidate Pool */}
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-6">
           <CandidatePoolPane
             courseId={validCourseId}
             templateId={validTemplateId}

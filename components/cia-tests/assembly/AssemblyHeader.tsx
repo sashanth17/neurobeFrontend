@@ -83,37 +83,30 @@ export const AssemblyHeader: React.FC<AssemblyHeaderProps> = ({
       </div>
 
       {/* Main Title & Action Row */}
-      <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-        <div className="flex items-start gap-3">
-          <div className="ui-icon-badge shrink-0">
-            <FileCheck />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="ui-icon-badge !h-7 !w-7 shrink-0">
+            <FileCheck className="h-3.5 w-3.5" />
           </div>
-          <div className="min-w-0">
-            <div className="mb-1 flex flex-wrap items-center gap-2">
-              <span className="ui-badge-code">{courseCode}</span>
-              <span className="ui-muted-text truncate">{courseTitle}</span>
-            </div>
-
-            <h1 className="section-ti flex flex-wrap items-center gap-1.5">
-              <span>Question Assembly Studio:</span>
+          <div className="min-w-0 flex items-center gap-2 flex-wrap">
+            <h1 className="text-xs font-bold text-slate-900 dark:text-white truncate">
+              Question Assembly Studio:{" "}
               <span className="text-tabicon">
                 {template?.template_name || "Blueprint"}
               </span>
             </h1>
-            <p className="section-mini-cap mt-0.5">
-              Map candidate pool questions and AI-generated prompts into question paper blueprint slots.
-            </p>
+            <span className="ui-badge-code !text-[10px] !py-0 !px-1.5">{courseCode}</span>
           </div>
         </div>
 
         {/* Action CTAs */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={onOpenPreview}
-            className="ui-btn-secondary w-full sm:w-auto"
+            className="ui-btn-secondary !h-7 !px-2.5 !text-[11px] cursor-pointer"
           >
-            <Eye className="h-4 w-4" />
+            <Eye className="h-3.5 w-3.5" />
             <span>Live Exam Paper Preview</span>
           </button>
         </div>

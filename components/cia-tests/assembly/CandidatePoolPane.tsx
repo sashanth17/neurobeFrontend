@@ -396,44 +396,44 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
   ];
 
   return (
-    <div className="ui-card relative flex flex-col transition-all lg:h-[calc(100vh-180px)]">
+    <div className="ui-card !p-3 relative flex flex-col transition-all lg:h-[calc(100vh-120px)] min-h-[680px]">
       {/* ── 1. Pane Header & Creation Actions ───────────────────────────────── */}
-      <div className="ui-card-header mb-3 !pb-3">
-        <div className="flex items-start gap-2.5">
-          <div className="ui-icon-badge shrink-0">
-            <Layers />
+      <div className="ui-card-header mb-2 !pb-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="ui-icon-badge !h-7 !w-7 shrink-0">
+            <Layers className="h-3.5 w-3.5" />
           </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="section-ti">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <h2 className="text-xs font-bold text-slate-900 dark:text-white">
                 Candidate Question Pool
               </h2>
-              <span className="ui-badge-code">
+              <span className="ui-badge-code !text-[10px] !py-0 !px-1.5">
                 {displayedCandidates.length} Items
               </span>
             </div>
-            <p className="section-mini-cap mt-0.5">
-              Group, tag, and match authored &amp; AI-generated questions into university exam blueprint slots.
+            <p className="text-[10px] text-slate-500 truncate">
+              Group, tag, and match questions into blueprint slots.
             </p>
           </div>
         </div>
 
-        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={onOpenAiGenerator}
-            className="ui-btn-primary-sm flex-1 sm:flex-none"
+            className="ui-btn-primary-sm !h-7 !px-2.5 !text-[11px] cursor-pointer"
           >
-            <Sparkles className="h-3.5 w-3.5" />
+            <Sparkles className="h-3 w-3" />
             <span>Generate with AI</span>
           </button>
 
           <button
             type="button"
             onClick={onOpenManualAuthor}
-            className="ui-btn-secondary-sm flex-1 sm:flex-none"
+            className="ui-btn-secondary-sm !h-7 !px-2.5 !text-[11px] cursor-pointer"
           >
-            <Plus className="h-3.5 w-3.5" />
+            <Plus className="h-3 w-3" />
             <span>Author Manually</span>
           </button>
         </div>

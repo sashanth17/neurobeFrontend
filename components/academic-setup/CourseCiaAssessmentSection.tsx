@@ -704,30 +704,30 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
 
       {/* ── FLOW STEPPER (Visible during Steps 1, 2, 3) ────────────────────── */}
       {flowStep !== "list" && flowStep !== "proceedings" && (
-        <div className="ui-card-compact !py-2 !px-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 overflow-x-auto">
+        <div className="ui-card-compact !py-1.5 !px-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 overflow-x-auto">
             <button
               type="button"
               onClick={() => setFlowStep("template_selection")}
-              className={`ui-tab-pill-2 !py-1 !px-2.5 !text-xs cursor-pointer ${
+              className={`ui-tab-pill-2 !py-1 !px-2 !text-[11px] cursor-pointer ${
                 flowStep === "template_selection" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
               }`}
             >
               <span>1. Template</span>
-              {selectedTemplateId && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />}
+              {selectedTemplateId && <CheckCircle2 className="h-3 w-3 text-emerald-400" />}
             </button>
-            <ArrowRight className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+            <ArrowRight className="h-3 w-3 text-slate-400 shrink-0" />
             <button
               type="button"
               disabled={!selectedTemplateId}
               onClick={() => selectedTemplateId && setFlowStep("assembly")}
-              className={`ui-tab-pill-2 !py-1 !px-2.5 !text-xs cursor-pointer ${
+              className={`ui-tab-pill-2 !py-1 !px-2 !text-[11px] cursor-pointer ${
                 flowStep === "assembly" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
               } ${!selectedTemplateId ? "opacity-50 cursor-not-allowed" : ""}`}
             >
               <span>2. Assembly Studio</span>
             </button>
-            <ArrowRight className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+            <ArrowRight className="h-3 w-3 text-slate-400 shrink-0" />
             <button
               type="button"
               disabled={!canSchedule}
@@ -737,7 +737,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                   : "Assign questions to all template slots in Assembly Studio first"
               }
               onClick={() => canSchedule && setFlowStep("schedule")}
-              className={`ui-tab-pill-2 !py-1 !px-2.5 !text-xs ${
+              className={`ui-tab-pill-2 !py-1 !px-2 !text-[11px] ${
                 flowStep === "schedule" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
               } ${!canSchedule ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
             >
@@ -752,9 +752,9 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
               setActiveAssessment(null);
               setSelectedTemplateId(null);
             }}
-            className="ui-btn-secondary-sm cursor-pointer"
+            className="ui-btn-secondary-sm !h-7 !px-2.5 !text-[11px] cursor-pointer"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
+            <ArrowLeft className="h-3 w-3" />
             <span>Back to Assessments</span>
           </button>
         </div>
@@ -1048,41 +1048,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
 
       {/* ── STEP 2: QUESTION ASSEMBLY STUDIO ───────────────────────────────── */}
       {flowStep === "assembly" && selectedTemplateId && (
-        <div className="space-y-3">
-          <div className="ui-card-compact !py-2 !px-3 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs">
-              <span className="font-bold text-slate-700 dark:text-slate-200">
-                Isolated Template Instance:
-              </span>
-              <span className="ui-badge-code">
-                {activeTemplate?.template_name || `Template #${selectedTemplateId}`}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setFlowStep("template_selection")}
-                className="ui-btn-secondary-sm cursor-pointer"
-              >
-                <RefreshCw className="h-3.5 w-3.5" />
-                <span>Swap Template</span>
-              </button>
-              {activeTemplate && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingTemplate(activeTemplate);
-                    setIsCreateTemplateModalOpen(true);
-                  }}
-                  className="ui-btn-secondary-sm cursor-pointer"
-                >
-                  <Edit3 className="h-3.5 w-3.5" />
-                  <span>Edit Template</span>
-                </button>
-              )}
-            </div>
-          </div>
-
+        <div className="space-y-2">
           <QuestionAssemblyStudio
             courseId={validCourseId}
             templateId={selectedTemplateId}
