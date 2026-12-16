@@ -715,9 +715,19 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
             <div className="ui-card-header">
               <div className="flex items-center gap-2">
                 <Layers className="h-4 w-4 text-indigo-600" />
-                <h3 className="section-ti">
-                  Select or Manage Templates ({templates.length})
-                </h3>
+                <div>
+                  <h3 className="section-ti">
+                    Select or Manage Templates ({templates.length})
+                  </h3>
+                  {activeAssessment && (
+                    <p className="section-mini-cap">
+                      Assigning template for:{" "}
+                      <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                        {activeAssessment.test_name} ({activeAssessment.test_code})
+                      </span>
+                    </p>
+                  )}
+                </div>
               </div>
               <span className="text-[11px] text-slate-500">
                 Choosing a template creates an isolated instance for this CIA
@@ -736,7 +746,11 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
               </div>
             ) : (
               <div className="space-y-2.5">
-                {templates.map((tmpl) => (
+                {templates.map((tmpl) => {
+                  const assignedCias = [...activeTests, ...archivedTests].filter(
+                    (t) => t.question_paper_template_id === tmpl.id
+                  );
+                  return (
                   <div
                     key={tmpl.id}
                     className={`ui-subcard !p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
@@ -753,10 +767,26 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                           {tmpl.status || "drafted"}
                         </span>
                       </div>
-                      <p className="ui-muted-text truncate mt-0.5">
-                        {tmpl.sections?.length || 0} Sections •{" "}
-                        {tmpl.sections?.reduce((a, s) => a + (s.questions?.length || 0), 0) || 0} Questions
-                      </p>
+                      <div className="flex items-center gap-2 flex-wrap mt-1">
+                        <p className="ui-muted-text truncate">
+                          {tmpl.sections?.length || 0} Sections •{" "}
+                          {tmpl.sections?.reduce((a, s) => a + (s.questions?.length || 0), 0) || 0} Questions
+                        </p>
+                        {assignedCias.length > 0 ? (
+                          assignedCias.map((cia) => (
+                            <span
+                              key={cia.id}
+                              className="inline-flex items-center gap-1 rounded-md bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700 dark:text-indigo-300"
+                            >
+                              Assigned to: {cia.test_name} ({cia.test_code})
+                            </span>
+                          ))
+                        ) : (
+                          <span className="inline-flex items-center rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                            Not assigned to any CIA
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
@@ -798,7 +828,8 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                       </button>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
