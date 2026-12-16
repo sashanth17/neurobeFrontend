@@ -993,7 +993,7 @@ export default function ExtractedViewTab({ ciaTestId, instanceId, onGoToExtracti
   };
 
   return (
-    <div className="h-full flex flex-col overflow-hidden bg-[#f8f9ff]/60 dark:bg-gray-900 p-2 xl:p-2.5 space-y-1.5">
+    <div className="flex flex-col bg-[#f8f9ff]/60 dark:bg-gray-900 p-2 xl:p-2.5 space-y-1.5">
 
       {/* Partial Extraction Warning Banner */}
       {(results?.job_status === 'PARTIAL' || (results?.job_status === 'FAILED' && (results?.students?.length || 0) > 0)) && (
@@ -1357,8 +1357,8 @@ export default function ExtractedViewTab({ ciaTestId, instanceId, onGoToExtracti
         </div>
       )}
 
-      {/* ── 3. Main Workspace Layout (2 Columns: Left = Document, Right = Verification, ~80% height) ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-0">
+      {/* ── 3. Main Workspace Layout (2 Columns: Left = Document, Right = Verification, tall viewport-filling height) ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 h-[calc(100vh-96px)] min-h-[680px]">
 
         {/* ── Left Column: Physical Answer Script Viewer (Dark Canvas) ─────── */}
         <div className="lg:col-span-6 xl:col-span-6 bg-gray-950 rounded-xl border border-gray-800 shadow-sm flex flex-col overflow-hidden h-full min-h-0">

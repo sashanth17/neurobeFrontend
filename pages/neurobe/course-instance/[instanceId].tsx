@@ -218,7 +218,7 @@ function InstanceDashboardPage() {
 
   return (
     <div
-      className={`flex flex-col space-y-2 ${activeTab === "co-po-attainment" || activeTab === "dashboard" || activeTab === "question-sets" || activeTab === "mcq-test-execution"
+      className={`flex flex-col space-y-2 ${activeTab === "co-po-attainment" || activeTab === "dashboard" || activeTab === "question-sets" || activeTab === "mcq-test-execution" || activeTab === "extracted-view"
           ? "min-h-full pb-6"
           : "h-[calc(100vh-80px)] overflow-hidden"
         }`}
@@ -356,7 +356,7 @@ function InstanceDashboardPage() {
       {/* ── Tab Content ──────────────────────────────────────────────────────── */}
       <div
         className={
-          activeTab === "co-po-attainment" || activeTab === "dashboard" || activeTab === "question-sets" || activeTab === "mcq-test-execution"
+          activeTab === "co-po-attainment" || activeTab === "dashboard" || activeTab === "question-sets" || activeTab === "mcq-test-execution" || activeTab === "extracted-view"
             ? "flex-1 min-h-0"
             : "flex-1 min-h-0 overflow-hidden"
         }
