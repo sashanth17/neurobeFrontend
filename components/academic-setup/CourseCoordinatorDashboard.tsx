@@ -299,12 +299,6 @@ export default function CourseCoordinatorDashboard({
         </div>
       </div>
 
-      {/* ── #9: Syllabus Completion Section on Top ── */}
-      <CourseSyllabusCompletionCard
-        courseId={courseId}
-        selectedInstanceIds={selectedInstanceIds}
-      />
-
       {/* ── #3, #4, #5, #6: Distributions & Per-Classroom K-Level Stats ── */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
         <CourseCiaDistributionCard
@@ -328,6 +322,12 @@ export default function CourseCoordinatorDashboard({
           onThresholdChange={setMcqKThreshold}
         />
       </div>
+
+      {/* ── #9: Syllabus Completion Section on Top ── */}
+      <CourseSyllabusCompletionCard
+        courseId={courseId}
+        selectedInstanceIds={selectedInstanceIds}
+      />
 
       {/* ── #7 & #8: Aggregated CO Attainment & Toggleable CO-PO / CO-PSO Matrix ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
