@@ -3,6 +3,7 @@ import { useRouter } from 'next/router';
 import { useDispatch } from 'react-redux';
 import { setPageTitle } from '@/store/themeConfigSlice';
 import PrivateRouter from '@/hook/privateRouter';
+import { ROLES } from '@/utils/constant.utils';
 import Models from '@/imports/models.import';
 import { StudentEnrolledCourse, StudentOverviewResponse, StudentProfile } from '@/models/student.model';
 import StatTabCard from '@/components/academic-setup/StatTabCard';
@@ -221,4 +222,14 @@ const StudentDashboard = () => {
   );
 };
 
-export default PrivateRouter(StudentDashboard, ['STUDENT', 'ADMIN', 'ERP_ADMIN', 'FACULTY', 'ACADEMIC_ADMIN']);
+export default PrivateRouter(StudentDashboard, [
+  ROLES.STUDENT,
+  ROLES.SUPER_ADMIN,
+  ROLES.ERP_ADMIN,
+  ROLES.ACADEMIC_ADMIN,
+  ROLES.FACULTY,
+  ROLES.PRINCIPAL,
+  ROLES.HOD,
+  ROLES.COURSE_COORDINATOR,
+  ROLES.COURSE_INSTRUCTOR,
+]);

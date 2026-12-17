@@ -22,9 +22,6 @@ export default function StudentCiaKLevelChart() {
         setData(res);
         if (res?.courses && courses.length === 0) {
           setCourses(res.courses);
-          if (selectedCourseIds === undefined) {
-            setSelectedCourseIds(res.courses.map((c: any) => c.course_id));
-          }
         }
       })
       .catch((err) => {
