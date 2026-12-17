@@ -110,16 +110,19 @@ export default function DeptSyllabusCompletionCard({
         shared: true,
         intersect: false,
         y: {
-          formatter: (_val: number, { dataPointIndex, seriesIndex }: any) => {
+          formatter: (val: number, { dataPointIndex, seriesIndex }: any) => {
             const item = departments[dataPointIndex];
-            if (!item) return `${_val}%`;
-            if (seriesIndex !== 0) return undefined;
-            const timeStr =
-              item.allotted_minutes > 0 || item.actual_minutes > 0
-                ? ` | ${item.actual_minutes ?? 0}m / ${item.allotted_minutes ?? 0}m`
-                : "";
-            const otStr = item.overtime_pct > 0 ? ` (+${item.overtime_pct}% overtime)` : "";
-            return `${item.completion_pct}% (${item.classrooms_count} classrooms)${timeStr}${otStr}`;
+            if (!item) return `${val}%`;
+            if (seriesIndex === 0) {
+              const timeStr =
+                item.allotted_minutes > 0 || item.actual_minutes > 0
+                  ? ` | ${item.actual_minutes ?? 0}m / ${item.allotted_minutes ?? 0}m`
+                  : "";
+              return `${val}% (Total: ${item.completion_pct}%, ${item.classrooms_count} classrooms${timeStr})`;
+            }
+            if (!val || val <= 0) return undefined;
+            const otStr = item.overtime_pct > 0 ? ` (+${item.overtime_pct}% overall)` : "";
+            return `${val}%${otStr}`;
           },
         },
       },

@@ -109,16 +109,19 @@ export default function CourseSyllabusCompletionCard({
         shared: true,
         intersect: false,
         y: {
-          formatter: (_val: number, { dataPointIndex, seriesIndex }: any) => {
+          formatter: (val: number, { dataPointIndex, seriesIndex }: any) => {
             const item = classrooms[dataPointIndex];
-            if (!item) return `${_val}%`;
-            if (seriesIndex !== 0) return undefined;
-            const timeStr =
-              item.allotted_minutes > 0 || item.actual_minutes > 0
-                ? ` | ${item.actual_minutes ?? 0}m / ${item.allotted_minutes ?? 0}m`
-                : "";
-            const otStr = item.overtime_pct > 0 ? ` (+${item.overtime_pct}% overtime)` : "";
-            return `${item.completion_pct}% (${item.completed_topics}/${item.total_topics} topics)${timeStr}${otStr}`;
+            if (!item) return `${val}%`;
+            if (seriesIndex === 0) {
+              const timeStr =
+                item.allotted_minutes > 0 || item.actual_minutes > 0
+                  ? ` | ${item.actual_minutes ?? 0}m / ${item.allotted_minutes ?? 0}m`
+                  : "";
+              return `${val}% (Total: ${item.completion_pct}%, ${item.completed_topics}/${item.total_topics} topics${timeStr})`;
+            }
+            if (!val || val <= 0) return undefined;
+            const otStr = item.overtime_pct > 0 ? ` (+${item.overtime_pct}% overall)` : "";
+            return `${val}%${otStr}`;
           },
         },
       },
