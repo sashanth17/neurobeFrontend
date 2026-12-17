@@ -150,7 +150,7 @@ export default function ClassroomDashboard({
             return (
               <div
                 className="ui-card !p-3 flex flex-col justify-between gap-2.5 lg:row-span-2"
-                title={`Syllabus: ${pct}% (${summary.completed_topics ?? 0}/${summary.total_topics ?? 0} topics) | Time: ${actualMins}m / ${allottedMins}m allotted`}
+                title={`Syllabus: ${pct}% (${summary.completed_topics ?? 0}/${summary.total_topics ?? 0} topics) | Time: ${actualMins}m / ${allottedMins}m allotted | On-Time: ${onTimePct}%, Amber (≤10%): ${amberPct}%, Red (>10%): ${redPct}%`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
@@ -181,20 +181,28 @@ export default function ClassroomDashboard({
                       >
                         {onTimeShare > 0 && (
                           <div
-                            className="h-full bg-[#2E24F6]"
-                            style={{ width: `${onTimeShare}%` }}
+                            className="h-full"
+                            style={{ width: `${onTimeShare}%`, backgroundColor: "#2E24F6" }}
                           />
                         )}
                         {amberShare > 0 && (
                           <div
-                            className="h-full bg-amber-500"
-                            style={{ width: `${amberShare}%` }}
+                            className="h-full"
+                            style={{
+                              width: `${amberShare}%`,
+                              minWidth: "4px",
+                              backgroundColor: "#f59e0b",
+                            }}
                           />
                         )}
                         {redShare > 0 && (
                           <div
-                            className="h-full bg-red-500"
-                            style={{ width: `${redShare}%` }}
+                            className="h-full"
+                            style={{
+                              width: `${redShare}%`,
+                              minWidth: "4px",
+                              backgroundColor: "#ef4444",
+                            }}
                           />
                         )}
                       </div>
