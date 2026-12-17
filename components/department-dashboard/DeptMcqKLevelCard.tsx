@@ -7,6 +7,8 @@ const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false })
 
 interface DeptMcqKLevelCardProps {
   selectedDeptIds: (number | string)[] | undefined;
+  selectedCourseIds?: (number | string)[] | undefined;
+  selectedInstanceIds?: (number | string)[] | undefined;
   threshold: number;
   onThresholdChange: (next: number) => void;
 }
@@ -16,6 +18,8 @@ const K_COLORS = ["#8b5cf6", "#a855f7", "#ec4899", "#f43f5e", "#f59e0b", "#10b98
 
 export default function DeptMcqKLevelCard({
   selectedDeptIds,
+  selectedCourseIds,
+  selectedInstanceIds,
   threshold,
   onThresholdChange,
 }: DeptMcqKLevelCardProps) {
@@ -31,7 +35,7 @@ export default function DeptMcqKLevelCard({
     let cancelled = false;
     setLoading(true);
     Models.department
-      .analytics_mcq_k_level(selectedDeptIds, threshold)
+      .analytics_mcq_k_level(selectedDeptIds, threshold, selectedCourseIds, selectedInstanceIds)
       .then((res) => {
         if (!cancelled) setData(res);
       })
@@ -45,7 +49,7 @@ export default function DeptMcqKLevelCard({
     return () => {
       cancelled = true;
     };
-  }, [selectedDeptIds, threshold]);
+  }, [selectedDeptIds, threshold, selectedCourseIds, selectedInstanceIds]);
 
   const applyThreshold = (val: string) => {
     const num = Number(val);

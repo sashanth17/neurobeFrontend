@@ -5,12 +5,16 @@ import Models from "@/imports/models.import";
 
 interface DeptAttentionRequiredCardProps {
   selectedDeptIds: (number | string)[] | undefined;
+  selectedCourseIds?: (number | string)[] | undefined;
+  selectedInstanceIds?: (number | string)[] | undefined;
   syllabusThreshold?: number;
   hideRedirectActions?: boolean;
 }
 
 export default function DeptAttentionRequiredCard({
   selectedDeptIds,
+  selectedCourseIds,
+  selectedInstanceIds,
   syllabusThreshold = 50,
   hideRedirectActions = false,
 }: DeptAttentionRequiredCardProps) {
@@ -22,7 +26,12 @@ export default function DeptAttentionRequiredCard({
     let cancelled = false;
     setLoading(true);
     Models.department
-      .analytics_attention_required(selectedDeptIds, syllabusThreshold)
+      .analytics_attention_required(
+        selectedDeptIds,
+        syllabusThreshold,
+        selectedCourseIds,
+        selectedInstanceIds
+      )
       .then((res) => {
         if (!cancelled) setData(res);
       })
@@ -36,7 +45,7 @@ export default function DeptAttentionRequiredCard({
     return () => {
       cancelled = true;
     };
-  }, [selectedDeptIds, syllabusThreshold]);
+  }, [selectedDeptIds, syllabusThreshold, selectedCourseIds, selectedInstanceIds]);
 
   const lowSyllabus = data?.low_syllabus_classes || [];
   const poorClasses = data?.poor_performing_classes || [];

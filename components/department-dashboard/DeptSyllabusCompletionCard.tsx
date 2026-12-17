@@ -7,10 +7,14 @@ const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false })
 
 interface DeptSyllabusCompletionCardProps {
   selectedDeptIds: (number | string)[] | undefined;
+  selectedCourseIds?: (number | string)[] | undefined;
+  selectedInstanceIds?: (number | string)[] | undefined;
 }
 
 export default function DeptSyllabusCompletionCard({
   selectedDeptIds,
+  selectedCourseIds,
+  selectedInstanceIds,
 }: DeptSyllabusCompletionCardProps) {
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<any>(null);
@@ -19,7 +23,7 @@ export default function DeptSyllabusCompletionCard({
     let cancelled = false;
     setLoading(true);
     Models.department
-      .analytics_syllabus_completion(selectedDeptIds)
+      .analytics_syllabus_completion(selectedDeptIds, selectedCourseIds, selectedInstanceIds)
       .then((res) => {
         if (!cancelled) setData(res);
       })
@@ -33,7 +37,7 @@ export default function DeptSyllabusCompletionCard({
     return () => {
       cancelled = true;
     };
-  }, [selectedDeptIds]);
+  }, [selectedDeptIds, selectedCourseIds, selectedInstanceIds]);
 
   const departments = data?.departments || [];
   const categories = useMemo(

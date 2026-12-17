@@ -7,12 +7,18 @@ const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false })
 
 interface DeptBatchKLevelCardProps {
   selectedDeptIds: (number | string)[] | undefined;
+  selectedCourseIds?: (number | string)[] | undefined;
+  selectedInstanceIds?: (number | string)[] | undefined;
 }
 
 const K_CODES = ["K1", "K2", "K3", "K4", "K5", "K6"];
 const K_COLORS = ["#0ea5e9", "#2563eb", "#6366f1", "#8b5cf6", "#ec4899", "#f59e0b"];
 
-export default function DeptBatchKLevelCard({ selectedDeptIds }: DeptBatchKLevelCardProps) {
+export default function DeptBatchKLevelCard({
+  selectedDeptIds,
+  selectedCourseIds,
+  selectedInstanceIds,
+}: DeptBatchKLevelCardProps) {
   const [mode, setMode] = useState<"cia" | "mcq">("cia");
   const [threshold, setThreshold] = useState<number>(50);
   const [draft, setDraft] = useState("50");
@@ -27,7 +33,7 @@ export default function DeptBatchKLevelCard({ selectedDeptIds }: DeptBatchKLevel
     let cancelled = false;
     setLoading(true);
     Models.department
-      .analytics_batch_k_level(selectedDeptIds, threshold)
+      .analytics_batch_k_level(selectedDeptIds, threshold, selectedCourseIds, selectedInstanceIds)
       .then((res) => {
         if (!cancelled) setData(res);
       })
@@ -41,7 +47,7 @@ export default function DeptBatchKLevelCard({ selectedDeptIds }: DeptBatchKLevel
     return () => {
       cancelled = true;
     };
-  }, [selectedDeptIds, threshold]);
+  }, [selectedDeptIds, threshold, selectedCourseIds, selectedInstanceIds]);
 
   const applyThreshold = (val: string) => {
     const num = Number(val);

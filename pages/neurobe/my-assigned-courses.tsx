@@ -305,39 +305,9 @@ const MyAssignedCourses = () => {
         </div>
 
         <div className="flex items-center gap-1.5 overflow-x-auto">
-          <button
-            type="button"
-            onClick={() => {
-              setMainTab("courses");
-              router.push("/neurobe/my-assigned-courses?tab=courses", undefined, { shallow: true });
-            }}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold whitespace-nowrap cursor-pointer transition ${
-              mainTab === "courses"
-                ? "bg-[#2E24F6] text-white"
-                : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-            }`}
-          >
-            <BookOpen className="h-3.5 w-3.5" />
-            <span>My Assigned Courses ({summary.total_courses})</span>
-          </button>
+        
 
-          <button
-            type="button"
-            onClick={() => {
-              setMainTab("departments");
-              router.push("/neurobe/my-assigned-courses?tab=departments", undefined, {
-                shallow: true,
-              });
-            }}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold whitespace-nowrap cursor-pointer transition ${
-              mainTab === "departments"
-                ? "bg-[#6E33F9] text-white"
-                : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-            }`}
-          >
-            <Building2 className="h-3.5 w-3.5" />
-            <span>My Assigned Departments ({deptList.length})</span>
-          </button>
+          
 
           <button
             type="button"

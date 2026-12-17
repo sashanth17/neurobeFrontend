@@ -7,9 +7,15 @@ const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false })
 
 interface DeptBatchCiaCardProps {
   selectedDeptIds: (number | string)[] | undefined;
+  selectedCourseIds?: (number | string)[] | undefined;
+  selectedInstanceIds?: (number | string)[] | undefined;
 }
 
-export default function DeptBatchCiaCard({ selectedDeptIds }: DeptBatchCiaCardProps) {
+export default function DeptBatchCiaCard({
+  selectedDeptIds,
+  selectedCourseIds,
+  selectedInstanceIds,
+}: DeptBatchCiaCardProps) {
   const [chartType, setChartType] = useState<"bar" | "line">("bar");
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<any>(null);
@@ -18,7 +24,7 @@ export default function DeptBatchCiaCard({ selectedDeptIds }: DeptBatchCiaCardPr
     let cancelled = false;
     setLoading(true);
     Models.department
-      .analytics_batch_cia(selectedDeptIds)
+      .analytics_batch_cia(selectedDeptIds, selectedCourseIds, selectedInstanceIds)
       .then((res) => {
         if (!cancelled) setData(res);
       })
@@ -32,7 +38,7 @@ export default function DeptBatchCiaCard({ selectedDeptIds }: DeptBatchCiaCardPr
     return () => {
       cancelled = true;
     };
-  }, [selectedDeptIds]);
+  }, [selectedDeptIds, selectedCourseIds, selectedInstanceIds]);
 
   const batches = data?.batches || [];
   const categories = useMemo(() => batches.map((b: any) => b.batch_name), [batches]);

@@ -5,11 +5,15 @@ import Models from "@/imports/models.import";
 
 interface DeptCoursesBreakdownCardProps {
   selectedDeptIds: (number | string)[] | undefined;
+  selectedCourseIds?: (number | string)[] | undefined;
+  selectedInstanceIds?: (number | string)[] | undefined;
   hideRedirectActions?: boolean;
 }
 
 export default function DeptCoursesBreakdownCard({
   selectedDeptIds,
+  selectedCourseIds,
+  selectedInstanceIds,
   hideRedirectActions = false,
 }: DeptCoursesBreakdownCardProps) {
   const router = useRouter();
@@ -20,7 +24,7 @@ export default function DeptCoursesBreakdownCard({
     let cancelled = false;
     setLoading(true);
     Models.department
-      .analytics_courses_breakdown(selectedDeptIds)
+      .analytics_courses_breakdown(selectedDeptIds, selectedCourseIds, selectedInstanceIds)
       .then((res) => {
         if (!cancelled) setData(res);
       })
@@ -34,7 +38,7 @@ export default function DeptCoursesBreakdownCard({
     return () => {
       cancelled = true;
     };
-  }, [selectedDeptIds]);
+  }, [selectedDeptIds, selectedCourseIds, selectedInstanceIds]);
 
   const courses = data?.courses || [];
 

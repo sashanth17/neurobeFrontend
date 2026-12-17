@@ -2,22 +2,53 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Grid3X3, Info, Loader2 } from "lucide-react";
 import Models from "@/imports/models.import";
 
+interface DeptOption {
+  department_id: number | string;
+  department_name: string;
+}
+
 interface DeptOutcomesMatrixCardProps {
   selectedDeptIds: (number | string)[] | undefined;
+  selectedDepts?: DeptOption[];
+  selectedCourseIds?: (number | string)[] | undefined;
+  selectedInstanceIds?: (number | string)[] | undefined;
 }
 
 export default function DeptOutcomesMatrixCard({
   selectedDeptIds,
+  selectedDepts = [],
+  selectedCourseIds,
+  selectedInstanceIds,
 }: DeptOutcomesMatrixCardProps) {
   const [mode, setMode] = useState<"copo" | "copso">("copo");
+  const [activeDeptId, setActiveDeptId] = useState<number | string | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<any>(null);
+
+  // Keep activeDeptId synced to one of the selected departments
+  useEffect(() => {
+    if (selectedDepts.length === 0) {
+      setActiveDeptId(undefined);
+      return;
+    }
+    const stillSelected = selectedDepts.some(
+      (d) => String(d.department_id) === String(activeDeptId)
+    );
+    if (!stillSelected) {
+      setActiveDeptId(selectedDepts[0].department_id);
+    }
+  }, [selectedDepts, activeDeptId]);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     Models.department
-      .analytics_outcomes_matrix(selectedDeptIds)
+      .analytics_outcomes_matrix(
+        selectedDeptIds,
+        activeDeptId,
+        selectedCourseIds,
+        selectedInstanceIds
+      )
       .then((res) => {
         if (!cancelled) setData(res);
       })
@@ -31,12 +62,12 @@ export default function DeptOutcomesMatrixCard({
     return () => {
       cancelled = true;
     };
-  }, [selectedDeptIds]);
+  }, [selectedDeptIds, activeDeptId, selectedCourseIds, selectedInstanceIds]);
 
   const active = data?.[mode] || {
     has_data: false,
     columns: mode === "copo" ? Array.from({ length: 12 }, (_, i) => `PO${i + 1}`) : ["PSO1", "PSO2", "PSO3"],
-    matrix: [],
+    batches: [],
     summary: [],
     average_level: null,
     average_percentage: null,
@@ -50,17 +81,37 @@ export default function DeptOutcomesMatrixCard({
     return map;
   }, [active]);
 
+  const batches: any[] = active.batches || [];
+
   return (
-    <div className="ui-card !p-3.5 flex flex-col h-full min-h-[250px] max-h-[340px]">
-      <div className="flex items-center justify-between gap-2 mb-2.5 flex-shrink-0">
+    <div className="ui-card !p-3.5 flex flex-col h-full min-h-[260px] max-h-[360px]">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 flex-shrink-0">
         <div className="flex items-center gap-2 min-w-0">
           <Grid3X3 className="w-3.5 h-3.5 text-[#2E24F6] flex-shrink-0" />
           <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">
-            {mode === "copo" ? "CO-PO Attainment Matrix" : "CO-PSO Attainment Matrix"}
+            {mode === "copo"
+              ? "Batch-Wise CO-PO Attainment Matrix"
+              : "Batch-Wise CO-PSO Attainment Matrix"}
           </h3>
         </div>
 
-        <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+          {/* Single-department selector dropdown (from selected parent departments) */}
+          {selectedDepts.length > 0 && (
+            <select
+              value={activeDeptId ?? ""}
+              onChange={(e) => setActiveDeptId(e.target.value)}
+              aria-label="Select department for attainment matrix"
+              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-[10px] font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#2E24F6] max-w-[200px]"
+            >
+              {selectedDepts.map((d) => (
+                <option key={d.department_id} value={d.department_id}>
+                  {d.department_name}
+                </option>
+              ))}
+            </select>
+          )}
+
           {active.has_data && active.average_level != null && (
             <span className="ui-badge-success !text-[10px] !py-0.5 !px-1.5">
               Avg: {active.average_level}/3.0 ({active.average_percentage}%)
@@ -89,17 +140,22 @@ export default function DeptOutcomesMatrixCard({
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-auto rounded-lg border border-slate-200/80 dark:border-slate-800">
+      {/* Scrollable container showing ~5 latest batches with remaining scrollable */}
+      <div className="flex-1 min-h-0 max-h-[250px] overflow-auto rounded-lg border border-slate-200/80 dark:border-slate-800">
         {loading ? (
           <div className="h-full flex items-center justify-center py-6">
             <Loader2 className="w-5 h-5 animate-spin text-[#2E24F6]" />
           </div>
-        ) : active.has_data && active.matrix.length > 0 ? (
+        ) : batches.length > 0 ? (
           <table className="w-full text-center border-collapse text-[10px]">
             <thead className="bg-slate-50 dark:bg-slate-900 sticky top-0 z-10 border-b border-slate-200 dark:border-slate-700">
               <tr>
-                <th className="py-1.5 px-2 text-left font-bold text-slate-600 dark:text-slate-300">CO</th>
-                <th className="py-1.5 px-1.5 font-bold text-slate-600 dark:text-slate-300">CO %</th>
+                <th className="py-1.5 px-2.5 text-left font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                  Batch
+                </th>
+                <th className="py-1.5 px-2 font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                  Avg Level
+                </th>
                 {active.columns.map((col: string) => (
                   <th key={col} className="py-1.5 px-1.5 font-bold text-slate-600 dark:text-slate-300">
                     {col}
@@ -108,37 +164,44 @@ export default function DeptOutcomesMatrixCard({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-              {active.matrix.map((row: any) => (
-                <tr key={row.co} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                  <td className="py-1 px-2 text-left font-bold text-slate-800 dark:text-slate-200 whitespace-nowrap">
-                    {row.co}
+              {batches.map((b: any) => (
+                <tr
+                  key={b.batch_id}
+                  className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+                  title={`${b.batch_name} (${b.courses_count ?? 0} courses, ${b.students_count ?? 0} students)`}
+                >
+                  <td className="py-1.5 px-2.5 text-left font-bold text-slate-800 dark:text-slate-200 whitespace-nowrap">
+                    <span>{b.batch_name}</span>
+                    <span className="ml-1.5 text-[9px] font-medium text-slate-400">
+                      ({b.courses_count ?? 0}c)
+                    </span>
                   </td>
-                  <td className="py-1 px-1.5 font-bold text-[#2E24F6] dark:text-indigo-400">
-                    {row.co_percentage}%
+                  <td className="py-1.5 px-2 font-bold text-[#2E24F6] dark:text-indigo-400 whitespace-nowrap">
+                    {b.average_level != null ? b.average_level.toFixed(2) : "-"}
                   </td>
                   {active.columns.map((col: string) => {
-                    const val = row.attainments?.[col] || 0;
+                    const val = b.attainments?.[col];
                     let cls = "text-slate-300 dark:text-slate-600";
-                    if (val >= 2.0) {
+                    if (val != null && val >= 2.0) {
                       cls = "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-bold";
-                    } else if (val >= 1.5) {
+                    } else if (val != null && val >= 1.5) {
                       cls = "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 font-semibold";
-                    } else if (val > 0) {
+                    } else if (val != null && val > 0) {
                       cls = "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 font-medium";
                     }
                     return (
-                      <td key={col} className={`py-1 px-1 ${cls}`}>
-                        {val > 0 ? val.toFixed(2) : "-"}
+                      <td key={col} className={`py-1.5 px-1 ${cls}`}>
+                        {val != null && val > 0 ? val.toFixed(2) : "-"}
                       </td>
                     );
                   })}
                 </tr>
               ))}
             </tbody>
-            <tfoot className="bg-slate-50/90 dark:bg-slate-900/90 border-t border-slate-200 dark:border-slate-700 font-bold">
+            <tfoot className="bg-slate-50/95 dark:bg-slate-900/95 sticky bottom-0 border-t border-slate-200 dark:border-slate-700 font-bold">
               <tr>
-                <td colSpan={2} className="py-1.5 px-2 text-left text-slate-700 dark:text-slate-300">
-                  {mode === "copo" ? "PO Level" : "PSO Level"}
+                <td colSpan={2} className="py-1.5 px-2.5 text-left text-slate-700 dark:text-slate-300">
+                  {mode === "copo" ? "Overall PO Level" : "Overall PSO Level"}
                 </td>
                 {active.columns.map((col: string) => {
                   const s = summaryMap[col];
@@ -155,7 +218,7 @@ export default function DeptOutcomesMatrixCard({
           <div className="h-full flex flex-col items-center justify-center py-6 text-slate-400">
             <Info className="w-5 h-5 mb-1 opacity-60" />
             <p className="text-[11px] font-medium">
-              No {mode === "copo" ? "CO-PO" : "CO-PSO"} attainment data for selected departments
+              No active batch {mode === "copo" ? "CO-PO" : "CO-PSO"} attainment data for selected department
             </p>
           </div>
         )}

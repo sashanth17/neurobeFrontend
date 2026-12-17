@@ -18,7 +18,6 @@ import DeptCiaDistributionCard from "./DeptCiaDistributionCard";
 import DeptMcqDistributionCard from "./DeptMcqDistributionCard";
 import DeptCiaKLevelCard from "./DeptCiaKLevelCard";
 import DeptMcqKLevelCard from "./DeptMcqKLevelCard";
-import DeptCoAttainmentCard from "./DeptCoAttainmentCard";
 import DeptOutcomesMatrixCard from "./DeptOutcomesMatrixCard";
 import DeptCoursesBreakdownCard from "./DeptCoursesBreakdownCard";
 import DeptBatchCiaCard from "./DeptBatchCiaCard";
@@ -45,7 +44,14 @@ export default function DepartmentAnalyticsDashboard({
   const [selectedDeptIds, setSelectedDeptIds] = useState<(number | string)[] | undefined>(
     undefined
   );
+  const [selectedCourseIds, setSelectedCourseIds] = useState<(number | string)[] | undefined>(
+    undefined
+  );
+  const [selectedInstanceIds, setSelectedInstanceIds] = useState<(number | string)[] | undefined>(
+    undefined
+  );
   const [filterExpanded, setFilterExpanded] = useState(false);
+  const [moreFiltersOpen, setMoreFiltersOpen] = useState(false);
   const [ciaKThreshold, setCiaKThreshold] = useState<number>(50);
   const [mcqKThreshold, setMcqKThreshold] = useState<number>(50);
 
@@ -77,7 +83,7 @@ export default function DepartmentAnalyticsDashboard({
     if (selectedDeptIds === undefined) return;
     let cancelled = false;
     Models.department
-      .analytics_overview(selectedDeptIds)
+      .analytics_overview(selectedDeptIds, selectedCourseIds, selectedInstanceIds)
       .then((res) => {
         if (!cancelled) setOverview(res);
       })
@@ -87,9 +93,11 @@ export default function DepartmentAnalyticsDashboard({
     return () => {
       cancelled = true;
     };
-  }, [selectedDeptIds]);
+  }, [selectedDeptIds, selectedCourseIds, selectedInstanceIds]);
 
   const toggleDept = (id: number | string) => {
+    setSelectedCourseIds(undefined);
+    setSelectedInstanceIds(undefined);
     setSelectedDeptIds((prev) => {
       const current = prev ?? allDepts.map((d) => d.department_id);
       return current.includes(id)
@@ -97,6 +105,49 @@ export default function DepartmentAnalyticsDashboard({
         : [...current, id];
     });
   };
+
+  const availableCourses: any[] = overview?.filter_options?.courses || [];
+  const availableClassrooms: any[] = overview?.filter_options?.classrooms || [];
+
+  const effectiveCourseIds = useMemo(
+    () => selectedCourseIds ?? availableCourses.map((c) => c.course_id),
+    [selectedCourseIds, availableCourses]
+  );
+
+  const visibleClassrooms = useMemo(() => {
+    if (selectedCourseIds === undefined) return availableClassrooms;
+    const cSet = new Set(selectedCourseIds.map(String));
+    return availableClassrooms.filter((cl) => cSet.has(String(cl.course_id)));
+  }, [availableClassrooms, selectedCourseIds]);
+
+  const effectiveInstanceIds = useMemo(
+    () => selectedInstanceIds ?? visibleClassrooms.map((cl) => cl.instance_id),
+    [selectedInstanceIds, visibleClassrooms]
+  );
+
+  const toggleCourse = (courseId: number | string) => {
+    setSelectedInstanceIds(undefined);
+    setSelectedCourseIds((prev) => {
+      const current = prev ?? availableCourses.map((c) => c.course_id);
+      return current.includes(courseId)
+        ? current.filter((x) => x !== courseId)
+        : [...current, courseId];
+    });
+  };
+
+  const toggleClassroom = (instanceId: number | string) => {
+    setSelectedInstanceIds((prev) => {
+      const current = prev ?? visibleClassrooms.map((cl) => cl.instance_id);
+      return current.includes(instanceId)
+        ? current.filter((x) => x !== instanceId)
+        : [...current, instanceId];
+    });
+  };
+
+  const selectedDeptsList = useMemo(
+    () => allDepts.filter((d) => (selectedDeptIds ?? []).includes(d.department_id)),
+    [allDepts, selectedDeptIds]
+  );
 
   const summary = overview?.summary || {};
   const mcqAttended = summary?.mcq_attended || {
@@ -229,17 +280,32 @@ export default function DepartmentAnalyticsDashboard({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setSelectedDeptIds(allDepts.map((d) => d.department_id))}
+                onClick={() => {
+                  setSelectedCourseIds(undefined);
+                  setSelectedInstanceIds(undefined);
+                  setSelectedDeptIds(allDepts.map((d) => d.department_id));
+                }}
                 className="text-[10px] font-bold text-[#2E24F6] hover:underline cursor-pointer"
               >
                 All
               </button>
               <button
                 type="button"
-                onClick={() => setSelectedDeptIds([])}
+                onClick={() => {
+                  setSelectedCourseIds(undefined);
+                  setSelectedInstanceIds(undefined);
+                  setSelectedDeptIds([]);
+                }}
                 className="text-[10px] font-bold text-slate-400 hover:text-slate-700 cursor-pointer"
               >
                 Clear
+              </button>
+              <button
+                type="button"
+                onClick={() => setMoreFiltersOpen((v) => !v)}
+                className="text-[10px] font-bold text-[#6E33F9] hover:underline cursor-pointer"
+              >
+                {moreFiltersOpen ? "Hide Filters" : "More Filters"}
               </button>
               <button
                 type="button"
@@ -290,49 +356,238 @@ export default function DepartmentAnalyticsDashboard({
               <span className="text-[11px] text-slate-400">No departments available</span>
             )}
           </div>
+
+          {/* More Filters Panel: Courses & Classrooms grouped by selected department */}
+          {moreFiltersOpen && (
+            <div className="mt-1.5 pt-2 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 lg:grid-cols-2 gap-3">
+              {/* Courses per selected department */}
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-extrabold text-slate-700 dark:text-slate-200">
+                    Courses ({effectiveCourseIds.length}/{availableCourses.length})
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCourseIds(undefined);
+                        setSelectedInstanceIds(undefined);
+                      }}
+                      className="text-[10px] font-bold text-[#2E24F6] hover:underline cursor-pointer"
+                    >
+                      All
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCourseIds([]);
+                        setSelectedInstanceIds(undefined);
+                      }}
+                      className="text-[10px] font-bold text-slate-400 hover:text-slate-700 cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                </div>
+                <div className="max-h-40 overflow-y-auto pr-1 flex flex-col gap-2 rounded-lg border border-slate-200/80 dark:border-slate-800 p-2 bg-slate-50/50 dark:bg-slate-900/40">
+                  {selectedDeptsList.length > 0 ? (
+                    selectedDeptsList.map((dept) => {
+                      const deptCourses = availableCourses.filter(
+                        (c) => String(c.department_id) === String(dept.department_id)
+                      );
+                      return (
+                        <div key={dept.department_id} className="flex flex-col gap-1">
+                          <div className="text-[9px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            {dept.department_name} ({deptCourses.length})
+                          </div>
+                          <div className="max-h-20 overflow-y-auto flex flex-wrap gap-1 pr-1">
+                            {deptCourses.length > 0 ? (
+                              deptCourses.map((c) => {
+                                const checked = effectiveCourseIds.includes(c.course_id);
+                                const fullCourseName = `${c.course_code ? `${c.course_code} - ` : ""}${c.course_title}`;
+                                return (
+                                  <label
+                                    key={c.course_id}
+                                    title={fullCourseName}
+                                    className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-semibold cursor-pointer transition ${
+                                      checked
+                                        ? "bg-indigo-50 border-indigo-300 text-[#2E24F6] dark:bg-indigo-950/60 dark:border-indigo-700 dark:text-indigo-300"
+                                        : "bg-white border-slate-200 text-slate-600 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-400"
+                                    }`}
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={checked}
+                                      onChange={() => toggleCourse(c.course_id)}
+                                      className="accent-[#2E24F6] w-2.5 h-2.5 flex-shrink-0"
+                                    />
+                                    <span className="truncate max-w-[130px]">{fullCourseName}</span>
+                                  </label>
+                                );
+                              })
+                            ) : (
+                              <span className="text-[9px] text-slate-400 italic">No courses</span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <span className="text-[10px] text-slate-400">Select a department first</span>
+                  )}
+                </div>
+              </div>
+
+              {/* Classrooms per selected department (filtered by selected courses) */}
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-extrabold text-slate-700 dark:text-slate-200">
+                    Classrooms ({effectiveInstanceIds.length}/{visibleClassrooms.length})
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedInstanceIds(undefined)}
+                      className="text-[10px] font-bold text-[#2E24F6] hover:underline cursor-pointer"
+                    >
+                      All
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedInstanceIds([])}
+                      className="text-[10px] font-bold text-slate-400 hover:text-slate-700 cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                </div>
+                <div className="max-h-40 overflow-y-auto pr-1 flex flex-col gap-2 rounded-lg border border-slate-200/80 dark:border-slate-800 p-2 bg-slate-50/50 dark:bg-slate-900/40">
+                  {selectedDeptsList.length > 0 ? (
+                    selectedDeptsList.map((dept) => {
+                      const deptClassrooms = visibleClassrooms.filter(
+                        (cl) => String(cl.department_id) === String(dept.department_id)
+                      );
+                      return (
+                        <div key={dept.department_id} className="flex flex-col gap-1">
+                          <div className="text-[9px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            {dept.department_name} ({deptClassrooms.length})
+                          </div>
+                          <div className="max-h-20 overflow-y-auto flex flex-wrap gap-1 pr-1">
+                            {deptClassrooms.length > 0 ? (
+                              deptClassrooms.map((cl) => {
+                                const checked = effectiveInstanceIds.includes(cl.instance_id);
+                                const courseLabel = `${cl.course_code ? `${cl.course_code} - ` : ""}${cl.course_title}`;
+                                const hoverTitle = `${cl.classroom_name} | Course: ${courseLabel}`;
+                                return (
+                                  <label
+                                    key={cl.instance_id}
+                                    title={hoverTitle}
+                                    className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-semibold cursor-pointer transition ${
+                                      checked
+                                        ? "bg-purple-50 border-purple-300 text-[#6E33F9] dark:bg-purple-950/60 dark:border-purple-700 dark:text-purple-300"
+                                        : "bg-white border-slate-200 text-slate-600 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-400"
+                                    }`}
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={checked}
+                                      onChange={() => toggleClassroom(cl.instance_id)}
+                                      className="accent-[#6E33F9] w-2.5 h-2.5 flex-shrink-0"
+                                    />
+                                    <span className="truncate max-w-[130px]">{cl.classroom_name}</span>
+                                  </label>
+                                );
+                              })
+                            ) : (
+                              <span className="text-[9px] text-slate-400 italic">No classrooms</span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <span className="text-[10px] text-slate-400">Select a department first</span>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* ── Syllabus Completion on Top ── */}
-      <DeptSyllabusCompletionCard selectedDeptIds={selectedDeptIds} />
-
       {/* ── Distributions & Per-Department K-Level Stats ── */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
-        <DeptCiaDistributionCard selectedDeptIds={selectedDeptIds} />
-        <DeptMcqDistributionCard selectedDeptIds={selectedDeptIds} />
+        <DeptCiaDistributionCard
+          selectedDeptIds={selectedDeptIds}
+          selectedCourseIds={selectedCourseIds}
+          selectedInstanceIds={selectedInstanceIds}
+        />
+        <DeptMcqDistributionCard
+          selectedDeptIds={selectedDeptIds}
+          selectedCourseIds={selectedCourseIds}
+          selectedInstanceIds={selectedInstanceIds}
+        />
         <DeptCiaKLevelCard
           selectedDeptIds={selectedDeptIds}
+          selectedCourseIds={selectedCourseIds}
+          selectedInstanceIds={selectedInstanceIds}
           threshold={ciaKThreshold}
           onThresholdChange={setCiaKThreshold}
         />
         <DeptMcqKLevelCard
           selectedDeptIds={selectedDeptIds}
+          selectedCourseIds={selectedCourseIds}
+          selectedInstanceIds={selectedInstanceIds}
           threshold={mcqKThreshold}
           onThresholdChange={setMcqKThreshold}
         />
       </div>
 
-      {/* ── Outcomes Row: CO Attainment & Toggleable CO-PO / CO-PSO ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        <div className="lg:col-span-4">
-          <DeptCoAttainmentCard selectedDeptIds={selectedDeptIds} />
-        </div>
-        <div className="lg:col-span-8">
-          <DeptOutcomesMatrixCard selectedDeptIds={selectedDeptIds} />
-        </div>
-      </div>
+      {/* ── Syllabus Completion on Top ── */}
+      <DeptSyllabusCompletionCard
+        selectedDeptIds={selectedDeptIds}
+        selectedCourseIds={selectedCourseIds}
+        selectedInstanceIds={selectedInstanceIds}
+      />
 
       {/* ── Batch-Wise Sections (CIA, MCQ, K-Level) ── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
-        <DeptBatchCiaCard selectedDeptIds={selectedDeptIds} />
-        <DeptBatchMcqCard selectedDeptIds={selectedDeptIds} />
-        <DeptBatchKLevelCard selectedDeptIds={selectedDeptIds} />
+        <DeptBatchCiaCard
+          selectedDeptIds={selectedDeptIds}
+          selectedCourseIds={selectedCourseIds}
+          selectedInstanceIds={selectedInstanceIds}
+        />
+        <DeptBatchMcqCard
+          selectedDeptIds={selectedDeptIds}
+          selectedCourseIds={selectedCourseIds}
+          selectedInstanceIds={selectedInstanceIds}
+        />
+        <DeptBatchKLevelCard
+          selectedDeptIds={selectedDeptIds}
+          selectedCourseIds={selectedCourseIds}
+          selectedInstanceIds={selectedInstanceIds}
+        />
+      </div>
+
+
+      {/* ── Outcomes Row: Batch-Wise CO-PO / CO-PSO (Full Row) ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div className="lg:col-span-12">
+          <DeptOutcomesMatrixCard
+            selectedDeptIds={selectedDeptIds}
+            selectedDepts={selectedDeptsList}
+            selectedCourseIds={selectedCourseIds}
+            selectedInstanceIds={selectedInstanceIds}
+          />
+        </div>
       </div>
 
       {/* ── Attention Required (Academic Admin View) ── */}
       {showAttentionRequired && (
         <DeptAttentionRequiredCard
           selectedDeptIds={selectedDeptIds}
+          selectedCourseIds={selectedCourseIds}
+          selectedInstanceIds={selectedInstanceIds}
           syllabusThreshold={50}
           hideRedirectActions={hideRedirectActions}
         />
@@ -341,12 +596,16 @@ export default function DepartmentAnalyticsDashboard({
       {/* ── Classes Performance & Anomaly Detection ── */}
       <DeptClassesPerformanceCard
         selectedDeptIds={selectedDeptIds}
+        selectedCourseIds={selectedCourseIds}
+        selectedInstanceIds={selectedInstanceIds}
         hideRedirectActions={hideRedirectActions}
       />
 
       {/* ── Courses Breakdown Table ── */}
       <DeptCoursesBreakdownCard
         selectedDeptIds={selectedDeptIds}
+        selectedCourseIds={selectedCourseIds}
+        selectedInstanceIds={selectedInstanceIds}
         hideRedirectActions={hideRedirectActions}
       />
 

@@ -7,6 +7,8 @@ const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false })
 
 interface DeptCiaKLevelCardProps {
   selectedDeptIds: (number | string)[] | undefined;
+  selectedCourseIds?: (number | string)[] | undefined;
+  selectedInstanceIds?: (number | string)[] | undefined;
   threshold: number;
   onThresholdChange: (next: number) => void;
 }
@@ -16,6 +18,8 @@ const K_COLORS = ["#0ea5e9", "#2563eb", "#6366f1", "#8b5cf6", "#ec4899", "#f59e0
 
 export default function DeptCiaKLevelCard({
   selectedDeptIds,
+  selectedCourseIds,
+  selectedInstanceIds,
   threshold,
   onThresholdChange,
 }: DeptCiaKLevelCardProps) {
@@ -31,7 +35,7 @@ export default function DeptCiaKLevelCard({
     let cancelled = false;
     setLoading(true);
     Models.department
-      .analytics_cia_k_level(selectedDeptIds, threshold)
+      .analytics_cia_k_level(selectedDeptIds, threshold, selectedCourseIds, selectedInstanceIds)
       .then((res) => {
         if (!cancelled) setData(res);
       })
@@ -45,7 +49,7 @@ export default function DeptCiaKLevelCard({
     return () => {
       cancelled = true;
     };
-  }, [selectedDeptIds, threshold]);
+  }, [selectedDeptIds, threshold, selectedCourseIds, selectedInstanceIds]);
 
   const applyThreshold = (val: string) => {
     const num = Number(val);

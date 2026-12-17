@@ -13,11 +13,15 @@ import Models from "@/imports/models.import";
 
 interface DeptClassesPerformanceCardProps {
   selectedDeptIds: (number | string)[] | undefined;
+  selectedCourseIds?: (number | string)[] | undefined;
+  selectedInstanceIds?: (number | string)[] | undefined;
   hideRedirectActions?: boolean;
 }
 
 export default function DeptClassesPerformanceCard({
   selectedDeptIds,
+  selectedCourseIds,
+  selectedInstanceIds,
   hideRedirectActions = false,
 }: DeptClassesPerformanceCardProps) {
   const router = useRouter();
@@ -28,7 +32,7 @@ export default function DeptClassesPerformanceCard({
     let cancelled = false;
     setLoading(true);
     Models.department
-      .analytics_classes_performance(selectedDeptIds)
+      .analytics_classes_performance(selectedDeptIds, selectedCourseIds, selectedInstanceIds)
       .then((res) => {
         if (!cancelled) setData(res);
       })
@@ -42,7 +46,7 @@ export default function DeptClassesPerformanceCard({
     return () => {
       cancelled = true;
     };
-  }, [selectedDeptIds]);
+  }, [selectedDeptIds, selectedCourseIds, selectedInstanceIds]);
 
   const classrooms = data?.classrooms || [];
 

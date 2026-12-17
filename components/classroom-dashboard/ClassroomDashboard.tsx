@@ -130,24 +130,89 @@ export default function ClassroomDashboard({
     <div className="w-full flex flex-col gap-4">
       {/* ── Always-Visible Parent Section (#2 Summary Cards + #1 Filtering) ── */}
       <div className="sticky top-0 z-10 flex flex-col gap-2.5 py-1 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm">
-        {/* #2: One Row, Four Summary Columns */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="ui-card !p-2 flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center flex-shrink-0">
-              <BookOpen className="w-4 h-4 text-[#2E24F6]" />
-            </div>
-            <div className="min-w-0">
-              <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate">
-                Syllabus Completion
+        {/* #2: 2-Row, 4-Column Layout — Syllabus Completion spans 2 rows in col 1 */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 items-stretch">
+          {(() => {
+            const pct = Math.min(100, Math.max(0, Number(summary.syllabus_completion_pct ?? 0)));
+            const actualMins = Number(summary.syllabus_actual_minutes ?? 0);
+            const allottedMins = Number(summary.syllabus_allotted_minutes ?? 0);
+            const overtimePct = Number(summary.syllabus_overtime_pct ?? 0);
+            const isRed = overtimePct > 10;
+            const isAmber = overtimePct > 0 && overtimePct <= 10;
+            const onTimeShare =
+              overtimePct > 0 && actualMins > 0
+                ? Math.max(0, Math.min(100, (allottedMins / actualMins) * 100))
+                : 100;
+            const overtimeShare = 100 - onTimeShare;
+            const overtimeColor = isRed ? "bg-red-500" : isAmber ? "bg-amber-500" : "bg-[#2E24F6]";
+
+            return (
+              <div
+                className="ui-card !p-3 flex flex-col justify-between gap-2.5 lg:row-span-2"
+                title={`Syllabus: ${pct}% (${summary.completed_topics ?? 0}/${summary.total_topics ?? 0} topics) | Time: ${actualMins}m / ${allottedMins}m allotted${overtimePct > 0 ? ` (+${overtimePct}% overtime)` : ""}`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center flex-shrink-0">
+                      <BookOpen className="w-4 h-4 text-[#2E24F6]" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300 truncate">
+                        Syllabus Completion
+                      </div>
+                      <div className="text-[10px] font-medium text-slate-400">
+                        {summary.completed_topics ?? 0} / {summary.total_topics ?? 0} topics
+                      </div>
+                    </div>
+                  </div>
+                  <span className="text-base font-extrabold text-slate-800 dark:text-slate-100 leading-none">
+                    {pct}%
+                  </span>
+                </div>
+
+                {/* Single Strand (100% scale) with overtime color highlight */}
+                <div className="flex flex-col gap-1.5">
+                  <div className="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden flex">
+                    {pct > 0 && (
+                      <div
+                        className="h-full flex overflow-hidden rounded-full transition-all duration-300"
+                        style={{ width: `${pct}%` }}
+                      >
+                        <div
+                          className="h-full bg-[#2E24F6]"
+                          style={{ width: `${onTimeShare}%` }}
+                        />
+                        {overtimeShare > 0 && (
+                          <div
+                            className={`h-full ${overtimeColor}`}
+                            style={{ width: `${overtimeShare}%` }}
+                          />
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between gap-1 text-[10px]">
+                    <span className="font-semibold text-slate-500 dark:text-slate-400">
+                      {actualMins}m / {allottedMins}m
+                    </span>
+                    {isRed ? (
+                      <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300 font-bold">
+                        +{overtimePct}% overtime
+                      </span>
+                    ) : isAmber ? (
+                      <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 font-bold">
+                        +{overtimePct}% overtime
+                      </span>
+                    ) : (
+                      <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 font-semibold">
+                        On Track
+                      </span>
+                    )}
+                  </div>
+                </div>
               </div>
-              <div className="text-sm font-extrabold text-slate-800 dark:text-slate-100 leading-tight">
-                {summary.syllabus_completion_pct ?? 0}%
-                <span className="ml-1.5 text-[10px] font-medium text-slate-400">
-                  ({summary.completed_topics ?? 0}/{summary.total_topics ?? 0})
-                </span>
-              </div>
-            </div>
-          </div>
+            );
+          })()}
 
           <div className="ui-card !p-2 flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 flex items-center justify-center flex-shrink-0">
@@ -211,10 +276,9 @@ export default function ClassroomDashboard({
               )}
             </div>
           </div>
-        </div>
 
-        {/* #1: Extendable Scrollable Filtering Boxes */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {/* #1: Extendable Scrollable Filtering Boxes (row 2, cols 2-4) */}
+          <div className="md:col-span-2 lg:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-3">
           {/* CIA Assessments Filter Box */}
           <div className="ui-card !p-2.5 flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-2">
@@ -361,6 +425,7 @@ export default function ClassroomDashboard({
               )}
             </div>
           </div>
+        </div>
         </div>
       </div>
 

@@ -43,28 +43,71 @@ export default function CourseSyllabusCompletionCard({
     () => classrooms.map((c: any) => c.classroom_name),
     [classrooms]
   );
-  const series = useMemo(
-    () => [
-      {
-        name: "Syllabus Completed (%)",
-        data: classrooms.map((c: any) => c.completion_pct || 0),
-      },
-    ],
-    [classrooms]
-  );
+  const series = useMemo(() => {
+    const onTimeData: number[] = [];
+    const amberData: number[] = [];
+    const redData: number[] = [];
+
+    classrooms.forEach((c: any) => {
+      const pct = Math.min(100, Math.max(0, Number(c.completion_pct || 0)));
+      const actual = Number(c.actual_minutes || 0);
+      const allotted = Number(c.allotted_minutes || 0);
+      const overtimePct = Number(c.overtime_pct || 0);
+
+      if (overtimePct > 0 && actual > 0 && allotted > 0) {
+        const onTime = Number((pct * (allotted / actual)).toFixed(1));
+        const overtimePart = Number(Math.max(0, pct - onTime).toFixed(1));
+        onTimeData.push(onTime);
+        if (overtimePct > 10) {
+          amberData.push(0);
+          redData.push(overtimePart);
+        } else {
+          amberData.push(overtimePart);
+          redData.push(0);
+        }
+      } else {
+        onTimeData.push(pct);
+        amberData.push(0);
+        redData.push(0);
+      }
+    });
+
+    return [
+      { name: "On-Time (%)", data: onTimeData },
+      { name: "Overtime ≤10% (%)", data: amberData },
+      { name: "Overtime >10% (%)", data: redData },
+    ];
+  }, [classrooms]);
 
   const chartOptions: any = useMemo(
     () => ({
-      chart: { type: "bar", toolbar: { show: false }, fontFamily: "inherit" },
-      colors: ["#2E24F6"],
+      chart: { type: "bar", stacked: true, toolbar: { show: false }, fontFamily: "inherit" },
+      colors: ["#2E24F6", "#f59e0b", "#ef4444"],
       plotOptions: {
-        bar: { borderRadius: 5, columnWidth: "44%", dataLabels: { position: "top" } },
+        bar: {
+          borderRadius: 4,
+          columnWidth: "44%",
+          dataLabels: {
+            total: {
+              enabled: true,
+              offsetY: -4,
+              formatter: (_val: any, opts: any) => {
+                const item = classrooms[opts?.dataPointIndex];
+                return item ? `${item.completion_pct || 0}%` : "";
+              },
+              style: { fontSize: "10px", fontWeight: 700, color: "#334155" },
+            },
+          },
+        },
       },
       dataLabels: {
-        enabled: true,
-        offsetY: -16,
-        formatter: (v: number) => `${v}%`,
-        style: { fontSize: "10px", fontWeight: 700, colors: ["#334155"] },
+        enabled: false,
+      },
+      legend: {
+        show: true,
+        position: "top",
+        fontSize: "10px",
+        markers: { width: 8, height: 8, radius: 2 },
       },
       xaxis: {
         categories,
@@ -77,11 +120,19 @@ export default function CourseSyllabusCompletionCard({
       },
       grid: { borderColor: "#f1f5f9" },
       tooltip: {
+        shared: true,
+        intersect: false,
         y: {
-          formatter: (val: number, { dataPointIndex }: any) => {
+          formatter: (_val: number, { dataPointIndex, seriesIndex }: any) => {
             const item = classrooms[dataPointIndex];
-            if (!item) return `${val}%`;
-            return `${val}% (${item.completed_topics}/${item.total_topics} topics)`;
+            if (!item) return `${_val}%`;
+            if (seriesIndex !== 0) return undefined;
+            const timeStr =
+              item.allotted_minutes > 0 || item.actual_minutes > 0
+                ? ` | ${item.actual_minutes ?? 0}m / ${item.allotted_minutes ?? 0}m`
+                : "";
+            const otStr = item.overtime_pct > 0 ? ` (+${item.overtime_pct}% overtime)` : "";
+            return `${item.completion_pct}% (${item.completed_topics}/${item.total_topics} topics)${timeStr}${otStr}`;
           },
         },
       },

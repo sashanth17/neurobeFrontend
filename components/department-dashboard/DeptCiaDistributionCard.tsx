@@ -7,10 +7,14 @@ const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false })
 
 interface DeptCiaDistributionCardProps {
   selectedDeptIds: (number | string)[] | undefined;
+  selectedCourseIds?: (number | string)[] | undefined;
+  selectedInstanceIds?: (number | string)[] | undefined;
 }
 
 export default function DeptCiaDistributionCard({
   selectedDeptIds,
+  selectedCourseIds,
+  selectedInstanceIds,
 }: DeptCiaDistributionCardProps) {
   const [chartType, setChartType] = useState<"line" | "bar">("line");
   const [loading, setLoading] = useState(true);
@@ -20,7 +24,7 @@ export default function DeptCiaDistributionCard({
     let cancelled = false;
     setLoading(true);
     Models.department
-      .analytics_cia_distribution(selectedDeptIds)
+      .analytics_cia_distribution(selectedDeptIds, selectedCourseIds, selectedInstanceIds)
       .then((res) => {
         if (!cancelled) setData(res);
       })
@@ -34,7 +38,7 @@ export default function DeptCiaDistributionCard({
     return () => {
       cancelled = true;
     };
-  }, [selectedDeptIds]);
+  }, [selectedDeptIds, selectedCourseIds, selectedInstanceIds]);
 
   const categories = useMemo(
     () => Object.keys(data?.mark_ranges || { "0-20%": 0, "21-40%": 0, "41-60%": 0, "61-80%": 0, "81-100%": 0 }),

@@ -190,11 +190,21 @@ const department = {
         });
     },
 
-    analytics_overview: (departmentIds?: (number | string)[]) => {
+    analytics_overview: (
+        departmentIds?: (number | string)[],
+        courseIds?: (number | string)[],
+        instanceIds?: (number | string)[]
+    ) => {
         return new Promise<any>((resolve, reject) => {
             const params = new URLSearchParams();
             if (departmentIds !== undefined) {
                 params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            if (courseIds !== undefined) {
+                params.append("course_ids", courseIds.length > 0 ? courseIds.join(",") : "NONE");
+            }
+            if (instanceIds !== undefined) {
+                params.append("instance_ids", instanceIds.length > 0 ? instanceIds.join(",") : "NONE");
             }
             const qs = params.toString();
             instance()
@@ -204,11 +214,21 @@ const department = {
         });
     },
 
-    analytics_syllabus_completion: (departmentIds?: (number | string)[]) => {
+    analytics_syllabus_completion: (
+        departmentIds?: (number | string)[],
+        courseIds?: (number | string)[],
+        instanceIds?: (number | string)[]
+    ) => {
         return new Promise<any>((resolve, reject) => {
             const params = new URLSearchParams();
             if (departmentIds !== undefined) {
                 params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            if (courseIds !== undefined) {
+                params.append("course_ids", courseIds.length > 0 ? courseIds.join(",") : "NONE");
+            }
+            if (instanceIds !== undefined) {
+                params.append("instance_ids", instanceIds.length > 0 ? instanceIds.join(",") : "NONE");
             }
             const qs = params.toString();
             instance()
@@ -218,11 +238,21 @@ const department = {
         });
     },
 
-    analytics_cia_distribution: (departmentIds?: (number | string)[]) => {
+    analytics_cia_distribution: (
+        departmentIds?: (number | string)[],
+        courseIds?: (number | string)[],
+        instanceIds?: (number | string)[]
+    ) => {
         return new Promise<any>((resolve, reject) => {
             const params = new URLSearchParams();
             if (departmentIds !== undefined) {
                 params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            if (courseIds !== undefined) {
+                params.append("course_ids", courseIds.length > 0 ? courseIds.join(",") : "NONE");
+            }
+            if (instanceIds !== undefined) {
+                params.append("instance_ids", instanceIds.length > 0 ? instanceIds.join(",") : "NONE");
             }
             const qs = params.toString();
             instance()
@@ -232,11 +262,21 @@ const department = {
         });
     },
 
-    analytics_mcq_distribution: (departmentIds?: (number | string)[]) => {
+    analytics_mcq_distribution: (
+        departmentIds?: (number | string)[],
+        courseIds?: (number | string)[],
+        instanceIds?: (number | string)[]
+    ) => {
         return new Promise<any>((resolve, reject) => {
             const params = new URLSearchParams();
             if (departmentIds !== undefined) {
                 params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            if (courseIds !== undefined) {
+                params.append("course_ids", courseIds.length > 0 ? courseIds.join(",") : "NONE");
+            }
+            if (instanceIds !== undefined) {
+                params.append("instance_ids", instanceIds.length > 0 ? instanceIds.join(",") : "NONE");
             }
             const qs = params.toString();
             instance()
@@ -246,11 +286,22 @@ const department = {
         });
     },
 
-    analytics_cia_k_level: (departmentIds?: (number | string)[], threshold: number = 50) => {
+    analytics_cia_k_level: (
+        departmentIds?: (number | string)[],
+        threshold: number = 50,
+        courseIds?: (number | string)[],
+        instanceIds?: (number | string)[]
+    ) => {
         return new Promise<any>((resolve, reject) => {
             const params = new URLSearchParams();
             if (departmentIds !== undefined) {
                 params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            if (courseIds !== undefined) {
+                params.append("course_ids", courseIds.length > 0 ? courseIds.join(",") : "NONE");
+            }
+            if (instanceIds !== undefined) {
+                params.append("instance_ids", instanceIds.length > 0 ? instanceIds.join(",") : "NONE");
             }
             params.append("threshold", String(threshold));
             instance()
@@ -260,11 +311,22 @@ const department = {
         });
     },
 
-    analytics_mcq_k_level: (departmentIds?: (number | string)[], threshold: number = 50) => {
+    analytics_mcq_k_level: (
+        departmentIds?: (number | string)[],
+        threshold: number = 50,
+        courseIds?: (number | string)[],
+        instanceIds?: (number | string)[]
+    ) => {
         return new Promise<any>((resolve, reject) => {
             const params = new URLSearchParams();
             if (departmentIds !== undefined) {
                 params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            if (courseIds !== undefined) {
+                params.append("course_ids", courseIds.length > 0 ? courseIds.join(",") : "NONE");
+            }
+            if (instanceIds !== undefined) {
+                params.append("instance_ids", instanceIds.length > 0 ? instanceIds.join(",") : "NONE");
             }
             params.append("threshold", String(threshold));
             instance()
@@ -274,11 +336,21 @@ const department = {
         });
     },
 
-    analytics_co_attainment: (departmentIds?: (number | string)[]) => {
+    analytics_co_attainment: (
+        departmentIds?: (number | string)[],
+        courseIds?: (number | string)[],
+        instanceIds?: (number | string)[]
+    ) => {
         return new Promise<any>((resolve, reject) => {
             const params = new URLSearchParams();
             if (departmentIds !== undefined) {
                 params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            if (courseIds !== undefined) {
+                params.append("course_ids", courseIds.length > 0 ? courseIds.join(",") : "NONE");
+            }
+            if (instanceIds !== undefined) {
+                params.append("instance_ids", instanceIds.length > 0 ? instanceIds.join(",") : "NONE");
             }
             const qs = params.toString();
             instance()
@@ -288,11 +360,25 @@ const department = {
         });
     },
 
-    analytics_outcomes_matrix: (departmentIds?: (number | string)[]) => {
+    analytics_outcomes_matrix: (
+        departmentIds?: (number | string)[],
+        departmentId?: number | string,
+        courseIds?: (number | string)[],
+        instanceIds?: (number | string)[]
+    ) => {
         return new Promise<any>((resolve, reject) => {
             const params = new URLSearchParams();
             if (departmentIds !== undefined) {
                 params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            if (departmentId !== undefined && departmentId !== null && departmentId !== "") {
+                params.append("department_id", String(departmentId));
+            }
+            if (courseIds !== undefined) {
+                params.append("course_ids", courseIds.length > 0 ? courseIds.join(",") : "NONE");
+            }
+            if (instanceIds !== undefined) {
+                params.append("instance_ids", instanceIds.length > 0 ? instanceIds.join(",") : "NONE");
             }
             const qs = params.toString();
             instance()
@@ -302,11 +388,21 @@ const department = {
         });
     },
 
-    analytics_courses_breakdown: (departmentIds?: (number | string)[]) => {
+    analytics_courses_breakdown: (
+        departmentIds?: (number | string)[],
+        courseIds?: (number | string)[],
+        instanceIds?: (number | string)[]
+    ) => {
         return new Promise<any>((resolve, reject) => {
             const params = new URLSearchParams();
             if (departmentIds !== undefined) {
                 params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            if (courseIds !== undefined) {
+                params.append("course_ids", courseIds.length > 0 ? courseIds.join(",") : "NONE");
+            }
+            if (instanceIds !== undefined) {
+                params.append("instance_ids", instanceIds.length > 0 ? instanceIds.join(",") : "NONE");
             }
             const qs = params.toString();
             instance()
@@ -329,11 +425,21 @@ const department = {
         });
     },
 
-    analytics_batch_cia: (departmentIds?: (number | string)[]) => {
+    analytics_batch_cia: (
+        departmentIds?: (number | string)[],
+        courseIds?: (number | string)[],
+        instanceIds?: (number | string)[]
+    ) => {
         return new Promise<any>((resolve, reject) => {
             const params = new URLSearchParams();
             if (departmentIds !== undefined) {
                 params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            if (courseIds !== undefined) {
+                params.append("course_ids", courseIds.length > 0 ? courseIds.join(",") : "NONE");
+            }
+            if (instanceIds !== undefined) {
+                params.append("instance_ids", instanceIds.length > 0 ? instanceIds.join(",") : "NONE");
             }
             const qs = params.toString();
             instance()
@@ -343,11 +449,21 @@ const department = {
         });
     },
 
-    analytics_batch_mcq: (departmentIds?: (number | string)[]) => {
+    analytics_batch_mcq: (
+        departmentIds?: (number | string)[],
+        courseIds?: (number | string)[],
+        instanceIds?: (number | string)[]
+    ) => {
         return new Promise<any>((resolve, reject) => {
             const params = new URLSearchParams();
             if (departmentIds !== undefined) {
                 params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            if (courseIds !== undefined) {
+                params.append("course_ids", courseIds.length > 0 ? courseIds.join(",") : "NONE");
+            }
+            if (instanceIds !== undefined) {
+                params.append("instance_ids", instanceIds.length > 0 ? instanceIds.join(",") : "NONE");
             }
             const qs = params.toString();
             instance()
@@ -357,11 +473,22 @@ const department = {
         });
     },
 
-    analytics_batch_k_level: (departmentIds?: (number | string)[], threshold: number = 50) => {
+    analytics_batch_k_level: (
+        departmentIds?: (number | string)[],
+        threshold: number = 50,
+        courseIds?: (number | string)[],
+        instanceIds?: (number | string)[]
+    ) => {
         return new Promise<any>((resolve, reject) => {
             const params = new URLSearchParams();
             if (departmentIds !== undefined) {
                 params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            if (courseIds !== undefined) {
+                params.append("course_ids", courseIds.length > 0 ? courseIds.join(",") : "NONE");
+            }
+            if (instanceIds !== undefined) {
+                params.append("instance_ids", instanceIds.length > 0 ? instanceIds.join(",") : "NONE");
             }
             params.append("threshold", String(threshold));
             instance()
@@ -371,11 +498,21 @@ const department = {
         });
     },
 
-    analytics_classes_performance: (departmentIds?: (number | string)[]) => {
+    analytics_classes_performance: (
+        departmentIds?: (number | string)[],
+        courseIds?: (number | string)[],
+        instanceIds?: (number | string)[]
+    ) => {
         return new Promise<any>((resolve, reject) => {
             const params = new URLSearchParams();
             if (departmentIds !== undefined) {
                 params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            if (courseIds !== undefined) {
+                params.append("course_ids", courseIds.length > 0 ? courseIds.join(",") : "NONE");
+            }
+            if (instanceIds !== undefined) {
+                params.append("instance_ids", instanceIds.length > 0 ? instanceIds.join(",") : "NONE");
             }
             const qs = params.toString();
             instance()
@@ -385,11 +522,22 @@ const department = {
         });
     },
 
-    analytics_attention_required: (departmentIds?: (number | string)[], syllabusThreshold: number = 50) => {
+    analytics_attention_required: (
+        departmentIds?: (number | string)[],
+        syllabusThreshold: number = 50,
+        courseIds?: (number | string)[],
+        instanceIds?: (number | string)[]
+    ) => {
         return new Promise<any>((resolve, reject) => {
             const params = new URLSearchParams();
             if (departmentIds !== undefined) {
                 params.append("department_ids", departmentIds.length > 0 ? departmentIds.join(",") : "NONE");
+            }
+            if (courseIds !== undefined) {
+                params.append("course_ids", courseIds.length > 0 ? courseIds.join(",") : "NONE");
+            }
+            if (instanceIds !== undefined) {
+                params.append("instance_ids", instanceIds.length > 0 ? instanceIds.join(",") : "NONE");
             }
             params.append("syllabus_threshold", String(syllabusThreshold));
             instance()
