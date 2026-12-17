@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   X,
   CheckCircle2,
@@ -7,12 +7,9 @@ import {
   Lock,
   Loader2,
   BookOpen,
-  Layers,
-  Search,
   ChevronDown,
 } from "lucide-react";
 import Models from "@/imports/models.import";
-import StyledSelect from "@/components/academic-admin/StyledSelect";
 import { Success, Failure, getErrorMessage } from "@/utils/function.utils";
 
 export interface SyllabusTopicItem {
@@ -62,9 +59,6 @@ export default function UpdateSyllabusCompletionModal({
   const [selectedTopicId, setSelectedTopicId] = useState<number | "">("");
   const [completedMinutes, setCompletedMinutes] = useState<number | "">(50);
   const [notes, setNotes] = useState("");
-  const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"ALL" | "COMPLETED" | "PENDING">("ALL");
-  const formRef = useRef<HTMLFormElement | null>(null);
 
   // Fetch topics and their completion status
   const fetchTopics = async () => {
@@ -103,16 +97,13 @@ export default function UpdateSyllabusCompletionModal({
     return topics.find((t) => t.topic_id === selectedTopicId);
   }, [topics, selectedTopicId]);
 
-  // When selected topic changes, set default minutes and scroll form into view if needed
-  const handleTopicChange = (topicId: number, scrollToForm: boolean = false) => {
+  // When selected topic changes, set default minutes
+  const handleTopicChange = (topicId: number) => {
     setSelectedTopicId(topicId);
     const found = topics.find((t) => t.topic_id === topicId);
     if (found) {
       setCompletedMinutes(found.completed_time > 0 ? found.completed_time : 50);
       setNotes(found.notes || "");
-    }
-    if (scrollToForm && formRef.current) {
-      formRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   };
 
@@ -159,22 +150,6 @@ export default function UpdateSyllabusCompletionModal({
       setSubmitting(false);
     }
   };
-
-  // Filtered topics for the table
-  const filteredTopics = useMemo(() => {
-    return topics.filter((t) => {
-      const matchSearch =
-        !searchTerm ||
-        t.topic_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        t.topic_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        t.unit_title.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchStatus =
-        statusFilter === "ALL" ||
-        (statusFilter === "COMPLETED" && t.is_completed) ||
-        (statusFilter === "PENDING" && !t.is_completed);
-      return matchSearch && matchStatus;
-    });
-  }, [topics, searchTerm, statusFilter]);
 
   // Current logged in user full name
   const currentUserName = useMemo(() => {
@@ -237,21 +212,18 @@ export default function UpdateSyllabusCompletionModal({
           )}
         </div>
 
-        {/* Modal Body: Top Marking Form pinned, Topics Table scrollable */}
-        <div className="flex-1 min-h-0 flex flex-col px-6 py-4 gap-4 overflow-hidden">
+        {/* Modal Body: Marking Section */}
+        <div className="flex-1 overflow-y-auto px-6 py-4 custom-scrollbar">
           {loading ? (
             <div className="ui-empty-state py-12">
               <Loader2 className="w-8 h-8 animate-spin text-[#1D0EFF] mb-3" />
               <p className="ui-muted-text !text-sm">Loading syllabus topics for classroom...</p>
             </div>
           ) : (
-            <>
-              {/* Pinned Top Form Section (.ui-card) */}
-              <form
-                ref={formRef}
-                onSubmit={handleSubmit}
-                className="ui-card space-y-3 shrink-0"
-              >
+            <form
+              onSubmit={handleSubmit}
+              className="ui-card space-y-4"
+            >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Topic Selector */}
                   <div className="space-y-1.5 min-w-0">
@@ -385,135 +357,6 @@ export default function UpdateSyllabusCompletionModal({
                   </div>
                 </div>
               </form>
-
-              {/* Topics Completion Overview & Audit Table (.ui-card + .ui-table) */}
-              <div className="ui-card flex-1 min-h-0 flex flex-col gap-3">
-                <div className="ui-card-header !pb-3 shrink-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="ui-icon-badge !h-7 !w-7 rounded-lg bg-[#D9DDFF] text-[#2E24F6]">
-                      <Layers className="w-3.5 h-3.5" />
-                    </span>
-                    <h3 className="section-ti-sec uppercase tracking-wider !text-xs">
-                      Classroom Syllabus Topics
-                    </h3>
-                    <span className="ui-badge-success">
-                      {topics.filter((t) => t.is_completed).length} / {topics.length} Completed
-                    </span>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <div className="ui-search-wrap w-48">
-                      <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                      <input
-                        type="text"
-                        placeholder="Search topic..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="ui-search-input !h-9"
-                      />
-                    </div>
-                    <StyledSelect
-                      value={statusFilter}
-                      onChange={(e) => setStatusFilter(e.target.value as any)}
-                      className="ui-select cursor-pointer !h-9 !py-1.5 !pr-3.5 min-w-[130px]"
-                    >
-                      <option value="ALL">All Status</option>
-                      <option value="COMPLETED">Completed</option>
-                      <option value="PENDING">Pending</option>
-                    </StyledSelect>
-                  </div>
-                </div>
-
-                <div className="ui-subcard !p-0 flex-1 min-h-0 overflow-hidden flex flex-col">
-                  <div className="flex-1 min-h-0 overflow-auto custom-scrollbar">
-                    <table className="ui-table !mt-0 text-left">
-                      <thead className="sticky top-0 z-10 bg-[#f9faff] dark:bg-slate-900">
-                        <tr>
-                          <th>Topic</th>
-                          <th className="text-center">Unit</th>
-                          <th className="text-center">K-Level</th>
-                          <th className="text-center">Time Spent</th>
-                          <th className="text-center">Status</th>
-                          <th className="text-center">Marked By</th>
-                          {isCreator && <th className="text-right">Action</th>}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {filteredTopics.length === 0 ? (
-                          <tr>
-                            <td colSpan={isCreator ? 7 : 6} className="ui-muted-text py-8 text-center">
-                              No topics match your filter criteria.
-                            </td>
-                          </tr>
-                        ) : (
-                          filteredTopics.map((t) => (
-                            <tr
-                              key={t.topic_id}
-                              className={
-                                selectedTopicId === t.topic_id
-                                  ? "!bg-[#EEF2FF]/70 dark:!bg-indigo-950/20"
-                                  : ""
-                              }
-                            >
-                              <td className="font-medium text-[#111044] dark:text-slate-200">
-                                <span className="ui-table-code mr-2">{t.topic_code}</span>
-                                <span>{t.topic_name}</span>
-                              </td>
-                              <td className="text-center whitespace-nowrap">
-                                <span className="ui-badge-pill !py-0.5 !px-2.5 !text-[11px]">
-                                  Unit {t.unit_number}
-                                </span>
-                              </td>
-                              <td className="text-center whitespace-nowrap">
-                                <span className="ui-badge-code font-mono !text-[11px]">
-                                  {t.knowledge_level || "K1"}
-                                </span>
-                              </td>
-                              <td className="text-center whitespace-nowrap font-semibold text-slate-800 dark:text-slate-200">
-                                {t.is_completed ? (
-                                  <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                                    <Clock className="w-3.5 h-3.5" />
-                                    <span>{t.completed_time} mins</span>
-                                  </span>
-                                ) : (
-                                  <span className="text-slate-400 font-normal">—</span>
-                                )}
-                              </td>
-                              <td className="text-center whitespace-nowrap">
-                                {t.is_completed ? (
-                                  <span className="ui-badge-success">
-                                    <CheckCircle2 className="w-3 h-3" />
-                                    <span>Completed</span>
-                                  </span>
-                                ) : (
-                                  <span className="ui-badge-warning">
-                                    <span>Pending</span>
-                                  </span>
-                                )}
-                              </td>
-                              <td className="text-center whitespace-nowrap text-xs text-slate-600 dark:text-slate-400">
-                                {t.marked_by_name || (t.is_completed ? "Faculty" : "—")}
-                              </td>
-                              {isCreator && (
-                                <td className="text-right whitespace-nowrap">
-                                  <button
-                                    type="button"
-                                    onClick={() => handleTopicChange(t.topic_id, true)}
-                                    className="ui-btn-secondary-sm !py-1 !px-2.5 cursor-pointer"
-                                  >
-                                    <span>{t.is_completed ? "Update" : "Select"}</span>
-                                  </button>
-                                </td>
-                              )}
-                            </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            </>
           )}
         </div>
 

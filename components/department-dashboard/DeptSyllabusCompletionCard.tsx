@@ -44,28 +44,57 @@ export default function DeptSyllabusCompletionCard({
     () => departments.map((d: any) => d.department_name),
     [departments]
   );
-  const series = useMemo(
-    () => [
-      {
-        name: "Avg Syllabus Completed (%)",
-        data: departments.map((d: any) => d.completion_pct || 0),
-      },
-    ],
-    [departments]
-  );
+  const series = useMemo(() => {
+    const onTimeData: number[] = [];
+    const amberData: number[] = [];
+    const redData: number[] = [];
+
+    departments.forEach((d: any) => {
+      const pct = Math.min(100, Math.max(0, Number(d.completion_pct || 0)));
+      const onTime = d.on_time_pct != null ? Number(d.on_time_pct) : pct;
+      const amber = Number(d.amber_overtime_pct || 0);
+      const red = Number(d.red_overtime_pct || 0);
+      onTimeData.push(onTime);
+      amberData.push(amber);
+      redData.push(red);
+    });
+
+    return [
+      { name: "On-Time (%)", data: onTimeData },
+      { name: "Overtime ≤10% (%)", data: amberData },
+      { name: "Overtime >10% (%)", data: redData },
+    ];
+  }, [departments]);
 
   const chartOptions: any = useMemo(
     () => ({
-      chart: { type: "bar", toolbar: { show: false }, fontFamily: "inherit" },
-      colors: ["#2E24F6"],
+      chart: { type: "bar", stacked: true, toolbar: { show: false }, fontFamily: "inherit" },
+      colors: ["#2E24F6", "#f59e0b", "#ef4444"],
       plotOptions: {
-        bar: { borderRadius: 5, columnWidth: "42%", dataLabels: { position: "top" } },
+        bar: {
+          borderRadius: 4,
+          columnWidth: "42%",
+          dataLabels: {
+            total: {
+              enabled: true,
+              offsetY: -4,
+              formatter: (_val: any, opts: any) => {
+                const item = departments[opts?.dataPointIndex];
+                return item ? `${item.completion_pct || 0}%` : "";
+              },
+              style: { fontSize: "10px", fontWeight: 700, color: "#334155" },
+            },
+          },
+        },
       },
       dataLabels: {
-        enabled: true,
-        offsetY: -16,
-        formatter: (v: number) => `${v}%`,
-        style: { fontSize: "10px", fontWeight: 700, colors: ["#334155"] },
+        enabled: false,
+      },
+      legend: {
+        show: true,
+        position: "top",
+        fontSize: "10px",
+        markers: { width: 8, height: 8, radius: 2 },
       },
       xaxis: {
         categories,
@@ -78,11 +107,19 @@ export default function DeptSyllabusCompletionCard({
       },
       grid: { borderColor: "#f1f5f9" },
       tooltip: {
+        shared: true,
+        intersect: false,
         y: {
-          formatter: (val: number, { dataPointIndex }: any) => {
+          formatter: (_val: number, { dataPointIndex, seriesIndex }: any) => {
             const item = departments[dataPointIndex];
-            if (!item) return `${val}%`;
-            return `${val}% (${item.classrooms_count} classrooms)`;
+            if (!item) return `${_val}%`;
+            if (seriesIndex !== 0) return undefined;
+            const timeStr =
+              item.allotted_minutes > 0 || item.actual_minutes > 0
+                ? ` | ${item.actual_minutes ?? 0}m / ${item.allotted_minutes ?? 0}m`
+                : "";
+            const otStr = item.overtime_pct > 0 ? ` (+${item.overtime_pct}% overtime)` : "";
+            return `${item.completion_pct}% (${item.classrooms_count} classrooms)${timeStr}${otStr}`;
           },
         },
       },
