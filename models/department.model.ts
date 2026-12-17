@@ -412,6 +412,15 @@ const department = {
         });
     },
 
+    analytics_insights_history: () => {
+        return new Promise<any>((resolve, reject) => {
+            instance()
+                .get(`departments/analytics/insights/history`)
+                .then((res) => resolve(res.data))
+                .catch((error) => reject(error.response?.data?.detail || error.response?.data?.message || error.message || error));
+        });
+    },
+
     analytics_insights: (payload: {
         department_ids?: (number | string)[];
         cia_k_threshold?: number;

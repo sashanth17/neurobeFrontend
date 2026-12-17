@@ -416,11 +416,18 @@ const course = {
         });
     },
 
-    analytics_outcomes_matrix: (courseId: number | string, instanceIds?: (number | string)[]) => {
+    analytics_outcomes_matrix: (
+        courseId: number | string,
+        instanceIds?: (number | string)[],
+        departmentId?: number | string
+    ) => {
         return new Promise<any>((resolve, reject) => {
             const params = new URLSearchParams();
             if (instanceIds !== undefined) {
                 params.append("instance_ids", instanceIds.length > 0 ? instanceIds.join(",") : "NONE");
+            }
+            if (departmentId !== undefined && departmentId !== null && departmentId !== "") {
+                params.append("department_id", String(departmentId));
             }
             const qs = params.toString();
             commonInstance()
@@ -448,6 +455,15 @@ const course = {
         return new Promise<any>((resolve, reject) => {
             commonInstance()
                 .get(`course/dashboard/courses/${courseId}/analytics/question-bank`)
+                .then((res) => resolve(res.data))
+                .catch((error) => reject(error?.response?.data?.detail || error?.response?.data?.message || error?.message || error));
+        });
+    },
+
+    analytics_insights_history: (courseId: number | string) => {
+        return new Promise<any>((resolve, reject) => {
+            commonInstance()
+                .get(`course/dashboard/courses/${courseId}/analytics/insights/history`)
                 .then((res) => resolve(res.data))
                 .catch((error) => reject(error?.response?.data?.detail || error?.response?.data?.message || error?.message || error));
         });

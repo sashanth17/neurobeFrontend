@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Grid3X3, Info, Loader2 } from "lucide-react";
 import Models from "@/imports/models.import";
+import StyledSelect from "@/components/academic-admin/StyledSelect";
 
 interface CourseOutcomesMatrixCardProps {
   courseId: number | string;
@@ -12,6 +13,7 @@ export default function CourseOutcomesMatrixCard({
   selectedInstanceIds,
 }: CourseOutcomesMatrixCardProps) {
   const [mode, setMode] = useState<"copo" | "copso">("copo");
+  const [selectedDeptId, setSelectedDeptId] = useState<number | string | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<any>(null);
 
@@ -20,9 +22,13 @@ export default function CourseOutcomesMatrixCard({
     let cancelled = false;
     setLoading(true);
     Models.course
-      .analytics_outcomes_matrix(courseId, selectedInstanceIds)
+      .analytics_outcomes_matrix(courseId, selectedInstanceIds, selectedDeptId)
       .then((res) => {
-        if (!cancelled) setData(res);
+        if (cancelled) return;
+        setData(res);
+        if (selectedDeptId === undefined && res?.active_department_id != null) {
+          setSelectedDeptId(res.active_department_id);
+        }
       })
       .catch((err) => {
         console.error("Failed to fetch outcomes matrix", err);
@@ -34,7 +40,10 @@ export default function CourseOutcomesMatrixCard({
     return () => {
       cancelled = true;
     };
-  }, [courseId, selectedInstanceIds]);
+  }, [courseId, selectedInstanceIds, selectedDeptId]);
+
+  const departments: Array<{ department_id: number; department_name: string }> =
+    data?.departments || [];
 
   const active = data?.[mode] || {
     has_data: false,
@@ -63,7 +72,20 @@ export default function CourseOutcomesMatrixCard({
           </h3>
         </div>
 
-        <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+          {mode === "copso" && departments.length > 0 && (
+            <StyledSelect
+              value={selectedDeptId ?? data?.active_department_id ?? ""}
+              onChange={(e: any) => setSelectedDeptId(Number(e.target.value))}
+              className="ui-select !h-7 !py-0.5 !text-[10px] min-w-[140px] max-w-[200px]"
+            >
+              {departments.map((d) => (
+                <option key={d.department_id} value={d.department_id}>
+                  {d.department_name}
+                </option>
+              ))}
+            </StyledSelect>
+          )}
           {active.has_data && active.average_level != null && (
             <span className="ui-badge-success !text-[10px] !py-0.5 !px-1.5">
               Avg: {active.average_level}/3.0 ({active.average_percentage}%)
