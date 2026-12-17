@@ -6,6 +6,7 @@ import PrivateRouter from "@/hook/privateRouter";
 import AssignedCourseCard, { AssignedCourseItem } from "@/components/academic-setup/AssignedCourseCard";
 import DepartmentFullScreenDashboard from "@/components/academic-setup/DepartmentFullScreenDashboard";
 import DepartmentAnalyticsDashboard from "@/components/department-dashboard/DepartmentAnalyticsDashboard";
+import DepartmentPoAttainmentMatrix from "@/components/department-dashboard/DepartmentPoAttainmentMatrix";
 import StyledSelect from "@/components/academic-admin/StyledSelect";
 import Models from "@/imports/models.import";
 import { useRouter } from "next/router";
@@ -36,6 +37,8 @@ import {
   TrendingDown,
   Award,
   Lightbulb,
+  LayoutDashboard,
+  Grid3X3,
 } from "lucide-react";
 
 type SortOption =
@@ -52,6 +55,7 @@ const MyAssignedCourses = () => {
 
   // Primary tab: 'courses' or 'departments'
   const [mainTab, setMainTab] = useState<"courses" | "departments">("courses");
+  const [deptSubTab, setDeptSubTab] = useState<"dashboard" | "po-attainment">("dashboard");
 
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -581,9 +585,42 @@ const MyAssignedCourses = () => {
         </div>
       )}
 
-      {/* ─── TAB 2: MY ASSIGNED DEPARTMENTS (REDESIGNED ANALYTICS DASHBOARD) ─── */}
+      {/* ─── TAB 2: MY ASSIGNED DEPARTMENTS (DASHBOARD + PO ATTAINMENT TABS) ─── */}
       {mainTab === "departments" && !selectedDeptForDashboard && (
-        <DepartmentAnalyticsDashboard />
+        <div className="space-y-4">
+          <div className="ui-card !py-1.5 !px-3 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setDeptSubTab("dashboard")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer transition ${
+                deptSubTab === "dashboard"
+                  ? "bg-[#2E24F6] text-white shadow-xs"
+                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              }`}
+            >
+              <LayoutDashboard className="w-3.5 h-3.5" />
+              <span>Dashboard</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setDeptSubTab("po-attainment")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer transition ${
+                deptSubTab === "po-attainment"
+                  ? "bg-[#2E24F6] text-white shadow-xs"
+                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              }`}
+            >
+              <Grid3X3 className="w-3.5 h-3.5" />
+              <span>PO Attainment</span>
+            </button>
+          </div>
+
+          {deptSubTab === "dashboard" ? (
+            <DepartmentAnalyticsDashboard />
+          ) : (
+            <DepartmentPoAttainmentMatrix />
+          )}
+        </div>
       )}
       {false && mainTab === "departments" && !selectedDeptForDashboard && (
         <div className="space-y-4">

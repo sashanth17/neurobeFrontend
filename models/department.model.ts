@@ -421,6 +421,23 @@ const department = {
         });
     },
 
+    analytics_batch_po_attainment: (batchId?: number | string, departmentId?: number | string) => {
+        return new Promise<any>((resolve, reject) => {
+            const params = new URLSearchParams();
+            if (batchId !== undefined && batchId !== null && batchId !== "") {
+                params.append("batch_id", String(batchId));
+            }
+            if (departmentId !== undefined && departmentId !== null && departmentId !== "") {
+                params.append("department_id", String(departmentId));
+            }
+            const qs = params.toString();
+            instance()
+                .get(`departments/analytics/batch-po-attainment${qs ? `?${qs}` : ""}`)
+                .then((res) => resolve(res.data))
+                .catch((error) => reject(error.response?.data?.detail || error.response?.data?.message || error.message || error));
+        });
+    },
+
     analytics_insights: (payload: {
         department_ids?: (number | string)[];
         cia_k_threshold?: number;
