@@ -3666,8 +3666,11 @@ const InsCourseArtifacts = () => {
                     >
                       {/* Left Column: Objectives, COs, Books */}
                       <div
-                        className={`space-y-4 ${splitScreenView ? "" : "lg:col-span-5"
-                          }`}
+                        className={`space-y-4 ${
+                          splitScreenView
+                            ? ""
+                            : "lg:col-span-5 lg:sticky lg:top-4 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1.5 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300/80 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700"
+                        }`}
                       >
                         {/* Course Objectives */}
                         <div className="ui-card">
@@ -4367,8 +4370,11 @@ const InsCourseArtifacts = () => {
 
                       {/* Right Column: Curriculum Hierarchy */}
                       <div
-                        className={`space-y-4 ${splitScreenView ? "" : "lg:col-span-7"
-                          }`}
+                        className={`space-y-4 ${
+                          splitScreenView
+                            ? ""
+                            : "lg:col-span-7 lg:sticky lg:top-4 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1.5 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300/80 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700"
+                        }`}
                       >
                         <div className="ui-card">
                           <div className="flex flex-wrap items-center justify-between gap-2.5">
