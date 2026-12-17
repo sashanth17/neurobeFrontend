@@ -11,6 +11,7 @@ import Portals from '../../components/Portals';
 import { useRouter } from 'next/router';
 import SidebarDynamic from './SidebarDynamic';
 import AppTour, { TOUR_KEY, STEPS_BY_ROUTE } from '@/components/DashboardTour';
+import StudentLiveTestBanner from '@/components/student-dashboard/StudentLiveTestBanner';
 
 const DefaultLayout = ({ children }: PropsWithChildren) => {
     const router = useRouter();
@@ -153,7 +154,10 @@ const DefaultLayout = ({ children }: PropsWithChildren) => {
                         {/* END TOP NAVBAR */}
 
                         {/* BEGIN CONTENT AREA */}
-                        <div className={`${animation} animate__animated px-4 pb-4 pt-3 lg:px-5 lg:pb-5 lg:pt-3.5 flex-1`}>{children}</div>
+                        <div className={`${animation} animate__animated px-4 pb-4 pt-3 lg:px-5 lg:pb-5 lg:pt-3.5 flex-1`}>
+                            <StudentLiveTestBanner />
+                            {children}
+                        </div>
                         {/* END CONTENT AREA */}
 
                         {/* BEGIN FOOTER */}

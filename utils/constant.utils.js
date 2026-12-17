@@ -173,25 +173,20 @@ OwnmenuConfig.STUDENT = [
   {
     type: "link",
     icon: "IconMenuDashboard",
-    label: "Student Dashboard",
+    label: "Dashboard",
     href: "/neurobe/student-dashboard",
     className: "pb-2",
   },
   {
-    type: "heading",
-    label: "ACADEMICS & TESTS",
-    className: "pb-2 pt-2",
+    type: "link",
+    icon: "IconMenuNotes",
+    label: "Live tests",
+    href: "/neurobe/student-dashboard?tab=live-tests",
   },
   {
     type: "link",
     icon: "IconMenuNotes",
-    label: "Scheduled Tests",
-    href: "/neurobe/student-dashboard?tab=tests",
-  },
-  {
-    type: "link",
-    icon: "IconMenuNotes",
-    label: "Enrolled Courses",
+    label: "My Courses",
     href: "/neurobe/student-dashboard?tab=courses",
   },
 ];
