@@ -431,8 +431,11 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
         });
       }
 
-      // 2e. Fetch Enrolled Students for this course
-      const enrollRes: any = await Models.course_enrollment.list({ course_id: courseId }).catch(() => null);
+      // 2e. Fetch Enrolled Students (scoped to instance when fixed)
+      const enrollParams: any = effectiveInstanceId
+        ? { course_instance_id: Number(effectiveInstanceId) }
+        : { course_id: courseId };
+      const enrollRes: any = await Models.course_enrollment.list(enrollParams).catch(() => null);
       let enrolledList: any[] = [];
       if (enrollRes) {
         if (Array.isArray(enrollRes)) enrolledList = enrollRes;
@@ -602,6 +605,11 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
 
     const durationMins = parseInt(createModal.duration) || 30;
     const enrolledEmails = (state.enrolledStudents || [])
+      .filter(
+        (s: any) =>
+          !s.course_instance_id ||
+          String(s.course_instance_id) === String(targetInstanceId)
+      )
       .map((s: any) => s.email)
       .filter(Boolean);
 
@@ -636,8 +644,12 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
       await loadCourseTestData(state.selectedCourse);
     } catch (err: any) {
       setCreateModal((prev) => ({ ...prev, submitting: false }));
+      const rawDetail = err?.response?.data?.detail ?? err?.detail;
+      const detailMsg = Array.isArray(rawDetail)
+        ? rawDetail.map((d: any) => d?.msg || JSON.stringify(d)).join(", ")
+        : rawDetail;
       const errorMsg =
-        err?.response?.data?.detail ||
+        detailMsg ||
         err?.response?.data?.message ||
         err?.message ||
         (typeof err === "string" ? err : "Failed to create and schedule test.");
@@ -679,7 +691,15 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
       setEditModal({ open: false, data: null });
       await loadCourseTestData(state.selectedCourse);
     } catch (err: any) {
-      const errorMsg = err?.response?.data?.detail || err?.message || "Failed to update test schedule";
+      const rawDetail = err?.response?.data?.detail ?? err?.detail;
+      const detailMsg = Array.isArray(rawDetail)
+        ? rawDetail.map((d: any) => d?.msg || JSON.stringify(d)).join(", ")
+        : rawDetail;
+      const errorMsg =
+        detailMsg ||
+        err?.response?.data?.message ||
+        err?.message ||
+        "Failed to update test schedule";
       Failure(errorMsg);
     }
   };
