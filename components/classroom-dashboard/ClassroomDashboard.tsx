@@ -137,19 +137,20 @@ export default function ClassroomDashboard({
             const actualMins = Number(summary.syllabus_actual_minutes ?? 0);
             const allottedMins = Number(summary.syllabus_allotted_minutes ?? 0);
             const overtimePct = Number(summary.syllabus_overtime_pct ?? 0);
-            const isRed = overtimePct > 10;
-            const isAmber = overtimePct > 0 && overtimePct <= 10;
-            const onTimeShare =
-              overtimePct > 0 && actualMins > 0
-                ? Math.max(0, Math.min(100, (allottedMins / actualMins) * 100))
-                : 100;
-            const overtimeShare = 100 - onTimeShare;
-            const overtimeColor = isRed ? "bg-red-500" : isAmber ? "bg-amber-500" : "bg-[#2E24F6]";
+            const onTimePct = Number(summary.syllabus_on_time_pct ?? pct);
+            const amberPct = Number(summary.syllabus_amber_pct ?? 0);
+            const redPct = Number(summary.syllabus_red_pct ?? 0);
+            const segTotal = onTimePct + amberPct + redPct;
+            const onTimeShare = segTotal > 0 ? (onTimePct / segTotal) * 100 : 100;
+            const amberShare = segTotal > 0 ? (amberPct / segTotal) * 100 : 0;
+            const redShare = segTotal > 0 ? (redPct / segTotal) * 100 : 0;
+            const hasRed = redPct > 0;
+            const hasAmber = amberPct > 0;
 
             return (
               <div
                 className="ui-card !p-3 flex flex-col justify-between gap-2.5 lg:row-span-2"
-                title={`Syllabus: ${pct}% (${summary.completed_topics ?? 0}/${summary.total_topics ?? 0} topics) | Time: ${actualMins}m / ${allottedMins}m allotted${overtimePct > 0 ? ` (+${overtimePct}% overtime)` : ""}`}
+                title={`Syllabus: ${pct}% (${summary.completed_topics ?? 0}/${summary.total_topics ?? 0} topics) | Time: ${actualMins}m / ${allottedMins}m allotted`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
@@ -170,7 +171,7 @@ export default function ClassroomDashboard({
                   </span>
                 </div>
 
-                {/* Single Strand (100% scale) with overtime color highlight */}
+                {/* Single Strand (100% scale) with per-topic overtime color highlights */}
                 <div className="flex flex-col gap-1.5">
                   <div className="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden flex">
                     {pct > 0 && (
@@ -178,14 +179,22 @@ export default function ClassroomDashboard({
                         className="h-full flex overflow-hidden rounded-full transition-all duration-300"
                         style={{ width: `${pct}%` }}
                       >
-                        <div
-                          className="h-full bg-[#2E24F6]"
-                          style={{ width: `${onTimeShare}%` }}
-                        />
-                        {overtimeShare > 0 && (
+                        {onTimeShare > 0 && (
                           <div
-                            className={`h-full ${overtimeColor}`}
-                            style={{ width: `${overtimeShare}%` }}
+                            className="h-full bg-[#2E24F6]"
+                            style={{ width: `${onTimeShare}%` }}
+                          />
+                        )}
+                        {amberShare > 0 && (
+                          <div
+                            className="h-full bg-amber-500"
+                            style={{ width: `${amberShare}%` }}
+                          />
+                        )}
+                        {redShare > 0 && (
+                          <div
+                            className="h-full bg-red-500"
+                            style={{ width: `${redShare}%` }}
                           />
                         )}
                       </div>
@@ -195,13 +204,13 @@ export default function ClassroomDashboard({
                     <span className="font-semibold text-slate-500 dark:text-slate-400">
                       {actualMins}m / {allottedMins}m
                     </span>
-                    {isRed ? (
+                    {hasRed ? (
                       <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300 font-bold">
-                        +{overtimePct}% overtime
+                        {overtimePct > 0 ? `+${overtimePct}% overtime` : "Topic overtime (>10%)"}
                       </span>
-                    ) : isAmber ? (
+                    ) : hasAmber ? (
                       <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 font-bold">
-                        +{overtimePct}% overtime
+                        {overtimePct > 0 ? `+${overtimePct}% overtime` : "Topic overtime (≤10%)"}
                       </span>
                     ) : (
                       <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 font-semibold">

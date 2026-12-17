@@ -50,26 +50,12 @@ export default function CourseSyllabusCompletionCard({
 
     classrooms.forEach((c: any) => {
       const pct = Math.min(100, Math.max(0, Number(c.completion_pct || 0)));
-      const actual = Number(c.actual_minutes || 0);
-      const allotted = Number(c.allotted_minutes || 0);
-      const overtimePct = Number(c.overtime_pct || 0);
-
-      if (overtimePct > 0 && actual > 0 && allotted > 0) {
-        const onTime = Number((pct * (allotted / actual)).toFixed(1));
-        const overtimePart = Number(Math.max(0, pct - onTime).toFixed(1));
-        onTimeData.push(onTime);
-        if (overtimePct > 10) {
-          amberData.push(0);
-          redData.push(overtimePart);
-        } else {
-          amberData.push(overtimePart);
-          redData.push(0);
-        }
-      } else {
-        onTimeData.push(pct);
-        amberData.push(0);
-        redData.push(0);
-      }
+      const onTime = c.on_time_pct != null ? Number(c.on_time_pct) : pct;
+      const amber = Number(c.amber_overtime_pct || 0);
+      const red = Number(c.red_overtime_pct || 0);
+      onTimeData.push(onTime);
+      amberData.push(amber);
+      redData.push(red);
     });
 
     return [

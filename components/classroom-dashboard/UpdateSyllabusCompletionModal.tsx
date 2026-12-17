@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import {
   X,
   CheckCircle2,
@@ -64,6 +64,7 @@ export default function UpdateSyllabusCompletionModal({
   const [notes, setNotes] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<"ALL" | "COMPLETED" | "PENDING">("ALL");
+  const formRef = useRef<HTMLFormElement | null>(null);
 
   // Fetch topics and their completion status
   const fetchTopics = async () => {
@@ -102,13 +103,16 @@ export default function UpdateSyllabusCompletionModal({
     return topics.find((t) => t.topic_id === selectedTopicId);
   }, [topics, selectedTopicId]);
 
-  // When selected topic changes, set default minutes
-  const handleTopicChange = (topicId: number) => {
+  // When selected topic changes, set default minutes and scroll form into view if needed
+  const handleTopicChange = (topicId: number, scrollToForm: boolean = false) => {
     setSelectedTopicId(topicId);
     const found = topics.find((t) => t.topic_id === topicId);
     if (found) {
       setCompletedMinutes(found.completed_time > 0 ? found.completed_time : 50);
       setNotes(found.notes || "");
+    }
+    if (scrollToForm && formRef.current) {
+      formRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   };
 
@@ -233,8 +237,8 @@ export default function UpdateSyllabusCompletionModal({
           )}
         </div>
 
-        {/* Modal Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4 custom-scrollbar">
+        {/* Modal Body: Top Marking Form pinned, Topics Table scrollable */}
+        <div className="flex-1 min-h-0 flex flex-col px-6 py-4 gap-4 overflow-hidden">
           {loading ? (
             <div className="ui-empty-state py-12">
               <Loader2 className="w-8 h-8 animate-spin text-[#1D0EFF] mb-3" />
@@ -242,10 +246,11 @@ export default function UpdateSyllabusCompletionModal({
             </div>
           ) : (
             <>
-              {/* Form Section (.ui-card) */}
+              {/* Pinned Top Form Section (.ui-card) */}
               <form
+                ref={formRef}
                 onSubmit={handleSubmit}
-                className="ui-card space-y-4"
+                className="ui-card space-y-3 shrink-0"
               >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Topic Selector */}
@@ -382,8 +387,8 @@ export default function UpdateSyllabusCompletionModal({
               </form>
 
               {/* Topics Completion Overview & Audit Table (.ui-card + .ui-table) */}
-              <div className="ui-card space-y-3">
-                <div className="ui-card-header !pb-3">
+              <div className="ui-card flex-1 min-h-0 flex flex-col gap-3">
+                <div className="ui-card-header !pb-3 shrink-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="ui-icon-badge !h-7 !w-7 rounded-lg bg-[#D9DDFF] text-[#2E24F6]">
                       <Layers className="w-3.5 h-3.5" />
@@ -419,10 +424,10 @@ export default function UpdateSyllabusCompletionModal({
                   </div>
                 </div>
 
-                <div className="ui-subcard !p-0 overflow-hidden">
-                  <div className="overflow-x-auto">
+                <div className="ui-subcard !p-0 flex-1 min-h-0 overflow-hidden flex flex-col">
+                  <div className="flex-1 min-h-0 overflow-auto custom-scrollbar">
                     <table className="ui-table !mt-0 text-left">
-                      <thead>
+                      <thead className="sticky top-0 z-10 bg-[#f9faff] dark:bg-slate-900">
                         <tr>
                           <th>Topic</th>
                           <th className="text-center">Unit</th>
@@ -493,7 +498,7 @@ export default function UpdateSyllabusCompletionModal({
                                 <td className="text-right whitespace-nowrap">
                                   <button
                                     type="button"
-                                    onClick={() => handleTopicChange(t.topic_id)}
+                                    onClick={() => handleTopicChange(t.topic_id, true)}
                                     className="ui-btn-secondary-sm !py-1 !px-2.5 cursor-pointer"
                                   >
                                     <span>{t.is_completed ? "Update" : "Select"}</span>
