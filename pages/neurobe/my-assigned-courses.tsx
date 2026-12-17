@@ -309,9 +309,34 @@ const MyAssignedCourses = () => {
         </div>
 
         <div className="flex items-center gap-1.5 overflow-x-auto">
-        
-
-          
+          {mainTab === "departments" && !selectedDeptForDashboard && (
+            <>
+              <button
+                type="button"
+                onClick={() => setDeptSubTab("dashboard")}
+                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold whitespace-nowrap cursor-pointer transition ${
+                  deptSubTab === "dashboard"
+                    ? "bg-[#2E24F6] text-white shadow-xs"
+                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                }`}
+              >
+                <LayoutDashboard className="w-3.5 h-3.5" />
+                <span>Dashboard</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setDeptSubTab("po-attainment")}
+                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold whitespace-nowrap cursor-pointer transition ${
+                  deptSubTab === "po-attainment"
+                    ? "bg-[#2E24F6] text-white shadow-xs"
+                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                }`}
+              >
+                <Grid3X3 className="w-3.5 h-3.5" />
+                <span>PO Attainment</span>
+              </button>
+            </>
+          )}
 
           <button
             type="button"
@@ -585,42 +610,13 @@ const MyAssignedCourses = () => {
         </div>
       )}
 
-      {/* ─── TAB 2: MY ASSIGNED DEPARTMENTS (DASHBOARD + PO ATTAINMENT TABS) ─── */}
+      {/* ─── TAB 2: MY ASSIGNED DEPARTMENTS (DASHBOARD + PO ATTAINMENT) ─── */}
       {mainTab === "departments" && !selectedDeptForDashboard && (
-        <div className="space-y-4">
-          <div className="ui-card !py-1.5 !px-3 flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setDeptSubTab("dashboard")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer transition ${
-                deptSubTab === "dashboard"
-                  ? "bg-[#2E24F6] text-white shadow-xs"
-                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-              }`}
-            >
-              <LayoutDashboard className="w-3.5 h-3.5" />
-              <span>Dashboard</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setDeptSubTab("po-attainment")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer transition ${
-                deptSubTab === "po-attainment"
-                  ? "bg-[#2E24F6] text-white shadow-xs"
-                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-              }`}
-            >
-              <Grid3X3 className="w-3.5 h-3.5" />
-              <span>PO Attainment</span>
-            </button>
-          </div>
-
-          {deptSubTab === "dashboard" ? (
-            <DepartmentAnalyticsDashboard />
-          ) : (
-            <DepartmentPoAttainmentMatrix />
-          )}
-        </div>
+        deptSubTab === "dashboard" ? (
+          <DepartmentAnalyticsDashboard />
+        ) : (
+          <DepartmentPoAttainmentMatrix />
+        )
       )}
       {false && mainTab === "departments" && !selectedDeptForDashboard && (
         <div className="space-y-4">
