@@ -22,6 +22,7 @@ export interface SyllabusTopicItem {
   unit_number: number;
   unit_title: string;
   theory_hours: number;
+  allotted_minutes?: number;
   is_completed: boolean;
   completed_time: number;
   completed_at?: string;
@@ -241,10 +242,12 @@ export default function UpdateSyllabusCompletionModal({
                         <option value="" disabled>
                           -- Choose a topic from syllabus --
                         </option>
-                        {topics.map((t) => (
+        {topics.map((t) => (
                           <option key={t.topic_id} value={t.topic_id}>
                             {t.unit_number ? `Unit ${t.unit_number}: ` : ""}
-                            {t.topic_code} - {t.topic_name} {t.is_completed ? `(✓ Done - ${t.completed_time}m)` : "(Pending)"}
+                            {t.topic_code} - {t.topic_name}
+                            {t.allotted_minutes ? ` [Allotted: ${t.allotted_minutes}m]` : ""}{" "}
+                            {t.is_completed ? `(✓ Done - ${t.completed_time}m)` : "(Pending)"}
                           </option>
                         ))}
                       </select>
@@ -256,6 +259,15 @@ export default function UpdateSyllabusCompletionModal({
                         <span className="font-bold text-[#2E24F6] dark:text-indigo-400">
                           {selectedTopic.knowledge_level || "K1/K2"}
                         </span>
+                        {selectedTopic.allotted_minutes ? (
+                          <>
+                            {" "}
+                            &bull; Planned:{" "}
+                            <span className="font-bold text-slate-700 dark:text-slate-200">
+                              {selectedTopic.allotted_minutes}m
+                            </span>
+                          </>
+                        ) : null}
                       </p>
                     )}
                   </div>
