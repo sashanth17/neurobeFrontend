@@ -10,6 +10,7 @@ import {
   Users,
 } from "lucide-react";
 import Models from "@/imports/models.import";
+import MarqueeFilterText from "@/components/common/MarqueeFilterText";
 import CiaDistributionCard from "./CiaDistributionCard";
 import McqDistributionCard from "./McqDistributionCard";
 import CiaKLevelCard from "./CiaKLevelCard";
@@ -347,7 +348,7 @@ export default function ClassroomDashboard({
                   return (
                     <label
                       key={t.test_id}
-                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[10px] font-semibold cursor-pointer transition ${
+                      className={`neurobe-filter-choice inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[10px] font-semibold cursor-pointer transition ${
                         checked
                           ? "bg-indigo-50 border-indigo-300 text-[#2E24F6] dark:bg-indigo-950/60 dark:border-indigo-700 dark:text-indigo-300"
                           : "bg-white border-slate-200 text-slate-600 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-400"
@@ -357,9 +358,13 @@ export default function ClassroomDashboard({
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleCiaId(t.test_id)}
-                        className="accent-[#2E24F6] w-3 h-3"
+                        className="accent-[#2E24F6] w-3 h-3 flex-shrink-0"
                       />
-                      <span className="truncate max-w-[160px]">{t.test_name}</span>
+                      <MarqueeFilterText
+                        text={t.test_name}
+                        tooltip={t.test_name}
+                        maxWidth={160}
+                      />
                     </label>
                   );
                 })
@@ -421,7 +426,7 @@ export default function ClassroomDashboard({
                   return (
                     <label
                       key={id}
-                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[10px] font-semibold cursor-pointer transition ${
+                      className={`neurobe-filter-choice inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[10px] font-semibold cursor-pointer transition ${
                         checked
                           ? "bg-purple-50 border-purple-300 text-[#6E33F9] dark:bg-purple-950/60 dark:border-purple-700 dark:text-purple-300"
                           : "bg-white border-slate-200 text-slate-600 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-400"
@@ -431,9 +436,13 @@ export default function ClassroomDashboard({
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleMcqId(id)}
-                        className="accent-[#6E33F9] w-3 h-3"
+                        className="accent-[#6E33F9] w-3 h-3 flex-shrink-0"
                       />
-                      <span className="truncate max-w-[160px]">{t.title}</span>
+                      <MarqueeFilterText
+                        text={t.title}
+                        tooltip={t.title}
+                        maxWidth={160}
+                      />
                     </label>
                   );
                 })

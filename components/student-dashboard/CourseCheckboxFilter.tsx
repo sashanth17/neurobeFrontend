@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ChevronDown, Filter } from "lucide-react";
+import MarqueeFilterText from "@/components/common/MarqueeFilterText";
 
 export interface CourseFilterOption {
   course_id: number;
@@ -91,20 +92,23 @@ export default function CourseCheckboxFilter({
                 return (
                   <label
                     key={c.course_id}
-                    className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer text-[11px]"
+                    className="neurobe-filter-choice flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer text-[11px]"
                   >
                     <input
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleCourse(c.course_id)}
-                      className="rounded border-slate-300 text-[#2E24F6] focus:ring-[#2E24F6]"
+                      className="rounded border-slate-300 text-[#2E24F6] focus:ring-[#2E24F6] flex-shrink-0"
                     />
-                    <span className="font-mono font-bold text-slate-600 dark:text-slate-300">
+                    <span className="font-mono font-bold text-slate-600 dark:text-slate-300 flex-shrink-0">
                       {c.course_code}
                     </span>
-                    <span className="truncate text-slate-700 dark:text-slate-200">
-                      {c.course_name}
-                    </span>
+                    <MarqueeFilterText
+                      text={c.course_name}
+                      tooltip={`${c.course_code} — ${c.course_name}`}
+                      maxWidth={160}
+                      className="text-slate-700 dark:text-slate-200"
+                    />
                   </label>
                 );
               })

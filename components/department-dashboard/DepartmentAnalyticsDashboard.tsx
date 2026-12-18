@@ -13,6 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import Models from "@/imports/models.import";
+import MarqueeFilterText from "@/components/common/MarqueeFilterText";
 import DeptSyllabusCompletionCard from "./DeptSyllabusCompletionCard";
 import DeptCiaDistributionCard from "./DeptCiaDistributionCard";
 import DeptMcqDistributionCard from "./DeptMcqDistributionCard";
@@ -336,7 +337,7 @@ export default function DepartmentAnalyticsDashboard({
                 return (
                   <label
                     key={d.department_id}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] font-semibold cursor-pointer transition ${
+                    className={`neurobe-filter-choice inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] font-semibold cursor-pointer transition ${
                       checked
                         ? "bg-indigo-50 border-indigo-300 text-[#2E24F6] dark:bg-indigo-950/60 dark:border-indigo-700 dark:text-indigo-300"
                         : "bg-white border-slate-200 text-slate-600 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-400"
@@ -346,9 +347,13 @@ export default function DepartmentAnalyticsDashboard({
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleDept(d.department_id)}
-                      className="accent-[#2E24F6] w-3 h-3"
+                      className="accent-[#2E24F6] w-3 h-3 flex-shrink-0"
                     />
-                    <span>{d.department_name}</span>
+                    <MarqueeFilterText
+                      text={d.department_name}
+                      tooltip={d.department_name}
+                      maxWidth={160}
+                    />
                   </label>
                 );
               })
@@ -408,8 +413,7 @@ export default function DepartmentAnalyticsDashboard({
                                 return (
                                   <label
                                     key={c.course_id}
-                                    title={fullCourseName}
-                                    className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-semibold cursor-pointer transition ${
+                                    className={`neurobe-filter-choice inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-semibold cursor-pointer transition ${
                                       checked
                                         ? "bg-indigo-50 border-indigo-300 text-[#2E24F6] dark:bg-indigo-950/60 dark:border-indigo-700 dark:text-indigo-300"
                                         : "bg-white border-slate-200 text-slate-600 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-400"
@@ -421,7 +425,11 @@ export default function DepartmentAnalyticsDashboard({
                                       onChange={() => toggleCourse(c.course_id)}
                                       className="accent-[#2E24F6] w-2.5 h-2.5 flex-shrink-0"
                                     />
-                                    <span className="truncate max-w-[130px]">{fullCourseName}</span>
+                                    <MarqueeFilterText
+                                      text={fullCourseName}
+                                      tooltip={fullCourseName}
+                                      maxWidth={130}
+                                    />
                                   </label>
                                 );
                               })
@@ -481,8 +489,7 @@ export default function DepartmentAnalyticsDashboard({
                                 return (
                                   <label
                                     key={cl.instance_id}
-                                    title={hoverTitle}
-                                    className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-semibold cursor-pointer transition ${
+                                    className={`neurobe-filter-choice inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-semibold cursor-pointer transition ${
                                       checked
                                         ? "bg-purple-50 border-purple-300 text-[#6E33F9] dark:bg-purple-950/60 dark:border-purple-700 dark:text-purple-300"
                                         : "bg-white border-slate-200 text-slate-600 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-400"
@@ -494,7 +501,11 @@ export default function DepartmentAnalyticsDashboard({
                                       onChange={() => toggleClassroom(cl.instance_id)}
                                       className="accent-[#6E33F9] w-2.5 h-2.5 flex-shrink-0"
                                     />
-                                    <span className="truncate max-w-[130px]">{cl.classroom_name}</span>
+                                    <MarqueeFilterText
+                                      text={cl.classroom_name}
+                                      tooltip={hoverTitle}
+                                      maxWidth={130}
+                                    />
                                   </label>
                                 );
                               })

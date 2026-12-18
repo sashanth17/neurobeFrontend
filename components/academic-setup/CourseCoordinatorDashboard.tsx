@@ -11,6 +11,7 @@ import {
   Users,
 } from "lucide-react";
 import Models from "@/imports/models.import";
+import MarqueeFilterText from "@/components/common/MarqueeFilterText";
 import CourseSyllabusCompletionCard from "@/components/course-dashboard/CourseSyllabusCompletionCard";
 import CourseCiaDistributionCard from "@/components/course-dashboard/CourseCiaDistributionCard";
 import CourseMcqDistributionCard from "@/components/course-dashboard/CourseMcqDistributionCard";
@@ -276,7 +277,7 @@ export default function CourseCoordinatorDashboard({
                 return (
                   <label
                     key={c.instance_id}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] font-semibold cursor-pointer transition ${
+                    className={`neurobe-filter-choice inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] font-semibold cursor-pointer transition ${
                       checked
                         ? "bg-indigo-50 border-indigo-300 text-[#2E24F6] dark:bg-indigo-950/60 dark:border-indigo-700 dark:text-indigo-300"
                         : "bg-white border-slate-200 text-slate-600 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-400"
@@ -286,9 +287,13 @@ export default function CourseCoordinatorDashboard({
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleClassroom(c.instance_id)}
-                      className="accent-[#2E24F6] w-3 h-3"
+                      className="accent-[#2E24F6] w-3 h-3 flex-shrink-0"
                     />
-                    <span>{c.classroom_name}</span>
+                    <MarqueeFilterText
+                      text={c.classroom_name}
+                      tooltip={c.classroom_name}
+                      maxWidth={160}
+                    />
                   </label>
                 );
               })

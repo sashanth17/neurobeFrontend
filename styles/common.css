@@ -556,3 +556,30 @@
     overscroll-behavior: none;
   }
 }
+
+/* ── Running right-to-left marquee for constrained tick-box filter labels ── */
+@keyframes neurobe-filter-marquee {
+  0%, 10% {
+    transform: translateX(0);
+  }
+  88%, 99.9% {
+    transform: translateX(var(--marquee-shift, 0px));
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.neurobe-filter-marquee-track {
+  display: inline-block;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.neurobe-filter-marquee-track.is-running {
+  animation: neurobe-filter-marquee var(--marquee-duration, 6s) linear infinite;
+}
+
+.neurobe-filter-choice:hover .neurobe-filter-marquee-track.is-running {
+  animation-play-state: paused;
+}

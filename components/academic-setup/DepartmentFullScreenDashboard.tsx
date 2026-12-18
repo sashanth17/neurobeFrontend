@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Models from "@/imports/models.import";
+import MarqueeFilterText from "@/components/common/MarqueeFilterText";
 import dynamic from "next/dynamic";
 import {
   ArrowLeft,
@@ -962,7 +963,7 @@ export default function DepartmentFullScreenDashboard({
                     return (
                       <label
                         key={cid}
-                        className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-xs select-none ${
+                        className={`neurobe-filter-choice inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-xs select-none ${
                           checked
                             ? "border-indigo-400 bg-indigo-50 text-indigo-900 dark:border-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-100"
                             : "border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
@@ -972,10 +973,15 @@ export default function DepartmentFullScreenDashboard({
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggleCourseCheckbox(cid)}
-                          className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600"
+                          className="h-3.5 w-3.5 flex-shrink-0 rounded border-slate-300 text-indigo-600"
                         />
-                        <span className="font-bold">{c.course_code}</span>
-                        <span className="opacity-75">{c.course_title}</span>
+                        <span className="font-bold flex-shrink-0">{c.course_code}</span>
+                        <MarqueeFilterText
+                          text={c.course_title}
+                          tooltip={`${c.course_code} — ${c.course_title}`}
+                          maxWidth={160}
+                          className="opacity-75"
+                        />
                       </label>
                     );
                   })}
@@ -1122,7 +1128,7 @@ export default function DepartmentFullScreenDashboard({
                     return (
                       <label
                         key={iid}
-                        className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-xs select-none ${
+                        className={`neurobe-filter-choice inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-xs select-none ${
                           checked
                             ? "border-emerald-400 bg-emerald-50 text-emerald-900 dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-100"
                             : "border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
@@ -1132,9 +1138,14 @@ export default function DepartmentFullScreenDashboard({
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggleClassroomCheckbox(iid)}
-                          className="h-3.5 w-3.5 rounded border-slate-300 text-emerald-600"
+                          className="h-3.5 w-3.5 flex-shrink-0 rounded border-slate-300 text-emerald-600"
                         />
-                        <span className="font-bold">{cl.instance_name}</span>
+                        <MarqueeFilterText
+                          text={cl.instance_name}
+                          tooltip={cl.instance_name}
+                          maxWidth={180}
+                          className="font-bold"
+                        />
                       </label>
                     );
                   })}

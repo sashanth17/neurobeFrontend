@@ -58,11 +58,8 @@ import PrivateRouter from "@/hook/privateRouter";
 import Models from "@/imports/models.import";
 import { normalizeCoCode } from "@/hook/useCourseOutcomes";
 import PDFViewer from "@/components/academic-setup/PDFViewer";
-import CourseAttainmentReport from "@/components/academic-setup/CourseAttainmentReport";
 import CoPsoMappingSection from "@/components/academic-setup/CoPsoMappingSection";
 import CoursePortfolioReport from "@/components/academic-setup/CoursePortfolioReport";
-import CiaAnalyticsTab from "@/components/academic-setup/CiaAnalyticsTab";
-import McqVivaTab from "@/components/academic-setup/McqVivaTab";
 import CourseCoordinatorDashboard from "@/components/academic-setup/CourseCoordinatorDashboard";
 import CourseCiaAssessmentSection from "@/components/academic-setup/CourseCiaAssessmentSection";
 import CourseQuestionBankTab from "@/components/question-bank/CourseQuestionBankTab";
@@ -2988,11 +2985,10 @@ const InsCourseArtifacts = () => {
               <button
                 type="button"
                 onClick={() => setSplitScreenView(!splitScreenView)}
-                className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold cursor-pointer transition ${
-                  splitScreenView
-                    ? "border-indigo-400 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
-                    : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-                }`}
+                className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold cursor-pointer transition ${splitScreenView
+                  ? "border-indigo-400 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
+                  : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  }`}
                 title={splitScreenView ? "Close split screen view" : "View source document in split screen"}
               >
                 <Columns className="h-3.5 w-3.5" />
@@ -3078,11 +3074,10 @@ const InsCourseArtifacts = () => {
                 key={tabItem.id}
                 type="button"
                 onClick={() => handleTabChange(tabItem.id as any)}
-                className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold whitespace-nowrap cursor-pointer transition ${
-                  tabItem.active
-                    ? "bg-[#2E24F6] text-white"
-                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-                }`}
+                className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold whitespace-nowrap cursor-pointer transition ${tabItem.active
+                  ? "bg-[#2E24F6] text-white"
+                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  }`}
               >
                 <TabIcon className="h-3.5 w-3.5" />
                 <span>{tabItem.label}</span>
@@ -3666,11 +3661,10 @@ const InsCourseArtifacts = () => {
                     >
                       {/* Left Column: Objectives, COs, Books */}
                       <div
-                        className={`space-y-4 ${
-                          splitScreenView
-                            ? ""
-                            : "lg:col-span-5 lg:sticky lg:top-4 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1.5 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300/80 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700"
-                        }`}
+                        className={`space-y-4 ${splitScreenView
+                          ? ""
+                          : "lg:col-span-5 lg:sticky lg:top-4 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1.5 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300/80 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700"
+                          }`}
                       >
                         {/* Course Objectives */}
                         <div className="ui-card">
@@ -4370,11 +4364,10 @@ const InsCourseArtifacts = () => {
 
                       {/* Right Column: Curriculum Hierarchy */}
                       <div
-                        className={`space-y-4 ${
-                          splitScreenView
-                            ? ""
-                            : "lg:col-span-7 lg:sticky lg:top-4 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1.5 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300/80 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700"
-                        }`}
+                        className={`space-y-4 ${splitScreenView
+                          ? ""
+                          : "lg:col-span-7 lg:sticky lg:top-4 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1.5 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300/80 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700"
+                          }`}
                       >
                         <div className="ui-card">
                           <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -6010,8 +6003,8 @@ const InsCourseArtifacts = () => {
 
                             <div
                               className={`grid gap-3 ${splitScreenView
-                                  ? "grid-cols-1"
-                                  : "grid-cols-1 md:grid-cols-2"
+                                ? "grid-cols-1"
+                                : "grid-cols-1 md:grid-cols-2"
                                 }`}
                             >
                               {group.slots.map((slot: any, sIdx: number) => {
@@ -6136,8 +6129,8 @@ const InsCourseArtifacts = () => {
                     type="button"
                     onClick={() => setMcqSubTab("generator")}
                     className={`ui-tab-pill-2 ${mcqSubTab === "generator"
-                        ? "ui-tab-pill-2-active"
-                        : "ui-tab-pill-2-idle"
+                      ? "ui-tab-pill-2-active"
+                      : "ui-tab-pill-2-idle"
                       }`}
                   >
                     <Sparkles className="h-4 w-4" />
@@ -6148,8 +6141,8 @@ const InsCourseArtifacts = () => {
                     type="button"
                     onClick={() => setMcqSubTab("question_sets")}
                     className={`ui-tab-pill-2 ${mcqSubTab === "question_sets"
-                        ? "ui-tab-pill-2-active"
-                        : "ui-tab-pill-2-idle"
+                      ? "ui-tab-pill-2-active"
+                      : "ui-tab-pill-2-idle"
                       }`}
                   >
                     <Layers className="h-4 w-4" />
@@ -6160,25 +6153,12 @@ const InsCourseArtifacts = () => {
                     type="button"
                     onClick={() => setMcqSubTab("all_questions")}
                     className={`ui-tab-pill-2 ${mcqSubTab === "all_questions"
-                        ? "ui-tab-pill-2-active"
-                        : "ui-tab-pill-2-idle"
+                      ? "ui-tab-pill-2-active"
+                      : "ui-tab-pill-2-idle"
                       }`}
                   >
                     <BookOpen className="h-4 w-4" />
                     <span>All Questions</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setMcqSubTab("viva_report")}
-                    className={`ui-tab-pill-2 ${mcqSubTab === "viva_report"
-                      ? "ui-tab-pill-2-active "
-                      : "ui-tab-pill-2-idle"
-                      }`}
-
-                  >
-                    <BarChart2 className="h-4 w-4" />
-                    <span>MCQ &amp; Viva Performance / Analytics</span>
                   </button>
                 </div>
 
@@ -6214,10 +6194,6 @@ const InsCourseArtifacts = () => {
                     hideViewSwitcher
                     onGenerateClick={() => setMcqSubTab("generator")}
                   />
-                )}
-
-                {mcqSubTab === "viva_report" && (
-                  <McqVivaTab courseId={Number(courseIdParam) || 1} />
                 )}
               </div>
             )}
