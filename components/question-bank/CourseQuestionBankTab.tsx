@@ -135,6 +135,19 @@ export const CourseQuestionBankTab: React.FC<CourseQuestionBankTabProps> = ({
     }
   };
 
+  const fetchRecentQuestions = async () => {
+    if (!courseKey) return;
+    try {
+      const res: any = await Models.mcq.get_recent_questions(courseKey).catch(() => null);
+      const qList = Array.isArray(res?.questions) ? res.questions : [];
+      const ids = qList.map((q: any) => String(q.id)).filter(Boolean);
+      setRecentQuestionIds(ids);
+    } catch (err) {
+      console.error("Failed to fetch recent questions:", err);
+      setRecentQuestionIds([]);
+    }
+  };
+
   const fetchQuestions = async () => {
     if (!courseKey) return;
     setLoadingQuestions(true);
@@ -158,6 +171,7 @@ export const CourseQuestionBankTab: React.FC<CourseQuestionBankTabProps> = ({
 
   useEffect(() => {
     fetchSets();
+    fetchRecentQuestions();
   }, [courseKey]);
 
   useEffect(() => {
@@ -177,10 +191,7 @@ export const CourseQuestionBankTab: React.FC<CourseQuestionBankTabProps> = ({
       if (selectedBannerFilter === "review" && st !== "need review" && st !== "review") return false;
       if (selectedBannerFilter === "drafted" && st !== "drafted" && st !== "draft") return false;
       if (selectedBannerFilter === "recent") {
-        if (recentQuestionIds.length > 0) {
-          return recentQuestionIds.includes(q.id);
-        }
-        return questions.slice(0, 10).some((x) => x.id === q.id);
+        return recentQuestionIds.includes(q.id);
       }
       return true;
     });
@@ -434,8 +445,8 @@ export const CourseQuestionBankTab: React.FC<CourseQuestionBankTabProps> = ({
     }
   };
 
-  const handleSetCreated = (newSet: any) => {
-    fetchSets();
+  const handleSetCreated = async (newSet: any) => {
+    await fetchSets();
     if (newSet && newSet.id) {
       setSelectedSet(newSet);
       setActiveSubView("detail");

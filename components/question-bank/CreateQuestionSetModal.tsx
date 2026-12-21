@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/router";
 import Models from "@/imports/models.import";
-import { Success, Failure } from "@/utils/function.utils";
+import { Success, Failure, getAuthUser, getErrorMessage } from "@/utils/function.utils";
 import StyledSelect from "@/components/academic-admin/StyledSelect";
 
 interface CreateQuestionSetModalProps {
@@ -175,33 +175,44 @@ export const CreateQuestionSetModal: React.FC<CreateQuestionSetModalProps> = ({
       return;
     }
 
+    const uniqueSelectedIds = Array.from(new Set(selectedIds.filter(Boolean)));
+    if (uniqueSelectedIds.length === 0) {
+      Failure("Please select at least one question for the set.");
+      return;
+    }
+
     setIsSubmitting(true);
     try {
-      const userStr = typeof window !== "undefined" ? localStorage.getItem("user") : null;
-      const user = userStr ? JSON.parse(userStr) : null;
+      const user = getAuthUser();
 
       const foundSyllabusId = availableQuestions.find(
-        (q) => selectedIds.includes(q.id) && (q.syllabus_id || q.syllabusId)
+        (q) => uniqueSelectedIds.includes(q.id) && (q.syllabus_id || q.syllabusId)
       )?.syllabus_id || availableQuestions.find((q) => q.syllabus_id || q.syllabusId)?.syllabus_id;
+
+      const parsedUnit =
+        selectedUnit !== "all" ? Number(selectedUnit.replace(/[^0-9]/g, "")) : NaN;
 
       const payload = {
         name: setName.trim(),
         description: description.trim() || undefined,
         course_id: courseId ? String(courseId) : undefined,
-        syllabus_id: foundSyllabusId ? Number(foundSyllabusId) : undefined,
-        unit_number: selectedUnit !== "all" ? Number(selectedUnit.replace(/[^0-9]/g, "")) || undefined : undefined,
-        question_ids: selectedIds,
+        syllabus_id: foundSyllabusId && !Number.isNaN(Number(foundSyllabusId)) ? Number(foundSyllabusId) : undefined,
+        unit_number: !Number.isNaN(parsedUnit) && selectedUnit !== "all" ? parsedUnit : undefined,
+        question_ids: uniqueSelectedIds,
         user_id: user?.id || 1,
         user_role: "faculty",
       };
 
       const res: any = await Models.mcq.create_set(payload);
+      if (!res || !res.id) {
+        throw new Error("Question Set was not returned by the server.");
+      }
       Success("Question Set created successfully!");
-      if (onCreated) onCreated(res);
+      if (onCreated) await onCreated(res);
       onClose();
     } catch (err: any) {
       console.error("Create Question Set error:", err);
-      Failure(typeof err === "string" ? err : "Failed to create Question Set.");
+      Failure(getErrorMessage(err, "Failed to create Question Set."));
     } finally {
       setIsSubmitting(false);
     }

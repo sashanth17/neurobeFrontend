@@ -1417,6 +1417,156 @@ const InsCourseArtifacts = () => {
   };
 
   const [isGeneratingMCQ, setIsGeneratingMCQ] = useState<boolean>(false);
+  const [mcqGenByUserCourse, setMcqGenByUserCourse] = useState<
+    Record<
+      string,
+      {
+        status: "idle" | "generating" | "completed" | "failed";
+        jobId?: string;
+        error?: string | null;
+        totalQuestions?: number;
+      }
+    >
+  >({});
+  const mcqUserCourseKey = `${currentUser?.id || "anon"}:${String(course?.course_id ?? courseIdParam ?? "none")}`;
+  const currentMcqGen = mcqGenByUserCourse[mcqUserCourseKey] || {
+    status: "idle" as const,
+    error: null,
+  };
+  const mcqPollRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const formatMcqUserError = (err: any, fallback = "an unexpected error during MCQ generation"): string => {
+    const raw = getErrorMessage(err, "");
+    const msg = String(raw || "").trim();
+    if (!msg) return `Failed due to ${fallback}`;
+    if (isLimitExhaustion(err) || isLimitExhaustion(msg) || /limit|quota|429|402/i.test(msg)) {
+      return msg.toLowerCase().includes("limit") ? msg : `Generation limit reached: ${msg}`;
+    }
+    if (/already in progress/i.test(msg)) {
+      return msg;
+    }
+    if (/^failed due to/i.test(msg) || /^generation limit/i.test(msg)) {
+      return msg;
+    }
+    return `Failed due to ${msg}`;
+  };
+
+  const startMcqJobPolling = (
+    jobId: string,
+    userCourseKey: string,
+    totalQuestions?: number,
+  ) => {
+    if (mcqPollRef.current) {
+      clearInterval(mcqPollRef.current);
+      mcqPollRef.current = null;
+    }
+    let attempts = 0;
+    const maxAttempts = 80;
+    mcqPollRef.current = setInterval(async () => {
+      attempts++;
+      try {
+        const statusRes: any = await Models.mcq.get_job_status(jobId);
+        const st = String(statusRes?.status || "").toLowerCase();
+        if (st === "completed" || st === "complete" || st === "success") {
+          if (mcqPollRef.current) {
+            clearInterval(mcqPollRef.current);
+            mcqPollRef.current = null;
+          }
+          setIsGeneratingMCQ(false);
+          const count =
+            statusRes?.data?.questions?.length ||
+            totalQuestions ||
+            0;
+          setMcqGenByUserCourse((prev) => ({
+            ...prev,
+            [userCourseKey]: {
+              status: "completed",
+              jobId,
+              error: null,
+              totalQuestions: count || undefined,
+            },
+          }));
+          Success(
+            count > 0
+              ? `AI Generated ${count} questions successfully!`
+              : "MCQ generation completed successfully!",
+          );
+        } else if (st === "failed" || st === "failure" || st === "error") {
+          if (mcqPollRef.current) {
+            clearInterval(mcqPollRef.current);
+            mcqPollRef.current = null;
+          }
+          setIsGeneratingMCQ(false);
+          const rawDetail =
+            statusRes?.error ||
+            statusRes?.detail ||
+            statusRes?.message ||
+            "the AI worker could not complete the request";
+          const friendlyErr = formatMcqUserError(rawDetail);
+          setMcqGenByUserCourse((prev) => ({
+            ...prev,
+            [userCourseKey]: {
+              status: "failed",
+              jobId,
+              error: friendlyErr,
+              totalQuestions,
+            },
+          }));
+          if (isLimitExhaustion(statusRes) || isLimitExhaustion(rawDetail)) {
+            showLimitExhaustedModal(friendlyErr);
+            Failure(friendlyErr);
+          } else {
+            Failure(friendlyErr);
+          }
+        } else if (attempts >= maxAttempts) {
+          if (mcqPollRef.current) {
+            clearInterval(mcqPollRef.current);
+            mcqPollRef.current = null;
+          }
+          setIsGeneratingMCQ(false);
+          const timeoutErr = "Failed due to generation taking longer than expected. Please check back shortly.";
+          setMcqGenByUserCourse((prev) => ({
+            ...prev,
+            [userCourseKey]: {
+              status: "failed",
+              jobId,
+              error: timeoutErr,
+              totalQuestions,
+            },
+          }));
+          Failure(timeoutErr);
+        }
+      } catch (pollErr: any) {
+        if (attempts >= maxAttempts) {
+          if (mcqPollRef.current) {
+            clearInterval(mcqPollRef.current);
+            mcqPollRef.current = null;
+          }
+          setIsGeneratingMCQ(false);
+          const errText = formatMcqUserError(pollErr, "unable to verify generation status");
+          setMcqGenByUserCourse((prev) => ({
+            ...prev,
+            [userCourseKey]: {
+              status: "failed",
+              jobId,
+              error: errText,
+              totalQuestions,
+            },
+          }));
+          Failure(errText);
+        }
+      }
+    }, 3000);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (mcqPollRef.current) {
+        clearInterval(mcqPollRef.current);
+        mcqPollRef.current = null;
+      }
+    };
+  }, []);
   const [mcqHierarchyUnits, setMcqHierarchyUnits] = useState<
     HierarchyUnitItem[]
   >([]);
@@ -1501,8 +1651,47 @@ const InsCourseArtifacts = () => {
   useEffect(() => {
     if (activeTab === "mcq_generation" && courseIdParam) {
       fetchTopicHierarchyUnits(courseIdParam);
+      Models.mcq
+        .get_active_job(courseIdParam)
+        .then((res: any) => {
+          const st = String(res?.status || "idle").toLowerCase();
+          if (st === "generating" && res?.job_id) {
+            setIsGeneratingMCQ(true);
+            setMcqGenByUserCourse((prev) => ({
+              ...prev,
+              [mcqUserCourseKey]: {
+                status: "generating",
+                jobId: res.job_id,
+                error: null,
+                totalQuestions: res.question_count,
+              },
+            }));
+            startMcqJobPolling(res.job_id, mcqUserCourseKey, res.question_count);
+          } else if (st === "completed") {
+            setMcqGenByUserCourse((prev) => ({
+              ...prev,
+              [mcqUserCourseKey]: {
+                status: "completed",
+                jobId: res.job_id,
+                error: null,
+                totalQuestions: res.question_count,
+              },
+            }));
+          } else if (st === "failed") {
+            setMcqGenByUserCourse((prev) => ({
+              ...prev,
+              [mcqUserCourseKey]: {
+                status: "failed",
+                jobId: res.job_id,
+                error: formatMcqUserError(res.error || res.detail),
+                totalQuestions: res.question_count,
+              },
+            }));
+          }
+        })
+        .catch(() => {});
     }
-  }, [activeTab, courseIdParam]);
+  }, [activeTab, courseIdParam, mcqUserCourseKey]);
 
   const handleSimplifiedMCQGenerate = async (genData: {
     selectedUnits: HierarchyUnitItem[];
@@ -1524,8 +1713,22 @@ const InsCourseArtifacts = () => {
       );
       return;
     }
+    if (isGeneratingMCQ || currentMcqGen.status === "generating") {
+      Failure(
+        "An MCQ generation is already in progress for this course. Please wait until it finishes.",
+      );
+      return;
+    }
     try {
       setIsGeneratingMCQ(true);
+      setMcqGenByUserCourse((prev) => ({
+        ...prev,
+        [mcqUserCourseKey]: {
+          status: "generating",
+          error: null,
+          totalQuestions: genData.totalQuestions,
+        },
+      }));
       const unitsPayload = genData.selectedUnits.map((u) => ({
         unit_number: u.unit_number,
         unit_title: u.unit_title,
@@ -1580,65 +1783,72 @@ const InsCourseArtifacts = () => {
         payload.description = genData.activePresetDescription;
       }
 
+      let apiError: any = null;
       const res: any = await Models.mcq.generate(payload).catch((err: any) => {
         console.error("MCQ Generate API Error:", err);
-        if (isLimitExhaustion(err)) {
-          showLimitExhaustedModal(getErrorMessage(err));
-          Failure(LIMIT_EXHAUSTED_MESSAGE);
-        } else {
-          Failure(getErrorMessage(err, "Failed to start MCQ generation"));
-        }
+        apiError = err;
         return null;
       });
 
+      if (apiError) {
+        setIsGeneratingMCQ(false);
+        const friendlyErr = formatMcqUserError(apiError, "unable to start MCQ generation");
+        setMcqGenByUserCourse((prev) => ({
+          ...prev,
+          [mcqUserCourseKey]: {
+            status: "failed",
+            error: friendlyErr,
+            totalQuestions: genData.totalQuestions,
+          },
+        }));
+        if (isLimitExhaustion(apiError)) {
+          showLimitExhaustedModal(friendlyErr);
+        }
+        Failure(friendlyErr);
+        return;
+      }
+
       const jobId = res?.job_id;
       if (jobId) {
+        setMcqGenByUserCourse((prev) => ({
+          ...prev,
+          [mcqUserCourseKey]: {
+            status: "generating",
+            jobId,
+            error: null,
+            totalQuestions: genData.totalQuestions,
+          },
+        }));
         Success(
-          "MCQ generation job submitted! Questions are being generated in the background.",
+          "MCQ generation started! Questions are being generated in the background.",
         );
-        let attempts = 0;
-        const maxAttempts = 60;
-        const interval = setInterval(async () => {
-          attempts++;
-          try {
-            const statusRes: any = await Models.mcq.get_job_status(jobId);
-            const st = String(statusRes?.status).toLowerCase();
-            if (st === "completed" || st === "success") {
-              clearInterval(interval);
-              setIsGeneratingMCQ(false);
-              Success(
-                `AI Generated ${genData.totalQuestions} questions successfully!`,
-              );
-            } else if (st === "failed" || st === "failure") {
-              clearInterval(interval);
-              setIsGeneratingMCQ(false);
-              const errorMsg = statusRes?.error || "Unknown error";
-              if (isLimitExhaustion(statusRes) || isLimitExhaustion(errorMsg)) {
-                showLimitExhaustedModal(errorMsg);
-                Failure(LIMIT_EXHAUSTED_MESSAGE);
-              } else {
-                Failure(`MCQ generation failed: ${errorMsg}`);
-              }
-            } else if (attempts >= maxAttempts) {
-              clearInterval(interval);
-              setIsGeneratingMCQ(false);
-              Failure("MCQ generation timed out. Please check back shortly.");
-            }
-          } catch {
-            if (attempts >= maxAttempts) {
-              clearInterval(interval);
-              setIsGeneratingMCQ(false);
-            }
-          }
-        }, 3000);
+        startMcqJobPolling(jobId, mcqUserCourseKey, genData.totalQuestions);
       } else {
         setIsGeneratingMCQ(false);
-        Failure("Failed to queue MCQ generation job.");
+        const queueErr = "Failed due to server not returning a valid generation job ID.";
+        setMcqGenByUserCourse((prev) => ({
+          ...prev,
+          [mcqUserCourseKey]: {
+            status: "failed",
+            error: queueErr,
+            totalQuestions: genData.totalQuestions,
+          },
+        }));
+        Failure(queueErr);
       }
     } catch (err: any) {
       console.error("MCQ Generate error:", err);
       setIsGeneratingMCQ(false);
-      Failure(getErrorMessage(err, "Unexpected error during generation."));
+      const friendlyErr = formatMcqUserError(err, "an unexpected error during generation");
+      setMcqGenByUserCourse((prev) => ({
+        ...prev,
+        [mcqUserCourseKey]: {
+          status: "failed",
+          error: friendlyErr,
+          totalQuestions: genData.totalQuestions,
+        },
+      }));
+      Failure(friendlyErr);
     }
   };
 
@@ -6174,7 +6384,10 @@ const InsCourseArtifacts = () => {
                       loading,
                     )}
                     onGenerate={handleSimplifiedMCQGenerate}
-                    isGeneratingAI={isGeneratingMCQ}
+                    isGeneratingAI={isGeneratingMCQ || currentMcqGen.status === "generating"}
+                    generationStatus={currentMcqGen.status}
+                    generationError={currentMcqGen.error}
+                    generatedCount={currentMcqGen.totalQuestions}
                     onViewBank={() => setMcqSubTab("all_questions")}
                   />
                 )}

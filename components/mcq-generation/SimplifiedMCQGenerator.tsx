@@ -58,6 +58,9 @@ export interface SimplifiedMCQGeneratorProps {
     difficultyBreakdown?: Record<string, { easy: number; medium: number; hard: number }>;
   }) => Promise<void>;
   isGeneratingAI: boolean;
+  generationStatus?: "idle" | "generating" | "completed" | "failed";
+  generationError?: string | null;
+  generatedCount?: number;
   onViewBank?: () => void;
 }
 
@@ -114,6 +117,9 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
   loadingHierarchy = false,
   onGenerate,
   isGeneratingAI,
+  generationStatus = "idle",
+  generationError = null,
+  generatedCount,
   onViewBank,
 }) => {
   const router = useRouter();
@@ -483,7 +489,8 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
   );
 
   // Validate form
-  const canGenerate = totalQuestions > 0 && totalSelectedTopicsCount > 0 && !isGeneratingAI;
+  const effectiveIsGenerating = isGeneratingAI || generationStatus === "generating";
+  const canGenerate = totalQuestions > 0 && totalSelectedTopicsCount > 0 && !effectiveIsGenerating;
 
   const handleGenerateClick = () => {
     if (!canGenerate) return;
@@ -1173,7 +1180,27 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
                 </div>
               </div>
 
-              {!canGenerate && (
+              {generationStatus === "generating" || effectiveIsGenerating ? (
+                <div className="flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-[11px] font-semibold text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/40 dark:text-indigo-300">
+                  <span className="h-2 w-2 rounded-full bg-indigo-600 animate-pulse" />
+                  <span>Status: Generating — Please wait until this generation finishes before starting another.</span>
+                </div>
+              ) : generationStatus === "completed" ? (
+                <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+                  <Check className="h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    Status: Completed{generatedCount ? ` — ${generatedCount} MCQs generated successfully.` : " — MCQs generated successfully."}
+                  </span>
+                </div>
+              ) : generationStatus === "failed" ? (
+                <div className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-[11px] font-semibold text-rose-700 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-300">
+                  <span>
+                    Status: Failed — {generationError || "Failed due to an unexpected error during generation."}
+                  </span>
+                </div>
+              ) : null}
+
+              {!canGenerate && !effectiveIsGenerating && (
                 <div className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
                   {totalQuestions === 0
                     ? "⚠ Set at least 1 question in the Bloom's levels (Step 2) to generate."
@@ -1203,12 +1230,12 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
               type="button"
               disabled={!canGenerate}
               onClick={handleGenerateClick}
-              className="ui-btn-primary !px-5 !py-2.5"
+              className="ui-btn-primary !px-5 !py-2.5 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isGeneratingAI ? (
+              {effectiveIsGenerating ? (
                 <>
                   <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                  <span>Generating AI Questions...</span>
+                  <span>Generating...</span>
                 </>
               ) : (
                 <>

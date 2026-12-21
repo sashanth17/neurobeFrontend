@@ -90,7 +90,7 @@ export const QuestionReviewPool: React.FC<QuestionReviewPoolProps> = ({
                 selectedBannerFilter === "recent" ? "ui-tab-pill-active" : "ui-tab-pill-inactive"
               }`}
             >
-              ⚡ Recent ({recentQuestionIds?.length > 0 ? recentQuestionIds.length : Math.min(10, currentQuestions.length)})
+              ⚡ Recent ({recentQuestionIds?.length ?? 0})
             </button>
             <button
               type="button"

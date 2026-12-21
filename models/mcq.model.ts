@@ -49,6 +49,28 @@ const mcq = {
         return mcq.status(job_id);
     },
 
+    get_active_job: (course_id: string | number) => {
+        let promise = new Promise((resolve, reject) => {
+            let url = `course/mcq/active-job`;
+            commonInstance()
+                .get(url, { params: { course_id } })
+                .then((res) => resolve(res.data))
+                .catch((error) => reject(error.response?.data?.message || error.response?.data || error));
+        });
+        return promise;
+    },
+
+    get_recent_questions: (course_id: string | number) => {
+        let promise = new Promise((resolve, reject) => {
+            let url = `course/mcq/recent`;
+            commonInstance()
+                .get(url, { params: { course_id } })
+                .then((res) => resolve(res.data))
+                .catch((error) => reject(error.response?.data?.message || error.response?.data || error));
+        });
+        return promise;
+    },
+
     get_question: (question_id: string) => {
         let promise = new Promise((resolve, reject) => {
             let url = `course/mcq/history/questions/${question_id}`;
