@@ -2547,6 +2547,19 @@ const InsCourseArtifacts = () => {
     "K6 - Create",
   ];
 
+  const normalizeKnowledgeLevelOption = (kLevel?: string | null, bloom?: string | null) => {
+    const raw = (kLevel || bloom || "").trim();
+    if (!raw) return "K2 - Understand";
+    const lower = raw.toLowerCase();
+    const matched = KNOWLEDGE_LEVELS.find(
+      (lvl) =>
+        lvl.toLowerCase() === lower ||
+        lvl.toLowerCase().startsWith(lower + " ") ||
+        lvl.toLowerCase().includes(lower),
+    );
+    return matched ?? raw;
+  };
+
   const [editingSection, setEditingSection] = useState<string | null>(null);
   const [savingSection, setSavingSection] = useState<boolean>(false);
 
@@ -2682,9 +2695,7 @@ const InsCourseArtifacts = () => {
     setOutcomesDraft(
       (currentExt?.outcomes ?? []).map((co: any) => ({
         ...co,
-        knowledge_level:
-          co.knowledge_level ??
-          (co.bloom_level ? `K2 - ${co.bloom_level}` : "K2 - Understand"),
+        knowledge_level: normalizeKnowledgeLevelOption(co.knowledge_level, co.bloom_level),
       })),
     );
     setEditingSection("outcomes");
@@ -2984,7 +2995,7 @@ const InsCourseArtifacts = () => {
           topic_code: topic.topic_code ?? "",
           topic_name: topic.topic_name ?? "",
           topic_description: topic.topic_description ?? "",
-          knowledge_level: topic.knowledge_level ?? "K2 - Understand",
+          knowledge_level: normalizeKnowledgeLevelOption(topic.knowledge_level),
           learning_sequence: topic.learning_sequence ?? 1,
         }
         : {
@@ -6565,7 +6576,7 @@ const InsCourseArtifacts = () => {
 
               {hierarchyModal.type === "topic" && (
                 <>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="ui-label">Topic Code</label>
                       <input
@@ -6579,6 +6590,25 @@ const InsCourseArtifacts = () => {
                         }
                         className="ui-input"
                       />
+                    </div>
+                    <div>
+                      <label className="ui-label">Knowledge Level (K1–K6)</label>
+                      <StyledSelect
+                        value={modalForm.knowledge_level ?? "K2 - Understand"}
+                        onChange={(e) =>
+                          setModalForm({
+                            ...modalForm,
+                            knowledge_level: e.target.value,
+                          })
+                        }
+                        className="ui-select w-full"
+                      >
+                        {KNOWLEDGE_LEVELS.map((lvl) => (
+                          <option key={lvl} value={lvl}>
+                            {lvl}
+                          </option>
+                        ))}
+                      </StyledSelect>
                     </div>
                   </div>
                   <div>

@@ -17,9 +17,14 @@ export interface CandidateFilters {
   search: string;
 }
 
-export const useQuestionAssembly = (courseId: string | number, templateId: string | number) => {
+export const useQuestionAssembly = (
+  courseId: string | number,
+  templateId: string | number,
+  ciaId?: string | number
+) => {
   const validCourseId = Number(courseId);
   const validTemplateId = Number(templateId);
+  const validCiaId = ciaId ? Number(ciaId) : undefined;
 
   // Core Data
   const [template, setTemplate] = useState<QuestionPaperTemplate | null>(null);
@@ -68,13 +73,13 @@ export const useQuestionAssembly = (courseId: string | number, templateId: strin
   const fetchTemplate = useCallback(async () => {
     if (!validTemplateId) return;
     try {
-      const data = await ciaAssessmentService.getQuestionPaperTemplate(validTemplateId);
+      const data = await ciaAssessmentService.getQuestionPaperTemplate(validTemplateId, validCiaId);
       setTemplate(data);
     } catch (err: any) {
       console.error("Failed to load blueprint template:", err);
       toast.error(err.response?.data?.detail || "Failed to load blueprint template");
     }
-  }, [validTemplateId]);
+  }, [validTemplateId, validCiaId]);
 
   const fetchCandidates = useCallback(async () => {
     if (!validCourseId || !validTemplateId) return;
@@ -442,7 +447,7 @@ export const useQuestionAssembly = (courseId: string | number, templateId: strin
     const targetSubId = subId !== undefined ? subId : activeSubId;
     setActionLoadingId(`slot-assign-${slotId}${targetSubId ? `-${targetSubId}` : ""}`);
     try {
-      await ciaAssessmentService.assignQuestionToSlot(validTemplateId, slotId, questionId, targetSubId);
+      await ciaAssessmentService.assignQuestionToSlot(validTemplateId, slotId, questionId, targetSubId, validCiaId);
       toast.success(targetSubId ? `Question assigned to sub-part ${targetSubId}!` : "Question assigned to slot!");
       // Refresh both template slots and candidates
       await Promise.all([fetchTemplate(), fetchCandidates()]);
@@ -459,7 +464,7 @@ export const useQuestionAssembly = (courseId: string | number, templateId: strin
   const handleUnassignSlot = async (slotId: number, subId?: string | null) => {
     setActionLoadingId(`slot-unassign-${slotId}${subId ? `-${subId}` : ""}`);
     try {
-      await ciaAssessmentService.unassignSlot(validTemplateId, slotId, subId);
+      await ciaAssessmentService.unassignSlot(validTemplateId, slotId, subId, validCiaId);
       toast.info(subId ? `Question unassigned from sub-part ${subId}` : "Question unassigned from slot");
       await Promise.all([fetchTemplate(), fetchCandidates()]);
     } catch (err: any) {
@@ -473,7 +478,7 @@ export const useQuestionAssembly = (courseId: string | number, templateId: strin
   const handleUpdateSlotStructure = async (slotId: number, payload: any) => {
     setActionLoadingId(`slot-structure-${slotId}`);
     try {
-      await ciaAssessmentService.updateSlotStructure(validTemplateId, slotId, payload);
+      await ciaAssessmentService.updateSlotStructure(validTemplateId, slotId, payload, validCiaId);
       toast.success("Sub-question structure updated!");
       await Promise.all([fetchTemplate(), fetchCandidates()]);
       if (activeSlotId === slotId) {
@@ -564,10 +569,10 @@ export const useQuestionAssembly = (courseId: string | number, templateId: strin
 
         if (assignedSlotId) {
           try {
-            await ciaAssessmentService.unassignSlot(validTemplateId, assignedSlotId, assignedSubId);
+            await ciaAssessmentService.unassignSlot(validTemplateId, assignedSlotId, assignedSubId, validCiaId);
             await ciaAssessmentService.updateQuestion(questionId, payload);
             try {
-              await ciaAssessmentService.assignQuestionToSlot(validTemplateId, assignedSlotId, questionId, assignedSubId);
+              await ciaAssessmentService.assignQuestionToSlot(validTemplateId, assignedSlotId, questionId, assignedSubId, validCiaId);
             } catch (reassignErr) {
               console.warn("Reassign after edit failed (marks or CO may have changed):", reassignErr);
             }
@@ -637,7 +642,7 @@ export const useQuestionAssembly = (courseId: string | number, templateId: strin
   const fetchExamPreview = async () => {
     setPreviewLoading(true);
     try {
-      const data = await ciaAssessmentService.getExamPaperPreview(validTemplateId);
+      const data = await ciaAssessmentService.getExamPaperPreview(validTemplateId, validCiaId);
       if (data && Array.isArray(data.sections) && data.sections.length > 0) {
         setPreviewData(data);
         return data;

@@ -304,27 +304,49 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
     setSelectedTopicKeys(new Set());
   };
 
+  const MAX_MCQ_QUESTIONS = 60;
+
   // Bloom's Count Helpers
   const updateBloomCount = (level: string, delta: number) => {
     setBloomCounts((prev) => {
       const current = prev[level] || 0;
-      const nextVal = Math.max(0, current + delta);
+      const otherTotal = Object.entries(prev).reduce(
+        (sum, [k, v]) => (k === level ? sum : sum + (Number(v) || 0)),
+        0,
+      );
+      const maxForLevel = Math.max(0, MAX_MCQ_QUESTIONS - otherTotal);
+      const nextVal = Math.max(0, Math.min(maxForLevel, current + delta));
       return { ...prev, [level]: nextVal };
     });
   };
 
   const setBloomExact = (level: string, val: number) => {
-    setBloomCounts((prev) => ({
-      ...prev,
-      [level]: Math.max(0, val),
-    }));
+    const safeVal = Math.max(0, isNaN(val) ? 0 : val);
+    setBloomCounts((prev) => {
+      const otherTotal = Object.entries(prev).reduce(
+        (sum, [k, v]) => (k === level ? sum : sum + (Number(v) || 0)),
+        0,
+      );
+      const maxForLevel = Math.max(0, MAX_MCQ_QUESTIONS - otherTotal);
+      return {
+        ...prev,
+        [level]: Math.min(maxForLevel, safeVal),
+      };
+    });
   };
 
   // Difficulty Breakdown Helpers (Easy / Medium / Hard)
   const updateDifficultyCount = (level: string, diff: "easy" | "medium" | "hard", delta: number) => {
     setDifficultyBreakdown((prev) => {
       const current = prev[level] || { easy: 0, medium: 0, hard: 0 };
-      const nextVal = Math.max(0, (current[diff] || 0) + delta);
+      const totalAcrossAll = Object.values(prev).reduce(
+        (sum, b) => sum + (b.easy || 0) + (b.medium || 0) + (b.hard || 0),
+        0,
+      );
+      const currentDiffVal = current[diff] || 0;
+      const otherAllTotal = totalAcrossAll - currentDiffVal;
+      const maxForDiff = Math.max(0, MAX_MCQ_QUESTIONS - otherAllTotal);
+      const nextVal = Math.max(0, Math.min(maxForDiff, currentDiffVal + delta));
       const updatedLevel = { ...current, [diff]: nextVal };
       const nextBreakdown = { ...prev, [level]: updatedLevel };
 
@@ -337,9 +359,17 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
   };
 
   const setDifficultyExact = (level: string, diff: "easy" | "medium" | "hard", val: number) => {
-    const cleanVal = Math.max(0, Math.min(50, isNaN(val) ? 0 : val));
+    const safeVal = Math.max(0, isNaN(val) ? 0 : val);
     setDifficultyBreakdown((prev) => {
       const current = prev[level] || { easy: 0, medium: 0, hard: 0 };
+      const totalAcrossAll = Object.values(prev).reduce(
+        (sum, b) => sum + (b.easy || 0) + (b.medium || 0) + (b.hard || 0),
+        0,
+      );
+      const currentDiffVal = current[diff] || 0;
+      const otherAllTotal = totalAcrossAll - currentDiffVal;
+      const maxForDiff = Math.max(0, MAX_MCQ_QUESTIONS - otherAllTotal);
+      const cleanVal = Math.min(maxForDiff, safeVal);
       const updatedLevel = { ...current, [diff]: cleanVal };
       const nextBreakdown = { ...prev, [level]: updatedLevel };
 
@@ -490,7 +520,7 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
 
   // Validate form
   const effectiveIsGenerating = isGeneratingAI || generationStatus === "generating";
-  const canGenerate = totalQuestions > 0 && totalSelectedTopicsCount > 0 && !effectiveIsGenerating;
+  const canGenerate = totalQuestions > 0 && totalQuestions <= MAX_MCQ_QUESTIONS && totalSelectedTopicsCount > 0 && !effectiveIsGenerating;
 
   const handleGenerateClick = () => {
     if (!canGenerate) return;
@@ -1204,6 +1234,8 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
                 <div className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
                   {totalQuestions === 0
                     ? "⚠ Set at least 1 question in the Bloom's levels (Step 2) to generate."
+                    : totalQuestions > MAX_MCQ_QUESTIONS
+                    ? `⚠ Maximum ${MAX_MCQ_QUESTIONS} questions allowed per attempt.`
                     : totalSelectedTopicsCount === 0
                     ? "⚠ Select at least 1 topic or subtopic (Step 1) to generate."
                     : null}

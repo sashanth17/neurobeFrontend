@@ -293,50 +293,37 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
     }
   };
 
-  // ── Choose / Swap Template: clones into an isolated per-CIA instance ──────
+  // ── Choose / Swap Template: links shared template directly to this CIA ────
   const handleSelectTemplateForAssessment = async (templateId: number) => {
     if (!activeAssessment) return;
     try {
       setAssigningTemplate(true);
       const updated: any = await Models.cia_test.assignQuestionPaper(activeAssessment.id, {
         question_paper_template_id: templateId,
-        clone_for_instance: true,
+        clone_for_instance: false,
       });
       setActiveAssessment(updated);
       setSelectedTemplateId(updated.question_paper_template_id || templateId);
       await Promise.all([refreshCiaTests(), refreshTemplates()]);
       setFlowStep("assembly");
-      Success("Template instance linked to this CIA assessment");
+      Success("Template linked to this CIA assessment");
     } catch (err: any) {
-      Failure(err?.detail || err?.message || "Failed to assign template instance");
+      Failure(err?.detail || err?.message || "Failed to assign template");
     } finally {
       setAssigningTemplate(false);
     }
   };
 
-  // ── Create / Edit Template Modal Submit (forks if assigned to other exams) ─
+  // ── Create / Edit Template Modal Submit (edits in-place for all CIAs) ─────
   const handleTemplateModalSubmit = async (
     payload: CreateTemplatePayload,
     editId?: number
   ): Promise<boolean> => {
     if (editId) {
       try {
-        const res: any = await Models.cia_test.updateTemplate(editId, payload, true);
-        await refreshTemplates();
-        // If we are editing the current assessment's template and backend forked a new ID, relink it
-        if (activeAssessment && res?.id && res.id !== editId && selectedTemplateId === editId) {
-          const updated: any = await Models.cia_test.assignQuestionPaper(activeAssessment.id, {
-            question_paper_template_id: res.id,
-            clone_for_instance: false,
-          });
-          setActiveAssessment(updated);
-          setSelectedTemplateId(res.id);
-        }
-        Success(
-          res?.id !== editId
-            ? "Created a new template copy with your edits (existing exams undisturbed)"
-            : "Template updated successfully"
-        );
+        await Models.cia_test.updateTemplate(editId, payload, false);
+        await Promise.all([refreshTemplates(), refreshCiaTests()]);
+        Success("Template updated successfully (all CIAs using this template are updated)");
         return true;
       } catch (err: any) {
         Failure(err?.detail || err?.message || "Failed to update template");
@@ -916,7 +903,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                 </div>
               </div>
               <span className="text-[11px] text-slate-500">
-                Choosing a template creates an isolated instance for this CIA
+                Editing a template updates all CIAs using it; questions are mapped per CIA
               </span>
             </div>
 
@@ -978,7 +965,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         type="button"
-                        title="Edit Template (creates a new copy if already assigned)"
+                        title="Edit Template (updates all CIAs using this template)"
                         onClick={() => {
                           setEditingTemplate(tmpl);
                           setIsCreateTemplateModalOpen(true);
@@ -1029,7 +1016,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
               <h4 className="section-ti">Create New Template</h4>
             </div>
             <p className="section-mini-cap">
-              Define sections, marks per question, and CO distribution. It will be cloned as an isolated template for this assessment.
+              Define sections, marks per question, and CO distribution. Templates can be shared across multiple CIAs.
             </p>
             <button
               type="button"
@@ -1053,6 +1040,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
             key={`assembly-${activeAssessment?.id || "new"}-${selectedTemplateId}`}
             courseId={validCourseId}
             templateId={selectedTemplateId}
+            ciaId={activeAssessment?.id}
             courseCode={courseCode}
             courseTitle={courseTitle}
             onBackToTemplates={() => setFlowStep("template_selection")}

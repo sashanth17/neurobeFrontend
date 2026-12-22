@@ -71,18 +71,18 @@ export const CoPsoMappingSection: React.FC<CoPsoMappingSectionProps> = ({
     try {
       const data: DepartmentCoPsoOverview[] = await Models.copso.get_departments_overview(courseId);
       setDepartments(data || []);
-      // If a department is already selected, update its reference
-      if (selectedDept) {
-        const updated = (data || []).find((d) => d.department_id === selectedDept.department_id);
-        if (updated) setSelectedDept(updated);
-      }
+      // If a department is already selected, update its reference safely via functional update
+      setSelectedDept((prev) => {
+        if (!prev) return null;
+        return (data || []).find((d) => d.department_id === prev.department_id) ?? prev;
+      });
     } catch (err: any) {
       console.error("Failed to load department CO-PSO overview:", err);
       Failure(getErrorMessage(err, "Failed to load department overview"));
     } finally {
       setLoadingDepts(false);
     }
-  }, [courseId, selectedDept]);
+  }, [courseId]);
 
   useEffect(() => {
     loadDepartments();

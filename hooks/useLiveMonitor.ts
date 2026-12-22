@@ -66,6 +66,8 @@ export function useLiveMonitor(
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const backoffRef = useRef(1000);
   const mountedRef = useRef(true);
+  // Deduplicate answers by (student_email -> question_id -> is_correct) so re-clicks don't inflate counts
+  const studentAnswersRef = useRef<Record<string, Record<string, boolean>>>({});
 
   const [isConnected, setIsConnected] = useState(false);
   const [studentStats, setStudentStats] = useState<StudentStat[]>([]);
@@ -157,43 +159,65 @@ export function useLiveMonitor(
             updateStudentStat({ student_email: msg.student_email, status: "offline" });
             break;
 
-          case "ANSWER_SUBMITTED":
+          case "ANSWER_SUBMITTED": {
+            const emailKey = String(msg.student_email || "").trim().toLowerCase();
+            if (emailKey && msg.question_id) {
+              if (!studentAnswersRef.current[emailKey]) {
+                studentAnswersRef.current[emailKey] = {};
+              }
+              studentAnswersRef.current[emailKey][String(msg.question_id)] = Boolean(msg.is_correct);
+            }
+            const ansMap = studentAnswersRef.current[emailKey] || {};
+            const uniqueAnswered = Object.keys(ansMap).length;
+            const uniqueCorrect = Object.values(ansMap).filter(Boolean).length;
+            const uniqueIncorrect = Math.max(0, uniqueAnswered - uniqueCorrect);
+
+            updateStudentStat({
+              student_email: msg.student_email,
+              answered: uniqueAnswered,
+              correct: uniqueCorrect,
+              incorrect: uniqueIncorrect,
+              status: "active",
+            });
+
+            // Recompute per-question stats from unique (student, question_id) pairs
+            if (msg.question_id) {
+              const qid = String(msg.question_id);
+              let qCorrect = 0;
+              let qIncorrect = 0;
+              Object.values(studentAnswersRef.current).forEach((sMap) => {
+                if (qid in sMap) {
+                  if (sMap[qid]) qCorrect += 1;
+                  else qIncorrect += 1;
+                }
+              });
+              const total = qCorrect + qIncorrect;
+              const newPct = total > 0 ? Math.round((qCorrect / total) * 100) : 0;
+              setQuestionStats((prev) => {
+                const idx = prev.findIndex((q) => q.question_id === qid);
+                const nextEntry = {
+                  question_id: qid,
+                  correct_count: qCorrect,
+                  incorrect_count: qIncorrect,
+                  correct_pct: newPct,
+                };
+                if (idx >= 0) {
+                  const updated = [...prev];
+                  updated[idx] = nextEntry;
+                  return updated;
+                }
+                return [...prev, nextEntry];
+              });
+            }
+            break;
+          }
+
           case "STUDENT_SUBMITTED":
             updateStudentStat({
               student_email: msg.student_email,
-              status: "active",
+              status: "submitted",
+              ...(typeof msg.score_pct === "number" ? { score_pct: msg.score_pct } : {}),
             });
-            if (msg.question_id) {
-              setQuestionStats((prev) => {
-                const idx = prev.findIndex((q) => q.question_id === msg.question_id);
-                const isCorr = Boolean(msg.is_correct);
-                if (idx >= 0) {
-                  const updated = [...prev];
-                  const cur = updated[idx];
-                  const newCorrect = cur.correct_count + (isCorr ? 1 : 0);
-                  const newIncorrect = cur.incorrect_count + (isCorr ? 0 : 1);
-                  const total = newCorrect + newIncorrect;
-                  const newPct = total > 0 ? Math.round((newCorrect / total) * 100) : 0;
-                  updated[idx] = {
-                    ...cur,
-                    correct_count: newCorrect,
-                    incorrect_count: newIncorrect,
-                    correct_pct: newPct,
-                  };
-                  return updated;
-                } else {
-                  return [
-                    ...prev,
-                    {
-                      question_id: msg.question_id,
-                      correct_count: isCorr ? 1 : 0,
-                      incorrect_count: isCorr ? 0 : 1,
-                      correct_pct: isCorr ? 100 : 0,
-                    },
-                  ];
-                }
-              });
-            }
             break;
 
           case "TAB_SWITCH_ALERT":

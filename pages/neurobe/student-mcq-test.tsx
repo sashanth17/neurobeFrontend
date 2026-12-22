@@ -2401,7 +2401,9 @@ export default function StudentMCQTestPage() {
   // (Full Architecture & UX Aligned with sashanth17/McqEvaluvator InterviewScreen.jsx)
   // ─────────────────────────────────────────────────────────────────────────────
   if (phase === "viva_active" && testDetails) {
-    const progressPercent = Math.min((vivaStats.asked / 5) * 100, 100);
+    const MAX_VIVA_QUESTIONS = 10;
+    const displayAsked = Math.min(vivaStats.asked, MAX_VIVA_QUESTIONS);
+    const progressPercent = Math.min((displayAsked / MAX_VIVA_QUESTIONS) * 100, 100);
 
     return (
       <>
@@ -2436,7 +2438,7 @@ export default function StudentMCQTestPage() {
               <div>
                 <span className="ui-muted-text block">Session progress</span>
                 <span className="section-ti block">
-                  Question {vivaStats.asked} of 5
+                  Question {displayAsked} of {MAX_VIVA_QUESTIONS}
                 </span>
               </div>
 
@@ -2444,13 +2446,13 @@ export default function StudentMCQTestPage() {
                 className="flex items-center gap-1.5"
                 role="progressbar"
                 aria-label="Viva question progress"
-                aria-valuenow={vivaStats.asked}
+                aria-valuenow={displayAsked}
                 aria-valuemin={0}
-                aria-valuemax={5}
+                aria-valuemax={MAX_VIVA_QUESTIONS}
               >
-                {[1, 2, 3, 4, 5].map((step) => {
-                  const isCompleted = step < vivaStats.asked;
-                  const isCurrent = step === vivaStats.asked;
+                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((step) => {
+                  const isCompleted = step < displayAsked;
+                  const isCurrent = step === displayAsked;
                   return (
                     <span
                       key={step}

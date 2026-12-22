@@ -164,8 +164,9 @@ export const ciaAssessmentService = {
    * Get template blueprint detail (sections & questions)
    * GET /api/v1/question-paper-templates/{templateId}
    */
-  async getQuestionPaperTemplate(templateId) {
-    const res = await instance().get(`question-paper-templates/${templateId}`);
+  async getQuestionPaperTemplate(templateId, ciaId = null) {
+    const params = ciaId ? { cia_id: ciaId } : {};
+    const res = await instance().get(`question-paper-templates/${templateId}`, { params });
     return res.data;
   },
 
@@ -472,12 +473,14 @@ export const ciaAssessmentService = {
    * Assign a question from the candidate pool into a blueprint slot or sub-slot (strict marks matching)
    * POST /question-paper-templates/{templateId}/slots/{slotId}/assign
    */
-  async assignQuestionToSlot(templateId, slotId, generatedQuestionId, subId = null) {
+  async assignQuestionToSlot(templateId, slotId, generatedQuestionId, subId = null, ciaId = null) {
     const payload = { generated_question_id: generatedQuestionId };
     if (subId) payload.sub_id = subId;
+    const params = ciaId ? { cia_id: ciaId } : {};
     const res = await instance().post(
       `question-paper-templates/${templateId}/slots/${slotId}/assign`,
-      payload
+      payload,
+      { params }
     );
     return res.data;
   },
@@ -486,8 +489,10 @@ export const ciaAssessmentService = {
    * Unassign a slot or specific sub-slot and unlock the question
    * POST /question-paper-templates/{templateId}/slots/{slotId}/unassign
    */
-  async unassignSlot(templateId, slotId, subId = null) {
-    const params = subId ? { sub_id: subId } : {};
+  async unassignSlot(templateId, slotId, subId = null, ciaId = null) {
+    const params = {};
+    if (subId) params.sub_id = subId;
+    if (ciaId) params.cia_id = ciaId;
     const res = await instance().post(
       `question-paper-templates/${templateId}/slots/${slotId}/unassign`,
       {},
@@ -500,10 +505,12 @@ export const ciaAssessmentService = {
    * Configure slot question_type, target_co, and modular sub_question_structure
    * PUT /question-paper-templates/{templateId}/slots/{slotId}/structure
    */
-  async updateSlotStructure(templateId, slotId, payload) {
+  async updateSlotStructure(templateId, slotId, payload, ciaId = null) {
+    const params = ciaId ? { cia_id: ciaId } : {};
     const res = await instance().put(
       `question-paper-templates/${templateId}/slots/${slotId}/structure`,
-      payload
+      payload,
+      { params }
     );
     return res.data;
   },
@@ -512,9 +519,11 @@ export const ciaAssessmentService = {
    * Fetch Live University Exam Paper Preview
    * GET /question-paper-templates/{templateId}/preview
    */
-  async getExamPaperPreview(templateId) {
+  async getExamPaperPreview(templateId, ciaId = null) {
+    const params = ciaId ? { cia_id: ciaId } : {};
     const res = await instance().get(
-      `question-paper-templates/${templateId}/preview`
+      `question-paper-templates/${templateId}/preview`,
+      { params }
     );
     return res.data;
   },

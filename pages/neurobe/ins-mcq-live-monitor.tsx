@@ -180,22 +180,40 @@ const MCQLiveMonitor = () => {
     return () => clearInterval(interval);
   }, [testId]);
 
-  // Merge HTTP stats with WS stats
+  // Merge HTTP stats with WS stats per student
   const mergedStudents: StudentStat[] = useMemo(() => {
-    if (studentStats.length > 0) return studentStats;
+    const map = new Map<string, StudentStat>();
     if (httpStats?.per_student) {
-      return httpStats.per_student.map((s: any) => ({
-        student_email: s.student_email,
-        answered: s.answered || 0,
-        correct: s.correct || 0,
-        incorrect: s.incorrect || 0,
-        score_pct: s.score_pct || 0,
-        tab_switch_count: s.tab_switch_count || 0,
-        flagged: s.flagged || false,
-        status: s.status || "active",
-      }));
+      for (const s of httpStats.per_student) {
+        const key = String(s.student_email || "").trim().toLowerCase();
+        map.set(key, {
+          student_email: s.student_email,
+          answered: s.answered || 0,
+          correct: s.correct || 0,
+          incorrect: s.incorrect || 0,
+          score_pct: s.score_pct || 0,
+          tab_switch_count: s.tab_switch_count || 0,
+          flagged: s.flagged || false,
+          status: s.status || "offline",
+        });
+      }
     }
-    return [];
+    for (const ws of studentStats) {
+      const key = String(ws.student_email || "").trim().toLowerCase();
+      const prev = map.get(key);
+      map.set(key, {
+        ...(prev || {}),
+        ...ws,
+        answered: Math.max(prev?.answered || 0, ws.answered || 0),
+        correct: Math.max(prev?.correct || 0, ws.correct || 0),
+        incorrect: Math.max(prev?.incorrect || 0, ws.incorrect || 0),
+        score_pct: ws.score_pct || prev?.score_pct || 0,
+        tab_switch_count: Math.max(prev?.tab_switch_count || 0, ws.tab_switch_count || 0),
+        flagged: Boolean(prev?.flagged || ws.flagged),
+        status: prev?.status === "submitted" ? "submitted" : ws.status,
+      });
+    }
+    return Array.from(map.values());
   }, [studentStats, httpStats]);
 
   const displayKpis = useMemo(() => {

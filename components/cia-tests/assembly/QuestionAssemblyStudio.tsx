@@ -19,6 +19,7 @@ import instance from "@/utils/axios.utils";
 export interface QuestionAssemblyStudioProps {
   courseId: string | number;
   templateId: string | number;
+  ciaId?: string | number;
   courseCode?: string;
   courseTitle?: string;
   onBackToTemplates?: () => void;
@@ -29,6 +30,7 @@ export interface QuestionAssemblyStudioProps {
 export const QuestionAssemblyStudio: React.FC<QuestionAssemblyStudioProps> = ({
   courseId,
   templateId,
+  ciaId,
   courseCode: initialCode,
   courseTitle: initialTitle,
   onBackToTemplates,
@@ -103,7 +105,7 @@ export const QuestionAssemblyStudio: React.FC<QuestionAssemblyStudioProps> = ({
     syllabusTopics,
     topicsLoading,
     refreshCandidates,
-  } = useQuestionAssembly(validCourseId, validTemplateId);
+  } = useQuestionAssembly(validCourseId, validTemplateId, ciaId);
 
   // Load Course & Organization Details
   useEffect(() => {
