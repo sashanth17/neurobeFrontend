@@ -216,7 +216,7 @@ const LoginBoxed = () => {
           <div className="flex flex-wrap items-center gap-3">
             <div className="inline-flex items-center">
               <img
-                src="/assets/images/neurobe/white_logo.webp"
+                src="/assets/images/neurobe/white_logo.png"
                 alt="Neurobe Logo"
                 className="h-12 w-auto object-contain xl:h-14"
               />

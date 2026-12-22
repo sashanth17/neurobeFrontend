@@ -842,15 +842,15 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
           <Link href="/" className="flex items-center overflow-hidden">
             {showLabels ? (
               <img
-                src="/assets/images/neurobe-new/image 28.png"
+                src="/assets/images/neurobe/white_logo.png"
                 alt="NEUROBE Academic Curriculum Intelligence"
-                className="h-[46px] w-auto object-contain"
+                className="h-[36px] w-auto object-contain"
               />
             ) : (
               <img
-                src="/assets/images/neurobe-new/image 28.png"
+                src="/assets/images/neurobe/white_logo.png"
                 alt="NEUROBE"
-                className="h-[36px] w-[36px] rounded-full object-cover object-left"
+                className="h-[34px] w-[32px] rounded-full object-cover object-left"
               />
             )}
           </Link>
@@ -868,7 +868,7 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
         </div>
 
         {/* User card — top */}
-        <div className={`shrink-0 pb-4 pt-1 ${showLabels ? "px-3.5" : "px-2"}`}>
+        <div className={`shrink-0 pb-4 pt-5 ${showLabels ? "px-3.5" : "px-2"}`}>
           <div
             className={`flex items-center transition-all duration-300 ${showLabels
               ? "neurobe-sidebar-usercard gap-3 px-3.5 py-3"

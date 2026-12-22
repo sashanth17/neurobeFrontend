@@ -17,11 +17,10 @@
       rgba(30, 29, 107, 0.14) 26%,
       transparent 48%),
     linear-gradient(180deg,
-      rgba(1, 27, 102, 0.85) 0%,
-      #011b66 28%,
-      #011b66 56%,
-      rgba(1, 27, 102, 0.35) 66%,
-      transparent 76%),
+      #02dec4 0%,
+      #015fc6 55%,
+      transparent 76%
+      ),
     url("/assets/images/neurobe-new/image 31.png");
   background-size: 100% 100%, 100% 100%, 260px auto;
   background-position: top center, top center, bottom center;
