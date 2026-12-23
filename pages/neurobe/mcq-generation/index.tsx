@@ -853,7 +853,7 @@ const MCQGenerationIndexPage = () => {
               {
                 title: "Programme",
                 value: state.selectedCourse.programme || "B.Tech CSE",
-                color: "#1D0EFF",
+                color: "#003d8e",
               },
               {
                 title: "Batch",
@@ -918,7 +918,7 @@ const MCQGenerationIndexPage = () => {
                       <span
                         className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${isActive
                           ? "bg-white/20 text-white"
-                          : "bg-[#EEF2FF] text-[#2E24F6] dark:bg-indigo-950/60 dark:text-indigo-300"
+                          : "bg-[#d3f4ff] text-[#003d8e] dark:bg-indigo-950/60 dark:text-indigo-300"
                           }`}
                       >
                         {tab.badge}

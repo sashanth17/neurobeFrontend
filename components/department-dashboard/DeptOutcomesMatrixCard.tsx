@@ -84,11 +84,13 @@ export default function DeptOutcomesMatrixCard({
   const batches: any[] = active.batches || [];
 
   return (
-    <div className="ui-card !p-3.5 flex flex-col h-full min-h-[260px] max-h-[360px]">
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 flex-shrink-0">
-        <div className="flex items-center gap-2 min-w-0">
-          <Grid3X3 className="w-3.5 h-3.5 text-[#2E24F6] flex-shrink-0" />
-          <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">
+    <div className="ui-card flex flex-col h-full min-h-[360px]">
+      <div className="ui-card-header mb-3 flex-shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="ui-icon-badge shrink-0">
+            <Grid3X3 />
+          </div>
+          <h3 className="section-ti truncate">
             {mode === "copo"
               ? "Batch-Wise CO-PO Attainment Matrix"
               : "Batch-Wise CO-PSO Attainment Matrix"}
@@ -102,7 +104,7 @@ export default function DeptOutcomesMatrixCard({
               value={activeDeptId ?? ""}
               onChange={(e) => setActiveDeptId(e.target.value)}
               aria-label="Select department for attainment matrix"
-              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-[10px] font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#2E24F6] max-w-[200px]"
+              className="ui-select !h-8 !py-1 !text-xs max-w-[200px]"
             >
               {selectedDepts.map((d) => (
                 <option key={d.department_id} value={d.department_id}>
@@ -113,100 +115,106 @@ export default function DeptOutcomesMatrixCard({
           )}
 
           {active.has_data && active.average_level != null && (
-            <span className="ui-badge-success !text-[10px] !py-0.5 !px-1.5">
+            <span className="ui-badge-success">
               Avg: {active.average_level}/3.0 ({active.average_percentage}%)
             </span>
           )}
-          <div className="flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-0.5">
+          <div className="ui-tab-bar-in !flex-nowrap !gap-0.5 !p-0.5">
             <button
               type="button"
               onClick={() => setMode("copo")}
-              className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer transition ${
-                mode === "copo" ? "bg-[#2E24F6] text-white" : "text-slate-500 dark:text-slate-400"
+              className={`ui-tab-pill cursor-pointer !px-3 !py-1 !text-xs ${
+                mode === "copo" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
               }`}
             >
-              CO-PO
+              <span>CO-PO</span>
             </button>
             <button
               type="button"
               onClick={() => setMode("copso")}
-              className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer transition ${
-                mode === "copso" ? "bg-[#6E33F9] text-white" : "text-slate-500 dark:text-slate-400"
+              className={`ui-tab-pill cursor-pointer !px-3 !py-1 !text-xs ${
+                mode === "copso" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
               }`}
             >
-              CO-PSO
+              <span>CO-PSO</span>
             </button>
           </div>
         </div>
       </div>
 
       {/* Scrollable container showing ~5 latest batches with remaining scrollable */}
-      <div className="flex-1 min-h-0 max-h-[250px] overflow-auto rounded-lg border border-slate-200/80 dark:border-slate-800">
+      <div className="flex-1 overflow-x-auto">
         {loading ? (
           <div className="h-full flex items-center justify-center py-6">
-            <Loader2 className="w-5 h-5 animate-spin text-[#2E24F6]" />
+            <Loader2 className="w-5 h-5 animate-spin text-[#003d8e]" />
           </div>
         ) : batches.length > 0 ? (
-          <table className="w-full text-center border-collapse text-[10px]">
-            <thead className="bg-slate-50 dark:bg-slate-900 sticky top-0 z-10 border-b border-slate-200 dark:border-slate-700">
+          <table className="ui-table !mt-0">
+            <thead>
               <tr>
-                <th className="py-1.5 px-2.5 text-left font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                  Batch
-                </th>
-                <th className="py-1.5 px-2 font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                  Avg Level
-                </th>
+                <th className="sticky left-0 z-10 whitespace-nowrap">Batch</th>
+                <th className="text-center whitespace-nowrap">Avg Level</th>
                 {active.columns.map((col: string) => (
-                  <th key={col} className="py-1.5 px-1.5 font-bold text-slate-600 dark:text-slate-300">
+                  <th key={col} className="text-center whitespace-nowrap !px-2">
                     {col}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody>
               {batches.map((b: any) => (
                 <tr
                   key={b.batch_id}
-                  className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+                  className="group"
                   title={`${b.batch_name} (${b.courses_count ?? 0} courses, ${b.students_count ?? 0} students)`}
                 >
-                  <td className="py-1.5 px-2.5 text-left font-bold text-slate-800 dark:text-slate-200 whitespace-nowrap">
+                  <td className="sticky left-0 z-10 bg-white font-bold text-[#082A56] whitespace-nowrap transition-colors group-hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-100 dark:group-hover:bg-slate-800/40">
                     <span>{b.batch_name}</span>
-                    <span className="ml-1.5 text-[9px] font-medium text-slate-400">
+                    <span className="ml-1.5 text-[10px] font-medium text-slate-400">
                       ({b.courses_count ?? 0}c)
                     </span>
                   </td>
-                  <td className="py-1.5 px-2 font-bold text-[#2E24F6] dark:text-indigo-400 whitespace-nowrap">
-                    {b.average_level != null ? b.average_level.toFixed(2) : "-"}
+                  <td className="text-center !px-2">
+                    <span className="inline-flex min-w-[46px] items-center justify-center rounded-md bg-[#eef5ff] px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-[#003d8e] ring-1 ring-inset ring-[#cfe0f8]/90 dark:bg-indigo-950/60 dark:text-indigo-300 dark:ring-indigo-800/60">
+                      {b.average_level != null ? b.average_level.toFixed(2) : "-"}
+                    </span>
                   </td>
                   {active.columns.map((col: string) => {
                     const val = b.attainments?.[col];
-                    let cls = "text-slate-300 dark:text-slate-600";
+                    let levelCls = "ui-level-none";
                     if (val != null && val >= 2.0) {
-                      cls = "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-bold";
+                      levelCls = "ui-level-high";
                     } else if (val != null && val >= 1.5) {
-                      cls = "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 font-semibold";
+                      levelCls = "ui-level-mid";
                     } else if (val != null && val > 0) {
-                      cls = "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 font-medium";
+                      levelCls = "ui-level-low";
                     }
                     return (
-                      <td key={col} className={`py-1.5 px-1 ${cls}`}>
-                        {val != null && val > 0 ? val.toFixed(2) : "-"}
+                      <td key={col} className="text-center !py-2.5 !px-1.5">
+                        <span className={`ui-level-circle ${levelCls}`}>
+                          {val != null && val > 0 ? val.toFixed(2) : "-"}
+                        </span>
                       </td>
                     );
                   })}
                 </tr>
               ))}
             </tbody>
-            <tfoot className="bg-slate-50/95 dark:bg-slate-900/95 sticky bottom-0 border-t border-slate-200 dark:border-slate-700 font-bold">
+            <tfoot className="bg-slate-50/95 dark:bg-slate-900/95 font-bold">
               <tr>
-                <td colSpan={2} className="py-1.5 px-2.5 text-left text-slate-700 dark:text-slate-300">
+                <td
+                  colSpan={2}
+                  className="py-2.5 px-3 text-left text-xs font-bold text-[#082A56] dark:text-slate-300 border-t border-slate-200 dark:border-slate-700"
+                >
                   {mode === "copo" ? "Overall PO Level" : "Overall PSO Level"}
                 </td>
                 {active.columns.map((col: string) => {
                   const s = summaryMap[col];
                   return (
-                    <td key={col} className="py-1.5 px-1 text-[#2E24F6] dark:text-indigo-400">
+                    <td
+                      key={col}
+                      className="py-2.5 px-1.5 text-center text-xs font-bold tabular-nums text-[#003d8e] dark:text-indigo-400 border-t border-slate-200 dark:border-slate-700"
+                    >
                       {s?.level != null ? s.level.toFixed(2) : "—"}
                     </td>
                   );
@@ -215,9 +223,9 @@ export default function DeptOutcomesMatrixCard({
             </tfoot>
           </table>
         ) : (
-          <div className="h-full flex flex-col items-center justify-center py-6 text-slate-400">
-            <Info className="w-5 h-5 mb-1 opacity-60" />
-            <p className="text-[11px] font-medium">
+          <div className="ui-empty-state h-full !py-6 !border-0">
+            <Info className="w-5 h-5 mb-1 text-slate-400 opacity-60" />
+            <p className="no-content-text">
               No active batch {mode === "copo" ? "CO-PO" : "CO-PSO"} attainment data for selected department
             </p>
           </div>

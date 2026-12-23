@@ -51,80 +51,92 @@ export default function CopoMatrixCard({
   const matrix = data?.matrix || [];
 
   return (
-    <div className="ui-card !p-3.5 flex flex-col h-full min-h-[250px] max-h-[340px]">
-      <div className="flex items-center justify-between gap-2 mb-2.5 flex-shrink-0">
-        <div className="flex items-center gap-1.5 min-w-0">
-          <Grid3X3 className="w-3.5 h-3.5 text-[#2E24F6] flex-shrink-0" />
-          <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">
+    <div className="ui-card flex flex-col h-full min-h-[360px]">
+      <div className="ui-card-header mb-3 flex-shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="ui-icon-badge shrink-0">
+            <Grid3X3 />
+          </div>
+          <h3 className="section-ti truncate">
             CO-PO Attainment Matrix
           </h3>
         </div>
         {data?.has_data && data?.average_po_level != null ? (
-          <span className="ui-badge-success !text-[10px] !py-0.5 !px-1.5 flex-shrink-0">
+          <span className="ui-badge-success flex-shrink-0">
             PO Avg: {data.average_po_level}/3.0 ({data.average_po_percentage}%)
           </span>
         ) : (
-          <span className="ui-badge-code !text-[10px] !py-0.5 !px-1.5 flex-shrink-0">
+          <span className="ui-badge-code flex-shrink-0">
             No Matrix Data
           </span>
         )}
       </div>
 
-      <div className="flex-1 min-h-0 overflow-auto rounded-lg border border-slate-200/80 dark:border-slate-800">
+      <div className="flex-1 overflow-x-auto">
         {loading ? (
           <div className="h-full flex items-center justify-center py-6">
-            <Loader2 className="w-5 h-5 animate-spin text-[#2E24F6]" />
+            <Loader2 className="w-5 h-5 animate-spin text-[#003d8e]" />
           </div>
         ) : data?.has_data && matrix.length > 0 ? (
-          <table className="w-full text-center border-collapse text-[10px]">
-            <thead className="bg-slate-50 dark:bg-slate-900 sticky top-0 z-10 border-b border-slate-200 dark:border-slate-700">
+          <table className="ui-table !mt-0">
+            <thead>
               <tr>
-                <th className="py-1 px-2 text-left font-bold text-slate-600 dark:text-slate-300">CO</th>
-                <th className="py-1 px-1.5 font-bold text-slate-600 dark:text-slate-300">CO %</th>
+                <th className="sticky left-0 z-10 whitespace-nowrap">CO</th>
+                <th className="text-center whitespace-nowrap">CO %</th>
                 {poColumns.map((po) => (
-                  <th key={po} className="py-1 px-1.5 font-bold text-slate-600 dark:text-slate-300">
+                  <th key={po} className="text-center whitespace-nowrap !px-2">
                     {po}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody>
               {matrix.map((row: any) => (
-                <tr key={row.co} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                  <td className="py-1 px-2 text-left font-bold text-slate-800 dark:text-slate-200 whitespace-nowrap">
+                <tr key={row.co} className="group">
+                  <td className="sticky left-0 z-10 bg-white font-bold text-[#082A56] whitespace-nowrap transition-colors group-hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-100 dark:group-hover:bg-slate-800/40">
                     {row.co}
                   </td>
-                  <td className="py-1 px-1.5 font-bold text-[#2E24F6] dark:text-indigo-400">
-                    {row.co_percentage}%
+                  <td className="text-center !px-2">
+                    <span className="inline-flex min-w-[46px] items-center justify-center rounded-md bg-[#eef5ff] px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-[#003d8e] ring-1 ring-inset ring-[#cfe0f8]/90 dark:bg-indigo-950/60 dark:text-indigo-300 dark:ring-indigo-800/60">
+                      {row.co_percentage}%
+                    </span>
                   </td>
                   {poColumns.map((po) => {
                     const attVal = row.attainments?.[po] || 0;
-                    let cls = "text-slate-300 dark:text-slate-600";
+                    let levelCls = "ui-level-none";
                     if (attVal >= 2.0) {
-                      cls = "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-bold";
+                      levelCls = "ui-level-high";
                     } else if (attVal >= 1.5) {
-                      cls = "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 font-semibold";
+                      levelCls = "ui-level-mid";
                     } else if (attVal > 0) {
-                      cls = "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 font-medium";
+                      levelCls = "ui-level-low";
                     }
                     return (
-                      <td key={po} className={`py-1 px-1 ${cls}`}>
-                        {attVal > 0 ? attVal.toFixed(2) : "-"}
+                      <td key={po} className="text-center !py-2.5 !px-1.5">
+                        <span className={`ui-level-circle ${levelCls}`}>
+                          {attVal > 0 ? attVal.toFixed(2) : "-"}
+                        </span>
                       </td>
                     );
                   })}
                 </tr>
               ))}
             </tbody>
-            <tfoot className="bg-slate-50/90 dark:bg-slate-900/90 border-t border-slate-200 dark:border-slate-700 font-bold">
+            <tfoot className="bg-slate-50/90 dark:bg-slate-900/90 font-bold">
               <tr>
-                <td colSpan={2} className="py-1 px-2 text-left text-slate-700 dark:text-slate-300">
+                <td
+                  colSpan={2}
+                  className="py-2.5 px-3 text-left text-xs font-bold text-[#082A56] dark:text-slate-300 border-t border-slate-200 dark:border-slate-700"
+                >
                   PO Level
                 </td>
                 {poColumns.map((po) => {
                   const p = poAttainmentsMap[po];
                   return (
-                    <td key={po} className="py-1 px-1 text-[#2E24F6] dark:text-indigo-400">
+                    <td
+                      key={po}
+                      className="py-2.5 px-1.5 text-center text-xs font-bold tabular-nums text-[#003d8e] dark:text-indigo-400 border-t border-slate-200 dark:border-slate-700"
+                    >
                       {p?.level != null ? p.level.toFixed(2) : "—"}
                     </td>
                   );
@@ -133,9 +145,9 @@ export default function CopoMatrixCard({
             </tfoot>
           </table>
         ) : (
-          <div className="h-full flex flex-col items-center justify-center py-6 text-slate-400">
-            <Info className="w-5 h-5 mb-1 opacity-60" />
-            <p className="text-[11px] font-medium">No CO-PO attainment data for selected CIA tests</p>
+          <div className="ui-empty-state h-full !py-6 !border-0">
+            <Info className="w-5 h-5 mb-1 text-slate-400 opacity-60" />
+            <p className="no-content-text">No CO-PO attainment data for selected CIA tests</p>
           </div>
         )}
       </div>

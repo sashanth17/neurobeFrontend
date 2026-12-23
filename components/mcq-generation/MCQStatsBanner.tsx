@@ -33,7 +33,7 @@ export const MCQStatsBanner: React.FC<MCQStatsBannerProps> = ({
       label: "Total Questions",
       count: questions.length,
       colorTheme: "indigo" as const,
-      icon: <BarChart3 className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />,
+      icon: <BarChart3 className="h-4 w-4 text-[#003d8e] dark:text-indigo-400" />,
     },
     {
       id: "approved" as const,

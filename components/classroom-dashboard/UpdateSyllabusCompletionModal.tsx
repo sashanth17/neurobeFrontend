@@ -168,7 +168,7 @@ export default function UpdateSyllabusCompletionModal({
         {/* Modal Header (.ui-modal-header) */}
         <div className="ui-modal-header shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="ui-icon-badge !h-10 !w-10 rounded-xl bg-[#D9DDFF] text-[#2E24F6] shrink-0">
+            <div className="ui-icon-badge !h-10 !w-10 rounded-xl bg-[#d0eff4] text-[#003d8e] shrink-0">
               <CheckCircle2 className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -186,7 +186,7 @@ export default function UpdateSyllabusCompletionModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-500 shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-500 shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-[#003d8e] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
           >
             <X className="w-4 h-4" />
           </button>
@@ -217,7 +217,7 @@ export default function UpdateSyllabusCompletionModal({
         <div className="flex-1 overflow-y-auto px-6 py-4 custom-scrollbar">
           {loading ? (
             <div className="ui-empty-state py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-[#1D0EFF] mb-3" />
+              <Loader2 className="w-8 h-8 animate-spin text-[#003d8e] mb-3" />
               <p className="ui-muted-text !text-sm">Loading syllabus topics for classroom...</p>
             </div>
           ) : (
@@ -225,155 +225,154 @@ export default function UpdateSyllabusCompletionModal({
               onSubmit={handleSubmit}
               className="ui-card space-y-4"
             >
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Topic Selector */}
-                  <div className="space-y-1.5 min-w-0">
-                    <label className="ui-label flex items-center gap-1.5">
-                      <BookOpen className="w-3.5 h-3.5 text-[#2E24F6]" />
-                      <span>Select Topic <span className="text-rose-500">*</span></span>
-                    </label>
-                    <div className="relative w-full">
-                      <select
-                        value={selectedTopicId}
-                        onChange={(e) => handleTopicChange(Number(e.target.value))}
-                        disabled={!isCreator || submitting}
-                        className="ui-input !mt-0 !h-10 !pr-9 appearance-none font-medium cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-                      >
-                        <option value="" disabled>
-                          -- Choose a topic from syllabus --
-                        </option>
-        {topics.map((t) => (
-                          <option key={t.topic_id} value={t.topic_id}>
-                            {t.unit_number ? `Unit ${t.unit_number}: ` : ""}
-                            {t.topic_code} - {t.topic_name}
-                            {t.allotted_minutes ? ` [Allotted: ${t.allotted_minutes}m]` : ""}{" "}
-                            {t.is_completed ? `(✓ Done - ${t.completed_time}m)` : "(Pending)"}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#2563EB] dark:text-indigo-400" />
-                    </div>
-                    {selectedTopic && (
-                      <p className="ui-muted-text !text-[11px] truncate">
-                        Unit: {selectedTopic.unit_title} &bull; Bloom&apos;s Level:{" "}
-                        <span className="font-bold text-[#2E24F6] dark:text-indigo-400">
-                          {selectedTopic.knowledge_level || "K1/K2"}
-                        </span>
-                        {selectedTopic.allotted_minutes ? (
-                          <>
-                            {" "}
-                            &bull; Planned:{" "}
-                            <span className="font-bold text-slate-700 dark:text-slate-200">
-                              {selectedTopic.allotted_minutes}m
-                            </span>
-                          </>
-                        ) : null}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Minutes Taken */}
-                  <div className="space-y-1.5 min-w-0">
-                    <label className="ui-label flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-[#2E24F6]" />
-                        <span>Minutes Taken <span className="text-rose-500">*</span></span>
-                      </span>
-                      <span className="ui-muted-text !text-[11px] font-normal">
-                        (e.g., 50 min lecture)
-                      </span>
-                    </label>
-                    <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
-                      <input
-                        type="number"
-                        min="1"
-                        max="600"
-                        value={completedMinutes}
-                        onChange={(e) =>
-                          setCompletedMinutes(e.target.value === "" ? "" : Number(e.target.value))
-                        }
-                        disabled={!isCreator || submitting}
-                        placeholder="50"
-                        className="ui-input !mt-0 !h-10 min-w-[80px] flex-1 font-mono font-bold text-[#111044] disabled:opacity-60 disabled:cursor-not-allowed"
-                      />
-                      {/* Presets */}
-                      <div className="ui-tab-bar-in !p-1 !flex-nowrap shrink-0">
-                        {PRESET_MINUTES.map((m) => (
-                          <button
-                            type="button"
-                            key={m}
-                            disabled={!isCreator || submitting}
-                            onClick={() => setCompletedMinutes(m)}
-                            className={`ui-tab-pill !px-2.5 !py-1 !text-[11px] cursor-pointer disabled:opacity-50 ${
-                              completedMinutes === m ? "ui-tab-pill-active" : "ui-tab-pill-idle"
-                            }`}
-                          >
-                            <span>{m}m</span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Optional Lecture Notes */}
-                <div className="space-y-1.5">
-                  <label className="ui-label block">
-                    Topic Coverage Notes (Optional)
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Topic Selector */}
+                <div className="space-y-1.5 min-w-0">
+                  <label className="ui-label flex items-center gap-1.5">
+                    <BookOpen className="w-3.5 h-3.5 text-[#003d8e]" />
+                    <span>Select Topic <span className="text-rose-500">*</span></span>
                   </label>
-                  <input
-                    type="text"
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    disabled={!isCreator || submitting}
-                    placeholder="e.g., Covered theorems 1-3 with classroom examples and numerical exercise"
-                    className="ui-input !mt-0 !h-10 disabled:opacity-60"
-                  />
+                  <div className="relative w-full">
+                    <select
+                      value={selectedTopicId}
+                      onChange={(e) => handleTopicChange(Number(e.target.value))}
+                      disabled={!isCreator || submitting}
+                      className="ui-input !mt-0 !h-10 !pr-9 appearance-none font-medium cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                    >
+                      <option value="" disabled>
+                        -- Choose a topic from syllabus --
+                      </option>
+                      {topics.map((t) => (
+                        <option key={t.topic_id} value={t.topic_id}>
+                          {t.unit_number ? `Unit ${t.unit_number}: ` : ""}
+                          {t.topic_code} - {t.topic_name}
+                          {t.allotted_minutes ? ` [Allotted: ${t.allotted_minutes}m]` : ""}{" "}
+                          {t.is_completed ? `(✓ Done - ${t.completed_time}m)` : "(Pending)"}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#2563EB] dark:text-indigo-400" />
+                  </div>
+                  {selectedTopic && (
+                    <p className="ui-muted-text !text-[11px] truncate">
+                      Unit: {selectedTopic.unit_title} &bull; Bloom&apos;s Level:{" "}
+                      <span className="font-bold text-[#003d8e] dark:text-indigo-400">
+                        {selectedTopic.knowledge_level || "K1/K2"}
+                      </span>
+                      {selectedTopic.allotted_minutes ? (
+                        <>
+                          {" "}
+                          &bull; Planned:{" "}
+                          <span className="font-bold text-slate-700 dark:text-slate-200">
+                            {selectedTopic.allotted_minutes}m
+                          </span>
+                        </>
+                      ) : null}
+                    </p>
+                  )}
                 </div>
 
-                {/* Action Buttons & Marked By Status */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-200/80 dark:border-slate-800">
-                  <div className="flex items-center gap-2 text-xs">
-                    <span className="ui-label">Marked By:</span>
-                    <span className="ui-badge-code !rounded-full !px-3 !py-1 gap-1.5">
-                      <UserCheck className="w-3.5 h-3.5" />
-                      <span>{currentUserName} (Creator)</span>
+                {/* Minutes Taken */}
+                <div className="space-y-1.5 min-w-0">
+                  <label className="ui-label flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-[#003d8e]" />
+                      <span>Minutes Taken <span className="text-rose-500">*</span></span>
                     </span>
-                  </div>
-
-                  <div className="flex items-center justify-end gap-2">
-                    <button
-                      type="button"
-                      onClick={onClose}
-                      className="ui-btn-secondary cursor-pointer"
-                    >
-                      <span>Cancel</span>
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={!isCreator || submitting || !selectedTopicId}
-                      className="ui-btn-primary cursor-pointer"
-                    >
-                      {submitting ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>Saving...</span>
-                        </>
-                      ) : (
-                        <>
-                          <CheckCircle2 className="w-4 h-4" />
-                          <span>Complete Topic</span>
-                        </>
-                      )}
-                    </button>
+                    <span className="ui-muted-text !text-[11px] font-normal">
+                      (e.g., 50 min lecture)
+                    </span>
+                  </label>
+                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                    <input
+                      type="number"
+                      min="1"
+                      max="600"
+                      value={completedMinutes}
+                      onChange={(e) =>
+                        setCompletedMinutes(e.target.value === "" ? "" : Number(e.target.value))
+                      }
+                      disabled={!isCreator || submitting}
+                      placeholder="50"
+                      className="ui-input !mt-0 !h-10 min-w-[80px] flex-1 font-mono font-bold text-[#111044] disabled:opacity-60 disabled:cursor-not-allowed"
+                    />
+                    {/* Presets */}
+                    <div className="ui-tab-bar-in !p-1 !flex-nowrap shrink-0">
+                      {PRESET_MINUTES.map((m) => (
+                        <button
+                          type="button"
+                          key={m}
+                          disabled={!isCreator || submitting}
+                          onClick={() => setCompletedMinutes(m)}
+                          className={`ui-tab-pill !px-2.5 !py-1 !text-[11px] cursor-pointer disabled:opacity-50 ${completedMinutes === m ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                            }`}
+                        >
+                          <span>{m}m</span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </form>
+              </div>
+
+              {/* Optional Lecture Notes */}
+              <div className="space-y-1.5">
+                <label className="ui-label block">
+                  Topic Coverage Notes (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  disabled={!isCreator || submitting}
+                  placeholder="e.g., Covered theorems 1-3 with classroom examples and numerical exercise"
+                  className="ui-input !mt-0 !h-10 disabled:opacity-60"
+                />
+              </div>
+
+              {/* Action Buttons & Marked By Status */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-200/80 dark:border-slate-800">
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="ui-label">Marked By:</span>
+                  <span className="ui-badge-code !rounded-full !px-3 !py-1 gap-1.5">
+                    <UserCheck className="w-3.5 h-3.5" />
+                    <span>{currentUserName} (Creator)</span>
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="ui-btn-secondary cursor-pointer"
+                  >
+                    <span>Cancel</span>
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={!isCreator || submitting || !selectedTopicId}
+                    className="ui-btn-primary cursor-pointer"
+                  >
+                    {submitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Saving...</span>
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="w-4 h-4" />
+                        <span>Complete Topic</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </form>
           )}
         </div>
 
         {/* Modal Footer */}
-        <div className="ui-modal-footer !mt-0 !justify-between bg-[#f9faff] px-6 py-3.5 dark:bg-slate-900 shrink-0">
+        <div className="ui-modal-footer !mt-0 !justify-between bg-[#fff] px-6 py-3.5 dark:bg-slate-900 shrink-0">
           <p className="ui-muted-text !text-[11px]">
             Topic completion durations directly inform classroom velocity and accreditation compliance.
           </p>

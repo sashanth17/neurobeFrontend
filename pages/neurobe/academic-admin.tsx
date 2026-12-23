@@ -49,29 +49,31 @@ const AcademicAdminPage = () => {
       </Head>
 
       <div className="w-full space-y-3 pb-8">
-        {/* Compact 10% Top Panel */}
-        <div className="ui-card !py-2 !px-3 flex flex-wrap items-center justify-between gap-2">
+        {/* Compact Header Panel */}
+        <div className="ui-card !py-3 !px-4 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex min-w-0 items-center gap-2.5">
-            <LayoutDashboard className="h-5 w-5 text-[#2E24F6] shrink-0" />
-            <h1 className="text-sm font-extrabold text-slate-800 dark:text-slate-100 truncate">
+            <LayoutDashboard className="ui-icon-badge-2 shrink-0" />
+            <h1 className="section-ti truncate">
               Academic Administrator Dashboard
             </h1>
-            <span className="ui-badge-code !text-[10px] !py-0.5 !px-1.5 shrink-0 inline-flex items-center gap-1">
-              <ShieldCheck className="h-3 w-3" />
+            <span className="ui-badge-code shrink-0 inline-flex items-center gap-1">
+              <ShieldCheck className="h-3.5 w-3.5" />
               Institution Intelligence
             </span>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#2E24F6] text-white px-2.5 py-1 text-[11px] font-bold">
-              <LayoutDashboard className="h-3.5 w-3.5" />
-              Dashboard
-            </span>
+            <div className="ui-tab-bar-in !flex-nowrap !gap-0.5 !p-0.5">
+              <span className="ui-tab-pill ui-tab-pill-active !px-3 !py-1.5 !text-xs">
+                <LayoutDashboard className="h-3.5 w-3.5" />
+                <span>Dashboard</span>
+              </span>
+            </div>
             <button
               type="button"
               onClick={handleLogout}
               disabled={loggingOut}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300 px-2.5 py-1 text-[11px] font-bold cursor-pointer transition disabled:opacity-60"
+              className="ui-btn-danger-sm cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>{loggingOut ? "Logging out..." : "Logout"}</span>

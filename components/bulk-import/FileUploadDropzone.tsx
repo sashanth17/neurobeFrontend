@@ -84,10 +84,10 @@ const FileUploadDropzone = ({
         onDrop={onDrop}
         className={`relative flex flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors duration-200 ${
           isDragging
-            ? "border-indigo-500 bg-[#EEF2FF]/70 dark:bg-indigo-950/30"
+            ? "!border-[#0178ca] bg-[#d3f4ff]/70 dark:bg-indigo-950/30"
             : selectedFile
             ? "border-emerald-300 bg-emerald-50/70 dark:border-emerald-700 dark:bg-emerald-950/20"
-            : "border-[#DDE3FA] bg-white hover:border-indigo-400 hover:bg-[#EEF2FF]/40 dark:border-slate-700 dark:bg-slate-800/40 dark:hover:border-indigo-500"
+            : "border-[#DDE3FA] bg-white hover:border-indigo-400 hover:bg-[#d3f4ff]/40 dark:border-slate-700 dark:bg-slate-800/40 dark:hover:!border-[#0178ca]"
         }`}
       >
         <input
@@ -135,10 +135,10 @@ const FileUploadDropzone = ({
         ) : (
           /* ── Empty / drag state ── */
           <div className="flex flex-col items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#D9DDFF] dark:bg-indigo-950/60">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#d0eff4] dark:bg-indigo-950/60">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                className="h-6 w-6 text-[#2E24F6] dark:text-indigo-300"
+                className="h-6 w-6 text-[#003d8e] dark:text-indigo-300"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"

@@ -53,7 +53,7 @@ export const EditQuestionSetModal: React.FC<EditQuestionSetModalProps> = ({
         {/* Header */}
         <div className="ui-modal-header !mb-0 border-b border-[#DDE3FA] pb-4 dark:border-slate-800">
           <div className="flex items-center gap-3">
-            <div className="ui-icon-badge !h-10 !w-10 rounded-xl bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-950/50 dark:text-indigo-400">
+            <div className="ui-icon-badge !h-10 !w-10 rounded-xl bg-[#d0eff4] text-[#003d8e] dark:bg-indigo-950/50 dark:text-indigo-400">
               <Edit3 className="h-5 w-5" />
             </div>
             <div>
@@ -69,7 +69,7 @@ export const EditQuestionSetModal: React.FC<EditQuestionSetModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#EEF2FF] hover:text-[#2E24F6] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:hover:text-slate-200"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#d3f4ff] hover:text-[#003d8e] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:hover:text-slate-200"
           >
             <X className="h-4 w-4" />
           </button>
@@ -94,8 +94,8 @@ export const EditQuestionSetModal: React.FC<EditQuestionSetModalProps> = ({
             {error && <p className="mt-1.5 text-xs font-semibold text-rose-500">{error}</p>}
           </div>
 
-          <div className="ui-subcard flex items-center gap-2.5 !bg-[#f9faff] !p-3 text-xs text-slate-600 dark:!bg-slate-800/60 dark:text-slate-400">
-            <Layers className="h-4 w-4 shrink-0 text-[#2E24F6] dark:text-indigo-400" />
+          <div className="ui-subcard flex items-center gap-2.5 !bg-[#fff] !p-3 text-xs text-slate-600 dark:!bg-slate-800/60 dark:text-slate-400">
+            <Layers className="h-4 w-4 shrink-0 text-[#003d8e] dark:text-indigo-400" />
             <span>
               Contains <strong className="font-bold text-slate-900 dark:text-white">{set.question_ids?.length || set.questions?.length || 0} questions</strong>. Renaming will not affect the linked questions.
             </span>

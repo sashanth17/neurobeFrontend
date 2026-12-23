@@ -445,17 +445,19 @@ const CourseOfferingPage = () => {
   return (
     <div className="min-h-screen space-y-4 pb-8">
       {/* ── Compact Top Header ───────────────────────────────────────────── */}
-      <div className="ui-card !py-2 !px-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="ui-card !py-3 !px-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2.5">
-          <Layers className="h-5 w-5 text-[#2E24F6] shrink-0" />
-          <h1 className="text-sm font-extrabold text-slate-800 dark:text-slate-100 truncate">
+          <div className="ui-icon-badge-2 shrink-0">
+            <Layers className="h-4 w-4" />
+          </div>
+          <h1 className="section-ti truncate">
             Classrooms
           </h1>
           <span className="ui-badge-code !text-[10px] !py-0.5 !px-1.5 shrink-0">
             {totalCount} Total
           </span>
           {lastRefreshed && (
-            <span className="text-[11px] text-slate-400 hidden sm:inline">
+            <span className="ui-muted-text !text-[11px] hidden sm:inline">
               • Synced{" "}
               {lastRefreshed.toLocaleTimeString([], {
                 hour: "2-digit",
@@ -469,7 +471,7 @@ const CourseOfferingPage = () => {
           <button
             type="button"
             onClick={() => router.push("/neurobe/student-enrollment")}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition"
+            className="ui-btn-secondary-sm cursor-pointer"
           >
             <Users className="h-3.5 w-3.5" />
             <span>Enroll Students</span>
@@ -477,7 +479,7 @@ const CourseOfferingPage = () => {
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#2E24F6] hover:bg-[#2319d4] text-white px-2.5 py-1 text-[11px] font-bold cursor-pointer transition"
+            className="ui-btn-primary-sm !py-1.5 cursor-pointer"
           >
             <IconPlus className="h-3.5 w-3.5" />
             <span>Create Classroom</span>
@@ -497,7 +499,7 @@ const CourseOfferingPage = () => {
           onClick={() => setOwnershipFilter("all")}
         />
         <StatTabCard
-          icon={<UserCheck className="h-8 w-8 shrink-0 text-purple-600 dark:text-purple-400" />}
+          icon={<UserCheck className="h-8 w-8 shrink-0 text-[#ea9e33] dark:text-purple-400" />}
           label="My Created"
           subLabel="Owned by Me"
           count={myCreationsCount}
@@ -515,7 +517,7 @@ const CourseOfferingPage = () => {
           onClick={() => setOwnershipFilter("others")}
         />
         <StatTabCard
-          icon={<BookOpen className="h-8 w-8 shrink-0 text-emerald-600 dark:text-emerald-400" />}
+          icon={<BookOpen className="h-8 w-8 shrink-0 text-[#ba3de7] dark:text-[#ba3de7] dark:text-emerald-400" />}
           label="Assigned Courses"
           subLabel="Active Subjects"
           count={assignedCourses.length}
@@ -556,18 +558,16 @@ const CourseOfferingPage = () => {
                     key={item.key}
                     type="button"
                     onClick={() => setOwnershipFilter(item.key)}
-                    className={`ui-tab-pill !px-3 !py-1.5 cursor-pointer ${
-                      active ? "ui-tab-pill-active" : "ui-tab-pill-idle"
-                    }`}
+                    className={`ui-tab-pill !px-3 !py-1.5 cursor-pointer ${active ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                      }`}
                   >
                     <TabIcon className={`h-3.5 w-3.5 shrink-0 ${active ? "text-white" : "text-tabicon"}`} />
                     <span>{item.label}</span>
                     <span
-                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
-                        active
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${active
                           ? "bg-white/20 !text-white"
                           : "bg-[#E8EBFE] !text-[#281EFC] dark:bg-indigo-950/60 dark:!text-indigo-300"
-                      }`}
+                        }`}
                     >
                       {item.count}
                     </span>
@@ -605,7 +605,7 @@ const CourseOfferingPage = () => {
                 className="ui-btn-secondary-sm !h-9 !px-3 shrink-0 cursor-pointer disabled:opacity-50"
                 title="Refresh Classrooms"
               >
-                <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin text-[#1D0EFF]" : ""}`} />
+                <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin text-[#003d8e]" : ""}`} />
                 <span className="hidden sm:inline">Refresh</span>
               </button>
             </div>
@@ -672,7 +672,7 @@ const CourseOfferingPage = () => {
 
             <div className="ml-auto">
               <span className="ui-badge-pill !py-1 !px-3">
-                Showing <strong className="text-[#1D0EFF] dark:text-indigo-300">{filteredInstances.length}</strong> of {totalCount}
+                Showing <strong className="text-[#003d8e] dark:text-indigo-300">{filteredInstances.length}</strong> of {totalCount}
               </span>
             </div>
           </div>

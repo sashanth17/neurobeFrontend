@@ -174,9 +174,9 @@ export const EditTestScheduleModal: React.FC<EditTestScheduleModalProps> = ({
         }}
       >
         {/* Modal Header */}
-        <div className="ui-modal-header !mb-0 !gap-4 shrink-0 border-b border-[#DDE3FA] bg-[#f9faff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+        <div className="ui-modal-header !mb-0 !gap-4 shrink-0 border-b border-[#DDE3FA] bg-[#fff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
           <div className="flex min-w-0 flex-1 items-center gap-3">
-            <div className="ui-icon-badge !h-10 !w-10 shrink-0 rounded-xl bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-950/50 dark:text-indigo-400">
+            <div className="ui-icon-badge !h-10 !w-10 shrink-0 rounded-xl bg-[#d0eff4] text-[#003d8e] dark:bg-indigo-950/50 dark:text-indigo-400">
               <CalendarIcon className="h-5 w-5" />
             </div>
             <div className="min-w-0">
@@ -196,7 +196,7 @@ export const EditTestScheduleModal: React.FC<EditTestScheduleModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#EEF2FF] hover:text-[#2E24F6] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:hover:text-slate-200 cursor-pointer"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#d3f4ff] hover:text-[#003d8e] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:hover:text-slate-200 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -208,7 +208,7 @@ export const EditTestScheduleModal: React.FC<EditTestScheduleModalProps> = ({
           <div className="ui-card !p-4 space-y-3">
             <div className="ui-card-header !pb-2.5">
               <div className="flex items-center gap-2">
-                <span className="ui-icon-badge !h-7 !w-7 rounded-lg bg-[#D9DDFF] text-[#2E24F6]">
+                <span className="ui-icon-badge !h-7 !w-7 rounded-lg bg-[#d0eff4] text-[#003d8e]">
                   <Lock className="h-3.5 w-3.5" />
                 </span>
                 <span className="section-ti-sec uppercase tracking-wider !text-xs">
@@ -219,7 +219,7 @@ export const EditTestScheduleModal: React.FC<EditTestScheduleModalProps> = ({
             </div>
 
             {/* Readonly Metadata Rows */}
-            <div className="ui-subcard !p-0 divide-y divide-[#DDE3FA]/70 !bg-[#f9faff] px-4 text-xs dark:divide-slate-800 dark:!bg-slate-800/40">
+            <div className="ui-subcard !p-0 divide-y divide-[#DDE3FA]/70 !bg-[#fff] px-4 text-xs dark:divide-slate-800 dark:!bg-slate-800/40">
               <div className="grid grid-cols-3 px-4 py-2.5 items-center gap-2">
                 <span className="text-slate-500 dark:text-slate-400 font-semibold">
                   Test Name
@@ -274,7 +274,7 @@ export const EditTestScheduleModal: React.FC<EditTestScheduleModalProps> = ({
           <div className="ui-card !p-4 space-y-4">
             <div className="ui-card-header !pb-2.5">
               <div className="flex items-center gap-2">
-                <span className="ui-icon-badge !h-7 !w-7 rounded-lg bg-[#D9DDFF] text-[#2E24F6]">
+                <span className="ui-icon-badge !h-7 !w-7 rounded-lg bg-[#d0eff4] text-[#003d8e]">
                   <Settings className="h-3.5 w-3.5" />
                 </span>
                 <div>
@@ -373,7 +373,7 @@ export const EditTestScheduleModal: React.FC<EditTestScheduleModalProps> = ({
                     type="text"
                     value={secureCode}
                     onChange={(e) => setSecureCode(e.target.value.toUpperCase())}
-                    className="ui-input !h-10 !pl-10 font-mono !text-xs !font-bold text-[#2E24F6] dark:text-indigo-300"
+                    className="ui-input !h-10 !pl-10 font-mono !text-xs !font-bold text-[#003d8e] dark:text-indigo-300"
                     placeholder="CN-XXXX"
                   />
                 </div>
@@ -415,7 +415,7 @@ export const EditTestScheduleModal: React.FC<EditTestScheduleModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="ui-modal-footer !mt-0 !justify-between shrink-0 bg-[#f9faff] px-6 py-4 dark:bg-slate-900">
+        <div className="ui-modal-footer !mt-0 !justify-between shrink-0 bg-[#fff] px-6 py-4 dark:bg-slate-900">
           <button
             type="button"
             onClick={onClose}

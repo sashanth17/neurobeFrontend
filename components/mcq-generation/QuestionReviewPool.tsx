@@ -67,7 +67,7 @@ export const QuestionReviewPool: React.FC<QuestionReviewPoolProps> = ({
       {/* Sleek Toolbar */}
       <div className="ui-card-header !mb-0 border-b border-[#DDE3FA] pb-3.5 dark:border-slate-800">
         <div className="flex items-center gap-2.5">
-          <div className="ui-icon-badge !h-8 !w-8 rounded-lg bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-950/50 dark:text-indigo-400">
+          <div className="ui-icon-badge !h-8 !w-8 rounded-lg bg-[#d0eff4] text-[#003d8e] dark:bg-indigo-950/50 dark:text-indigo-400">
             <Sparkles className="h-4 w-4" />
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -248,7 +248,7 @@ export const QuestionReviewPool: React.FC<QuestionReviewPoolProps> = ({
 
                       {/* Course Outcome */}
                       <span className="ui-badge-code !inline-flex !items-center !gap-1.5">
-                        <Target className="h-3 w-3 text-[#2E24F6]" />
+                        <Target className="h-3 w-3 text-[#003d8e]" />
                         {question.co}
                       </span>
 
@@ -320,7 +320,7 @@ export const QuestionReviewPool: React.FC<QuestionReviewPoolProps> = ({
                               ? "bg-purple-600"
                               : isDraft
                               ? "bg-amber-500"
-                              : "bg-[#2E24F6]"
+                              : "bg-[#015fc6]"
                           }`}
                         />
                         {isApproved
@@ -349,7 +349,7 @@ export const QuestionReviewPool: React.FC<QuestionReviewPoolProps> = ({
 
                   {/* Question Statement */}
                   <div className="mt-3.5 cursor-pointer" onClick={() => onToggleExpandOne(question.id)}>
-                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-relaxed tracking-tight hover:text-[#2E24F6] transition-colors">
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-relaxed tracking-tight hover:text-[#003d8e] transition-colors">
                       <span
                         className="rich-text-content katex-rendered block"
                         dangerouslySetInnerHTML={{
@@ -370,7 +370,7 @@ export const QuestionReviewPool: React.FC<QuestionReviewPoolProps> = ({
                             className={`relative flex items-center gap-3 rounded-xl p-3 transition-all duration-150 ${
                               opt.isCorrect
                                 ? "border-2 border-emerald-500 bg-gradient-to-r from-emerald-50 to-teal-50/50 shadow-xs dark:from-emerald-950/40 dark:to-teal-950/20 dark:border-emerald-500"
-                                : "border border-[#DDE3FA] bg-[#f9faff] hover:border-[#8472FF]/50 dark:border-slate-800 dark:bg-slate-800/30"
+                                : "border border-[#DDE3FA] bg-[#fff] hover:border-[#8472FF]/50 dark:border-slate-800 dark:bg-slate-800/30"
                             }`}
                           >
                             <span
@@ -402,12 +402,12 @@ export const QuestionReviewPool: React.FC<QuestionReviewPoolProps> = ({
 
                       {/* Explanation & Rationale */}
                       {question.explanation && (
-                        <div className="mt-4 flex items-start gap-3 rounded-xl border border-[#DDE3FA] bg-[#EEF2FF]/60 p-4 dark:border-indigo-900/40 dark:bg-indigo-950/20">
-                          <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-900/50 dark:text-indigo-300">
+                        <div className="mt-4 flex items-start gap-3 rounded-xl border border-[#DDE3FA] bg-[#d3f4ff]/60 p-4 dark:border-indigo-900/40 dark:bg-indigo-950/20">
+                          <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#d0eff4] text-[#003d8e] dark:bg-indigo-900/50 dark:text-indigo-300">
                             <Sparkles className="h-3.5 w-3.5" />
                           </div>
                           <div className="space-y-0.5 flex-1">
-                            <span className="block text-[11px] font-bold uppercase tracking-wider text-[#2E24F6] dark:text-indigo-300">
+                            <span className="block text-[11px] font-bold uppercase tracking-wider text-[#003d8e] dark:text-indigo-300">
                               Explanation & Rationale
                             </span>
                             <div
@@ -491,7 +491,7 @@ export const QuestionReviewPool: React.FC<QuestionReviewPoolProps> = ({
 
       {currentQuestions.length === 0 && !isGeneratingAI && (
         <div className="ui-empty-state mt-4">
-          <div className="ui-icon-badge mb-3 !h-12 !w-12 rounded-2xl bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-950/40">
+          <div className="ui-icon-badge mb-3 !h-12 !w-12 rounded-2xl bg-[#d0eff4] text-[#003d8e] dark:bg-indigo-950/40">
             <Sparkles className="h-6 w-6" />
           </div>
           <h4 className="section-ti !text-sm">No questions generated yet</h4>

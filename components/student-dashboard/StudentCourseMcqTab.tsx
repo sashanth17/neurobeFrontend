@@ -76,12 +76,12 @@ export default function StudentCourseMcqTab({
 
   return (
     <div className="space-y-4">
-      <div className="ui-card !p-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="text-xs font-extrabold text-slate-800 dark:text-slate-100">
+      <div className="ui-card !py-3 !px-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="section-ti">
           Course MCQ Assessments ({tests.length})
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-semibold text-slate-500">Filter:</span>
+          <span className="ui-muted-text !text-[11px] font-semibold">Filter:</span>
           <StyledSelect
             value={statusFilter}
             onChange={(e: any) => setStatusFilter(e.target.value as StatusFilter)}
@@ -97,11 +97,11 @@ export default function StudentCourseMcqTab({
 
       {loading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-6 h-6 animate-spin text-[#2E24F6]" />
+          <Loader2 className="w-6 h-6 animate-spin text-[#003d8e]" />
         </div>
       ) : tests.length === 0 ? (
-        <div className="ui-card !p-8 text-center text-xs text-slate-400">
-          No MCQ tests found for this filter.
+        <div className="ui-card ui-empty-state">
+          <p className="no-content-text">No MCQ tests found for this filter.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
@@ -110,10 +110,10 @@ export default function StudentCourseMcqTab({
               <div className="space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
+                    <div className="section-ti-sec truncate">
                       {test.title}
                     </div>
-                    <div className="text-[10px] font-mono text-slate-500">{test.test_code}</div>
+                    <div className="ui-muted-text !text-[10px] font-mono">{test.test_code}</div>
                   </div>
                   <span
                     className={`text-[10px] font-bold px-2 py-0.5 rounded-full border flex-shrink-0 ${
@@ -124,23 +124,23 @@ export default function StudentCourseMcqTab({
                   </span>
                 </div>
 
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">
+                <p className="ui-muted-text !text-[11px] line-clamp-2">
                   {test.description}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 dark:text-slate-300 pt-1">
+                <div className="flex flex-wrap items-center gap-3 ui-muted-text !text-[11px] pt-1">
                   {test.test_date && (
-                    <span className="inline-flex items-center gap-1">
+                    <span className="inline-flex items-center gap-1 text-inherit">
                       <Calendar className="w-3 h-3 text-slate-400" />
                       {test.test_date}
                     </span>
                   )}
-                  <span className="inline-flex items-center gap-1">
+                  <span className="inline-flex items-center gap-1 text-inherit">
                     <Clock className="w-3 h-3 text-slate-400" />
                     {test.duration_minutes} mins
                   </span>
                   {test.my_score_pct !== null && test.my_score_pct !== undefined && (
-                    <span className="inline-flex items-center gap-1 font-bold text-emerald-600">
+                    <span className="inline-flex items-center gap-1 font-bold !text-emerald-600 dark:!text-emerald-400">
                       <Award className="w-3 h-3" />
                       {test.my_score_pct}%
                     </span>
@@ -153,10 +153,10 @@ export default function StudentCourseMcqTab({
                   <button
                     type="button"
                     onClick={() => handleStartTest(test)}
-                    className="ui-btn-primary-sm flex-1 justify-center"
+                    className="ui-btn-primary-sm flex-1 justify-center cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5" />
-                    Start Test
+                    <span>Start Test</span>
                   </button>
                 )}
 
@@ -164,20 +164,20 @@ export default function StudentCourseMcqTab({
                   <button
                     type="button"
                     onClick={() => handleViewResults(test)}
-                    className="ui-btn-primary-sm flex-1 justify-center"
+                    className="ui-btn-primary-sm flex-1 justify-center cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5" />
-                    View Results
+                    <span>View Results</span>
                   </button>
                 )}
 
                 <button
                   type="button"
                   onClick={() => setDetailsModal(test)}
-                  className="ui-btn-secondary-sm justify-center"
+                  className="ui-btn-secondary-sm justify-center cursor-pointer"
                 >
                   <FileText className="w-3.5 h-3.5" />
-                  Details
+                  <span>Details</span>
                 </button>
               </div>
             </div>
@@ -191,15 +191,15 @@ export default function StudentCourseMcqTab({
           <div className="ui-card !p-5 max-w-md w-full space-y-4">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                <h3 className="section-ti">
                   {detailsModal.title}
                 </h3>
-                <p className="text-[11px] font-mono text-slate-500">{detailsModal.test_code}</p>
+                <p className="ui-muted-text !text-[11px] font-mono">{detailsModal.test_code}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setDetailsModal(null)}
-                className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="ui-btn-icon cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -249,28 +249,28 @@ export default function StudentCourseMcqTab({
                 <button
                   type="button"
                   onClick={() => handleViewResults(detailsModal)}
-                  className="ui-btn-primary-sm"
+                  className="ui-btn-primary-sm cursor-pointer"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  View Results
+                  <span>View Results</span>
                 </button>
               )}
               {detailsModal.status === "Live" && detailsModal.can_start && (
                 <button
                   type="button"
                   onClick={() => handleStartTest(detailsModal)}
-                  className="ui-btn-primary-sm"
+                  className="ui-btn-primary-sm cursor-pointer"
                 >
                   <Zap className="w-3.5 h-3.5" />
-                  Start Test
+                  <span>Start Test</span>
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => setDetailsModal(null)}
-                className="ui-btn-secondary-sm"
+                className="ui-btn-secondary-sm cursor-pointer"
               >
-                Close
+                <span>Close</span>
               </button>
             </div>
           </div>

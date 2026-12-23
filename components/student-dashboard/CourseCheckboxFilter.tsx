@@ -55,29 +55,29 @@ export default function CourseCheckboxFilter({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+        className="ui-btn-secondary-sm cursor-pointer !px-2.5 !py-1 !text-[11px]"
       >
-        <Filter className="w-3 h-3 text-[#2E24F6]" />
+        <Filter className="w-3.5 h-3.5" />
         <span>{label}</span>
-        <ChevronDown className="w-3 h-3 text-slate-400" />
+        <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
       </button>
 
       {open && (
         <div className="absolute right-0 mt-1.5 w-60 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg z-30 p-2 space-y-1">
-          <div className="flex items-center justify-between px-1.5 pb-1 border-b border-slate-100 dark:border-slate-800 text-[10px] font-bold text-slate-500">
+          <div className="flex items-center justify-between px-1.5 pb-1 border-b border-slate-100 dark:border-slate-800 text-[11px] font-bold text-slate-500">
             <span>Filter Courses</span>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={() => onChange(allIds)}
-                className="text-[#2E24F6] hover:underline cursor-pointer"
+                className="ui-btn-ghost cursor-pointer !px-1.5 !py-0.5 !text-[10px]"
               >
                 All
               </button>
               <button
                 type="button"
                 onClick={() => onChange([])}
-                className="text-slate-400 hover:text-slate-600 hover:underline cursor-pointer"
+                className="ui-btn-ghost cursor-pointer !px-1.5 !py-0.5 !text-[10px] !text-slate-500 dark:!text-slate-400"
               >
                 Clear
               </button>
@@ -85,7 +85,7 @@ export default function CourseCheckboxFilter({
           </div>
           <div className="max-h-48 overflow-y-auto space-y-0.5">
             {courses.length === 0 ? (
-              <p className="text-[11px] text-slate-400 px-2 py-1.5">No courses available</p>
+              <p className="no-content-text px-2 py-1.5">No courses available</p>
             ) : (
               courses.map((c) => {
                 const checked = activeIds.includes(c.course_id);
@@ -98,7 +98,7 @@ export default function CourseCheckboxFilter({
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleCourse(c.course_id)}
-                      className="rounded border-slate-300 text-[#2E24F6] focus:ring-[#2E24F6] flex-shrink-0"
+                      className="rounded border-slate-300 text-[#003d8e] focus:ring-[#003d8e] flex-shrink-0"
                     />
                     <span className="font-mono font-bold text-slate-600 dark:text-slate-300 flex-shrink-0">
                       {c.course_code}

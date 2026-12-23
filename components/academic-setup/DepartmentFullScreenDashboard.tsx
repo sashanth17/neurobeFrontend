@@ -177,7 +177,7 @@ export default function DepartmentFullScreenDashboard({
       plotOptions: {
         bar: { horizontal: false, columnWidth: "56%", borderRadius: 5, dataLabels: { position: "top" } },
       },
-      colors: ["#6366f1", "#10b981"],
+      colors: ["#0178ca", "#10b981"],
       dataLabels: {
         enabled: true,
         offsetY: -16,
@@ -250,7 +250,7 @@ export default function DepartmentFullScreenDashboard({
       plotOptions: {
         bar: { horizontal: false, columnWidth: "52%", borderRadius: 5, dataLabels: { position: "top" } },
       },
-      colors: ["#6366f1", "#10b981"],
+      colors: ["#0178ca", "#10b981"],
       dataLabels: {
         enabled: true,
         offsetY: -16,
@@ -344,7 +344,7 @@ export default function DepartmentFullScreenDashboard({
                 <button
                   type="button"
                   onClick={() => setLevel("overview")}
-                  className={`hover:underline cursor-pointer ${level === "overview" ? "font-bold text-indigo-600 dark:text-indigo-400" : ""}`}
+                  className={`hover:underline cursor-pointer ${level === "overview" ? "font-bold text-[#003d8e] dark:text-indigo-400" : ""}`}
                 >
                   Department Overview
                 </button>
@@ -354,7 +354,7 @@ export default function DepartmentFullScreenDashboard({
                     <button
                       type="button"
                       onClick={() => setLevel("courses")}
-                      className={`hover:underline cursor-pointer ${level === "courses" ? "font-bold text-indigo-600 dark:text-indigo-400" : ""}`}
+                      className={`hover:underline cursor-pointer ${level === "courses" ? "font-bold text-[#003d8e] dark:text-indigo-400" : ""}`}
                     >
                       Course Contributions
                     </button>
@@ -366,7 +366,7 @@ export default function DepartmentFullScreenDashboard({
                     <button
                       type="button"
                       onClick={() => setLevel("classrooms")}
-                      className={`hover:underline cursor-pointer ${level === "classrooms" ? "font-bold text-indigo-600 dark:text-indigo-400" : ""}`}
+                      className={`hover:underline cursor-pointer ${level === "classrooms" ? "font-bold text-[#003d8e] dark:text-indigo-400" : ""}`}
                     >
                       {activeCourse.course_code} Classrooms
                     </button>
@@ -375,7 +375,7 @@ export default function DepartmentFullScreenDashboard({
                 {level === "single_classroom" && activeClassroom && (
                   <>
                     <ChevronRight className="h-3 w-3" />
-                    <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                    <span className="font-bold text-[#003d8e] dark:text-indigo-400">
                       {activeClassroom.instance_name}
                     </span>
                   </>
@@ -399,7 +399,7 @@ export default function DepartmentFullScreenDashboard({
       <div className="space-y-5">
           {loading ? (
             <div className="flex flex-col items-center justify-center py-24 text-slate-500">
-              <Loader2 className="h-10 w-10 animate-spin text-indigo-600 mb-3" />
+              <Loader2 className="h-10 w-10 animate-spin text-[#003d8e] mb-3" />
               <p className="text-sm font-medium">Loading department intelligence dashboard...</p>
             </div>
           ) : error ? (
@@ -429,7 +429,7 @@ export default function DepartmentFullScreenDashboard({
               {/* Top KPI Row */}
               <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
                 <StatTabCard
-                  icon={<BookOpen className="h-7 w-7 text-indigo-600" />}
+                  icon={<BookOpen className="h-7 w-7 text-[#003d8e]" />}
                   label="Courses"
                   subLabel={`${data?.department?.classrooms_count || 0} classrooms`}
                   count={data?.department?.total_courses || courses.length}
@@ -563,7 +563,7 @@ export default function DepartmentFullScreenDashboard({
                     <button
                       type="button"
                       onClick={() => goToCourseContributions("PASS_RATE")}
-                      className="font-bold text-indigo-600 hover:underline dark:text-indigo-400 cursor-pointer"
+                      className="font-bold text-[#003d8e] hover:underline dark:text-indigo-400 cursor-pointer"
                     >
                       View Course Breakdown →
                     </button>
@@ -638,7 +638,7 @@ export default function DepartmentFullScreenDashboard({
                       <div key={po.po} className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-bold text-slate-800 dark:text-slate-200 truncate max-w-[65%]">
-                            <span className="text-indigo-600 dark:text-indigo-400">{po.po}</span>{" "}
+                            <span className="text-[#003d8e] dark:text-indigo-400">{po.po}</span>{" "}
                             <span className="font-normal text-slate-400">({po.label})</span>
                           </span>
                           <span className={po.is_attained ? "ui-badge-success" : "ui-badge-warning"}>
@@ -941,7 +941,7 @@ export default function DepartmentFullScreenDashboard({
                     <button
                       type="button"
                       onClick={() => setSelectedCourseIds(courses.map((c) => Number(c.course_id)))}
-                      className="text-indigo-600 hover:underline cursor-pointer"
+                      className="text-[#003d8e] hover:underline cursor-pointer"
                     >
                       Select All
                     </button>
@@ -973,7 +973,7 @@ export default function DepartmentFullScreenDashboard({
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggleCourseCheckbox(cid)}
-                          className="h-3.5 w-3.5 flex-shrink-0 rounded border-slate-300 text-indigo-600"
+                          className="h-3.5 w-3.5 flex-shrink-0 rounded border-slate-300 text-[#003d8e]"
                         />
                         <span className="font-bold flex-shrink-0">{c.course_code}</span>
                         <MarqueeFilterText
@@ -1037,7 +1037,7 @@ export default function DepartmentFullScreenDashboard({
 
                     <div className="grid grid-cols-3 gap-2 text-center border-t border-slate-100 pt-2.5 dark:border-slate-800">
                       <div>
-                        <div className="text-base font-extrabold text-indigo-600">{c.cia_avg_pct ?? "—"}%</div>
+                        <div className="text-base font-extrabold text-[#003d8e]">{c.cia_avg_pct ?? "—"}%</div>
                         <div className="text-[10px] text-slate-500">CIA Avg</div>
             </div>
                       <div>
@@ -1106,7 +1106,7 @@ export default function DepartmentFullScreenDashboard({
                     <button
                       type="button"
                       onClick={() => setSelectedClassroomIds(courseClassrooms.map((cl) => Number(cl.instance_id)))}
-                      className="text-indigo-600 hover:underline cursor-pointer"
+                      className="text-[#003d8e] hover:underline cursor-pointer"
                     >
                       Select All
                     </button>
@@ -1174,7 +1174,7 @@ export default function DepartmentFullScreenDashboard({
 
                     <div className="grid grid-cols-3 gap-2 text-center border-t border-slate-100 pt-2.5 dark:border-slate-800">
                       <div>
-                        <div className="text-base font-extrabold text-indigo-600">{cl.cia_avg_pct ?? "—"}%</div>
+                        <div className="text-base font-extrabold text-[#003d8e]">{cl.cia_avg_pct ?? "—"}%</div>
                         <div className="text-[10px] text-slate-500">CIA Avg</div>
             </div>
                       <div>

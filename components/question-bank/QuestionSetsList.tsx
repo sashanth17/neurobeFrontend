@@ -53,7 +53,7 @@ export const QuestionSetsList: React.FC<QuestionSetsListProps> = ({
     return (
       <div className="ui-card">
         <div className="ui-empty-state">
-          <div className="ui-icon-badge !h-14 !w-14 rounded-2xl bg-[#D9DDFF] text-[#2E24F6] mb-4">
+          <div className="ui-icon-badge !h-14 !w-14 rounded-2xl bg-[#d0eff4] text-[#003d8e] mb-4">
             <Layers className="h-7 w-7" />
           </div>
           <h3 className="section-ti">
@@ -101,15 +101,15 @@ export const QuestionSetsList: React.FC<QuestionSetsListProps> = ({
           const qCount = Array.isArray(set.question_ids)
             ? set.question_ids.length
             : Array.isArray(set.questions)
-            ? set.questions.length
-            : 0;
+              ? set.questions.length
+              : 0;
 
           const dateStr = set.created_at
             ? new Date(set.created_at).toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              })
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            })
             : "Active";
 
           return (
@@ -132,7 +132,7 @@ export const QuestionSetsList: React.FC<QuestionSetsListProps> = ({
                 </div>
 
                 {/* Set Title */}
-                <h4 className="card-ti font-bold text-slate-900 dark:text-white line-clamp-1 group-hover:text-[#1D0EFF] transition-colors">
+                <h4 className="card-ti font-bold text-slate-900 dark:text-white line-clamp-1 group-hover:text-[#003d8e] transition-colors">
                   {set.name || set.title || "Untitled Question Set"}
                 </h4>
 
@@ -158,7 +158,7 @@ export const QuestionSetsList: React.FC<QuestionSetsListProps> = ({
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
                       Total Marks
                     </span>
-                    <span className="text-sm font-black text-[#1D0EFF] dark:text-indigo-400 mt-0.5 block">
+                    <span className="text-sm font-black text-[#003d8e] dark:text-indigo-400 mt-0.5 block">
                       {set.total_marks || qCount * 2} Marks
                     </span>
                   </div>

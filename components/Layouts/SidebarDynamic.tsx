@@ -836,15 +836,15 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
       >
         {/* Top Brand Logo + Mobile Close */}
         <div
-          className={`flex shrink-0 items-center pb-4 pt-5 ${showLabels ? "justify-between px-4" : "justify-center px-2"
+          className={`flex shrink-0 items-center pb-4 pt-5 ${showLabels ? "justify-between lg:justify-center px-4" : "justify-center px-2"
             }`}
         >
-          <Link href="/" className="flex items-center overflow-hidden">
+          <Link href="/" className="flex items-center justify-center overflow-hidden">
             {showLabels ? (
               <img
                 src="/assets/images/neurobe/white_logo.png"
                 alt="NEUROBE Academic Curriculum Intelligence"
-                className="h-[36px] w-auto object-contain"
+                className="h-[36px] w-auto object-contain "
               />
             ) : (
               <img

@@ -298,7 +298,7 @@ export const CiaQuestionBankView: React.FC<CiaQuestionBankViewProps> = ({
       {/* Summary Metrics */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="stat-card stat-card-indigo">
-          <FileText className="h-7 w-7 shrink-0 text-indigo-600 dark:text-indigo-400" />
+          <FileText className="h-7 w-7 shrink-0 text-[#003d8e] dark:text-indigo-400" />
           <div>
             <p className="stat-value">{questions.length}</p>
             <p className="stat-label">Total CIA Questions</p>

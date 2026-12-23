@@ -111,7 +111,7 @@ export const BloomsMatrixTable: React.FC<BloomsMatrixTableProps> = ({
                             min={0}
                             value={val}
                             onChange={(e) => onUpdateBreakdown(k, diff, Number(e.target.value))}
-                            className="h-7 w-10 rounded-lg border border-gray-200 bg-white text-center text-xs font-bold text-gray-900 focus:border-indigo-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                            className="h-7 w-10 rounded-lg border border-gray-200 bg-white text-center text-xs font-bold text-gray-900 focus:!border-[#0178ca] focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                           />
                           <button
                             type="button"
@@ -127,7 +127,7 @@ export const BloomsMatrixTable: React.FC<BloomsMatrixTableProps> = ({
                   <td className="py-3 text-center">
                     <span
                       className={`text-sm font-extrabold ${
-                        rowTotal > 0 ? "text-indigo-600 dark:text-indigo-400" : "text-gray-300"
+                        rowTotal > 0 ? "text-[#003d8e] dark:text-indigo-400" : "text-gray-300"
                       }`}
                     >
                       {rowTotal}

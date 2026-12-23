@@ -205,7 +205,7 @@ export default function PrincipalInstitutionOverview({
     () => ({
       chart: { type: "bar", toolbar: { show: false }, fontFamily: "inherit" },
       plotOptions: { bar: { horizontal: false, columnWidth: "56%", borderRadius: 5 } },
-      colors: ["#6366f1", "#10b981", "#f59e0b"],
+      colors: ["#0178ca", "#10b981", "#f59e0b"],
       xaxis: { categories: filteredDepts.map((d) => d.department_code || d.department_name) },
       yaxis: { min: 0, max: 100, labels: { formatter: (v: number) => `${Math.round(v)}%` } },
       legend: { position: "bottom", fontSize: "11px" },
@@ -229,7 +229,7 @@ export default function PrincipalInstitutionOverview({
     () => ({
       chart: { type: "bar", toolbar: { show: false }, fontFamily: "inherit" },
       plotOptions: { bar: { horizontal: false, columnWidth: "55%", borderRadius: 5 } },
-      colors: ["#6366f1", "#10b981"],
+      colors: ["#0178ca", "#10b981"],
       xaxis: { categories: kItems.map((k) => k.level) },
       yaxis: { min: 0, max: 100, labels: { formatter: (v: number) => `${Math.round(v)}%` } },
       annotations: {
@@ -292,7 +292,7 @@ export default function PrincipalInstitutionOverview({
     () => ({
       chart: { type: "bar", toolbar: { show: false }, fontFamily: "inherit" },
       plotOptions: { bar: { horizontal: false, columnWidth: "58%", borderRadius: 4 } },
-      colors: ["#6366f1", "#10b981", "#f59e0b"],
+      colors: ["#0178ca", "#10b981", "#f59e0b"],
       xaxis: {
         categories: topInstructors.map((i) => i.faculty_name),
         labels: { rotate: -20, style: { fontSize: "10px" } },
@@ -306,7 +306,7 @@ export default function PrincipalInstitutionOverview({
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-slate-500">
-        <Loader2 className="h-9 w-9 animate-spin text-indigo-600 mb-3" />
+        <Loader2 className="h-9 w-9 animate-spin text-[#003d8e] mb-3" />
         <p className="text-sm font-medium">Loading Institution All-Department Intelligence...</p>
       </div>
     );
@@ -341,7 +341,7 @@ export default function PrincipalInstitutionOverview({
       {/* Top KPI Row */}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
         <StatTabCard
-          icon={<Building2 className="h-7 w-7 text-indigo-600" />}
+          icon={<Building2 className="h-7 w-7 text-[#003d8e]" />}
           label="Departments"
           subLabel={`${inst.total_courses || 0} courses`}
           count={inst.total_departments || 0}
@@ -410,7 +410,7 @@ export default function PrincipalInstitutionOverview({
             <button
               type="button"
               onClick={() => setSelectedDeptIds(departments.map((d) => Number(d.department_id)))}
-              className="text-indigo-600 hover:underline cursor-pointer"
+              className="text-[#003d8e] hover:underline cursor-pointer"
             >
               Select All
             </button>
@@ -442,7 +442,7 @@ export default function PrincipalInstitutionOverview({
                   type="checkbox"
                   checked={checked}
                   onChange={() => toggleDeptCheckbox(did)}
-                  className="h-3.5 w-3.5 flex-shrink-0 rounded border-slate-300 text-indigo-600"
+                  className="h-3.5 w-3.5 flex-shrink-0 rounded border-slate-300 text-[#003d8e]"
                 />
                 <span className="font-bold flex-shrink-0">{d.department_code}</span>
                 <MarqueeFilterText
@@ -696,7 +696,7 @@ export default function PrincipalInstitutionOverview({
                 </div>
                 <div className="grid grid-cols-3 gap-1.5 text-center border-t border-slate-100 pt-2 dark:border-slate-800">
                   <div>
-                    <div className="text-xs font-extrabold text-indigo-600">{b.cia_avg_pct !== null && b.cia_avg_pct !== undefined ? `${b.cia_avg_pct}%` : "—"}</div>
+                    <div className="text-xs font-extrabold text-[#003d8e]">{b.cia_avg_pct !== null && b.cia_avg_pct !== undefined ? `${b.cia_avg_pct}%` : "—"}</div>
                     <div className="text-[10px] text-slate-500">CIA Avg</div>
                   </div>
                   <div>
@@ -772,7 +772,7 @@ export default function PrincipalInstitutionOverview({
           {/* Key Insights */}
           <div className="ui-card space-y-2.5">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-indigo-600" />
+              <Sparkles className="h-4 w-4 text-[#003d8e]" />
               <h4 className="section-ti text-sm">Institutional Key Insights</h4>
             </div>
             <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
@@ -817,7 +817,7 @@ export default function PrincipalInstitutionOverview({
 
             <div className="grid grid-cols-3 gap-2 text-center border-t border-slate-100 pt-2.5 dark:border-slate-800">
               <div>
-                <div className="text-base font-extrabold text-indigo-600">{d.cia_avg_pct ?? "—"}%</div>
+                <div className="text-base font-extrabold text-[#003d8e]">{d.cia_avg_pct ?? "—"}%</div>
                 <div className="text-[10px] text-slate-500">CIA Avg</div>
               </div>
               <div>

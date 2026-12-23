@@ -536,7 +536,7 @@ const LessonPlanPage = () => {
         const mins = Math.round(val * 60);
         return (
           <div className="flex flex-col">
-            <span className="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">
+            <span className="font-mono text-xs font-bold text-[#003d8e] dark:text-indigo-400">
               {formatHHMM(val)}
             </span>
             <span className="text-[10px] text-slate-400">
@@ -641,7 +641,7 @@ const LessonPlanPage = () => {
                 },
               })
             }
-            className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-indigo-600 shadow-xs hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-800 dark:text-indigo-400"
+            className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-[#003d8e] shadow-xs hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-800 dark:text-indigo-400"
           >
             <Edit3 className="h-3.5 w-3.5" />
             <span>Edit</span>
@@ -685,7 +685,7 @@ const LessonPlanPage = () => {
       <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-[#003d8e] dark:bg-indigo-950/40 dark:text-indigo-400">
               <BookOpen className="h-5 w-5" />
             </div>
             <div>
@@ -850,7 +850,7 @@ const LessonPlanPage = () => {
             </span>
             <span className="text-slate-300">&bull;</span>
             <span className="text-xs font-medium text-slate-500">
-              Sessions: <strong className="text-indigo-600 dark:text-indigo-400">{sessions.length}</strong>
+              Sessions: <strong className="text-[#003d8e] dark:text-indigo-400">{sessions.length}</strong>
             </span>
           </div>
 

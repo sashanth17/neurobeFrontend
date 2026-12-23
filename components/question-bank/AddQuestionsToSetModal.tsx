@@ -30,8 +30,8 @@ export const AddQuestionsToSetModal: React.FC<AddQuestionsToSetModalProps> = ({
     const qIds = Array.isArray(set.question_ids)
       ? set.question_ids
       : Array.isArray(set.questions)
-      ? set.questions.map((q: any) => q.id || q)
-      : [];
+        ? set.questions.map((q: any) => q.id || q)
+        : [];
     return new Set<string>(qIds.map((id) => String(id)));
   }, [set]);
 
@@ -99,9 +99,9 @@ export const AddQuestionsToSetModal: React.FC<AddQuestionsToSetModalProps> = ({
       <div className="absolute inset-0" onClick={onClose} />
       <div className="relative flex w-full max-w-4xl max-h-[88vh] flex-col overflow-hidden rounded-2xl border border-[#DDE3FA] bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 transition-all">
         {/* Header */}
-        <div className="ui-modal-header !mb-0 !gap-4 shrink-0 border-b border-[#DDE3FA] bg-[#f9faff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+        <div className="ui-modal-header !mb-0 !gap-4 shrink-0 border-b border-[#DDE3FA] bg-[#fff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
           <div className="flex min-w-0 flex-1 items-center gap-3">
-            <div className="ui-icon-badge !h-10 !w-10 shrink-0 rounded-xl bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-950/50 dark:text-indigo-400">
+            <div className="ui-icon-badge !h-10 !w-10 shrink-0 rounded-xl bg-[#d0eff4] text-[#003d8e] dark:bg-indigo-950/50 dark:text-indigo-400">
               <Plus className="h-5 w-5" />
             </div>
             <div className="min-w-0">
@@ -118,7 +118,7 @@ export const AddQuestionsToSetModal: React.FC<AddQuestionsToSetModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#EEF2FF] hover:text-[#2E24F6] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:hover:text-slate-200"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#d3f4ff] hover:text-[#003d8e] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:hover:text-slate-200"
           >
             <X className="h-4 w-4" />
           </button>
@@ -192,11 +192,10 @@ export const AddQuestionsToSetModal: React.FC<AddQuestionsToSetModalProps> = ({
                 <div
                   key={qId}
                   onClick={() => toggleSelect(qId)}
-                  className={`ui-subcard flex items-start gap-3.5 !p-4 cursor-pointer transition-all ${
-                    isSelected
-                      ? "!border-2 !border-[#1D0EFF] !bg-[#EEF2FF]/45 shadow-xs dark:!border-indigo-500 dark:!bg-indigo-950/25"
+                  className={`ui-subcard flex items-start gap-3.5 !p-4 cursor-pointer transition-all ${isSelected
+                      ? "!border-2 !border-[#003d8e] !bg-[#d3f4ff]/45 shadow-xs dark:!!border-[#0178ca] dark:!bg-indigo-950/25"
                       : "hover:!border-[#8472FF]/50"
-                  }`}
+                    }`}
                 >
                   <button
                     type="button"
@@ -204,11 +203,10 @@ export const AddQuestionsToSetModal: React.FC<AddQuestionsToSetModalProps> = ({
                       e.stopPropagation();
                       toggleSelect(qId);
                     }}
-                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors cursor-pointer ${
-                      isSelected
-                        ? "border-[#1D0EFF] bg-[#1D0EFF] text-white"
-                        : "border-slate-300 bg-white hover:border-[#2E24F6] dark:border-slate-700 dark:bg-slate-800"
-                    }`}
+                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors cursor-pointer ${isSelected
+                        ? "border-[#003d8e] bg-[#015fc6] text-white"
+                        : "border-slate-300 bg-white hover:border-[#003d8e] dark:border-slate-700 dark:bg-slate-800"
+                      }`}
                   >
                     {isSelected && <Check className="h-3.5 w-3.5 stroke-[3]" />}
                   </button>
@@ -222,13 +220,12 @@ export const AddQuestionsToSetModal: React.FC<AddQuestionsToSetModalProps> = ({
                         {q.level || q.knowledge_level || "K2"}
                       </span>
                       <span
-                        className={`!rounded-full ${
-                          difficulty === "easy"
+                        className={`!rounded-full ${difficulty === "easy"
                             ? "ui-badge-success"
                             : difficulty === "hard"
-                            ? "ui-badge-danger"
-                            : "ui-badge-warning"
-                        }`}
+                              ? "ui-badge-danger"
+                              : "ui-badge-warning"
+                          }`}
                       >
                         {q.difficulty || "Medium"}
                       </span>
@@ -254,7 +251,7 @@ export const AddQuestionsToSetModal: React.FC<AddQuestionsToSetModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="ui-modal-footer !mt-0 !justify-between shrink-0 bg-[#f9faff] px-6 py-4 dark:bg-slate-900">
+        <div className="ui-modal-footer !mt-0 !justify-between shrink-0 bg-[#fff] px-6 py-4 dark:bg-slate-900">
           <div className="flex items-center gap-2">
             <span className="ui-badge-code !rounded-full !px-3 !py-1 !text-xs !font-bold">
               {selectedIds.length} Questions Selected

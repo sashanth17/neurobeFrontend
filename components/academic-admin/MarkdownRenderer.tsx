@@ -51,10 +51,10 @@ const CARD_STYLES: Record<
   pedagogy: {
     border: "border-[#c7d2fe] dark:border-blue-800/70",
     bg: "bg-[#f8faff] dark:bg-blue-950/20",
-    headerBg: "bg-gradient-to-r from-[#eef2ff] to-[#e0e7ff] dark:from-blue-900/40 dark:to-indigo-900/40",
+    headerBg: "bg-gradient-to-r from-[#d3f4ff] to-[#e0e7ff] dark:from-blue-900/40 dark:to-indigo-900/40",
     headerBorder: "border-[#dbe4ff] dark:border-blue-800/60",
-    text: "text-[#1D0EFF] dark:text-blue-300",
-    badgeBg: "bg-white/95 text-[#1D0EFF] border border-[#c7d2fe] dark:bg-blue-900 dark:text-blue-200 dark:border-blue-700",
+    text: "text-[#003d8e] dark:text-blue-300",
+    badgeBg: "bg-white/95 text-[#003d8e] border border-[#c7d2fe] dark:bg-blue-900 dark:text-blue-200 dark:border-blue-700",
     iconBg: "bg-white border border-[#dbe4ff] dark:bg-slate-800 dark:border-blue-800",
     defaultTag: "Pedagogical Tip",
     Icon: BookOpen,
@@ -170,10 +170,10 @@ const CardBlock: React.FC<{
     metadata.priority === "CRITICAL"
       ? "bg-rose-600 !text-white"
       : metadata.priority === "HIGH"
-      ? "bg-amber-500 !text-white"
-      : metadata.priority === "MEDIUM"
-      ? "bg-[#1D0EFF] !text-white"
-      : "bg-slate-500 !text-white";
+        ? "bg-amber-500 !text-white"
+        : metadata.priority === "MEDIUM"
+          ? "bg-[#015fc6] !text-white"
+          : "bg-slate-500 !text-white";
 
   return (
     <div
@@ -188,7 +188,7 @@ const CardBlock: React.FC<{
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               {metadata.alternatePedagogy && (
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full leading-none bg-indigo-100/90 dark:bg-indigo-950/70 text-[#1D0EFF] dark:text-indigo-300 border border-[#c7d2fe] dark:border-indigo-800">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full leading-none bg-indigo-100/90 dark:bg-indigo-950/70 text-[#003d8e] dark:text-indigo-300 border border-[#c7d2fe] dark:border-indigo-800">
                   <GraduationCap className="w-3.5 h-3.5 shrink-0" />
                   <span>Alternate Pedagogy: {stripUiEmojis(metadata.alternatePedagogy)}</span>
                 </span>
@@ -256,8 +256,8 @@ const CardBlock: React.FC<{
                 key={idx}
                 className="my-1.5 px-3.5 py-2.5 rounded-xl border border-[#c7d2fe] dark:border-indigo-800 bg-white/95 dark:bg-indigo-950/40 text-slate-800 dark:text-indigo-200 flex items-start gap-2.5 shadow-2xs"
               >
-                <div className="w-6 h-6 rounded-lg bg-[#EEF2FF] dark:bg-indigo-900/60 flex items-center justify-center shrink-0 mt-0.5">
-                  <GraduationCap className="w-4 h-4 text-[#1D0EFF] dark:text-indigo-300" />
+                <div className="w-6 h-6 rounded-lg bg-[#d3f4ff] dark:bg-indigo-900/60 flex items-center justify-center shrink-0 mt-0.5">
+                  <GraduationCap className="w-4 h-4 text-[#003d8e] dark:text-indigo-300" />
                 </div>
                 <div className="flex-1 !text-sm !font-normal leading-relaxed text-slate-700 dark:text-indigo-100">
                   {parseInlineFormatting(trimmed.replace(/^[-*]\s*/, ""))}
@@ -283,7 +283,7 @@ const CardBlock: React.FC<{
           if (numMatch) {
             return (
               <div key={idx} className="flex items-start gap-2 pl-0.5">
-                <span className="font-bold text-[#1D0EFF] !text-xs min-w-[16px] mt-1">{numMatch[1]}.</span>
+                <span className="font-bold text-[#003d8e] !text-xs min-w-[16px] mt-1">{numMatch[1]}.</span>
                 <div className="flex-1 !text-sm !font-normal leading-relaxed text-slate-700 dark:text-slate-200">
                   {parseInlineFormatting(numMatch[2])}
                 </div>
@@ -355,7 +355,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, cla
             className="my-3 overflow-x-auto rounded-xl border border-[#eceffb] bg-white dark:border-slate-700 dark:bg-slate-900/40"
           >
             <table className="w-full text-left text-[13px] border-collapse">
-              <thead className="bg-[#EEF2FF] dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold uppercase text-xs tracking-wider">
+              <thead className="bg-[#d3f4ff] dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold uppercase text-xs tracking-wider">
                 <tr>
                   {header.map((col, idx) => (
                     <th key={idx} className="py-3 px-3.5 border-b border-indigo-200/80 dark:border-slate-700">
@@ -366,7 +366,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, cla
               </thead>
               <tbody className="divide-y divide-[#eceffb] dark:divide-slate-800 font-normal">
                 {bodyRows.map((row, rIdx) => (
-                  <tr key={rIdx} className="bg-[#f9faff] hover:bg-[#EEF2FF]/60 dark:bg-slate-900/40 dark:hover:bg-indigo-950/20">
+                  <tr key={rIdx} className="bg-[#fff] hover:bg-[#d3f4ff]/60 dark:bg-slate-900/40 dark:hover:bg-indigo-950/20">
                     {row.map((cell, cIdx) => (
                       <td key={cIdx} className="py-2.5 px-3.5 text-slate-800 dark:text-slate-200">
                         {parseInlineFormatting(stripUiEmojis(cell))}
@@ -510,9 +510,9 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, cla
       if (line.startsWith("### ")) {
         flushList();
         elements.push(
-          <h3 key={`h3-${elements.length}`} className="!text-[15px] sm:!text-base !font-bold text-[#1D0EFF] dark:text-violet-400 mt-1 mb-1.5 flex items-center gap-2 leading-snug">
-            <span className="w-6 h-6 rounded-lg bg-[#EEF2FF] dark:bg-indigo-950/60 flex items-center justify-center shrink-0">
-              <Sparkles className="w-3.5 h-3.5 text-[#1D0EFF] dark:text-violet-400" />
+          <h3 key={`h3-${elements.length}`} className="!text-[15px] sm:!text-base !font-bold text-[#003d8e] dark:text-violet-400 mt-1 mb-1.5 flex items-center gap-2 leading-snug">
+            <span className="w-6 h-6 rounded-lg bg-[#d3f4ff] dark:bg-indigo-950/60 flex items-center justify-center shrink-0">
+              <Sparkles className="w-3.5 h-3.5 text-[#003d8e] dark:text-violet-400" />
             </span>
             <span>{parseInlineFormatting(stripUiEmojis(line.slice(4)))}</span>
           </h3>
@@ -533,7 +533,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, cla
       if (line.startsWith("> ")) {
         flushList();
         elements.push(
-          <blockquote key={`bq-${elements.length}`} className="my-2.5 border-l-4 border-[#6E33F9] bg-[#f9faff] dark:bg-violet-950/30 p-3 rounded-r-xl !text-sm text-slate-700 dark:text-slate-300 italic font-normal leading-relaxed">
+          <blockquote key={`bq-${elements.length}`} className="my-2.5 border-l-4 border-[#6E33F9] bg-[#fff] dark:bg-violet-950/30 p-3 rounded-r-xl !text-sm text-slate-700 dark:text-slate-300 italic font-normal leading-relaxed">
             {parseInlineFormatting(stripUiEmojis(line.slice(2)))}
           </blockquote>
         );

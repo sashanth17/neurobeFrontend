@@ -529,7 +529,7 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
   > = {
     K1: {
       cardClass: "stat-card-purple",
-      codeColor: "!text-[#7046F8] dark:!text-purple-300",
+      codeColor: "!text-[#003d8e] dark:!text-purple-300",
     },
     K2: {
       cardClass: "stat-card-cyan",
@@ -541,7 +541,7 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
     },
     K4: {
       cardClass: "stat-card-indigo",
-      codeColor: "!text-indigo-600 dark:!text-indigo-300",
+      codeColor: "!text-[#003d8e] dark:!text-indigo-300",
     },
     K5: {
       cardClass: "stat-card-emerald",
@@ -655,7 +655,7 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
               return (
                 <div key={u.unit_number} className="space-y-2.5">
                   {/* Unit Accordion Bar */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F5] bg-[#F5F7FF] px-3.5 py-2 dark:border-slate-700/80 dark:bg-slate-800/80">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F5] bg-[#f4fdff] px-3.5 py-2 dark:border-slate-700/80 dark:bg-slate-800/80">
                     <div className="flex min-w-0 flex-1 items-center gap-2.5">
                       <input
                         type="checkbox"
@@ -664,7 +664,7 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
                           if (el) el.indeterminate = someInUnitSelected;
                         }}
                         onChange={() => handleToggleUnitAll(u)}
-                        className="h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                        className="h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 text-[#003d8e] focus:ring-indigo-500"
                       />
                       <button
                         type="button"
@@ -713,11 +713,10 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
                         return (
                           <div
                             key={tKey}
-                            className={`rounded-xl border px-3.5 py-2.5 transition-colors ${
-                              isTopicChecked
+                            className={`rounded-xl border px-3.5 py-2.5 transition-colors ${isTopicChecked
                                 ? "border-indigo-300 bg-indigo-50/40 dark:border-indigo-800 dark:bg-indigo-950/20"
-                                : "border-slate-200/75 bg-[#FAFBFF] hover:border-indigo-200 dark:border-slate-700/60 dark:bg-slate-800/30"
-                            }`}
+                                : "border-slate-200/75 bg-[#fff] hover:border-indigo-200 dark:border-slate-700/60 dark:bg-slate-800/30"
+                              }`}
                           >
                             {/* Topic Checkbox + Title */}
                             <label className="flex cursor-pointer items-center gap-2.5">
@@ -727,7 +726,7 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
                                 onChange={() =>
                                   handleToggleTopic(u.unit_number, tIdx, topic)
                                 }
-                                className="h-3.5 w-3.5 shrink-0 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                                className="h-3.5 w-3.5 shrink-0 rounded border-slate-300 text-[#003d8e] focus:ring-indigo-500"
                               />
                               <span className="card-ti truncate">
                                 {topic.title}
@@ -756,7 +755,7 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
                                             sIdx,
                                           )
                                         }
-                                        className="mt-0.5 h-3 w-3 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                                        className="mt-0.5 h-3 w-3 rounded border-slate-300 text-[#003d8e] focus:ring-indigo-500"
                                       />
                                       <span className="leading-tight">
                                         {st.title}
@@ -801,16 +800,14 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
                 role="switch"
                 aria-checked={enableBreakdown}
                 onClick={toggleBreakdown}
-                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                  enableBreakdown
+                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${enableBreakdown
                     ? "bg-[#4F46E5]"
                     : "bg-slate-300 dark:bg-slate-600"
-                }`}
+                  }`}
               >
                 <span
-                  className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition duration-200 ease-in-out ${
-                    enableBreakdown ? "translate-x-4" : "translate-x-0"
-                  }`}
+                  className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition duration-200 ease-in-out ${enableBreakdown ? "translate-x-4" : "translate-x-0"
+                    }`}
                 />
               </button>
               <label
@@ -873,9 +870,8 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
             return (
               <div
                 key={bl.level}
-                className={`stat-card ${styleCfg.cardClass} !min-w-[300px] flex-1 !flex-col !items-stretch !gap-3 !p-3.5 ${
-                  isFilled ? "!ring-2 !ring-indigo-400/50" : ""
-                }`}
+                className={`stat-card ${styleCfg.cardClass} !min-w-[300px] flex-1 !flex-col !items-stretch !gap-3 !p-3.5 ${isFilled ? "!ring-2 !ring-indigo-400/50" : ""
+                  }`}
               >
                 <div className="flex items-start gap-3">
                   <span
@@ -1096,11 +1092,10 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
                 key={p.id}
                 type="button"
                 onClick={() => setActivePresetId(isSelected ? null : p.id)}
-                className={`relative flex items-start gap-3 rounded-2xl border p-4 text-left transition-all ${
-                  isSelected
-                    ? "border-2 border-[#4338CA] bg-white shadow-sm dark:border-indigo-500 dark:bg-slate-900"
+                className={`relative flex items-start gap-3 rounded-2xl border p-4 text-left transition-all ${isSelected
+                    ? "border-2 border-[#4338CA] bg-white shadow-sm dark:!border-[#0178ca] dark:bg-slate-900"
                     : "border-[#DFE6F2] bg-[#FAFCFF] hover:border-indigo-200 hover:bg-white dark:border-slate-800 dark:bg-slate-800/40 dark:hover:border-slate-700"
-                }`}
+                  }`}
               >
                 {isSelected && (
                   <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-amber-500 text-white shadow-sm">
@@ -1109,11 +1104,10 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
                 )}
 
                 <div
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                    isSelected
-                      ? "bg-[#EEF2FF] text-color2 dark:bg-indigo-950/60 dark:text-indigo-300"
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${isSelected
+                      ? "bg-[#d3f4ff] text-color2 dark:bg-indigo-950/60 dark:text-indigo-300"
                       : "bg-[#E9EDF5] text-[#466386] dark:bg-slate-800 dark:text-slate-300"
-                  }`}
+                    }`}
                 >
                   {getPresetIcon(p.iconName)}
                 </div>
@@ -1159,24 +1153,24 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
                 <div className="hidden h-7 w-px bg-slate-200 dark:bg-slate-700 lg:block" />
 
                 <div className="flex items-center gap-5">
-                <label className="flex cursor-pointer items-center gap-3 mb-0">
-                  <input
-                    type="checkbox"
-                    checked={includeExplanation}
-                    onChange={(e) => setIncludeExplanation(e.target.checked)}
-                    className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-                  />
-                  <span>Include Explanations</span>
-                </label>
-                <label className="flex cursor-pointer items-center gap-1.5 mb-0">
-                  <input
-                    type="checkbox"
-                    checked={shuffleOptions}
-                    onChange={(e) => setShuffleOptions(e.target.checked)}
-                    className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-                  />
-                  <span>Shuffle Options</span>
-                </label>
+                  <label className="flex cursor-pointer items-center gap-3 mb-0">
+                    <input
+                      type="checkbox"
+                      checked={includeExplanation}
+                      onChange={(e) => setIncludeExplanation(e.target.checked)}
+                      className="h-3.5 w-3.5 rounded border-slate-300 text-[#003d8e] focus:ring-indigo-500"
+                    />
+                    <span>Include Explanations</span>
+                  </label>
+                  <label className="flex cursor-pointer items-center gap-1.5 mb-0">
+                    <input
+                      type="checkbox"
+                      checked={shuffleOptions}
+                      onChange={(e) => setShuffleOptions(e.target.checked)}
+                      className="h-3.5 w-3.5 rounded border-slate-300 text-[#003d8e] focus:ring-indigo-500"
+                    />
+                    <span>Shuffle Options</span>
+                  </label>
                 </div>
               </div>
 
@@ -1205,8 +1199,8 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
                   {totalQuestions === 0
                     ? "⚠ Set at least 1 question in the Bloom's levels (Step 2) to generate."
                     : totalSelectedTopicsCount === 0
-                    ? "⚠ Select at least 1 topic or subtopic (Step 1) to generate."
-                    : null}
+                      ? "⚠ Select at least 1 topic or subtopic (Step 1) to generate."
+                      : null}
                 </div>
               )}
             </div>

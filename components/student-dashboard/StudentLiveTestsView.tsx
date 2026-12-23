@@ -46,19 +46,21 @@ export default function StudentLiveTestsView({ onBack }: StudentLiveTestsViewPro
 
   return (
     <div className="space-y-4">
-      <div className="ui-card !py-2 !px-3 flex items-center justify-between gap-2">
+      <div className="ui-card !py-3 !px-4 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="ui-btn-secondary-sm cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back
+            <span>Back</span>
           </button>
           <div className="flex items-center gap-2">
-            <Zap className="w-4 h-4 text-emerald-600" />
-            <h2 className="text-sm font-extrabold text-slate-800 dark:text-slate-100">
+            <div className="ui-icon-badge !text-emerald-600 dark:!text-emerald-400">
+              <Zap className="w-4 h-4" />
+            </div>
+            <h2 className="section-ti">
               Live Assessments ({tests.length})
             </h2>
           </div>
@@ -70,12 +72,12 @@ export default function StudentLiveTestsView({ onBack }: StudentLiveTestsViewPro
           <Loader2 className="w-6 h-6 animate-spin text-emerald-600" />
         </div>
       ) : tests.length === 0 ? (
-        <div className="ui-card !p-10 text-center space-y-2">
+        <div className="ui-card ui-empty-state space-y-2">
           <Zap className="w-10 h-10 text-slate-300 mx-auto" />
-          <p className="text-sm font-bold text-slate-600 dark:text-slate-300">
+          <p className="section-ti-sec">
             No Live Assessments Right Now
           </p>
-          <p className="text-xs text-slate-400">
+          <p className="ui-muted-text">
             You have no pending live MCQ assessments at the moment.
           </p>
         </div>
@@ -92,25 +94,25 @@ export default function StudentLiveTestsView({ onBack }: StudentLiveTestsViewPro
                     <span className="ui-badge-code !text-[10px] !py-0.5 !px-1.5 mb-1 inline-block">
                       {test.course_code || "ASSESSMENT"}
                     </span>
-                    <h3 className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
+                    <h3 className="section-ti-sec truncate">
                       {test.title}
                     </h3>
-                    <p className="text-[11px] text-slate-500 truncate">{test.course_name}</p>
+                    <p className="ui-muted-text !text-[11px] truncate">{test.course_name}</p>
                   </div>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex-shrink-0">
+                  <span className="ui-badge-success inline-flex items-center gap-1 !text-[10px] !py-0.5 !px-2 flex-shrink-0">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
-                    Live
+                    <span className="text-inherit">Live</span>
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 dark:text-slate-300 pt-1">
+                <div className="flex flex-wrap items-center gap-3 ui-muted-text !text-[11px] pt-1">
                   {test.test_date && (
-                    <span className="inline-flex items-center gap-1">
+                    <span className="inline-flex items-center gap-1 text-inherit">
                       <Calendar className="w-3 h-3 text-slate-400" />
                       {test.test_date}
                     </span>
                   )}
-                  <span className="inline-flex items-center gap-1">
+                  <span className="inline-flex items-center gap-1 text-inherit">
                     <Clock className="w-3 h-3 text-slate-400" />
                     {test.duration_minutes} mins
                   </span>
@@ -120,10 +122,10 @@ export default function StudentLiveTestsView({ onBack }: StudentLiveTestsViewPro
               <button
                 type="button"
                 onClick={() => handleStartTest(test)}
-                className="ui-btn-primary-sm w-full justify-center !bg-emerald-600 hover:!bg-emerald-700"
+                className="ui-btn-success-sm w-full justify-center cursor-pointer"
               >
                 <Play className="w-3.5 h-3.5" />
-                Start Assessment
+                <span>Start Assessment</span>
               </button>
             </div>
           ))}

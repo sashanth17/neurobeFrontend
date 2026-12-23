@@ -62,7 +62,7 @@ const DownloadTemplate = ({
         className="ui-btn-primary w-full justify-center disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loading ? (
-          <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-[#2E24F6] border-t-transparent" />
+          <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-[#003d8e] border-t-transparent" />
         ) : (
           <svg
             xmlns="http://www.w3.org/2000/svg"

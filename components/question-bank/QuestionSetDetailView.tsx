@@ -251,9 +251,8 @@ export const QuestionSetDetailView: React.FC<QuestionSetDetailViewProps> = ({
                     <div className="flex items-center gap-2.5">
                       <span className={isApproved ? "ui-badge-success" : "ui-badge-warning"}>
                         <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            isApproved ? "bg-emerald-500 animate-pulse" : "bg-amber-500"
-                          }`}
+                          className={`h-1.5 w-1.5 rounded-full ${isApproved ? "bg-emerald-500 animate-pulse" : "bg-amber-500"
+                            }`}
                         />
                         {isApproved ? "Approved" : "Draft"}
                       </span>
@@ -265,9 +264,8 @@ export const QuestionSetDetailView: React.FC<QuestionSetDetailViewProps> = ({
                       >
                         <span>{isExpanded ? "Hide Details" : "View Options & Rationale"}</span>
                         <ChevronDown
-                          className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                            isExpanded ? "rotate-180" : ""
-                          }`}
+                          className={`h-3.5 w-3.5 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""
+                            }`}
                         />
                       </button>
                     </div>
@@ -277,11 +275,11 @@ export const QuestionSetDetailView: React.FC<QuestionSetDetailViewProps> = ({
                   <div className="mt-3.5 cursor-pointer" onClick={() => toggleExpand(q.id)}>
                     {(q.question || q.text || "").includes("<") ? (
                       <div
-                        className="rich-text-content block text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-relaxed hover:text-[#1D0EFF] transition-colors"
+                        className="rich-text-content block text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-relaxed hover:text-[#003d8e] transition-colors"
                         dangerouslySetInnerHTML={{ __html: q.question || q.text }}
                       />
                     ) : (
-                      <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-relaxed hover:text-[#1D0EFF] transition-colors">
+                      <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-relaxed hover:text-[#003d8e] transition-colors">
                         {q.question || q.text}
                       </h3>
                     )}
@@ -299,37 +297,33 @@ export const QuestionSetDetailView: React.FC<QuestionSetDetailViewProps> = ({
                           return (
                             <div
                               key={oIdx}
-                              className={`flex items-center gap-3.5 rounded-xl p-3.5 transition-all ${
-                                isCorrect
+                              className={`flex items-center gap-3.5 rounded-xl p-3.5 transition-all ${isCorrect
                                   ? "border-2 border-emerald-500 bg-gradient-to-r from-emerald-50 to-teal-50/50 shadow-xs dark:from-emerald-950/40 dark:to-teal-950/20"
                                   : "border border-slate-200 bg-slate-50/40 dark:border-slate-800 dark:bg-slate-800/30"
-                              }`}
+                                }`}
                             >
                               <span
-                                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black ${
-                                  isCorrect
+                                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black ${isCorrect
                                     ? "bg-emerald-600 text-white shadow-xs"
                                     : "border border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                                }`}
+                                  }`}
                               >
                                 {key}
                               </span>
                               {(opt.text || opt.option || "").includes("<") ? (
                                 <div
-                                  className={`rich-text-content flex-1 text-xs sm:text-sm ${
-                                    isCorrect
+                                  className={`rich-text-content flex-1 text-xs sm:text-sm ${isCorrect
                                       ? "font-bold text-emerald-950 dark:text-emerald-100"
                                       : "font-medium text-slate-700 dark:text-slate-300"
-                                  }`}
+                                    }`}
                                   dangerouslySetInnerHTML={{ __html: opt.text || opt.option }}
                                 />
                               ) : (
                                 <span
-                                  className={`flex-1 text-xs sm:text-sm ${
-                                    isCorrect
+                                  className={`flex-1 text-xs sm:text-sm ${isCorrect
                                       ? "font-bold text-emerald-950 dark:text-emerald-100"
                                       : "font-medium text-slate-700 dark:text-slate-300"
-                                  }`}
+                                    }`}
                                 >
                                   {opt.text || opt.option}
                                 </span>
@@ -348,11 +342,11 @@ export const QuestionSetDetailView: React.FC<QuestionSetDetailViewProps> = ({
                       {/* Explanation */}
                       {q.explanation && (
                         <div className="flex items-start gap-3 rounded-xl border border-indigo-100 bg-gradient-to-r from-indigo-50/70 via-sky-50/40 to-white p-4 dark:border-indigo-900/40 dark:bg-indigo-950/20">
-                          <div className="ui-icon-badge !h-7 !w-7 rounded-lg bg-[#D9DDFF] text-[#2E24F6] shrink-0">
+                          <div className="ui-icon-badge !h-7 !w-7 rounded-lg bg-[#d0eff4] text-[#003d8e] shrink-0">
                             <Sparkles className="h-3.5 w-3.5" />
                           </div>
                           <div className="space-y-0.5 flex-1">
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-[#1D0EFF] dark:text-indigo-300 block">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-[#003d8e] dark:text-indigo-300 block">
                               Explanation &amp; Rationale
                             </span>
                             {(q.explanation || "").includes("<") ? (

@@ -67,12 +67,19 @@ export default function StudentCourseThreeStickChart({
     () => ({
       chart: { type: "bar", toolbar: { show: false }, fontFamily: "inherit" },
       colors: [
-        "#6366F1",
+        "#345df0",
         "#94A3B8",
         ({ dataPointIndex }: any) => myMarkColors[dataPointIndex] || "#EF4444",
       ],
+      fill: { opacity: 1 },
+      stroke: { show: true, width: 4, colors: ["transparent"] },
       plotOptions: {
-        bar: { borderRadius: 4, columnWidth: "58%", dataLabels: { position: "top" } },
+        bar: {
+          borderRadius: 6,
+          borderRadiusApplication: "end",
+          columnWidth: "56%",
+          dataLabels: { position: "top" },
+        },
       },
       dataLabels: {
         enabled: true,
@@ -81,10 +88,14 @@ export default function StudentCourseThreeStickChart({
       },
       xaxis: {
         categories,
+        axisBorder: { show: true, color: "rgba(15, 23, 42, 0.3)", height: 1 },
+        axisTicks: { show: true, color: "rgba(15, 23, 42, 0.2)" },
         labels: { style: { fontSize: "10px", fontWeight: 600, colors: "#64748b" } },
       },
       yaxis: {
         title: { text: unitLabel, style: { fontSize: "10px", color: "#64748b" } },
+        axisBorder: { show: true, color: "rgba(15, 23, 42, 0.3)", width: 1 },
+        axisTicks: { show: true, color: "rgba(15, 23, 42, 0.2)" },
         labels: { style: { fontSize: "10px", colors: "#64748b" } },
         min: 0,
         forceNiceScale: true,
@@ -109,18 +120,20 @@ export default function StudentCourseThreeStickChart({
   );
 
   return (
-    <div className="ui-card !p-4 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <BarChart3 className="w-4 h-4 text-[#2E24F6]" />
+    <div className="ui-card space-y-3">
+      <div className="ui-card-header">
+        <div className="flex items-center gap-2.5">
+          <div className="ui-icon-badge shrink-0">
+            <BarChart3 />
+          </div>
           <div>
-            <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100">{title}</h3>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400">{subtitle}</p>
+            <h3 className="section-ti">{title}</h3>
+            <p className="ui-muted-text">{subtitle}</p>
           </div>
         </div>
 
         {/* Performance Color Legend */}
-        <div className="flex items-center gap-3 text-[10px] font-semibold text-slate-500">
+        <div className="flex items-center gap-3 text-[11px] font-semibold text-slate-500">
           <span className="inline-flex items-center gap-1">
             <span className="w-2.5 h-2.5 rounded-full bg-red-500 inline-block" /> Below Avg
           </span>
@@ -134,9 +147,11 @@ export default function StudentCourseThreeStickChart({
       </div>
 
       {items.length > 0 ? (
-        <ReactApexChart options={chartOptions} series={series} type="bar" height={245} />
+        <ReactApexChart options={chartOptions} series={series} type="bar" height={265} />
       ) : (
-        <div className="py-10 text-center text-xs text-slate-400">{emptyMessage}</div>
+        <div className="ui-empty-state py-10">
+          <p className="no-content-text">{emptyMessage}</p>
+        </div>
       )}
     </div>
   );

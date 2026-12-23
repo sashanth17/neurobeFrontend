@@ -597,7 +597,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
         return (
             <div className="flex min-h-[460px] flex-col items-center justify-center rounded-2xl border border-slate-200/80 bg-white p-12 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                 <div className="relative">
-                    <div className="h-12 w-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
+                    <div className="h-12 w-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-[#003d8e] dark:bg-indigo-950/60 dark:text-indigo-400">
                         <RefreshCw className="h-6 w-6 animate-spin" />
                     </div>
                 </div>
@@ -635,7 +635,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
             <div className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:flex-row lg:items-center lg:justify-between">
                 <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1 font-mono text-xs font-bold text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400">
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1 font-mono text-xs font-bold text-[#003d8e] dark:bg-indigo-950/50 dark:text-indigo-400">
                             {attainmentData.course_code}
                         </span>
                         <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400">
@@ -673,7 +673,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                                     setInternalSearchQuery(e.target.value);
                                 }
                             }}
-                            className="h-9 w-60 rounded-full border border-[#DDE3FA] bg-white pl-9 pr-8 text-xs font-medium text-[#0F172A] placeholder:text-slate-400 shadow-2xs transition hover:border-indigo-300 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                            className="h-9 w-60 rounded-full border border-[#DDE3FA] bg-white pl-9 pr-8 text-xs font-medium text-[#0F172A] placeholder:text-slate-400 shadow-2xs transition hover:border-indigo-300 focus:!border-[#0178ca] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                         />
                         {(subTab === "external" ? externalSearchQuery : internalSearchQuery) && (
                             <button
@@ -752,7 +752,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                     className={`ui-tab-pill ${subTab === "internal" ? "ui-tab-pill-active" : "ui-tab-pill-idle"}`}
                     style={
                         subTab === "internal"
-                            ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+                            ? { background: "linear-gradient(120deg, #015fc6 0%, #015fc6 48%, #015fc6 100%)" }
                             : undefined
                     }
                 >
@@ -765,7 +765,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                     className={`ui-tab-pill ${subTab === "external" ? "ui-tab-pill-active" : "ui-tab-pill-idle"}`}
                     style={
                         subTab === "external"
-                            ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+                            ? { background: "linear-gradient(120deg, #015fc6 0%, #015fc6 48%, #015fc6 100%)" }
                             : undefined
                     }
                 >
@@ -778,7 +778,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                     className={`ui-tab-pill ${subTab === "weighted" ? "ui-tab-pill-active" : "ui-tab-pill-idle"}`}
                     style={
                         subTab === "weighted"
-                            ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+                            ? { background: "linear-gradient(120deg, #015fc6 0%, #015fc6 48%, #015fc6 100%)" }
                             : undefined
                     }
                 >
@@ -791,7 +791,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                     className={`ui-tab-pill ${subTab === "po-attainment" ? "ui-tab-pill-active" : "ui-tab-pill-idle"}`}
                     style={
                         subTab === "po-attainment"
-                            ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+                            ? { background: "linear-gradient(120deg, #015fc6 0%, #015fc6 48%, #015fc6 100%)" }
                             : undefined
                     }
                 >
@@ -805,7 +805,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                     className={`ui-tab-pill ${subTab === "pso-attainment" ? "ui-tab-pill-active" : "ui-tab-pill-idle"}`}
                     style={
                         subTab === "pso-attainment"
-                            ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+                            ? { background: "linear-gradient(120deg, #015fc6 0%, #015fc6 48%, #015fc6 100%)" }
                             : undefined
                     }
                 >
@@ -823,7 +823,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                 if (isExternal && loadingExternal && !currentAttainmentData) {
                     return (
                         <div className="ui-empty-state">
-                            <RefreshCw className="h-8 w-8 animate-spin text-[#1D0EFF]" />
+                            <RefreshCw className="h-8 w-8 animate-spin text-[#003d8e]" />
                             <p className="mt-4 text-sm font-semibold text-slate-700 dark:text-slate-300">Loading external assessment data...</p>
                         </div>
                     );
@@ -832,8 +832,8 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                 if (!currentAttainmentData || (isExternal && currentAttainmentData.tests.length === 0)) {
                     return (
                         <div className="ui-empty-state">
-                            <div className="rounded-full bg-[#EEF2FF] p-4 dark:bg-slate-800">
-                                <BarChart3 className="h-8 w-8 text-[#7046F8] dark:text-indigo-400" />
+                            <div className="rounded-full bg-[#d3f4ff] p-4 dark:bg-slate-800">
+                                <BarChart3 className="h-8 w-8 text-[#003d8e] dark:text-indigo-400" />
                             </div>
                             <p className="mt-4 section-ti-sec">
                                 {isExternal ? "No external assessment data available" : "No internal assessment data available"}
@@ -887,7 +887,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                                         >
                                             <div className="flex items-center justify-between">
                                                 <div className="flex items-center gap-2">
-                                                    <span className="font-mono text-sm font-extrabold text-indigo-600 dark:text-indigo-400">
+                                                    <span className="font-mono text-sm font-extrabold text-[#003d8e] dark:text-indigo-400">
                                                         {co}
                                                     </span>
                                                     <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
@@ -963,32 +963,32 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                                         <tbody>
                                             {/* 1. Course Code */}
                                             <tr className="border-b border-[#eceffb] dark:border-slate-700">
-                                                <td className="w-48 border-r border-[#eceffb] bg-[#EEF2FF]/70 p-2.5 font-bold uppercase text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
+                                                <td className="w-48 border-r border-[#eceffb] bg-[#d3f4ff]/70 p-2.5 font-bold uppercase text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
                                                     COURSE CODE
                                                 </td>
-                                                <td className="border-r border-[#eceffb] bg-[#f9faff] p-2.5 font-mono font-bold text-slate-900 dark:border-slate-700 dark:bg-slate-900/40 dark:text-white">
+                                                <td className="border-r border-[#eceffb] bg-[#fff] p-2.5 font-mono font-bold text-slate-900 dark:border-slate-700 dark:bg-slate-900/40 dark:text-white">
                                                     {attainmentData.course_code}
                                                 </td>
-                                                <td className="w-48 border-r border-[#eceffb] bg-[#EEF2FF]/70 p-2.5 font-bold uppercase text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
+                                                <td className="w-48 border-r border-[#eceffb] bg-[#d3f4ff]/70 p-2.5 font-bold uppercase text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
                                                     YEAR / SEM / CLASS
                                                 </td>
-                                                <td className="w-44 bg-[#f9faff] p-2.5 font-bold text-slate-900 dark:bg-slate-900/40 dark:text-white">
+                                                <td className="w-44 bg-[#fff] p-2.5 font-bold text-slate-900 dark:bg-slate-900/40 dark:text-white">
                                                     {attainmentData.year_sem}
                                                 </td>
                                             </tr>
 
                                             {/* 2. Course Title */}
                                             <tr className="border-b border-[#eceffb] dark:border-slate-700">
-                                                <td className="w-48 border-r border-[#eceffb] bg-[#EEF2FF]/70 p-2.5 font-bold uppercase text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
+                                                <td className="w-48 border-r border-[#eceffb] bg-[#d3f4ff]/70 p-2.5 font-bold uppercase text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
                                                     COURSE TITLE
                                                 </td>
-                                                <td className="border-r border-[#eceffb] bg-[#f9faff] p-2.5 font-bold uppercase text-slate-900 dark:border-slate-700 dark:bg-slate-900/40 dark:text-white">
+                                                <td className="border-r border-[#eceffb] bg-[#fff] p-2.5 font-bold uppercase text-slate-900 dark:border-slate-700 dark:bg-slate-900/40 dark:text-white">
                                                     {attainmentData.course_name}
                                                 </td>
-                                                <td className="w-48 border-r border-[#eceffb] bg-[#EEF2FF]/70 p-2.5 font-bold uppercase text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
+                                                <td className="w-48 border-r border-[#eceffb] bg-[#d3f4ff]/70 p-2.5 font-bold uppercase text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
                                                     TARGET (%)
                                                 </td>
-                                                <td className="w-44 bg-[#f9faff] p-2.5 font-bold text-[#2E24F6] dark:bg-slate-900/40 dark:text-indigo-400">
+                                                <td className="w-44 bg-[#fff] p-2.5 font-bold text-[#003d8e] dark:bg-slate-900/40 dark:text-indigo-400">
                                                     {currentTargetPercentage}%
                                                 </td>
                                             </tr>
@@ -996,35 +996,35 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                                             {/* 3. Course Coordinator & Total Strength */}
                                             {hasCoordinator ? (
                                                 <tr className="border-b border-[#eceffb] dark:border-slate-700">
-                                                    <td className="w-48 border-r border-[#eceffb] bg-[#EEF2FF]/70 p-2.5 font-bold uppercase text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
+                                                    <td className="w-48 border-r border-[#eceffb] bg-[#d3f4ff]/70 p-2.5 font-bold uppercase text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
                                                         COURSE COORDINATOR
                                                     </td>
-                                                    <td className="border-r border-[#eceffb] bg-[#f9faff] p-2.5 font-medium text-slate-900 dark:border-slate-700 dark:bg-slate-900/40 dark:text-white">
+                                                    <td className="border-r border-[#eceffb] bg-[#fff] p-2.5 font-medium text-slate-900 dark:border-slate-700 dark:bg-slate-900/40 dark:text-white">
                                                         {attainmentData.course_coordinator}
                                                     </td>
-                                                    <td className="w-48 border-r border-[#eceffb] bg-[#EEF2FF]/70 p-2.5 font-bold uppercase text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
+                                                    <td className="w-48 border-r border-[#eceffb] bg-[#d3f4ff]/70 p-2.5 font-bold uppercase text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
                                                         TOTAL STRENGTH
                                                     </td>
-                                                    <td className="w-44 bg-[#f9faff] p-2.5 font-bold text-slate-900 dark:bg-slate-900/40 dark:text-white">
+                                                    <td className="w-44 bg-[#fff] p-2.5 font-bold text-slate-900 dark:bg-slate-900/40 dark:text-white">
                                                         {attainmentData.total_strength}
                                                     </td>
                                                 </tr>
                                             ) : (
                                                 <tr className="border-b border-[#eceffb] dark:border-slate-700">
-                                                    <td className="w-48 border-r border-[#eceffb] bg-[#EEF2FF]/70 p-2.5 font-bold uppercase text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
+                                                    <td className="w-48 border-r border-[#eceffb] bg-[#d3f4ff]/70 p-2.5 font-bold uppercase text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
                                                         TOTAL STRENGTH
                                                     </td>
-                                                    <td colSpan={3} className="bg-[#f9faff] p-2.5 font-bold text-slate-900 dark:bg-slate-900/40 dark:text-white">
+                                                    <td colSpan={3} className="bg-[#fff] p-2.5 font-bold text-slate-900 dark:bg-slate-900/40 dark:text-white">
                                                         {attainmentData.total_strength} Students Enrolled
                                                     </td>
                                                 </tr>
                                             )}
 
                                             {/* 4. Attainment Level Header */}
-                                            <tr className="border-b border-indigo-200/80 bg-[#EEF2FF] dark:border-slate-700 dark:bg-slate-800/60 font-bold">
+                                            <tr className="border-b border-indigo-200/80 bg-[#d3f4ff] dark:border-slate-700 dark:bg-slate-800/60 font-bold">
                                                 <td
                                                     rowSpan={attainmentData.attainment_levels.length + 1}
-                                                    className="w-48 border-r border-[#eceffb] p-3 text-center font-bold uppercase text-slate-800 dark:border-slate-700 dark:text-slate-200 align-middle bg-[#EEF2FF] dark:bg-slate-800/80"
+                                                    className="w-48 border-r border-[#eceffb] p-3 text-center font-bold uppercase text-slate-800 dark:border-slate-700 dark:text-slate-200 align-middle bg-[#d3f4ff] dark:bg-slate-800/80"
                                                 >
                                                     ATTAINMENT LEVEL
                                                 </td>
@@ -1043,9 +1043,9 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                                             {attainmentData.attainment_levels.map((lvl, idx) => (
                                                 <tr
                                                     key={lvl.level}
-                                                    className={`bg-[#f9faff] dark:bg-slate-900/40 ${idx < attainmentData.attainment_levels.length - 1
-                                                            ? "border-b border-[#eceffb] dark:border-slate-700"
-                                                            : ""
+                                                    className={`bg-[#fff] dark:bg-slate-900/40 ${idx < attainmentData.attainment_levels.length - 1
+                                                        ? "border-b border-[#eceffb] dark:border-slate-700"
+                                                        : ""
                                                         }`}
                                                 >
                                                     <td className="w-32 border-r border-[#eceffb] p-2 text-center font-bold text-slate-900 dark:border-slate-700 dark:text-white">
@@ -1067,24 +1067,24 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                                 <div className="overflow-x-auto rounded-xl border border-[#eceffb] bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900/50">
                                     <table className="ui-table mt-0 text-center">
                                         {/* ── Table Headers ── */}
-                                        <thead className="sticky top-0 z-20 bg-[#EEF2FF] dark:bg-slate-800">
+                                        <thead className="sticky top-0 z-20 bg-[#d3f4ff] dark:bg-slate-800">
                                             {/* Header Row 1 */}
                                             <tr className="border-b border-indigo-200/80 font-bold text-slate-800 dark:border-slate-700 dark:text-white">
                                                 <th
                                                     rowSpan={2}
-                                                    className="sticky left-0 z-30 min-w-[50px] border-r border-indigo-200/60 bg-[#EEF2FF] p-2.5 uppercase tracking-wider dark:border-slate-700 dark:bg-slate-800"
+                                                    className="sticky left-0 z-30 min-w-[50px] border-r border-indigo-200/60 bg-[#d3f4ff] p-2.5 uppercase tracking-wider dark:border-slate-700 dark:bg-slate-800"
                                                 >
                                                     S.NO
                                                 </th>
                                                 <th
                                                     rowSpan={2}
-                                                    className="sticky left-[50px] z-30 min-w-[130px] border-r border-indigo-200/60 bg-[#EEF2FF] p-2.5 uppercase tracking-wider dark:border-slate-700 dark:bg-slate-800"
+                                                    className="sticky left-[50px] z-30 min-w-[130px] border-r border-indigo-200/60 bg-[#d3f4ff] p-2.5 uppercase tracking-wider dark:border-slate-700 dark:bg-slate-800"
                                                 >
                                                     REG NO
                                                 </th>
                                                 <th
                                                     rowSpan={2}
-                                                    className="sticky left-[180px] z-30 min-w-[190px] border-r border-indigo-200/60 bg-[#EEF2FF] p-2.5 text-left uppercase tracking-wider dark:border-slate-700 dark:bg-slate-800"
+                                                    className="sticky left-[180px] z-30 min-w-[190px] border-r border-indigo-200/60 bg-[#d3f4ff] p-2.5 text-left uppercase tracking-wider dark:border-slate-700 dark:bg-slate-800"
                                                 >
                                                     NAME OF THE STUDENT
                                                 </th>
@@ -1109,7 +1109,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                                                                         title={`${isSelected ? "Exclude" : "Include"} ${test.test_name} from attainment`}
                                                                         className="h-3 w-3 cursor-pointer accent-indigo-600"
                                                                     />
-                                                                    <span className="text-[9px] font-semibold text-indigo-600 dark:text-indigo-400">
+                                                                    <span className="text-[9px] font-semibold text-[#003d8e] dark:text-indigo-400">
                                                                         {isSelected ? "included" : "excluded"}
                                                                     </span>
                                                                 </div>
@@ -1188,13 +1188,13 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                                         </thead>
 
                                         {/* ── Student Rows ── */}
-                                        <tbody className="divide-y divide-[#eceffb] bg-[#f9faff] text-slate-800 dark:divide-slate-800 dark:bg-slate-900/40 dark:text-slate-200">
+                                        <tbody className="divide-y divide-[#eceffb] bg-[#fff] text-slate-800 dark:divide-slate-800 dark:bg-slate-900/40 dark:text-slate-200">
                                             {filteredStudentsForTab.map((st: any, idx: number) => {
                                                 const isExpanded = expandedStudentId === st.student_id;
 
                                                 return (
                                                     <React.Fragment key={st.student_id}>
-                                                        <tr className="transition-colors hover:bg-[#EEF2FF]/60 dark:hover:bg-slate-800/60">
+                                                        <tr className="transition-colors hover:bg-[#d3f4ff]/60 dark:hover:bg-slate-800/60">
                                                             {/* S.No */}
                                                             <td className="sticky left-0 z-10 border-r border-slate-200 bg-white p-2 font-mono text-[11px] text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
                                                                 {idx + 1}
@@ -1213,7 +1213,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                                                                             onClick={() =>
                                                                                 setExpandedStudentId(isExpanded ? null : st.student_id)
                                                                             }
-                                                                            className="text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 p-0.5"
+                                                                            className="text-slate-400 hover:text-[#003d8e] dark:hover:text-indigo-400 p-0.5"
                                                                             title="Toggle question breakdown"
                                                                         >
                                                                             {isExpanded ? (
@@ -1411,7 +1411,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                                                     {!isExternal && (
                                                         <td
                                                             colSpan={attainmentData.tests.reduce((acc: number, t: any) => acc + t.cos.length, 0)}
-                                                            className="border-r border-slate-200 p-2 text-center text-xs font-semibold text-indigo-600 dark:border-slate-700 dark:text-indigo-400"
+                                                            className="border-r border-slate-200 p-2 text-center text-xs font-semibold text-[#003d8e] dark:border-slate-700 dark:text-indigo-400"
                                                         >
                                                             Level achieved based on % students above target
                                                         </td>
@@ -1502,7 +1502,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                         <div className="flex flex-wrap items-center justify-between gap-4">
                             <div className="space-y-1">
                                 <h3 className="section-ti flex items-center gap-2">
-                                    <Sliders className="h-4 w-4 text-[#7046F8]" />
+                                    <Sliders className="h-4 w-4 text-[#003d8e]" />
                                     Internal &amp; External Weightage
                                 </h3>
                                 <p className="section-mini-cap">
@@ -1512,7 +1512,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
 
                             <div className="flex items-center gap-6">
                                 <div className="flex flex-col items-center gap-1.5">
-                                    <label className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                                    <label className="text-[10px] font-bold uppercase tracking-wider text-[#003d8e] dark:text-indigo-400">
                                         W<sub>int</sub> (Internal)
                                     </label>
                                     <div className="flex items-center gap-2">
@@ -1580,7 +1580,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                                             className={`ui-tab-pill ${isActivePreset ? "ui-tab-pill-active" : "ui-tab-pill-idle"}`}
                                             style={
                                                 isActivePreset
-                                                    ? { background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }
+                                                    ? { background: "linear-gradient(120deg, #015fc6 0%, #015fc6 48%, #015fc6 100%)" }
                                                     : undefined
                                             }
                                         >
@@ -1596,11 +1596,11 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                     <div className="ui-card p-0 overflow-hidden">
                         <div className="border-b border-[#eceffb] bg-white px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
                             <h3 className="section-ti flex items-center gap-2">
-                                <Scale className="h-4 w-4 text-[#7046F8]" />
+                                <Scale className="h-4 w-4 text-[#003d8e]" />
                                 Total CO Attainment — Weighted Calculation
                             </h3>
                             <p className="section-mini-cap mt-0.5">
-                                Formula: <span className="font-mono font-bold text-[#2E24F6] dark:text-indigo-400">W<sub>int</sub> × Internal + W<sub>ext</sub> × External</span>
+                                Formula: <span className="font-mono font-bold text-[#003d8e] dark:text-indigo-400">W<sub>int</sub> × Internal + W<sub>ext</sub> × External</span>
                                 {" "}= <span className="font-mono font-bold">{weightInternal} × Internal + {weightExternal} × External</span>
                             </p>
                         </div>
@@ -1610,7 +1610,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                                     <thead>
                                         <tr>
                                             <th className="text-left">CO</th>
-                                            <th className="text-center">Internal Attainment<br /><span className="text-[10px] font-semibold normal-case text-indigo-600 dark:text-indigo-300">(Level 0-3)</span></th>
+                                            <th className="text-center">Internal Attainment<br /><span className="text-[10px] font-semibold normal-case text-[#003d8e] dark:text-indigo-300">(Level 0-3)</span></th>
                                             <th className="text-center">External Attainment<br /><span className="text-[10px] font-semibold normal-case text-emerald-600 dark:text-emerald-300">(Level 0-3)</span></th>
                                             <th className="text-center">
                                                 <span className="text-violet-700 dark:text-violet-300">Total Attainment</span>
@@ -1650,7 +1650,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                                     return (
                                         <div key={`bar-${w.co}`} className={`stat-card ${cardClass} stat-card-col`}>
                                             <div className="flex items-center justify-between mb-2">
-                                                <span className="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">{w.co}</span>
+                                                <span className="font-mono text-xs font-bold text-[#003d8e] dark:text-indigo-400">{w.co}</span>
                                                 <span className="font-mono text-sm font-black text-slate-900 dark:text-white">{w.total_attainment} / 3</span>
                                             </div>
                                             <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/80 dark:bg-slate-700">
@@ -1682,7 +1682,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div className="space-y-1">
                                 <h3 className="section-ti flex items-center gap-2">
-                                    <Grid3X3 className="h-4 w-4 text-[#7046F8]" />
+                                    <Grid3X3 className="h-4 w-4 text-[#003d8e]" />
                                     Program Outcome (PO) Attainment
                                 </h3>
                                 <p className="section-mini-cap">
@@ -1757,7 +1757,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                                         <div>
                                             <div className="flex items-center justify-between mb-3">
                                                 <h4 className="section-ti-sec uppercase tracking-wider flex items-center gap-2">
-                                                    <Award className="w-4 h-4 text-[#7046F8]" />
+                                                    <Award className="w-4 h-4 text-[#003d8e]" />
                                                     Program Outcome (PO) Attainment Summary (Accredited 3-Point Scale)
                                                 </h4>
                                                 <span className="ui-badge-code">
@@ -1782,15 +1782,15 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                                                                 </span>
                                                                 <span
                                                                     className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border bg-white ${isAtt
-                                                                            ? "border-emerald-200 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
-                                                                            : "border-amber-200 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
+                                                                        ? "border-emerald-200 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+                                                                        : "border-amber-200 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
                                                                         }`}
                                                                 >
                                                                     {pct}%
                                                                 </span>
                                                             </div>
                                                             <div className="mt-1">
-                                                                <span className="text-base font-extrabold text-[#2E24F6] dark:text-indigo-400">
+                                                                <span className="text-base font-extrabold text-[#003d8e] dark:text-indigo-400">
                                                                     {attVal > 0 ? attVal.toFixed(2) : "-"}
                                                                 </span>
                                                                 <span className="text-[10px] text-slate-500 font-semibold ml-1">/ 3.0</span>
@@ -1838,7 +1838,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                                                             </tr>
                                                         ))}
                                                         {/* Average row */}
-                                                        <tr className="bg-[#EEF2FF]/70 border-t-2 border-indigo-200/80 font-extrabold dark:bg-sky-950/30 dark:border-sky-800">
+                                                        <tr className="bg-[#d3f4ff]/70 border-t-2 border-indigo-200/80 font-extrabold dark:bg-sky-950/30 dark:border-sky-800">
                                                             <td className="ui-table-code text-left border-r border-[#eceffb] dark:text-sky-200 dark:border-slate-700">{attainmentData?.course_code}</td>
                                                             {allPOs.map((po) => {
                                                                 const vals = allCos.map((co) => copoLookup[co]?.[po] ?? 0).filter((v) => v > 0);
@@ -1923,7 +1923,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                                                     </thead>
                                                     <tbody>
                                                         {/* Mapping Average row */}
-                                                        <tr className="bg-[#f9faff] dark:bg-sky-950/20">
+                                                        <tr className="bg-[#fff] dark:bg-sky-950/20">
                                                             <td className="ui-table-code text-left border-r border-[#eceffb] dark:border-slate-700 dark:text-sky-200">
                                                                 Mapping Average
                                                             </td>
@@ -1986,7 +1986,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                         <div className="flex flex-wrap items-center justify-between gap-4">
                             <div className="space-y-1">
                                 <h3 className="section-ti flex items-center gap-2">
-                                    <Target className="h-4 w-4 text-[#7046F8]" />
+                                    <Target className="h-4 w-4 text-[#003d8e]" />
                                     Program Specific Outcome (PSO) Attainment
                                 </h3>
                                 <p className="section-mini-cap">
@@ -2117,7 +2117,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                                         <div>
                                             <div className="flex items-center justify-between mb-3">
                                                 <h4 className="section-ti-sec uppercase tracking-wider flex items-center gap-2">
-                                                    <Award className="w-4 h-4 text-[#7046F8]" />
+                                                    <Award className="w-4 h-4 text-[#003d8e]" />
                                                     Program Specific Outcome (PSO) Attainment Summary
                                                 </h4>
                                                 <span className="ui-badge-code">
@@ -2142,15 +2142,15 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                                                                 </span>
                                                                 <span
                                                                     className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border bg-white ${isAtt
-                                                                            ? "border-emerald-200 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
-                                                                            : "border-amber-200 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
+                                                                        ? "border-emerald-200 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+                                                                        : "border-amber-200 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
                                                                         }`}
                                                                 >
                                                                     {pct}%
                                                                 </span>
                                                             </div>
                                                             <div className="mt-1">
-                                                                <span className="text-base font-extrabold text-[#2E24F6] dark:text-purple-400">
+                                                                <span className="text-base font-extrabold text-[#003d8e] dark:text-purple-400">
                                                                     {attVal > 0 ? attVal.toFixed(2) : "-"}
                                                                 </span>
                                                                 <span className="text-[10px] text-slate-500 font-semibold ml-1">/ 3.0</span>
@@ -2197,7 +2197,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                                                             </tr>
                                                         ))}
                                                         {/* Average row */}
-                                                        <tr className="bg-[#EEF2FF]/70 border-t-2 border-indigo-200/80 font-extrabold dark:bg-purple-950/30 dark:border-purple-800">
+                                                        <tr className="bg-[#d3f4ff]/70 border-t-2 border-indigo-200/80 font-extrabold dark:bg-purple-950/30 dark:border-purple-800">
                                                             <td className="ui-table-code text-left border-r border-[#eceffb] dark:text-purple-200 dark:border-slate-700">{attainmentData?.course_code}</td>
                                                             {allPSOs.map((pso) => {
                                                                 const vals = allCos.map((co) => copsoLookup[co]?.[pso] ?? 0).filter((v) => v > 0);
@@ -2282,7 +2282,7 @@ const CourseAttainmentReport: React.FC<CourseAttainmentReportProps> = ({
                                                     </thead>
                                                     <tbody>
                                                         {/* Mapping Average row */}
-                                                        <tr className="bg-[#f9faff] dark:bg-sky-950/20">
+                                                        <tr className="bg-[#fff] dark:bg-sky-950/20">
                                                             <td className="ui-table-code text-left border-r border-[#eceffb] dark:border-slate-700 dark:text-sky-200">
                                                                 Mapping Average
                                                             </td>

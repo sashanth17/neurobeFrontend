@@ -797,7 +797,7 @@ const MCQGenerationStudioPage = () => {
                     fetchQuestions(found.code || found.id);
                   }
                 }}
-                className="h-9 rounded-xl border border-gray-200 bg-white px-3 pr-8 text-xs font-semibold text-gray-900 focus:border-indigo-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                className="h-9 rounded-xl border border-gray-200 bg-white px-3 pr-8 text-xs font-semibold text-gray-900 focus:!border-[#0178ca] focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
               >
                 {state.courses.map((c) => (
                   <option key={c.id} value={c.code || c.id}>

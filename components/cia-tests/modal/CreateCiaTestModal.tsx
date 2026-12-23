@@ -122,7 +122,7 @@ export const CreateCiaTestModal: React.FC<CreateCiaTestModalProps> = ({
         </form>
 
         {/* Modal Footer */}
-        <div className="ui-modal-footer !mt-0 flex-wrap justify-between border-t border-slate-100 bg-[#f9faff] px-5 py-3.5 dark:border-slate-800 dark:bg-slate-900 sm:px-6">
+        <div className="ui-modal-footer !mt-0 flex-wrap justify-between border-t border-slate-100 bg-[#fff] px-5 py-3.5 dark:border-slate-800 dark:bg-slate-900 sm:px-6">
           <p className="ui-muted-text">
             * All selected sections will be linked to this exam.
           </p>

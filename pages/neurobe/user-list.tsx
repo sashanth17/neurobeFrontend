@@ -406,9 +406,9 @@ const UserList = () => {
     <div className="min-h-screen">
       {/* ── Header ─────────────────────────────────────────────────────────── */}
       <PageHeader
-        className="ui-hero-card-curve-bottom"
+        plain
         title="User List"
-        icon={<Users className="h-5 w-5 text-color2" />}
+        icon={<Users className="h-4 w-4" />}
         records={`${records.length} Users`}
         record3={state.roleFilter?.label && state.roleFilter.value !== "All Roles" ? state.roleFilter.label : "All Users"}
         actionBtn3={{

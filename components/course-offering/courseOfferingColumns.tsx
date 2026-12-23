@@ -148,7 +148,7 @@ export const makeCourseOfferingColumns = (
     title: "CREATED BY",
     render: (row: any) => (
       <div className="flex items-center gap-1.5 whitespace-nowrap text-xs font-medium text-slate-700 dark:text-slate-200">
-        <Users className="h-3.5 w-3.5 shrink-0 text-[#2E24F6] dark:text-indigo-400" />
+        <Users className="h-3.5 w-3.5 shrink-0 text-[#003d8e] dark:text-indigo-400" />
         <span>{row.created_by_name || row.created_by || `User #${row.created_by_id || 1}`}</span>
       </div>
     ),

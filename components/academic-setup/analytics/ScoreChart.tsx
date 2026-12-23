@@ -30,7 +30,7 @@ const PALETTE = [
   "#F59E0B", // Amber
   "#06B6D4", // Cyan
   "#EC4899", // Pink
-  "#6366F1", // Indigo
+  "#0178ca", // Indigo
   "#14B8A6", // Teal
   "#F97316", // Orange
   "#64748B", // Slate
@@ -208,7 +208,7 @@ const ScoreChart: React.FC<ScoreChartProps> = ({
             itemsHtml = `
               <div class="px-3 py-2 text-xs">
                 <div class="font-bold text-slate-800 border-b border-slate-200 pb-1 mb-1.5 flex items-center justify-between gap-4">
-                  <span>Band: <span class="text-indigo-600">${bandLabel}</span></span>
+                  <span>Band: <span class="text-[#003d8e]">${bandLabel}</span></span>
                   <span class="bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded font-mono">${curVal} ${yAxisMode === "percent" ? "%" : "students"}</span>
                 </div>
                 <div class="space-y-1">
@@ -253,7 +253,7 @@ const ScoreChart: React.FC<ScoreChartProps> = ({
             itemsHtml = `
               <div class="px-3 py-2 text-xs">
                 <div class="font-bold text-slate-800 border-b border-slate-200 pb-1 mb-1.5">
-                  Band: <span class="text-indigo-600">${bandLabel}</span>
+                  Band: <span class="text-[#003d8e]">${bandLabel}</span>
                 </div>
                 <div class="space-y-0.5">
                   ${rows}

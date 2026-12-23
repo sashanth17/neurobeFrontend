@@ -70,13 +70,13 @@ const BulkImportModal = ({ open, onClose }: Props) => {
               onDrop={handleDrop}
               className={`relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-8 transition-colors ${
                 dragging
-                  ? "border-indigo-500 bg-[#EEF2FF]/60"
-                  : "border-[#DDE3FA] bg-[#FAFCFF] hover:border-indigo-400 hover:bg-[#EEF2FF]/30 dark:border-slate-700 dark:bg-slate-800/40"
+                  ? "!border-[#0178ca] bg-[#d3f4ff]/60"
+                  : "border-[#DDE3FA] bg-[#FAFCFF] hover:border-indigo-400 hover:bg-[#d3f4ff]/30 dark:border-slate-700 dark:bg-slate-800/40"
               }`}
             >
               {file ? (
                 <div className="flex items-center gap-3">
-                  <FileText className="h-8 w-8 text-[#2E24F6]" />
+                  <FileText className="h-8 w-8 text-[#003d8e]" />
                   <div>
                     <p className="ui-body-text !font-semibold">
                       {file.name}
@@ -119,22 +119,22 @@ const BulkImportModal = ({ open, onClose }: Props) => {
           {/* Template download */}
           <div className="flex items-center justify-between rounded-2xl border border-[#DFE6F2] bg-[#FAFCFF] px-4 py-3 dark:border-slate-800 dark:bg-slate-800/40">
             <div className="flex items-center gap-2">
-              <FileText className="h-4 w-4 text-[#2E24F6]" />
+              <FileText className="h-4 w-4 text-[#003d8e]" />
               <p className="ui-body-text !text-xs">
                 Download import template
               </p>
             </div>
             <button
               type="button"
-              className="text-xs font-semibold text-[#2E24F6] hover:underline dark:text-indigo-400"
+              className="text-xs font-semibold text-[#003d8e] hover:underline dark:text-indigo-400"
             >
               Download CSV
             </button>
           </div>
 
           {/* Info notice */}
-          <div className="flex items-start gap-2.5 rounded-2xl border border-indigo-200/80 bg-[#EEF2FF]/60 px-4 py-3 dark:border-indigo-900/50 dark:bg-indigo-950/30">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#2E24F6] dark:text-indigo-400" />
+          <div className="flex items-start gap-2.5 rounded-2xl border border-indigo-200/80 bg-[#d3f4ff]/60 px-4 py-3 dark:border-indigo-900/50 dark:bg-indigo-950/30">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#003d8e] dark:text-indigo-400" />
             <p className="text-xs font-medium text-[#111044] dark:text-indigo-200">
               Ensure your file follows the template format. Duplicate emails
               will be skipped. All imported users will receive a welcome email.

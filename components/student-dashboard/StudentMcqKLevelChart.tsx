@@ -51,9 +51,15 @@ export default function StudentMcqKLevelChart() {
   const chartOptions: any = useMemo(
     () => ({
       chart: { type: "bar", toolbar: { show: false }, fontFamily: "inherit" },
-      colors: ["#10B981"],
+      colors: ["#345df0"],
+      fill: { opacity: 1 },
       plotOptions: {
-        bar: { borderRadius: 4, columnWidth: "50%", dataLabels: { position: "top" } },
+        bar: {
+          borderRadius: 6,
+          borderRadiusApplication: "end",
+          columnWidth: "36%",
+          dataLabels: { position: "top" },
+        },
       },
       dataLabels: {
         enabled: true,
@@ -63,11 +69,15 @@ export default function StudentMcqKLevelChart() {
       },
       xaxis: {
         categories,
+        axisBorder: { show: true, color: "rgba(15, 23, 42, 0.3)", height: 1 },
+        axisTicks: { show: true, color: "rgba(15, 23, 42, 0.2)" },
         labels: { style: { fontSize: "9px", fontWeight: 600, colors: "#64748b" } },
       },
       yaxis: {
         min: 0,
         max: 100,
+        axisBorder: { show: true, color: "rgba(15, 23, 42, 0.3)", width: 1 },
+        axisTicks: { show: true, color: "rgba(15, 23, 42, 0.2)" },
         labels: {
           formatter: (val: number) => `${val}%`,
           style: { fontSize: "9px", colors: "#64748b" },
@@ -88,15 +98,17 @@ export default function StudentMcqKLevelChart() {
   );
 
   return (
-    <div className="ui-card !p-4 flex flex-col h-full min-h-[290px]">
-      <div className="flex items-center justify-between gap-2 mb-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <BrainCircuit className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+    <div className="ui-card flex flex-col h-full min-h-[360px]">
+      <div className="ui-card-header mb-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="ui-icon-badge shrink-0">
+            <BrainCircuit />
+          </div>
           <div className="min-w-0">
-            <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">
+            <h3 className="section-ti truncate">
               MCQ Knowledge Level (K1–K6)
             </h3>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+            <p className="ui-muted-text truncate">
               Bloom&apos;s taxonomy accuracy in MCQ tests
             </p>
           </div>
@@ -108,15 +120,15 @@ export default function StudentMcqKLevelChart() {
         />
       </div>
 
-      <div className="flex-1 min-h-[220px] flex items-center justify-center">
+      <div className="flex-1 min-h-[260px] flex items-center justify-center">
         {loading ? (
-          <Loader2 className="w-5 h-5 animate-spin text-emerald-600" />
+          <Loader2 className="w-5 h-5 animate-spin text-[#003d8e]" />
         ) : data?.has_data ? (
           <div className="w-full">
-            <ReactApexChart options={chartOptions} series={series} type="bar" height={235} />
+            <ReactApexChart options={chartOptions} series={series} type="bar" height={265} />
           </div>
         ) : (
-          <p className="text-xs text-slate-400">No MCQ K-level data for the selected courses.</p>
+          <p className="no-content-text">No MCQ K-level data for the selected courses.</p>
         )}
       </div>
     </div>

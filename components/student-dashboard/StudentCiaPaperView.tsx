@@ -18,7 +18,7 @@ interface StudentCiaPaperViewProps {
 }
 
 const CO_CARD_THEMES = [
-  { cardClass: "stat-card-indigo", progressColor: "#714AFF", accentText: "text-[#1D0EFF]" },
+  { cardClass: "stat-card-indigo", progressColor: "#714AFF", accentText: "text-[#003d8e]" },
   { cardClass: "stat-card-cyan", progressColor: "#0EA5E9", accentText: "text-cyan-700" },
   { cardClass: "stat-card-emerald", progressColor: "#10B981", accentText: "text-emerald-700" },
   { cardClass: "stat-card-purple", progressColor: "#8B5CF6", accentText: "text-violet-700" },
@@ -80,7 +80,7 @@ export default function StudentCiaPaperView({
   if (loading) {
     return (
       <div className="flex items-center justify-center py-16">
-        <Loader2 className="w-6 h-6 animate-spin text-[#2E24F6]" />
+        <Loader2 className="w-6 h-6 animate-spin text-[#003d8e]" />
       </div>
     );
   }
@@ -108,8 +108,8 @@ export default function StudentCiaPaperView({
   return (
     <div className="space-y-3">
       {/* Paper Selector Strip */}
-      <div className="ui-card !p-2.5 flex flex-wrap items-center gap-2">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-1">
+      <div className="ui-card !py-2.5 !px-3.5 flex flex-wrap items-center gap-2">
+        <span className="ui-muted-text !text-[11px] font-bold uppercase tracking-wider px-1">
           Submitted CIA Papers ({papers.length}):
         </span>
         {papers.map((p) => {
@@ -119,17 +119,17 @@ export default function StudentCiaPaperView({
               key={p.cia_test_id}
               type="button"
               onClick={() => handleSelectPaper(p)}
-              className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-bold border transition cursor-pointer ${
-                isSelected
-                  ? "bg-[#2E24F6] text-white border-[#2E24F6] shadow-xs"
-                  : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+              className={`ui-tab-pill cursor-pointer !px-3 !py-1.5 !text-xs ${
+                isSelected ? "ui-tab-pill-active" : "ui-tab-pill-idle border border-slate-200 dark:border-slate-700"
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
               <span>{p.test_name}</span>
               <span
                 className={`text-[10px] font-mono px-1.5 py-0.2 rounded ${
-                  isSelected ? "bg-white/20 text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-600"
+                  isSelected
+                    ? "bg-white/20 !text-white"
+                    : "bg-slate-100 dark:bg-slate-800 !text-slate-600 dark:!text-slate-300"
                 }`}
               >
                 {p.total_obtained}/{p.max_marks}
@@ -189,9 +189,9 @@ export default function StudentCiaPaperView({
                 <button
                   type="button"
                   onClick={() => setFitMode((m) => (m === "width" ? "page" : "width"))}
-                  className={`px-2 py-0.5 rounded text-[11px] font-semibold transition ${
+                  className={`px-2 py-0.5 rounded text-[11px] font-semibold transition cursor-pointer ${
                     fitMode === "width"
-                      ? "bg-violet-600 text-white"
+                      ? "bg-[#015fc6] text-white"
                       : "text-gray-400 hover:text-white"
                   }`}
                 >
@@ -285,7 +285,7 @@ export default function StudentCiaPaperView({
               </div>
               <div className="text-right">
                 <div className="text-[10px] font-bold uppercase text-slate-400">Total Score</div>
-                <div className="text-lg font-black text-[#2E24F6] font-mono">
+                <div className="text-lg font-black text-[#003d8e] font-mono">
                   {selectedPaper.total_obtained}{" "}
                   <span className="text-xs font-semibold text-slate-400">
                     / {selectedPaper.max_marks}
@@ -298,7 +298,7 @@ export default function StudentCiaPaperView({
             {coEntries.length > 0 && (
               <div className="ui-card !p-3.5 space-y-2.5">
                 <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                  <Layers className="w-3.5 h-3.5 text-[#2E24F6]" />
+                  <Layers className="w-3.5 h-3.5 text-[#003d8e]" />
                   <span>Course Outcome (CO) Splits</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">

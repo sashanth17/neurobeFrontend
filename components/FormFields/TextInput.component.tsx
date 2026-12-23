@@ -74,7 +74,7 @@ const TextInput: React.FC<TextInputProps> = ({
               ? `ui-input !mt-0 !h-10 !rounded-xl !px-3.5 !text-xs !font-medium !text-[#0F172A] shadow-2xs transition placeholder:text-slate-400 focus:ring-2 focus:ring-indigo-500/15 dark:!text-slate-100 ${
                   error
                     ? "!border-red-500"
-                    : "!border-[#DDE3FA] hover:!border-indigo-300 focus:!border-indigo-500 dark:!border-slate-700"
+                    : "!border-[#DDE3FA] hover:!border-indigo-300 focus:!!border-[#0178ca] dark:!border-slate-700"
                 } ${icon ? "!pl-10" : ""} ${rightIcon ? "!pr-10" : ""} ${
                   rest.disabled ? "!bg-slate-100 !text-slate-500 cursor-not-allowed dark:!bg-slate-800/60" : ""
                 } ${className}`

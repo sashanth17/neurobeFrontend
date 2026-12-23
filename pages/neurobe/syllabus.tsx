@@ -366,7 +366,7 @@ const Syllabus = () => {
           <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 dark:border-slate-800">
               <div className="flex items-center gap-2">
-                <FileText className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+                <FileText className="h-5 w-5 text-[#003d8e] dark:text-indigo-400" />
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
                   Syllabus File Versions
                 </h3>

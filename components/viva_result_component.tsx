@@ -111,7 +111,7 @@ export const VivaResultComponent: React.FC<VivaResultComponentProps> = ({
   detailedReviewSlot,
   children,
 }) => {
-  const handleRetake = propHandleRetake || onBackToDashboard || (() => {});
+  const handleRetake = propHandleRetake || onBackToDashboard || (() => { });
 
   if (loading) {
     return (
@@ -182,21 +182,21 @@ export const VivaResultComponent: React.FC<VivaResultComponentProps> = ({
   const rawMessages = dialogueMessages || report.dialogue_history || [];
   const messagesList = Array.isArray(rawMessages)
     ? rawMessages
-        .map((msg: any, idx: number) => {
-          const role = (msg.role || msg.speaker || msg.sender || "").toLowerCase();
-          if (role === "system") return null;
-          const isAi = role === "ai" || role === "assistant" || role === "examiner";
-          const text = msg.text || msg.content || "";
-          if (!text) return null;
-          return {
-            id: msg.id ?? idx,
-            isAi,
-            text,
-            timestamp: msg.timestamp || "",
-            evaluation: msg.evaluation,
-          };
-        })
-        .filter(Boolean)
+      .map((msg: any, idx: number) => {
+        const role = (msg.role || msg.speaker || msg.sender || "").toLowerCase();
+        if (role === "system") return null;
+        const isAi = role === "ai" || role === "assistant" || role === "examiner";
+        const text = msg.text || msg.content || "";
+        if (!text) return null;
+        return {
+          id: msg.id ?? idx,
+          isAi,
+          text,
+          timestamp: msg.timestamp || "",
+          evaluation: msg.evaluation,
+        };
+      })
+      .filter(Boolean)
     : [];
 
   const getUnderstandingColor = (level?: string) => {
@@ -251,7 +251,7 @@ export const VivaResultComponent: React.FC<VivaResultComponentProps> = ({
           {session_metrics && (
             <div className={cardCls}>
               <h3 className={titleCls}>
-                <Award className="h-4 w-4 text-[#2E24F6]" />
+                <Award className="h-4 w-4 text-[#003d8e]" />
                 <span>MCQ Summary</span>
               </h3>
 
@@ -288,7 +288,7 @@ export const VivaResultComponent: React.FC<VivaResultComponentProps> = ({
           {assessment_summary && (
             <div className={cardCls}>
               <h3 className={titleCls}>
-                <Brain className="h-4 w-4 text-[#2E24F6]" />
+                <Brain className="h-4 w-4 text-[#003d8e]" />
                 <span>Overall Understanding</span>
               </h3>
               <div className="mb-3">
@@ -310,13 +310,13 @@ export const VivaResultComponent: React.FC<VivaResultComponentProps> = ({
           {assessment_summary?.communication_skills && (
             <div className={cardCls}>
               <h3 className={titleCls}>
-                <MessageSquare className="h-4 w-4 text-[#2E24F6]" />
+                <MessageSquare className="h-4 w-4 text-[#003d8e]" />
                 <span>Communication Skills</span>
               </h3>
               <div className="space-y-3">
                 {assessment_summary.communication_skills.articulation && (
                   <div className={isAdaptive ? "ui-subcard !p-3.5" : ""}>
-                    <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#1D0EFF] mb-1">
+                    <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#003d8e] mb-1">
                       Articulation
                     </h4>
                     <p className={bodyTextCls}>
@@ -341,7 +341,7 @@ export const VivaResultComponent: React.FC<VivaResultComponentProps> = ({
           {reasoning_profile && (
             <div className={cardCls}>
               <h3 className={titleCls}>
-                <Sparkles className="h-4 w-4 text-[#2E24F6]" />
+                <Sparkles className="h-4 w-4 text-[#003d8e]" />
                 <span>Reasoning Profile</span>
               </h3>
               <div className="mb-3">
@@ -409,10 +409,10 @@ export const VivaResultComponent: React.FC<VivaResultComponentProps> = ({
           {final_summary && (
             <div className={cardCls}>
               <h3 className={titleCls}>
-                <Target className="h-4 w-4 text-[#2E24F6]" />
+                <Target className="h-4 w-4 text-[#003d8e]" />
                 <span>Final Conclusion</span>
               </h3>
-              <div className={isAdaptive ? "ui-subcard !border-indigo-200/80 !bg-[#EEF2FF]/45 !p-4" : ""}>
+              <div className={isAdaptive ? "ui-subcard !border-indigo-200/80 !bg-[#d3f4ff]/45 !p-4" : ""}>
                 <p className={isAdaptive ? "text-[#111044] italic text-xs sm:text-sm leading-relaxed" : "text-surface/90 italic font-serif text-lg leading-relaxed"}>
                   "{final_summary}"
                 </p>
@@ -422,7 +422,7 @@ export const VivaResultComponent: React.FC<VivaResultComponentProps> = ({
 
           <div className={cardCls}>
             <h3 className={titleCls}>
-              <BookOpen className="h-4 w-4 text-[#2E24F6]" />
+              <BookOpen className="h-4 w-4 text-[#003d8e]" />
               <span>Topic Analysis</span>
             </h3>
 
@@ -436,7 +436,7 @@ export const VivaResultComponent: React.FC<VivaResultComponentProps> = ({
                       : "bg-surface/5 border border-surface/10 rounded-2xl p-6 relative overflow-hidden group hover:border-surface/20 transition-colors"
                   }
                 >
-                  <div className="absolute top-0 left-0 w-1 h-full bg-[#1D0EFF]" />
+                  <div className="absolute top-0 left-0 w-1 h-full bg-[#015fc6]" />
                   <h4 className={isAdaptive ? "section-ti-sec !text-sm sm:!text-base mb-2.5 pl-1" : "text-xl font-medium mb-3 text-surface"}>
                     {topic.topic}
                   </h4>
@@ -505,7 +505,7 @@ export const VivaResultComponent: React.FC<VivaResultComponentProps> = ({
             <div className={cardCls}>
               <h3 className={titleCls + " justify-between"}>
                 <span className="flex items-center gap-2">
-                  <MessageSquare className="h-4 w-4 text-[#2E24F6]" />
+                  <MessageSquare className="h-4 w-4 text-[#003d8e]" />
                   <span>Viva Voce Dialogue History</span>
                 </span>
               </h3>
@@ -523,12 +523,12 @@ export const VivaResultComponent: React.FC<VivaResultComponentProps> = ({
                             ? "!bg-white text-slate-800"
                             : "bg-surface/5 border-surface/10 text-surface/90"
                           : isAdaptive
-                            ? "!bg-[#EEF2FF]/70 !border-indigo-200 text-[#111044] ml-4"
+                            ? "!bg-[#d3f4ff]/70 !border-indigo-200 text-[#111044] ml-4"
                             : "bg-accent/10 border-accent/30 text-surface ml-4"
                       )}
                     >
                       <div className="flex items-center justify-between mb-1.5 text-[11px] font-bold">
-                        <span className={isAi ? "text-[#1D0EFF] font-semibold" : "text-emerald-700 font-semibold"}>
+                        <span className={isAi ? "text-[#003d8e] font-semibold" : "text-emerald-700 font-semibold"}>
                           {isAi ? "AI Examiner Question" : "Candidate Response"}
                         </span>
                         {msg.timestamp && <span className={isAdaptive ? "text-slate-400 font-normal" : "text-surface/50"}>{msg.timestamp}</span>}

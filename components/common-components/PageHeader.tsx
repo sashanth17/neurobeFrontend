@@ -6,6 +6,7 @@ interface PageBannerProps {
   icon?: React.ReactNode;
   image?: string;
   hideImage?: boolean;
+  plain?: boolean;
   actionBtn1?: {
     label: string;
     icon?: React.ReactNode;
@@ -61,6 +62,7 @@ const PageHeader = ({
   icon,
   image,
   hideImage,
+  plain,
   actionBtn1,
   records,
   actionBtn2,
@@ -84,6 +86,100 @@ const PageHeader = ({
     Boolean
   ) as NonNullable<PageBannerProps["actionBtn1"]>[];
 
+  if (plain) {
+    return (
+      <div className={`ui-card !py-3 !px-4 mb-4 ${className ?? ""}`}>
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            {icon && (
+              <div className="ui-icon-badge-2 items-center justify-center shrink-0">
+                {icon}
+              </div>
+            )}
+            <div className="min-w-0">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                <h1 className="section-ti truncate">{title}</h1>
+                {records && (
+                  <span className="ui-badge-code !text-[10px] !py-0.5 !px-2 shrink-0">
+                    {records}
+                  </span>
+                )}
+                {record2 && (
+                  <span className="ui-badge-code !text-[10px] !py-0.5 !px-2 shrink-0">
+                    {record2}
+                  </span>
+                )}
+                {record3 && (
+                  <span className="ui-badge-success !text-[10px] !py-0.5 !px-2 shrink-0">
+                    {record3}
+                  </span>
+                )}
+                {record4 && (
+                  <span className="ui-badge-info !text-[10px] !py-0.5 !px-2 shrink-0">
+                    {record4}
+                  </span>
+                )}
+                {draft && (
+                  <span className="inline-flex items-center rounded-full border border-[#FED7AA] bg-[#FFF7ED] px-2.5 py-0.5 text-[10px] font-semibold text-[#C2410C] dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
+                    {draft}
+                  </span>
+                )}
+              </div>
+              {subtitle && (
+                <p
+                  className="ui-muted-text mt-0.5"
+                  dangerouslySetInnerHTML={{ __html: subtitle }}
+                />
+              )}
+            </div>
+          </div>
+
+          {(rightContent || actionButtons.length > 0) && (
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              {rightContent}
+              {actionButtons.map((btn, idx) => (
+                <button
+                  key={`${btn.label}-${idx}`}
+                  type="button"
+                  onClick={btn.onClick}
+                  className={`${
+                    btn.outline || btn.view ? "ui-btn-secondary-sm" : "ui-btn-primary-sm !py-1.5"
+                  } cursor-pointer`}
+                >
+                  {btn.icon}
+                  <span>{btn.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {tabs && tabs.length > 0 && (
+          <div className="mt-3 overflow-x-auto">
+            <nav className="ui-tab-bar-in !flex-nowrap !gap-0.5 !p-0.5 w-fit">
+              {tabs.map((tab) => {
+                const isActive = activeTab === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => onTabChange?.(tab.key)}
+                    className={`ui-tab-pill cursor-pointer whitespace-nowrap !px-3 !py-1.5 !text-xs ${
+                      isActive ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                    }`}
+                  >
+                    {tab.icon}
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className={`ui-hero-card mb-6 ${className ?? ""}`}>
       <img
@@ -101,7 +197,7 @@ const PageHeader = ({
             className="h-14 w-24 shrink-0 rounded-xl object-cover shadow-sm sm:h-24 sm:w-32"
           />
         ) : icon ? (
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#D9DDFF] text-[#2E24F6]">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#d0eff4] text-[#003d8e]">
             {icon}
           </div>
         ) : null}

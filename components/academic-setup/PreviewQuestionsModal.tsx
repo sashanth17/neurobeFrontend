@@ -67,9 +67,9 @@ export const PreviewQuestionsModal: React.FC<PreviewQuestionsModalProps> = ({
       {/* Modal Dialog Box */}
       <div className="relative w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden rounded-2xl border border-[#DDE3FA] bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 animate-slideUp">
         {/* Header */}
-        <div className="ui-modal-header !mb-0 !gap-4 shrink-0 border-b border-[#DDE3FA] bg-[#f9faff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+        <div className="ui-modal-header !mb-0 !gap-4 shrink-0 border-b border-[#DDE3FA] bg-[#fff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
           <div className="flex min-w-0 flex-1 items-center gap-3">
-            <div className="ui-icon-badge !h-10 !w-10 shrink-0 rounded-xl bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-950/50 dark:text-indigo-400">
+            <div className="ui-icon-badge !h-10 !w-10 shrink-0 rounded-xl bg-[#d0eff4] text-[#003d8e] dark:bg-indigo-950/50 dark:text-indigo-400">
               <BookOpen className="h-5 w-5" />
             </div>
             <div className="min-w-0">
@@ -96,7 +96,7 @@ export const PreviewQuestionsModal: React.FC<PreviewQuestionsModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#EEF2FF] hover:text-[#2E24F6] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:hover:text-slate-200 cursor-pointer"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#d3f4ff] hover:text-[#003d8e] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:hover:text-slate-200 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -187,7 +187,7 @@ export const PreviewQuestionsModal: React.FC<PreviewQuestionsModalProps> = ({
                           className={`flex items-start gap-2.5 rounded-xl border p-3 text-xs transition-colors ${
                             isCorrect
                               ? "border-2 border-emerald-500 bg-gradient-to-r from-emerald-50 to-teal-50/50 text-emerald-950 font-semibold dark:border-emerald-500 dark:bg-emerald-950/40 dark:text-emerald-200"
-                              : "border-[#DDE3FA] bg-[#f9faff] text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                              : "border-[#DDE3FA] bg-[#fff] text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
                           }`}
                         >
                           <span
@@ -220,10 +220,10 @@ export const PreviewQuestionsModal: React.FC<PreviewQuestionsModalProps> = ({
 
                   {/* Explanation if present */}
                   {q.explanation && (
-                    <div className="ui-subcard mt-2 flex items-start gap-2 !border-[#DDE3FA] !bg-[#EEF2FF]/60 !p-3 text-xs text-slate-800 dark:!border-indigo-900/50 dark:!bg-indigo-950/25 dark:text-indigo-200">
-                      <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#2E24F6] mt-0.5" />
+                    <div className="ui-subcard mt-2 flex items-start gap-2 !border-[#DDE3FA] !bg-[#d3f4ff]/60 !p-3 text-xs text-slate-800 dark:!border-indigo-900/50 dark:!bg-indigo-950/25 dark:text-indigo-200">
+                      <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#003d8e] mt-0.5" />
                       <div>
-                        <span className="font-bold text-[#2E24F6] dark:text-indigo-300">Explanation: </span>
+                        <span className="font-bold text-[#003d8e] dark:text-indigo-300">Explanation: </span>
                         <span>{q.explanation}</span>
                       </div>
                     </div>
@@ -235,7 +235,7 @@ export const PreviewQuestionsModal: React.FC<PreviewQuestionsModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="ui-modal-footer !mt-0 !justify-between shrink-0 bg-[#f9faff] px-6 py-4 dark:bg-slate-900">
+        <div className="ui-modal-footer !mt-0 !justify-between shrink-0 bg-[#fff] px-6 py-4 dark:bg-slate-900">
           <span className="ui-badge-code !rounded-full !px-3 !py-1 !text-xs !font-bold">
             Total {questions.length} questions in this set
           </span>

@@ -219,62 +219,62 @@ function InstanceDashboardPage() {
   return (
     <div
       className={`flex flex-col space-y-2 ${activeTab === "co-po-attainment" || activeTab === "dashboard" || activeTab === "question-sets" || activeTab === "mcq-test-execution" || activeTab === "extracted-view"
-          ? "min-h-full pb-6"
-          : "h-[calc(100vh-80px)] overflow-hidden"
+        ? "min-h-full pb-6"
+        : "h-[calc(100vh-80px)] overflow-hidden"
         }`}
     >
       {/* ── Compact Top Panel Across All Sections ── */}
       <div className="flex-shrink-0 space-y-1.5">
-        <div className="ui-card !py-1.5 !px-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="ui-card !py-2.5 !px-4 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => router.push(`/neurobe/course-offering`)}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="ui-btn-secondary-sm cursor-pointer shrink-0"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Back
+              <span>Back</span>
             </button>
-            <GraduationCap className="h-5 w-5 text-[#2E24F6] flex-shrink-0" />
+            <GraduationCap className="ui-icon-badge-2 flex-shrink-0" />
             <div className="min-w-0 flex items-center gap-2">
-              <h1 className="text-sm font-extrabold text-slate-800 dark:text-slate-100 truncate">
+              <h1 className="section-ti truncate">
                 {instanceDetail?.course_title || instanceDetail?.course_name || "Classroom Dashboard"}
               </h1>
-              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate hidden sm:inline">
+              <span className="ui-muted-text font-semibold truncate hidden sm:inline">
                 • {instanceDetail?.instance_name || `Classroom #${instanceId}`}
               </span>
               {instanceDetail?.course_code && (
-                <span className="ui-badge-code !text-[10px] !py-0.5 !px-1.5 hidden md:inline-flex">
+                <span className="ui-badge-code hidden md:inline-flex shrink-0">
                   {instanceDetail.course_code}
                 </span>
               )}
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto">
-            {MAIN_SECTIONS.map((sec) => {
-              const SecIcon = sec.icon;
-              const isActive = mainSection === sec.id;
-              return (
-                <button
-                  key={sec.id}
-                  type="button"
-                  onClick={() => handleSelectMainSection(sec.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold whitespace-nowrap cursor-pointer transition ${
-                    isActive
-                      ? "bg-[#2E24F6] text-white shadow-xs"
-                      : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-                  }`}
-                >
-                  <SecIcon className="h-3.5 w-3.5" />
-                  <span>{sec.label}</span>
-                </button>
-              );
-            })}
+          <div className="flex items-center gap-2 overflow-x-auto">
+            <div className="ui-tab-bar-in !flex-nowrap !gap-0.5 !p-0.5">
+              {MAIN_SECTIONS.map((sec) => {
+                const SecIcon = sec.icon;
+                const isActive = mainSection === sec.id;
+                return (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    onClick={() => handleSelectMainSection(sec.id)}
+                    className={`ui-tab-pill cursor-pointer whitespace-nowrap !px-3 !py-1.5 !text-xs ${
+                      isActive ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                    }`}
+                  >
+                    <SecIcon className="h-3.5 w-3.5" />
+                    <span>{sec.label}</span>
+                  </button>
+                );
+              })}
+            </div>
             <button
               type="button"
               onClick={() => setIsSyllabusModalOpen(true)}
-              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 text-xs font-bold whitespace-nowrap cursor-pointer ml-1"
+              className="ui-btn-success-sm cursor-pointer whitespace-nowrap"
             >
               {isCreator ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
               <span>Syllabus</span>
@@ -284,8 +284,8 @@ function InstanceDashboardPage() {
 
         {/* Sub-section bar for MCQ Section and CIA Section */}
         {mainSection !== "dashboard" && (
-          <div className="ui-card !py-1.5 !px-3 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 overflow-x-auto">
+          <div className="ui-card !py-2 !px-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="ui-tab-bar-in !flex-nowrap !gap-0.5 !p-0.5 overflow-x-auto">
               {(mainSection === "mcq" ? MCQ_SUB_TABS : CIA_SUB_TABS).map((sub) => {
                 const SubIcon = sub.icon;
                 const isSubActive = activeTab === sub.id;
@@ -294,10 +294,8 @@ function InstanceDashboardPage() {
                     key={sub.id}
                     type="button"
                     onClick={() => handleSelectSubTab(sub.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold whitespace-nowrap cursor-pointer transition ${
-                      isSubActive
-                        ? "bg-indigo-50 text-[#2E24F6] border border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800"
-                        : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent"
+                    className={`ui-tab-pill cursor-pointer whitespace-nowrap !px-2.5 !py-1 !text-[11px] ${
+                      isSubActive ? "ui-tab-pill-active" : "ui-tab-pill-idle"
                     }`}
                   >
                     <SubIcon className="h-3.5 w-3.5" />
@@ -314,7 +312,7 @@ function InstanceDashboardPage() {
                   Assessment:
                 </label>
                 {loadingTests ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#1D0EFF]" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#003d8e]" />
                 ) : (
                   <StyledSelect
                     className="ui-select cursor-pointer !h-7 !py-0.5 !text-xs !pr-3 min-w-[200px] max-w-[320px]"
@@ -418,7 +416,7 @@ function InstanceDashboardPage() {
         {!isCiaIndependent && (
           loadingTests ? (
             <div className="ui-empty-state h-full">
-              <Loader2 className="h-8 w-8 animate-spin mb-3 text-[#1D0EFF]" />
+              <Loader2 className="h-8 w-8 animate-spin mb-3 text-[#003d8e]" />
               <p className="text-sm font-medium text-slate-600">Loading CIA tests...</p>
             </div>
           ) : !selectedCiaTest ? (

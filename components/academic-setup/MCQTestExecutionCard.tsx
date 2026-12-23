@@ -345,7 +345,7 @@ const MCQTestExecutionCard: React.FC<MCQTestExecutionCardProps> = ({
 
           {test.questionSetName && (
             <div className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/80 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300">
-              <Layers className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+              <Layers className="h-3.5 w-3.5 text-[#003d8e] dark:text-indigo-400" />
               <span>Question Set: <strong>{test.questionSetName}</strong></span>
             </div>
           )}
@@ -478,7 +478,7 @@ const MCQTestExecutionCard: React.FC<MCQTestExecutionCardProps> = ({
             onClick={() => onPreviewQuestions && onPreviewQuestions(test)}
             className="ui-btn-secondary-sm cursor-pointer"
           >
-            <Eye className="h-3.5 w-3.5 text-[#2E24F6]" />
+            <Eye className="h-3.5 w-3.5 text-[#003d8e]" />
             <span>Preview Questions</span>
           </button>
         </div>

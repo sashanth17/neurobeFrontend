@@ -51,30 +51,32 @@ export default function DeptClassesPerformanceCard({
   const classrooms = data?.classrooms || [];
 
   return (
-    <div className="ui-card !p-3.5">
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div className="flex items-center gap-2">
-          <GraduationCap className="w-4 h-4 text-[#2E24F6]" />
+    <div className="ui-card">
+      <div className="ui-card-header mb-3">
+        <div className="flex items-center gap-2.5">
+          <div className="ui-icon-badge shrink-0">
+            <GraduationCap />
+          </div>
           <div>
-            <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100">
+            <h3 className="section-ti">
               Classes Performance &amp; Anomaly Detection
             </h3>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400">
+            <p className="ui-muted-text">
               Peer comparison across selected departments (Mean μ = {data?.mean ?? 0}% • Std Dev σ = {data?.std_dev ?? 0}%)
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="ui-badge-success">
             <ArrowUpRight className="w-3 h-3" />
             Pushing Up: {data?.pushing_up_count ?? 0}
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 px-2 py-0.5">
+          <span className="ui-badge-warning">
             <ArrowDownRight className="w-3 h-3" />
             Pulling Down: {data?.pulling_down_count ?? 0}
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200 px-2 py-0.5">
+          <span className="ui-badge-danger">
             <AlertTriangle className="w-3 h-3" />
             Anomalies: {data?.anomaly_count ?? 0}
           </span>
@@ -83,12 +85,12 @@ export default function DeptClassesPerformanceCard({
 
       {loading ? (
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-5 h-5 animate-spin text-[#2E24F6]" />
+          <Loader2 className="w-5 h-5 animate-spin text-[#003d8e]" />
         </div>
       ) : classrooms.length > 0 ? (
         <div className="overflow-x-auto max-h-[360px]">
-          <table className="ui-table min-w-[820px]">
-            <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-slate-900">
+          <table className="ui-table !mt-0 min-w-[820px]">
+            <thead className="sticky top-0 z-10">
               <tr>
                 <th>Classroom</th>
                 <th>Department</th>
@@ -144,22 +146,22 @@ export default function DeptClassesPerformanceCard({
                   <td className="text-center">
                     <div className="inline-flex items-center gap-1 flex-wrap justify-center">
                       {c.trend === "pushing_up" && (
-                        <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-bold">
+                        <span className="ui-badge-success !text-[10px] !py-0.5 !px-2">
                           <ArrowUpRight className="w-3 h-3" /> Pushing Up
                         </span>
                       )}
                       {c.trend === "pulling_down" && (
-                        <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-100 text-amber-800 px-2 py-0.5 text-[10px] font-bold">
+                        <span className="ui-badge-warning !text-[10px] !py-0.5 !px-2">
                           <ArrowDownRight className="w-3 h-3" /> Pulling Down
                         </span>
                       )}
                       {c.trend === "aligned" && (
-                        <span className="inline-flex items-center gap-0.5 rounded-full bg-slate-100 text-slate-600 px-2 py-0.5 text-[10px] font-semibold">
+                        <span className="ui-badge-pill !text-[10px] !py-0.5 !px-2">
                           <Minus className="w-3 h-3" /> Aligned
                         </span>
                       )}
                       {c.trend === "no_data" && (
-                        <span className="text-[10px] text-slate-400">No marks</span>
+                        <span className="no-content-text !text-[11px]">No marks</span>
                       )}
                       {c.is_anomaly && (
                         <span className="inline-flex items-center gap-0.5 rounded-full bg-rose-600 text-white px-2 py-0.5 text-[10px] font-extrabold">
@@ -180,7 +182,7 @@ export default function DeptClassesPerformanceCard({
                         className="ui-btn-secondary-sm cursor-pointer inline-flex items-center gap-1"
                       >
                         <span>View Full Page</span>
-                        <ChevronRight className="h-3 w-3" />
+                        <ChevronRight className="h-3.5 w-3.5" />
                       </button>
                     </td>
                   )}

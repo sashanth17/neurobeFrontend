@@ -120,7 +120,7 @@ export const AiGeneratorDrawer: React.FC<AiGeneratorDrawerProps> = ({
       onClick={onClose}
     >
       <div
-        className="flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto overscroll-contain border-l border-[#eceffb] bg-[#f9faff] p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:p-6"
+        className="flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto overscroll-contain border-l border-[#eceffb] bg-[#fff] p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div>
@@ -153,7 +153,7 @@ export const AiGeneratorDrawer: React.FC<AiGeneratorDrawerProps> = ({
 
           {/* Background Async Progress Indicator */}
           {isGenerating && (
-            <div className="ui-subcard mb-5 space-y-2.5 border-indigo-200 bg-[#EEF2FF]/70 p-4 dark:border-indigo-800 dark:bg-indigo-950/40">
+            <div className="ui-subcard mb-5 space-y-2.5 border-indigo-200 bg-[#d3f4ff]/70 p-4 dark:border-indigo-800 dark:bg-indigo-950/40">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="section-ti-sec flex items-center gap-2 !text-xs">
                   <Loader2 className="h-4 w-4 animate-spin text-color2" />
@@ -167,7 +167,7 @@ export const AiGeneratorDrawer: React.FC<AiGeneratorDrawerProps> = ({
                   className="h-full transition-all duration-300"
                   style={{
                     width: `${jobProgress}%`,
-                    background: "linear-gradient(90deg, #1D0EFF 0%, #6E33F9 100%)",
+                    background: "linear-gradient(120deg, #015fc6 0%, #015fc6 48%, #015fc6 100%)",
                   }}
                 />
               </div>
@@ -204,16 +204,14 @@ export const AiGeneratorDrawer: React.FC<AiGeneratorDrawerProps> = ({
           {/* Error Banner */}
           {generationError && !isGenerating && (
             <div
-              className={`mb-5 flex items-start gap-2.5 rounded-xl border p-3.5 text-xs ${
-                isLimitExhaustion(generationError)
+              className={`mb-5 flex items-start gap-2.5 rounded-xl border p-3.5 text-xs ${isLimitExhaustion(generationError)
                   ? "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
                   : "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300"
-              }`}
+                }`}
             >
               <AlertCircle
-                className={`mt-0.5 h-4 w-4 shrink-0 ${
-                  isLimitExhaustion(generationError) ? "text-amber-600 dark:text-amber-400" : "text-rose-600"
-                }`}
+                className={`mt-0.5 h-4 w-4 shrink-0 ${isLimitExhaustion(generationError) ? "text-amber-600 dark:text-amber-400" : "text-rose-600"
+                  }`}
               />
               <div>
                 <strong className="font-bold">
@@ -253,7 +251,7 @@ export const AiGeneratorDrawer: React.FC<AiGeneratorDrawerProps> = ({
                   <span>Using default syllabus units (Topic #1).</span>
                 </div>
               ) : (
-                <div className="ui-subcard max-h-52 space-y-2.5 overflow-y-auto bg-[#f9faff] p-3 dark:bg-slate-900 scrollbar-thin">
+                <div className="ui-subcard max-h-52 space-y-2.5 overflow-y-auto bg-[#fff] p-3 dark:bg-slate-900 scrollbar-thin">
                   {Object.entries(unitsMap).map(([unitTitle, topics]) => {
                     const unitTopicIds = topics.map((t) => t.id);
                     const isAllUnitSelected = unitTopicIds.length > 0 && unitTopicIds.every((id) => selectedTopicIds.includes(id));
@@ -292,11 +290,10 @@ export const AiGeneratorDrawer: React.FC<AiGeneratorDrawerProps> = ({
                                 key={t.id}
                                 onClick={() => toggleTopic(t.id)}
                                 title={t.topic_name}
-                                className={`ui-tab-pill-2 !px-2.5 !py-1 !text-[11px] ${
-                                  isSelected
+                                className={`ui-tab-pill-2 !px-2.5 !py-1 !text-[11px] ${isSelected
                                     ? "ui-tab-pill-2-active"
                                     : "ui-tab-pill-2-idle !bg-white dark:!bg-slate-800"
-                                }`}
+                                  }`}
                               >
                                 {isSelected && <Check className="h-3 w-3" />}
                                 <span>{t.topic_name}</span>

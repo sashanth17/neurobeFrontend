@@ -170,7 +170,7 @@ export const CiaTestCard: React.FC<CiaTestCardProps> = ({
       </h3>
 
       {/* Meta Grid: Date, Time, Duration, Max Marks, Branch & Sem */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 rounded-xl border border-[#eceffb] bg-[#f9faff] p-3 dark:border-slate-700 dark:bg-slate-800/60 mb-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 rounded-xl border border-[#eceffb] bg-[#fff] p-3 dark:border-slate-700 dark:bg-slate-800/60 mb-4">
         {/* Date & Time */}
         <div className="ui-body-text flex items-center gap-2 !text-xs">
           <Calendar className="h-4 w-4 text-tabicon shrink-0" />

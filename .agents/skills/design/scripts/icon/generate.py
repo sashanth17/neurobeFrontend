@@ -8,7 +8,7 @@ Model: gemini-3.1-pro-preview - best thinking, token efficiency, factual consist
 
 Usage:
     python generate.py --prompt "settings gear icon" --style outlined
-    python generate.py --prompt "shopping cart" --style filled --color "#6366F1"
+    python generate.py --prompt "shopping cart" --style filled --color "#0178ca"
     python generate.py --name "dashboard" --category navigation --style duotone
     python generate.py --prompt "cloud upload" --batch 4 --output-dir ./icons
     python generate.py --prompt "user profile" --sizes "16,24,32,48"
@@ -411,7 +411,7 @@ def main():
     parser.add_argument("--category", "-c", choices=list(ICON_CATEGORIES.keys()),
                         help="Icon category for context")
     parser.add_argument("--color", type=str,
-                        help="Primary color (hex, e.g. #6366F1). Default: currentColor")
+                        help="Primary color (hex, e.g. #0178ca). Default: currentColor")
     parser.add_argument("--size", type=int, default=24,
                         help="Icon size in px (default: 24)")
     parser.add_argument("--viewbox", type=int, default=24,
