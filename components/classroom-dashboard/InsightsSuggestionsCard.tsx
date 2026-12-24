@@ -66,24 +66,20 @@ export default function InsightsSuggestionsCard({
   const suggestions = data?.suggestions || [];
 
   return (
-    <div className="ui-card !p-3.5 flex flex-col">
-      <div className="flex items-center justify-between gap-2 mb-2.5 flex-shrink-0">
-        <div className="flex items-center gap-2 min-w-0">
-          <Lightbulb className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
-          <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">
+    <div className="ui-card flex flex-col space-y-3">
+      <div className="ui-card-header flex-shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="ui-icon-badge shrink-0">
+            <Lightbulb className="text-amber-500" />
+          </div>
+          <h3 className="section-ti truncate">
             Key Insights &amp; Suggestions
           </h3>
         </div>
 
         <div className="flex items-center gap-2 flex-shrink-0">
           {generatedSignature !== null && (
-            <span
-              className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${
-                isOutdated
-                  ? "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-700"
-                  : "bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700"
-              }`}
-            >
+            <span className={isOutdated ? "ui-badge-warning" : "ui-badge-success"}>
               {isOutdated ? "Outdated" : "Latest"}
             </span>
           )}
@@ -91,74 +87,74 @@ export default function InsightsSuggestionsCard({
             type="button"
             onClick={handleGenerate}
             disabled={loading}
-            className="inline-flex items-center gap-1 rounded-lg bg-[#2E24F6] hover:bg-[#2319d4] disabled:opacity-60 text-white px-2.5 py-1 text-[10px] font-bold cursor-pointer transition"
+            className="ui-btn-primary-sm cursor-pointer"
           >
-            <RefreshCw className={`w-3 h-3 ${loading ? "animate-spin" : ""}`} />
-            {loading ? "Generating..." : "Re-generate"}
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+            <span>{loading ? "Generating..." : "Re-generate"}</span>
           </button>
         </div>
       </div>
 
       {loading && !data ? (
         <div className="flex-1 flex items-center justify-center py-6">
-          <Loader2 className="w-5 h-5 animate-spin text-[#2E24F6]" />
+          <Loader2 className="w-5 h-5 animate-spin text-[#003d8e]" />
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* Key Insights */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 content-start">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 content-start">
             {insights.map((ins: any, idx: number) => (
               <div
                 key={idx}
-                className={`rounded-lg border p-3 text-xs ${
+                className={`ui-subcard ${
                   ins.status === "warning"
-                    ? "bg-amber-50/60 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800"
+                    ? "!bg-amber-50/60 !border-amber-200 dark:!bg-amber-950/20 dark:!border-amber-800"
                     : ins.status === "success"
-                    ? "bg-emerald-50/60 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800"
-                    : "bg-slate-50/70 border-slate-200 dark:bg-slate-800/50 dark:border-slate-700"
+                    ? "!bg-emerald-50/60 !border-emerald-200 dark:!bg-emerald-950/20 dark:!border-emerald-800"
+                    : ""
                 }`}
               >
-                <div className="font-bold text-slate-800 dark:text-slate-100 leading-snug">
+                <div className="section-ti-sec leading-snug">
                   {ins.title}
                 </div>
-                <div className="text-slate-600 dark:text-slate-300 mt-1 leading-relaxed break-words">
+                <p className="ui-muted-text mt-1 leading-relaxed break-words">
                   {ins.description}
-                </div>
+                </p>
               </div>
             ))}
           </div>
 
           {/* Suggestions */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 content-start">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 content-start">
             {suggestions.map((sug: any, idx: number) => (
               <div
                 key={idx}
-                className="rounded-lg border border-indigo-200/70 dark:border-indigo-900/60 bg-indigo-50/30 dark:bg-indigo-950/20 p-3 text-xs flex flex-col justify-between gap-2"
+                className="ui-subcard !border-indigo-200/70 dark:!border-indigo-900/60 !bg-indigo-50/30 dark:!bg-indigo-950/20 flex flex-col justify-between gap-2"
               >
                 <div>
                   <div className="flex items-start justify-between gap-1.5">
-                    <span className="font-bold text-slate-800 dark:text-slate-100 leading-snug flex items-start gap-1">
-                      <Sparkles className="w-3 h-3 text-amber-500 flex-shrink-0 mt-0.5" />
+                    <span className="section-ti-sec leading-snug flex items-start gap-1">
+                      <Sparkles className="w-3.5 h-3.5 text-amber-500 flex-shrink-0 mt-0.5" />
                       <span>{sug.title}</span>
                     </span>
                     <span
-                      className={`px-1.5 py-0.5 rounded text-[9px] font-bold flex-shrink-0 ${
+                      className={`flex-shrink-0 !text-[10px] !py-0.5 !px-2 ${
                         sug.priority === "High"
-                          ? "bg-rose-100 text-rose-700"
+                          ? "ui-badge-danger"
                           : sug.priority === "Medium"
-                          ? "bg-amber-100 text-amber-700"
-                          : "bg-emerald-100 text-emerald-700"
+                          ? "ui-badge-warning"
+                          : "ui-badge-success"
                       }`}
                     >
                       {sug.priority}
                     </span>
                   </div>
-                  <p className="text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed break-words">
+                  <p className="ui-muted-text mt-1.5 leading-relaxed break-words">
                     {sug.action}
                   </p>
                 </div>
                 {sug.timeline && (
-                  <div className="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400">
+                  <div className="text-xs font-semibold text-color2 dark:text-indigo-400">
                     {sug.timeline}
                   </div>
                 )}

@@ -10,19 +10,19 @@
 /* ── NeuroBE Common UI Styles ── */
 
 .neurobe-sidebar {
-  background-color: #011b66;
-  background-image:
+  background: linear-gradient(180deg, #02dec4 0%, #00a8d2 48%, #015fc6 100%);
+  /* background-image:
     radial-gradient(circle at 88% 8%,
       rgba(112, 50, 247, 0.28) 0%,
       rgba(30, 29, 107, 0.14) 26%,
       transparent 48%),
     linear-gradient(180deg,
-      rgba(1, 27, 102, 0.85) 0%,
-      #011b66 28%,
-      #011b66 56%,
-      rgba(1, 27, 102, 0.35) 66%,
-      transparent 76%),
-    url("/assets/images/neurobe-new/image 31.png");
+      #02dec4 0%,
+      #015fc6 55%,
+      transparent 76%
+      ),
+    url("/assets/images/neurobe-new/image 31.png")
+    ; */
   background-size: 100% 100%, 100% 100%, 260px auto;
   background-position: top center, top center, bottom center;
   background-repeat: no-repeat;
@@ -30,7 +30,7 @@
 }
 
 .neurobe-sidebar-usercard {
-  background: rgba(2, 11, 52, 0.82);
+  background: #007491;
   border: 1px solid rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(8px);
   border-radius: 14px;
@@ -43,21 +43,21 @@
 }
 
 .neurobe-sidebar-item:not([disabled]):hover {
-  background: rgba(255, 255, 255, 0.11);
+  background: rgba(255, 255, 255, 0.226);
   color: #ffffff;
 }
 
 .neurobe-sidebar-item-active {
-  background: linear-gradient(90deg, #1c09f9 0%, #4620fd 52%, #7032f7 100%) !important;
-  color: #ffffff !important;
-  box-shadow:
+  background: #fff !important;
+  color: #003d8e!important;
+  /* box-shadow:
     0 6px 18px rgba(70, 32, 253, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    inset 0 1px 0 rgba(255, 255, 255, 0.2); */
 }
 
 .neurobe-sidebar-item-active:hover {
-  background: linear-gradient(90deg, #1c09f9 0%, #4620fd 52%, #7032f7 100%) !important;
-  color: #ffffff !important;
+  background: #fff !important;
+  color: #003d8e!important;
 }
 
 .neurobe-header-bar {
@@ -81,7 +81,7 @@
 
 .neurobe-header-search:focus-within {
   background: #ffffff;
-  border-color: #6366f1;
+  border-color: #0178ca;
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
 }
 
@@ -213,6 +213,7 @@
 .neurobe-sidebar-item-active,
 .neurobe-sidebar-item-active span {
   font-weight: 700;
+  color: #003d8e!important;
 }
 
 .neurobe-header-greeting,

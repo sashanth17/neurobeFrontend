@@ -117,7 +117,7 @@ const AddSubtopicModal = ({
         {/* Header */}
         <div className="flex items-center justify-between border-b px-6 py-4 dark:border-gray-700">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50 text-[#003d8e] dark:bg-indigo-950/40 dark:text-indigo-400">
               <BookOpen className="h-4 w-4" />
             </span>
             <div>
@@ -154,7 +154,7 @@ const AddSubtopicModal = ({
               value={subtopicCode}
               onChange={(e) => setSubtopicCode(e.target.value)}
               placeholder="e.g. 1.1.1"
-              className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 focus:!border-[#0178ca] focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
             />
           </div>
 
@@ -171,7 +171,7 @@ const AddSubtopicModal = ({
                 if (error) setError("");
               }}
               placeholder="Enter subtopic title"
-              className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 focus:!border-[#0178ca] focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
             />
           </div>
 
@@ -187,7 +187,7 @@ const AddSubtopicModal = ({
                 step="0.5"
                 value={hours}
                 onChange={(e) => setHours(e.target.value)}
-                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 focus:!border-[#0178ca] focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
               />
             </div>
             <div>
@@ -233,7 +233,7 @@ const AddSubtopicModal = ({
                   }
                 }}
                 placeholder="Add concept or micro-topic and press Enter"
-                className="flex-1 rounded-lg border border-gray-200 px-3 py-1.5 text-xs text-gray-900 focus:border-indigo-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                className="flex-1 rounded-lg border border-gray-200 px-3 py-1.5 text-xs text-gray-900 focus:!border-[#0178ca] focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
               />
               <button
                 type="button"

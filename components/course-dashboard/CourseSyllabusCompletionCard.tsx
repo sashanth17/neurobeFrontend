@@ -68,11 +68,14 @@ export default function CourseSyllabusCompletionCard({
   const chartOptions: any = useMemo(
     () => ({
       chart: { type: "bar", stacked: true, toolbar: { show: false }, fontFamily: "inherit" },
-      colors: ["#2E24F6", "#f59e0b", "#ef4444"],
+      colors: ["#345df0", "#ff9517", "#ee433d"],
+      fill: { opacity: 1 },
       plotOptions: {
         bar: {
-          borderRadius: 4,
-          columnWidth: "44%",
+          borderRadius: 6,
+          borderRadiusApplication: "end",
+          borderRadiusWhenStacked: "last",
+          columnWidth: "26%",
           dataLabels: {
             total: {
               enabled: true,
@@ -97,11 +100,15 @@ export default function CourseSyllabusCompletionCard({
       },
       xaxis: {
         categories,
+        axisBorder: { show: true, color: "rgba(15, 23, 42, 0.3)", height: 1 },
+        axisTicks: { show: true, color: "rgba(15, 23, 42, 0.2)" },
         labels: { style: { fontSize: "10px", fontWeight: 600, colors: "#64748b" } },
       },
       yaxis: {
         min: 0,
         max: 100,
+        axisBorder: { show: true, color: "rgba(15, 23, 42, 0.3)", width: 1 },
+        axisTicks: { show: true, color: "rgba(15, 23, 42, 0.2)" },
         labels: { formatter: (v: number) => `${v}%`, style: { fontSize: "10px", colors: "#64748b" } },
       },
       grid: { borderColor: "#f1f5f9" },
@@ -130,28 +137,30 @@ export default function CourseSyllabusCompletionCard({
   );
 
   return (
-    <div className="ui-card !p-3.5 flex flex-col">
-      <div className="flex items-center justify-between gap-2 mb-2">
-        <div className="flex items-center gap-2">
-          <BookOpen className="w-4 h-4 text-[#2E24F6]" />
-          <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100">
+    <div className="ui-card flex flex-col">
+      <div className="ui-card-header mb-3">
+        <div className="flex items-center gap-2.5">
+          <div className="ui-icon-badge">
+            <BookOpen />
+          </div>
+          <h3 className="section-ti">
             Classroom Syllabus Completion (%)
           </h3>
         </div>
-        <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+        <span className="ui-badge-code">
           Total Topics: {data?.total_topics ?? 0}
         </span>
       </div>
 
-      <div className="min-h-[190px] flex items-center justify-center">
+      <div className="min-h-[260px] flex items-center justify-center">
         {loading ? (
-          <Loader2 className="w-5 h-5 animate-spin text-[#2E24F6]" />
+          <Loader2 className="w-5 h-5 animate-spin text-[#003d8e]" />
         ) : classrooms.length > 0 ? (
           <div className="w-full">
-            <ReactApexChart options={chartOptions} series={series} type="bar" height={195} />
+            <ReactApexChart options={chartOptions} series={series} type="bar" height={265} />
           </div>
         ) : (
-          <p className="text-xs text-slate-400 font-medium">No classrooms selected</p>
+          <p className="no-content-text">No classrooms selected</p>
         )}
       </div>
     </div>

@@ -43,7 +43,7 @@ const StepCircle = ({ step, status }: { step: Step; status: StepStatus }) => {
   }
 
   return (
-    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[10px] font-bold !text-indigo-700 dark:bg-indigo-950/60 dark:!text-indigo-300">
+    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[10px] font-bold !text-[#002a4b] dark:bg-indigo-950/60 dark:!text-indigo-300">
       {step.number}
     </span>
   );
@@ -73,9 +73,8 @@ const ImportProgressStepper = ({
           }
         >
           <span
-            className={`h-1.5 w-1.5 rounded-full ${
-              isComplete ? "bg-emerald-500" : "bg-[#2E24F6]"
-            }`}
+            className={`h-1.5 w-1.5 rounded-full ${isComplete ? "bg-emerald-500" : "bg-[#015fc6]"
+              }`}
           />
           <span>{statusLabel}</span>
         </span>
@@ -90,13 +89,12 @@ const ImportProgressStepper = ({
           return (
             <div key={step.number} className="flex flex-1 flex-col items-center gap-2.5 lg:flex-row">
               <div
-                className={`ui-tab-pill-2 w-full flex-1 justify-start ${
-                  status === "active"
+                className={`ui-tab-pill-2 w-full flex-1 justify-start ${status === "active"
                     ? "ui-tab-pill-2-active"
                     : status === "completed"
-                    ? "!border !border-emerald-200 !bg-emerald-50 !text-emerald-700 dark:!border-emerald-800 dark:!bg-emerald-950/40 dark:!text-emerald-300"
-                    : "ui-tab-pill-2-idle"
-                }`}
+                      ? "!border !border-emerald-200 !bg-emerald-50 !text-emerald-700 dark:!border-emerald-800 dark:!bg-emerald-950/40 dark:!text-emerald-300"
+                      : "ui-tab-pill-2-idle"
+                  }`}
               >
                 <StepCircle step={step} status={status} />
                 <span className="truncate">{step.label}</span>

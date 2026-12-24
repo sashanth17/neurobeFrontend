@@ -282,23 +282,23 @@ const MyAssignedCourses = () => {
   return (
     <div className="min-h-screen space-y-3 pb-8">
       {/* ── Compact 10% Top Panel ── */}
-      <div className="ui-card !py-2 !px-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="ui-card !py-3 !px-4 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex min-w-0 items-center gap-2.5">
           {mainTab === "courses" ? (
-            <BookOpen className="h-5 w-5 text-[#2E24F6] shrink-0" />
+            <BookOpen className="ui-icon-badge-2 shrink-0" />
           ) : (
-            <Building2 className="h-5 w-5 text-[#6E33F9] shrink-0" />
+            <Building2 className="h-6 w-6 text-[#6E33F9] shrink-0" />
           )}
-          <h1 className="text-sm font-extrabold text-slate-800 dark:text-slate-100 truncate">
+          <h1 className="section-ti truncate">
             {mainTab === "courses" ? "My Assigned Courses" : "My Assigned Departments"}
           </h1>
-          <span className={`${mainTab === "courses" ? "ui-badge-code" : "ui-badge-purple"} !text-[10px] !py-0.5 !px-1.5 shrink-0`}>
+          <span className={`${mainTab === "courses" ? "ui-badge-code" : "ui-badge-purple"} shrink-0`}>
             {mainTab === "courses"
               ? `${summary.total_courses} Enrolled`
               : `${deptList.length} Assigned`}
           </span>
           {mainTab === "courses" && lastRefreshed && (
-            <span className="text-[11px] text-slate-400 hidden sm:inline">
+            <span className="ui-muted-text hidden sm:inline">
               • Updated{" "}
               {lastRefreshed.toLocaleTimeString([], {
                 hour: "2-digit",
@@ -308,16 +308,16 @@ const MyAssignedCourses = () => {
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto">
+        <div className="flex items-center gap-2 overflow-x-auto">
           {mainTab === "departments" && !selectedDeptForDashboard && (
-            <>
+            <div className="ui-tab-bar-in !flex-nowrap !gap-0.5 !p-0.5">
               <button
                 type="button"
                 onClick={() => setDeptSubTab("dashboard")}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold whitespace-nowrap cursor-pointer transition ${
+                className={`ui-tab-pill cursor-pointer whitespace-nowrap !px-3 !py-1.5 !text-xs ${
                   deptSubTab === "dashboard"
-                    ? "bg-[#2E24F6] text-white shadow-xs"
-                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    ? "ui-tab-pill-active"
+                    : "ui-tab-pill-idle"
                 }`}
               >
                 <LayoutDashboard className="w-3.5 h-3.5" />
@@ -326,23 +326,23 @@ const MyAssignedCourses = () => {
               <button
                 type="button"
                 onClick={() => setDeptSubTab("po-attainment")}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold whitespace-nowrap cursor-pointer transition ${
+                className={`ui-tab-pill cursor-pointer whitespace-nowrap !px-3 !py-1.5 !text-xs ${
                   deptSubTab === "po-attainment"
-                    ? "bg-[#2E24F6] text-white shadow-xs"
-                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    ? "ui-tab-pill-active"
+                    : "ui-tab-pill-idle"
                 }`}
               >
                 <Grid3X3 className="w-3.5 h-3.5" />
                 <span>PO Attainment</span>
               </button>
-            </>
+            </div>
           )}
 
           <button
             type="button"
             onClick={mainTab === "courses" ? fetchCourses : fetchAssignedDepartments}
             disabled={mainTab === "courses" ? loading : deptLoading}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1 text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition ml-1"
+            className="ui-btn-secondary-sm cursor-pointer"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${
@@ -901,7 +901,7 @@ const MyAssignedCourses = () => {
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="flex items-start justify-between gap-3 border-b border-slate-100 bg-[#f9faff] px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 bg-[#fff] px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
               <div className="flex min-w-0 flex-1 items-start gap-3">
                 <div className="ui-icon-badge mt-0.5 shrink-0 rounded-xl bg-purple-100/80 dark:bg-purple-950/60">
                   <Building2 className="h-5 w-5" />

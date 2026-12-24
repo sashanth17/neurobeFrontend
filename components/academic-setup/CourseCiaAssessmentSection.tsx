@@ -62,12 +62,12 @@ const isTemplateFullyAssembled = (tmpl: QuestionPaperTemplate | null): boolean =
     const struct =
       typeof q.sub_question_structure === "string"
         ? (() => {
-            try {
-              return JSON.parse(q.sub_question_structure);
-            } catch {
-              return null;
-            }
-          })()
+          try {
+            return JSON.parse(q.sub_question_structure);
+          } catch {
+            return null;
+          }
+        })()
         : q.sub_question_structure;
 
     const qType = (q.question_type || "direct").toLowerCase();
@@ -421,7 +421,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
     <div className="ui-card-bg space-y-4">
       {/* ── Top Bar: ONLY TWO BUTTONS (CIA Assessments & Create New Assessment) ── */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between gap-2 w-full">
           <button
             type="button"
             onClick={() => {
@@ -429,18 +429,16 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
               setActiveAssessment(null);
               setSelectedTemplateId(null);
             }}
-            className={`ui-tab-pill-2 cursor-pointer ${
-              flowStep === "list" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
-            }`}
+            className={`ui-tab-pill-2 cursor-pointer ${flowStep === "list" ? "text-xs font-semibold " : "ui-tab-pill-2-idle"
+              }`}
           >
             <FileCheck className="h-4 w-4" />
-            <span>CIA Assessments</span>
+            <span className="underline underline-offset-4">CIA Assessments</span>
             <span
-              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                flowStep === "list"
-                  ? "bg-white/20 !text-white"
-                  : "bg-indigo-100 !text-indigo-700 dark:bg-indigo-950/60 dark:!text-indigo-300"
-              }`}
+              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${flowStep === "list"
+                ? "bg-color2 !text-white"
+                : "bg-indigo-100 !text-[#002a4b] dark:bg-indigo-950/60 dark:!text-indigo-300"
+                }`}
             >
               {activeTests.length}
             </span>
@@ -450,9 +448,8 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
             type="button"
             disabled={creatingDraft}
             onClick={handleOpenCreateModal}
-            className={`ui-btn-primary !h-9 cursor-pointer ${
-              flowStep !== "list" ? "ring-2 ring-indigo-300 dark:ring-indigo-700" : ""
-            }`}
+            className={`ui-btn-primary !h-9 cursor-pointer ${flowStep !== "list" ? "ring-2 ring-indigo-300 dark:ring-indigo-700" : ""
+              }`}
           >
             {creatingDraft ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -482,18 +479,16 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
               <button
                 type="button"
                 onClick={() => setTestListTab("active")}
-                className={`ui-tab-pill !px-3 !py-1 !text-xs cursor-pointer ${
-                  testListTab === "active" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
-                }`}
+                className={`ui-tab-pill !px-3 !py-1 !text-xs cursor-pointer ${testListTab === "active" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                  }`}
               >
                 <span>Active ({activeTests.length})</span>
               </button>
               <button
                 type="button"
                 onClick={() => setTestListTab("archived")}
-                className={`ui-tab-pill !px-3 !py-1 !text-xs cursor-pointer ${
-                  testListTab === "archived" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
-                }`}
+                className={`ui-tab-pill !px-3 !py-1 !text-xs cursor-pointer ${testListTab === "archived" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                  }`}
               >
                 <span>Archived ({archivedTests.length})</span>
               </button>
@@ -589,7 +584,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                             populateScheduleForm(test);
                             setFlowStep("schedule");
                           }}
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 cursor-pointer"
+                          className="p-1.5 rounded-lg text-slate-500 hover:text-[#003d8e] hover:bg-indigo-50 dark:hover:bg-indigo-950/40 cursor-pointer"
                         >
                           <Edit3 className="h-3.5 w-3.5" />
                         </button>
@@ -696,9 +691,8 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
             <button
               type="button"
               onClick={() => setFlowStep("template_selection")}
-              className={`ui-tab-pill-2 !py-1 !px-2 !text-[11px] cursor-pointer ${
-                flowStep === "template_selection" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
-              }`}
+              className={`ui-tab-pill-2 !py-1 !px-2 !text-[11px] cursor-pointer ${flowStep === "template_selection" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
+                }`}
             >
               <span>1. Template</span>
               {selectedTemplateId && <CheckCircle2 className="h-3 w-3 text-emerald-400" />}
@@ -708,9 +702,8 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
               type="button"
               disabled={!selectedTemplateId}
               onClick={() => selectedTemplateId && setFlowStep("assembly")}
-              className={`ui-tab-pill-2 !py-1 !px-2 !text-[11px] cursor-pointer ${
-                flowStep === "assembly" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
-              } ${!selectedTemplateId ? "opacity-50 cursor-not-allowed" : ""}`}
+              className={`ui-tab-pill-2 !py-1 !px-2 !text-[11px] cursor-pointer ${flowStep === "assembly" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
+                } ${!selectedTemplateId ? "opacity-50 cursor-not-allowed" : ""}`}
             >
               <span>2. Assembly Studio</span>
             </button>
@@ -724,9 +717,8 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                   : "Assign questions to all template slots in Assembly Studio first"
               }
               onClick={() => canSchedule && setFlowStep("schedule")}
-              className={`ui-tab-pill-2 !py-1 !px-2 !text-[11px] ${
-                flowStep === "schedule" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
-              } ${!canSchedule ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+              className={`ui-tab-pill-2 !py-1 !px-2 !text-[11px] ${flowStep === "schedule" ? "ui-tab-pill-2-active" : "ui-tab-pill-2-idle"
+                } ${!canSchedule ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
             >
               <span>3. Schedule &amp; Sections</span>
             </button>
@@ -756,10 +748,9 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                 <h3 className="section-ti">{activeAssessment.test_name}</h3>
                 <span className="ui-badge-code">{activeAssessment.test_code}</span>
                 <span
-                  className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
-                    STATE_BADGE_MAP[activeAssessment.current_state || ""] ||
+                  className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${STATE_BADGE_MAP[activeAssessment.current_state || ""] ||
                     STATE_BADGE_MAP["Pending Schedule"]
-                  }`}
+                    }`}
                 >
                   {(activeAssessment.current_state || activeAssessment.status) === "Approved"
                     ? "Assembly Completed"
@@ -800,7 +791,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
             </div>
             <div className="ui-subcard !p-3">
               <p className="text-[11px] font-semibold text-slate-500 uppercase">Extraction Jobs</p>
-              <p className="text-xl font-bold text-indigo-600 mt-1">
+              <p className="text-xl font-bold text-[#003d8e] mt-1">
                 {activeAssessment.extraction_jobs_count ?? 0}
               </p>
             </div>
@@ -887,7 +878,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
           <div className="ui-card space-y-3 lg:col-span-2">
             <div className="ui-card-header">
               <div className="flex items-center gap-2">
-                <Layers className="h-4 w-4 text-indigo-600" />
+                <Layers className="h-4 w-4 text-[#003d8e]" />
                 <div>
                   <h3 className="section-ti">
                     Select or Manage Templates ({templates.length})
@@ -895,7 +886,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                   {activeAssessment && (
                     <p className="section-mini-cap">
                       Assigning template for:{" "}
-                      <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                      <span className="font-bold text-[#003d8e] dark:text-indigo-400">
                         {activeAssessment.test_name} ({activeAssessment.test_code})
                       </span>
                     </p>
@@ -909,7 +900,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
 
             {templatesLoading ? (
               <div className="py-8 flex justify-center">
-                <Loader2 className="h-6 w-6 animate-spin text-indigo-600" />
+                <Loader2 className="h-6 w-6 animate-spin text-[#003d8e]" />
               </div>
             ) : templates.length === 0 ? (
               <div className="ui-empty-state !py-8">
@@ -924,83 +915,82 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                     (t) => t.question_paper_template_id === tmpl.id
                   );
                   return (
-                  <div
-                    key={tmpl.id}
-                    className={`ui-subcard !p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
-                      selectedTemplateId === tmpl.id ? "border-indigo-500 bg-indigo-50/30" : ""
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h4 className="card-ti truncate">{tmpl.template_name}</h4>
-                        <span className="ui-badge-code !text-[10px]">
-                          {tmpl.total_maximum_marks} Marks
-                        </span>
-                        <span className="ui-badge-purple !text-[10px] uppercase">
-                          {tmpl.status || "drafted"}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2 flex-wrap mt-1">
-                        <p className="ui-muted-text truncate">
-                          {tmpl.sections?.length || 0} Sections •{" "}
-                          {tmpl.sections?.reduce((a, s) => a + (s.questions?.length || 0), 0) || 0} Questions
-                        </p>
-                        {assignedCias.length > 0 ? (
-                          assignedCias.map((cia) => (
-                            <span
-                              key={cia.id}
-                              className="inline-flex items-center gap-1 rounded-md bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700 dark:text-indigo-300"
-                            >
-                              Assigned to: {cia.test_name} ({cia.test_code})
-                            </span>
-                          ))
-                        ) : (
-                          <span className="inline-flex items-center rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400">
-                            Not assigned to any CIA
+                    <div
+                      key={tmpl.id}
+                      className={`ui-subcard !p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${selectedTemplateId === tmpl.id ? "!border-[#0178ca] bg-indigo-50/30" : ""
+                        }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h4 className="card-ti truncate">{tmpl.template_name}</h4>
+                          <span className="ui-badge-code !text-[10px]">
+                            {tmpl.total_maximum_marks} Marks
                           </span>
-                        )}
+                          <span className="ui-badge-purple !text-[10px] uppercase">
+                            {tmpl.status || "drafted"}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 flex-wrap mt-1">
+                          <p className="ui-muted-text truncate">
+                            {tmpl.sections?.length || 0} Sections •{" "}
+                            {tmpl.sections?.reduce((a, s) => a + (s.questions?.length || 0), 0) || 0} Questions
+                          </p>
+                          {assignedCias.length > 0 ? (
+                            assignedCias.map((cia) => (
+                              <span
+                                key={cia.id}
+                                className="inline-flex items-center gap-1 rounded-md bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700 dark:text-indigo-300"
+                              >
+                                Assigned to: {cia.test_name} ({cia.test_code})
+                              </span>
+                            ))
+                          ) : (
+                            <span className="inline-flex items-center rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                              Not assigned to any CIA
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          title="Edit Template (creates a new copy if already assigned)"
+                          onClick={() => {
+                            setEditingTemplate(tmpl);
+                            setIsCreateTemplateModalOpen(true);
+                          }}
+                          className="ui-btn-secondary-sm cursor-pointer"
+                        >
+                          <Edit3 className="h-3.5 w-3.5" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={templateActionId === tmpl.id}
+                          title="Delete Template"
+                          onClick={() => handleDeleteTemplate(tmpl.id)}
+                          className="ui-btn-secondary-sm !text-rose-600 hover:!bg-rose-50 cursor-pointer"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={assigningTemplate}
+                          onClick={() => handleSelectTemplateForAssessment(tmpl.id)}
+                          className="ui-btn-primary-sm cursor-pointer"
+                        >
+                          {assigningTemplate ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <>
+                              <span>Use Template</span>
+                              <ArrowRight className="h-3.5 w-3.5" />
+                            </>
+                          )}
+                        </button>
                       </div>
                     </div>
-
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        title="Edit Template (updates all CIAs using this template)"
-                        onClick={() => {
-                          setEditingTemplate(tmpl);
-                          setIsCreateTemplateModalOpen(true);
-                        }}
-                        className="ui-btn-secondary-sm cursor-pointer"
-                      >
-                        <Edit3 className="h-3.5 w-3.5" />
-                        <span>Edit</span>
-                      </button>
-                      <button
-                        type="button"
-                        disabled={templateActionId === tmpl.id}
-                        title="Delete Template"
-                        onClick={() => handleDeleteTemplate(tmpl.id)}
-                        className="ui-btn-secondary-sm !text-rose-600 hover:!bg-rose-50 cursor-pointer"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        disabled={assigningTemplate}
-                        onClick={() => handleSelectTemplateForAssessment(tmpl.id)}
-                        className="ui-btn-primary-sm cursor-pointer"
-                      >
-                        {assigningTemplate ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <>
-                            <span>Use Template</span>
-                            <ArrowRight className="h-3.5 w-3.5" />
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </div>
                   );
                 })}
               </div>
@@ -1213,7 +1203,7 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
           <div className="ui-subcard !p-3 space-y-2">
             <label className="ui-label">Assign Sections (Course Instances)</label>
             {instancesLoading ? (
-              <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
+              <Loader2 className="h-4 w-4 animate-spin text-[#003d8e]" />
             ) : availableInstances.length === 0 ? (
               <p className="text-xs text-slate-400">No sections found for this course.</p>
             ) : (
@@ -1225,11 +1215,10 @@ export const CourseCiaAssessmentSection: React.FC<CourseCiaAssessmentSectionProp
                       key={inst.id}
                       type="button"
                       onClick={() => toggleSectionInstance(inst.id)}
-                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold cursor-pointer transition ${
-                        checked
-                          ? "bg-indigo-600 text-white border-indigo-600"
-                          : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"
-                      }`}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold cursor-pointer transition ${checked
+                        ? "bg-indigo-600 text-white border-indigo-600"
+                        : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"
+                        }`}
                     >
                       <span>
                         {inst.course_instance_name || inst.section_name || inst.instance_name || `Section #${inst.id}`}

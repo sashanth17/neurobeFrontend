@@ -69,18 +69,16 @@ export const CourseSelectorView: React.FC<CourseSelectorViewProps> = ({
           <button
             type="button"
             onClick={() => onRoleFilterChange("all")}
-            className={`ui-tab-pill flex items-center gap-1.5 ${
-              roleFilter === "all" ? "ui-tab-pill-active" : "ui-tab-pill-inactive"
-            }`}
+            className={`ui-tab-pill flex items-center gap-1.5 ${roleFilter === "all" ? "ui-tab-pill-active" : "ui-tab-pill-inactive"
+              }`}
           >
             <BookOpen className="h-3.5 w-3.5" />
             <span>All Courses</span>
             <span
-              className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
-                roleFilter === "all"
+              className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${roleFilter === "all"
                   ? "bg-white/20 text-white"
-                  : "bg-[#EEF2FF] text-[#2E24F6] dark:bg-slate-800 dark:text-slate-300"
-              }`}
+                  : "bg-[#d3f4ff] text-[#003d8e] dark:bg-slate-800 dark:text-slate-300"
+                }`}
             >
               {courses.length}
             </span>
@@ -89,18 +87,16 @@ export const CourseSelectorView: React.FC<CourseSelectorViewProps> = ({
           <button
             type="button"
             onClick={() => onRoleFilterChange("coordinator")}
-            className={`ui-tab-pill flex items-center gap-1.5 ${
-              roleFilter === "coordinator" ? "ui-tab-pill-active" : "ui-tab-pill-inactive"
-            }`}
+            className={`ui-tab-pill flex items-center gap-1.5 ${roleFilter === "coordinator" ? "ui-tab-pill-active" : "ui-tab-pill-inactive"
+              }`}
           >
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>Coordinated</span>
             <span
-              className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
-                roleFilter === "coordinator"
+              className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${roleFilter === "coordinator"
                   ? "bg-white/20 text-white"
                   : "bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300"
-              }`}
+                }`}
             >
               {coordinatorCount}
             </span>
@@ -109,18 +105,16 @@ export const CourseSelectorView: React.FC<CourseSelectorViewProps> = ({
           <button
             type="button"
             onClick={() => onRoleFilterChange("instructor")}
-            className={`ui-tab-pill flex items-center gap-1.5 ${
-              roleFilter === "instructor" ? "ui-tab-pill-active" : "ui-tab-pill-inactive"
-            }`}
+            className={`ui-tab-pill flex items-center gap-1.5 ${roleFilter === "instructor" ? "ui-tab-pill-active" : "ui-tab-pill-inactive"
+              }`}
           >
             <UserCheck className="h-3.5 w-3.5" />
             <span>Instructor</span>
             <span
-              className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
-                roleFilter === "instructor"
+              className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${roleFilter === "instructor"
                   ? "bg-white/20 text-white"
                   : "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
-              }`}
+                }`}
             >
               {instructorCount}
             </span>
@@ -214,7 +208,7 @@ export const CourseSelectorView: React.FC<CourseSelectorViewProps> = ({
                         </span>
                       </div>
                       <span className="ui-badge-neutral !inline-flex !items-center !gap-1 !rounded-full">
-                        <Sparkles className="h-2.5 w-2.5 text-[#2E24F6]" />
+                        <Sparkles className="h-2.5 w-2.5 text-[#003d8e]" />
                         <span>AI Ready</span>
                       </span>
                     </div>
@@ -225,7 +219,7 @@ export const CourseSelectorView: React.FC<CourseSelectorViewProps> = ({
                     </h3>
 
                     {/* Info grid */}
-                    <div className="ui-subcard mt-2.5 grid grid-cols-2 gap-1.5 !bg-[#f9faff] !p-2.5 text-[11px] text-slate-600 dark:!bg-slate-800/60 dark:text-slate-300">
+                    <div className="ui-subcard mt-2.5 grid grid-cols-2 gap-1.5 !bg-[#fff] !p-2.5 text-[11px] text-slate-600 dark:!bg-slate-800/60 dark:text-slate-300">
                       <div className="flex items-center gap-1 truncate">
                         <GraduationCap className="h-3 w-3 shrink-0 text-slate-400" />
                         <span className="truncate">{course.programme || "UG"}</span>
@@ -245,13 +239,13 @@ export const CourseSelectorView: React.FC<CourseSelectorViewProps> = ({
                     </div>
 
                     {/* Question Pool Progress */}
-                    <div className="ui-subcard mt-2.5 !border-indigo-100 !bg-[#EEF2FF]/45 !p-2.5 dark:!border-slate-800 dark:!bg-indigo-950/20">
+                    <div className="ui-subcard mt-2.5 !border-indigo-100 !bg-[#d3f4ff]/45 !p-2.5 dark:!border-slate-800 dark:!bg-indigo-950/20">
                       <div className="flex items-center justify-between text-[11px]">
                         <span className="font-semibold text-slate-700 dark:text-slate-300">MCQ Pool</span>
-                        <span className="font-bold text-[#2E24F6] dark:text-indigo-400">{totalQ} Qs ({approvedQ} Approved)</span>
+                        <span className="font-bold text-[#003d8e] dark:text-indigo-400">{totalQ} Qs ({approvedQ} Approved)</span>
                       </div>
                       <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
-                        <div className="h-full rounded-full bg-[#1D0EFF] transition-all" style={{ width: `${pct}%` }} />
+                        <div className="h-full rounded-full bg-[#015fc6] transition-all" style={{ width: `${pct}%` }} />
                       </div>
                     </div>
                   </div>

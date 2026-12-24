@@ -319,7 +319,7 @@ const AddUserModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-500 shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-500 shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-[#003d8e] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
           >
             <X className="h-4 w-4" />
           </button>
@@ -347,9 +347,9 @@ const AddUserModal = ({
                 onChange={(e) => set("password", e.target.value)}
                 rightIcon={
                   showPassword ? (
-                    <EyeOff className="h-4 w-4 text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400" />
+                    <EyeOff className="h-4 w-4 text-slate-500 hover:text-[#003d8e] dark:hover:text-indigo-400" />
                   ) : (
-                    <Eye className="h-4 w-4 text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400" />
+                    <Eye className="h-4 w-4 text-slate-500 hover:text-[#003d8e] dark:hover:text-indigo-400" />
                   )
                 }
                 rightIconOnlick={() => setShowPassword((prev) => !prev)}
@@ -386,8 +386,8 @@ const AddUserModal = ({
               <CustomSelect variant="ui" title="Status" options={statusOpts} value={form.status} onChange={(v) => set("status", v)} placeholder="Active" />
 
               {/* Info notice */}
-              <div className="flex items-start gap-2.5 rounded-2xl border border-indigo-200/80 bg-[#EEF2FF]/60 px-4 py-3 dark:border-indigo-900/50 dark:bg-indigo-950/30">
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#2E24F6] dark:text-indigo-400" />
+              <div className="flex items-start gap-2.5 rounded-2xl border border-indigo-200/80 bg-[#d3f4ff]/60 px-4 py-3 dark:border-indigo-900/50 dark:bg-indigo-950/30">
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#003d8e] dark:text-indigo-400" />
                 <p className="text-xs font-medium leading-relaxed text-[#111044] dark:text-indigo-200">
                   Upon saving, an automated welcome email with initial temporary access credentials and OBC clearance will be queued for immediate delivery.
                 </p>

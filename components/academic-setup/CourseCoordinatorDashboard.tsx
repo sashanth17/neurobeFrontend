@@ -113,7 +113,7 @@ export default function CourseCoordinatorDashboard({
     () => ({
       chart: { type: "pie", toolbar: { show: false }, fontFamily: "inherit" },
       labels: ["With Viva", "Without Viva"],
-      colors: ["#2E24F6", "#94a3b8"],
+      colors: ["#003d8e", "#94a3b8"],
       legend: { show: false },
       dataLabels: { enabled: false },
       stroke: { width: 1 },
@@ -125,7 +125,7 @@ export default function CourseCoordinatorDashboard({
   if (loading) {
     return (
       <div className="w-full flex items-center justify-center py-16">
-        <Loader2 className="w-7 h-7 animate-spin text-[#2E24F6]" />
+        <Loader2 className="w-7 h-7 animate-spin text-[#003d8e]" />
       </div>
     );
   }
@@ -133,142 +133,122 @@ export default function CourseCoordinatorDashboard({
   return (
     <div className="w-full flex flex-col gap-4">
       {/* ── Always-Visible Sticky Parent Section (#1 Classroom Filter + #2 Summary Cards) ── */}
-      <div className="sticky top-0 z-10 flex flex-col gap-2.5 py-1 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm">
-        {/* #2: Small Summary Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5">
-          <div className="ui-card !p-2.5 flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center flex-shrink-0">
-              <GraduationCap className="w-4 h-4 text-[#2E24F6]" />
-            </div>
+      <div className="sticky top-0 z-10 flex flex-col gap-3 py-1  dark:bg-slate-950/95 backdrop-blur-sm">
+        {/* #2: Summary Stat Cards (matching Syllabus tab stat-card classes) */}
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 auto-rows-fr gap-3">
+          <div className="stat-card stat-card-indigo">
+            <GraduationCap
+              aria-hidden="true"
+              className="h-8 w-8 shrink-0 text-color2 dark:text-indigo-400"
+            />
             <div className="min-w-0">
-              <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate">
-                Classrooms
-              </div>
-              <div className="text-sm font-extrabold text-slate-800 dark:text-slate-100">
+              <p className="stat-value">
                 {summary.total_classrooms ?? 0}
-                <span className="ml-1 text-[10px] font-medium text-slate-400">
+                <span className="ml-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
                   / {summary.all_classrooms_count ?? allClassrooms.length}
                 </span>
-              </div>
+              </p>
+              <p className="stat-label truncate">Classrooms</p>
             </div>
           </div>
 
-          <div className="ui-card !p-2.5 flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 flex items-center justify-center flex-shrink-0">
-              <UserCheck className="w-4 h-4 text-emerald-600" />
-            </div>
+          <div className="stat-card stat-card-emerald">
+            <UserCheck
+              aria-hidden="true"
+              className="h-8 w-8 shrink-0 text-[#ba3de7] dark:text-[#ba3de7] dark:text-emerald-400"
+            />
             <div className="min-w-0">
-              <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate">
-                Faculties Assigned
-              </div>
-              <div className="text-sm font-extrabold text-slate-800 dark:text-slate-100">
+              <p className="stat-value">
                 {summary.total_faculties_assigned ?? 0}
-              </div>
+              </p>
+              <p className="stat-label truncate">Faculties Assigned</p>
             </div>
           </div>
 
-          <div className="ui-card !p-2.5 flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 flex items-center justify-center flex-shrink-0">
-              <Users className="w-4 h-4 text-amber-600" />
-            </div>
+          <div className="stat-card stat-card-amber">
+            <Users
+              aria-hidden="true"
+              className="h-8 w-8 shrink-0 text-amber-500 dark:text-amber-400"
+            />
             <div className="min-w-0">
-              <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate">
-                Students Assigned
-              </div>
-              <div className="text-sm font-extrabold text-slate-800 dark:text-slate-100">
+              <p className="stat-value">
                 {summary.total_students_assigned ?? 0}
-              </div>
+              </p>
+              <p className="stat-label truncate">Students Assigned</p>
             </div>
           </div>
 
-          <div className="ui-card !p-2.5 flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-sky-50 dark:bg-sky-950/60 flex items-center justify-center flex-shrink-0">
-              <CheckCircle2 className="w-4 h-4 text-sky-600" />
-            </div>
+          <div className="stat-card stat-card-cyan">
+            <CheckCircle2
+              aria-hidden="true"
+              className="h-8 w-8 shrink-0 text-teal-600 dark:text-teal-400"
+            />
             <div className="min-w-0">
-              <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate">
-                CIA Completed
-              </div>
-              <div className="text-sm font-extrabold text-slate-800 dark:text-slate-100">
+              <p className="stat-value">
                 {summary.cia_completed_count ?? 0}
-                <span className="ml-1 text-[10px] font-medium text-slate-400">
+                <span className="ml-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
                   / {summary.cia_total_count ?? 0}
                 </span>
-              </div>
+              </p>
+              <p className="stat-label truncate">CIA Completed</p>
             </div>
           </div>
 
-          <div className="ui-card !p-2.5 flex items-center justify-between gap-2 col-span-2 md:col-span-1">
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-950/60 flex items-center justify-center flex-shrink-0">
-                <ClipboardCheck className="w-4 h-4 text-purple-600" />
-              </div>
+          <div className="stat-card stat-card-purple justify-between col-span-2 md:col-span-1">
+            <div className="flex items-center gap-3 min-w-0">
+              <ClipboardCheck
+                aria-hidden="true"
+                className="h-8 w-8 shrink-0 text-[#ea9e33] dark:text-purple-400"
+              />
               <div className="min-w-0">
-                <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate">
-                  MCQ Attended
-                </div>
-                <div className="text-sm font-extrabold text-slate-800 dark:text-slate-100 leading-tight">
+                <p className="stat-value">
                   {mcqAttended.total_attended}
-                  <span className="ml-1 text-[9px] font-medium text-slate-500 dark:text-slate-400">
-                    (Viva: {mcqAttended.with_viva_count} / No Viva: {mcqAttended.without_viva_count})
-                  </span>
-                </div>
+                  <span className="ml-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  (Viva: {mcqAttended.with_viva_count} / No Viva: {mcqAttended.without_viva_count})
+                </span>
+                </p>
+                <p className="stat-label truncate">MCQ Attended</p>
+                {/* <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+                  Viva: {mcqAttended.with_viva_count} / No Viva: {mcqAttended.without_viva_count}
+                </p> */}
               </div>
             </div>
-            <div className="w-9 h-9 flex-shrink-0">
+            <div className="relative w-10 h-10 flex-shrink-0">
               {mcqPieSeries.some((v) => v > 0) ? (
-                <ReactApexChart options={mcqPieOptions} series={mcqPieSeries} type="pie" height={36} width={36} />
+                <ReactApexChart options={mcqPieOptions} series={mcqPieSeries} type="pie" height={40} width={40} />
               ) : (
-                <div className="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-700" />
+                <div className="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-700" />
               )}
             </div>
           </div>
         </div>
 
-        {/* #1: Extendable Classroom Filter Box */}
-        <div className="ui-card !p-2.5 flex flex-col gap-1.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-extrabold text-slate-700 dark:text-slate-200">
-              Classrooms Filter ({selectedInstanceIds?.length ?? 0}/{allClassrooms.length})
+        {/* #1: Compact Extendable Classroom Filter Bar */}
+        <div
+          className={`ui-card !py-2 !px-3.5 flex items-center gap-2.5 transition-all ${
+            filterExpanded ? "flex-wrap" : "flex-wrap sm:flex-nowrap justify-between"
+          }`}
+        >
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="section-ti-sec !text-xs whitespace-nowrap">
+              Classrooms
             </span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setSelectedInstanceIds(allClassrooms.map((c) => c.instance_id))}
-                className="text-[10px] font-bold text-[#2E24F6] hover:underline cursor-pointer"
-              >
-                All
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedInstanceIds([])}
-                className="text-[10px] font-bold text-slate-400 hover:text-slate-700 cursor-pointer"
-              >
-                Clear
-              </button>
-              <button
-                type="button"
-                onClick={() => setFilterExpanded((v) => !v)}
-                className="inline-flex items-center gap-1 rounded border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-              >
-                {filterExpanded ? (
-                  <>
-                    <Minimize2 className="w-2.5 h-2.5" />
-                    Normalize
-                  </>
-                ) : (
-                  <>
-                    <Maximize2 className="w-2.5 h-2.5" />
-                    Extend
-                  </>
-                )}
-              </button>
-            </div>
+            <span className="ui-badge-code !py-0.5 !px-1.5 !text-[10px] tabular-nums">
+              {selectedInstanceIds?.length ?? 0}/{allClassrooms.length}
+            </span>
+            {!filterExpanded && (
+              <span
+                aria-hidden="true"
+                className="hidden sm:inline-block h-5 w-px bg-slate-200 dark:bg-slate-700 ml-0.5"
+              />
+            )}
           </div>
 
           <div
-            className={`overflow-y-auto flex flex-wrap gap-1.5 pr-1 transition-all ${
-              filterExpanded ? "max-h-32" : "max-h-10"
+            className={`flex items-center gap-1.5 min-w-0 ${
+              filterExpanded
+                ? "order-3 w-full flex-wrap overflow-y-auto max-h-32 pt-2 border-t border-slate-100 dark:border-slate-800"
+                : "flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             }`}
           >
             {allClassrooms.length > 0 ? (
@@ -277,35 +257,69 @@ export default function CourseCoordinatorDashboard({
                 return (
                   <label
                     key={c.instance_id}
-                    className={`neurobe-filter-choice inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] font-semibold cursor-pointer transition ${
+                    className={`neurobe-filter-choice shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer transition whitespace-nowrap ${
                       checked
-                        ? "bg-indigo-50 border-indigo-300 text-[#2E24F6] dark:bg-indigo-950/60 dark:border-indigo-700 dark:text-indigo-300"
-                        : "bg-white border-slate-200 text-slate-600 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-400"
+                        ? "bg-sky-50 border-[#b8d4f4] text-[#003d8e] dark:bg-indigo-950/60 dark:border-indigo-700 dark:text-indigo-300"
+                        : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-400"
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleClassroom(c.instance_id)}
-                      className="accent-[#2E24F6] w-3 h-3 flex-shrink-0"
+                      className="accent-[#003d8e] w-3.5 h-3.5 flex-shrink-0"
                     />
                     <MarqueeFilterText
                       text={c.classroom_name}
                       tooltip={c.classroom_name}
-                      maxWidth={160}
+                      maxWidth={180}
                     />
                   </label>
                 );
               })
             ) : (
-              <span className="text-[11px] text-slate-400">No active classrooms mapped to this course</span>
+              <span className="no-content-text">No active classrooms mapped to this course</span>
             )}
+          </div>
+
+          <div className="flex items-center gap-1 shrink-0 ml-auto">
+            <button
+              type="button"
+              onClick={() => setSelectedInstanceIds(allClassrooms.map((c) => c.instance_id))}
+              className="ui-btn-ghost cursor-pointer !px-2 !py-1 !text-[11px]"
+            >
+              All
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedInstanceIds([])}
+              className="ui-btn-ghost cursor-pointer !px-2 !py-1 !text-[11px] !text-slate-500 dark:!text-slate-400"
+            >
+              Clear
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterExpanded((v) => !v)}
+              className="ui-btn-secondary-sm cursor-pointer !px-2.5 !py-1 !text-[11px]"
+            >
+              {filterExpanded ? (
+                <>
+                  <Minimize2 className="h-3 w-3" />
+                  <span>Normalize</span>
+                </>
+              ) : (
+                <>
+                  <Maximize2 className="h-3 w-3" />
+                  <span>Extend</span>
+                </>
+              )}
+            </button>
           </div>
         </div>
       </div>
 
       {/* ── #3, #4, #5, #6: Distributions & Per-Classroom K-Level Stats ── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-4 items-stretch">
         <CourseCiaDistributionCard
           courseId={courseId}
           selectedInstanceIds={selectedInstanceIds}

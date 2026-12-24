@@ -558,7 +558,7 @@ export const CreateTemplateModal: React.FC<CreateTemplateModalProps> = ({
           </div>
 
           {/* COURSE OUTCOME (CO) MARKS DISTRIBUTION & DYNAMIC BALANCER */}
-          <div className="ui-subcard space-y-3 border-indigo-200/80 bg-[#f9faff] p-4 dark:border-slate-800 dark:bg-slate-800/40">
+          <div className="ui-subcard space-y-3 border-indigo-200/80 bg-[#fff] p-4 dark:border-slate-800 dark:bg-slate-800/40">
             <div className="ui-card-header !pb-2.5">
               <div className="flex items-center gap-2">
                 <Award className="h-4 w-4 text-tabicon" />
@@ -753,7 +753,7 @@ export const CreateTemplateModal: React.FC<CreateTemplateModalProps> = ({
               return (
                 <div
                   key={secIdx}
-                  className="ui-subcard space-y-3 bg-[#f9faff] p-4 dark:bg-slate-800/40"
+                  className="ui-subcard space-y-3 bg-[#fff] p-4 dark:bg-slate-800/40"
                 >
                   <div className="ui-card-header !pb-3">
                     <div className="flex items-center gap-2 flex-1 min-w-[280px]">
@@ -941,7 +941,7 @@ export const CreateTemplateModal: React.FC<CreateTemplateModalProps> = ({
                                 }
                                 className={`w-full max-w-[92px] min-w-0 truncate rounded-lg border px-1.5 py-0.5 text-[11px] font-bold transition-all focus:outline-none cursor-pointer ${
                                   hasCo
-                                    ? "border-indigo-300 bg-[#EEF2FF] text-[#2E24F6] shadow-sm dark:border-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300"
+                                    ? "border-indigo-300 bg-[#d3f4ff] text-[#003d8e] shadow-sm dark:border-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300"
                                     : "border-slate-200 bg-white text-slate-400 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-400"
                                 }`}
                               >
@@ -965,7 +965,7 @@ export const CreateTemplateModal: React.FC<CreateTemplateModalProps> = ({
         </form>
 
         {/* Footer */}
-        <div className="ui-modal-footer !mt-0 flex-wrap justify-between border-t border-slate-100 bg-[#f9faff] px-5 py-3.5 dark:border-slate-800 dark:bg-slate-900 sm:px-6">
+        <div className="ui-modal-footer !mt-0 flex-wrap justify-between border-t border-slate-100 bg-[#fff] px-5 py-3.5 dark:border-slate-800 dark:bg-slate-900 sm:px-6">
           <p className="ui-muted-text">
             * All section and Course Outcome totals must match before saving.
           </p>

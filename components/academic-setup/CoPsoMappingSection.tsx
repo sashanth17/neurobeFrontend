@@ -387,27 +387,15 @@ export const CoPsoMappingSection: React.FC<CoPsoMappingSectionProps> = ({
   // Color helper for matrix values (0, 1, 2, 3)
   const renderScoreBadge = (score: number) => {
     if (score === 3) {
-      return (
-        <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-100 text-xs font-bold text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
-          3
-        </span>
-      );
+      return <span className="ui-level-circle-sm ui-level-high">3</span>;
     }
     if (score === 2) {
-      return (
-        <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-blue-100 text-xs font-bold text-blue-800 dark:bg-blue-950/70 dark:text-blue-300">
-          2
-        </span>
-      );
+      return <span className="ui-level-circle-sm ui-level-mid">2</span>;
     }
     if (score === 1) {
-      return (
-        <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-amber-100 text-xs font-bold text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">
-          1
-        </span>
-      );
+      return <span className="ui-level-circle-sm ui-level-low">1</span>;
     }
-    return <span className="text-xs font-medium text-slate-300 dark:text-slate-600">-</span>;
+    return <span className="ui-level-circle-sm ui-level-none">-</span>;
   };
 
   // ─────────────────────────────────────────────────────────────
@@ -495,7 +483,7 @@ export const CoPsoMappingSection: React.FC<CoPsoMappingSectionProps> = ({
           {/* Loading state */}
           {loadingDepts && (
             <div className="flex flex-col items-center justify-center py-12 text-center">
-              <RefreshCw className="mb-2 h-7 w-7 animate-spin text-indigo-600" />
+              <RefreshCw className="mb-2 h-7 w-7 animate-spin text-[#003d8e]" />
               <p className="card-ti">
                 Loading department mappings...
               </p>
@@ -552,7 +540,7 @@ export const CoPsoMappingSection: React.FC<CoPsoMappingSectionProps> = ({
 
                       {/* Department Name */}
                       <div>
-                        <h4 className="section-ti transition group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
+                        <h4 className="section-ti transition group-hover:text-[#003d8e] dark:group-hover:text-indigo-400">
                           {dept.department_name}
                         </h4>
                         <p className="ui-text-body mt-1">
@@ -570,7 +558,7 @@ export const CoPsoMappingSection: React.FC<CoPsoMappingSectionProps> = ({
                         <span>{dept.total_versions} version{dept.total_versions === 1 ? "" : "s"}</span>
                       </div>
 
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 transition group-hover:translate-x-0.5 dark:text-indigo-400">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#003d8e] transition group-hover:translate-x-0.5 dark:text-indigo-400">
                         <span>{hasVersions ? "Open Studio" : "Configure"}</span>
                         <ChevronRight className="h-3.5 w-3.5" />
                       </span>
@@ -739,7 +727,7 @@ export const CoPsoMappingSection: React.FC<CoPsoMappingSectionProps> = ({
       {Object.keys(dirtyCells).length > 0 && (
         <div className="flex items-center justify-between rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-xs text-indigo-900 dark:border-indigo-900/60 dark:bg-indigo-950/50 dark:text-indigo-200">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+            <Sparkles className="h-4 w-4 text-[#003d8e] dark:text-indigo-400" />
             <span className="ui-body-text">
               You have <strong>{Object.keys(dirtyCells).length}</strong> unsaved cell change(s) in
               this matrix.
@@ -769,7 +757,7 @@ export const CoPsoMappingSection: React.FC<CoPsoMappingSectionProps> = ({
       {/* Matrix Loading state */}
       {loadingMatrix && (
         <div className="ui-card flex flex-col items-center justify-center py-12 text-center">
-          <RefreshCw className="mb-2 h-7 w-7 animate-spin text-indigo-600" />
+          <RefreshCw className="mb-2 h-7 w-7 animate-spin text-[#003d8e]" />
           <p className="card-ti">
             Loading correlation matrix...
           </p>
@@ -818,8 +806,8 @@ export const CoPsoMappingSection: React.FC<CoPsoMappingSectionProps> = ({
                       title={pso.description}
                     >
                       <div className="flex items-center justify-center gap-1">
-                        <span>{pso.pso_code}</span>
-                        <Info className="h-3 w-3 text-slate-400 transition group-hover:text-indigo-600" />
+                        <span className="text-white">{pso.pso_code}</span>
+                        <Info className="h-3 w-3 text-white/80 transition group-hover:text-white" />
                       </div>
                     </th>
                   ))}
@@ -844,7 +832,7 @@ export const CoPsoMappingSection: React.FC<CoPsoMappingSectionProps> = ({
                       if (!cell) {
                         return (
                           <td key={pso.pso_code} className="px-3 py-3 text-center align-middle">
-                            <span className="text-xs text-slate-300">-</span>
+                            <span className="ui-level-circle-sm ui-level-none">-</span>
                           </td>
                         );
                       }
@@ -867,12 +855,12 @@ export const CoPsoMappingSection: React.FC<CoPsoMappingSectionProps> = ({
                                   handleCellChange(cell.id, Number(e.target.value))
                                 }
                                 className={`h-8 w-14 rounded-lg border px-2 text-center text-xs font-bold transition focus:outline-none ${currentValue === 3
-                                    ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                    ? "ui-level-high"
                                     : currentValue === 2
-                                      ? "border-blue-300 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300"
+                                      ? "ui-level-mid"
                                       : currentValue === 1
-                                        ? "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
-                                        : "border-slate-200 bg-slate-50 text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-500"
+                                        ? "ui-level-low"
+                                        : "ui-level-none"
                                   }`}
                               >
                                 <option value={0}>-</option>
@@ -897,7 +885,7 @@ export const CoPsoMappingSection: React.FC<CoPsoMappingSectionProps> = ({
                                     justification,
                                   })
                                 }
-                                className="text-[11px] font-medium text-indigo-600 transition hover:underline dark:text-indigo-400"
+                                className="text-[11px] font-medium text-[#003d8e] transition hover:underline dark:text-indigo-400"
                                 title="Read Justification"
                               >
                                 View note

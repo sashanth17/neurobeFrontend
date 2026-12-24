@@ -441,7 +441,7 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
 
       {/* ── 2. Active Slot Target Banner ────────────────────────────────────── */}
       {activeSlot && (
-        <div className="ui-subcard mb-3 flex flex-wrap items-center justify-between gap-2 border-indigo-200 bg-[#EEF2FF]/70 px-3.5 py-2.5 dark:border-indigo-800 dark:bg-indigo-950/40">
+        <div className="ui-subcard mb-3 flex flex-wrap items-center justify-between gap-2 border-indigo-200 bg-[#d3f4ff]/70 px-3.5 py-2.5 dark:border-indigo-800 dark:bg-indigo-950/40">
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="ui-badge-code font-extrabold">
               Q{activeSlot.question_number}
@@ -555,7 +555,7 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
               onChange={(e) =>
                 onFilterChange({ ...filters, unassigned_only: e.target.checked })
               }
-              className="rounded text-indigo-600 focus:ring-indigo-500"
+              className="rounded text-[#003d8e] focus:ring-indigo-500"
             />
             <span>Unassigned only</span>
           </label>
@@ -605,7 +605,7 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
               <div key={group.key} className="space-y-3">
                 {/* Group Header Badge (Accordion Style) */}
                 {groupBy !== "none" && (
-                  <div className="ui-subcard flex items-center justify-between bg-[#f9faff] !px-3.5 !py-2 dark:bg-slate-800/60">
+                  <div className="ui-subcard flex items-center justify-between bg-[#fff] !px-3.5 !py-2 dark:bg-slate-800/60">
                     <div className="flex items-center gap-2 min-w-0">
                       <button
                         type="button"
@@ -674,17 +674,16 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                           onDragEnd={() => {
                             setDraggedQuestionId(null);
                           }}
-                          className={`ui-subcard relative p-3.5 transition-all duration-150 sm:p-4 ${
-                            draggedQuestionId === q.id
+                          className={`ui-subcard relative p-3.5 transition-all duration-150 sm:p-4 ${draggedQuestionId === q.id
                               ? "scale-[0.98] opacity-50 ring-2 ring-indigo-500"
                               : isSelected
-                              ? "!border-indigo-500 !bg-[#EEF2FF]/30 ring-1 ring-indigo-500/30 dark:!border-indigo-500 dark:!bg-indigo-950/20"
-                              : isAssigned
-                              ? "!bg-[#f9faff] opacity-90 dark:!bg-slate-900/40"
-                              : canAssign
-                              ? "cursor-grab !border-indigo-300 hover:!border-indigo-500 hover:shadow-md dark:!border-indigo-700"
-                              : "cursor-grab hover:border-indigo-200 dark:hover:border-slate-700"
-                          }`}
+                                ? "!!border-[#0178ca] !bg-[#d3f4ff]/30 ring-1 ring-indigo-500/30 dark:!!border-[#0178ca] dark:!bg-indigo-950/20"
+                                : isAssigned
+                                  ? "!bg-[#fff] opacity-90 dark:!bg-slate-900/40"
+                                  : canAssign
+                                    ? "cursor-grab !border-indigo-300 hover:!!border-[#0178ca] hover:shadow-md dark:!border-indigo-700"
+                                    : "cursor-grab hover:border-indigo-200 dark:hover:border-slate-700"
+                            }`}
                         >
                           {/* Card Header row: Checkbox, Badges, and Action Popover */}
                           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -805,8 +804,7 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                                       }
                                       disabled={
                                         actionLoadingId ===
-                                        `slot-assign-${activeSlot.id}${
-                                          activeSlot.sub_id ? `-${activeSlot.sub_id}` : ""
+                                        `slot-assign-${activeSlot.id}${activeSlot.sub_id ? `-${activeSlot.sub_id}` : ""
                                         }`
                                       }
                                       className="ui-btn-primary-sm"
@@ -961,7 +959,7 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                                                     setOpenSlotMenuId(null);
                                                     slot.id && onAssignToSlot(slot.id, q.id, target.subId);
                                                   }}
-                                                  className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-[#EEF2FF] hover:text-color2 dark:text-slate-200 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-300"
+                                                  className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-[#d3f4ff] hover:text-color2 dark:text-slate-200 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-300"
                                                 >
                                                   <div className="flex items-center gap-1.5">
                                                     <span className="ui-badge-code !px-1.5 !py-0 !text-[11px]">
@@ -974,11 +972,10 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                                                   </div>
 
                                                   <span
-                                                    className={`text-[10px] font-bold ${
-                                                      target.isAssigned
+                                                    className={`text-[10px] font-bold ${target.isAssigned
                                                         ? "text-amber-600 dark:text-amber-400"
                                                         : "text-emerald-600 dark:text-emerald-400"
-                                                    }`}
+                                                      }`}
                                                   >
                                                     {target.isAssigned ? "Replace" : "Empty"}
                                                   </span>
@@ -997,7 +994,7 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
 
                           {/* Inline Single Tag Quick Editor Popover */}
                           {editingTagQuestionId === q.id && (
-                            <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-indigo-200 bg-[#EEF2FF]/60 p-2 text-xs dark:border-indigo-800 dark:bg-indigo-950/30">
+                            <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-indigo-200 bg-[#d3f4ff]/60 p-2 text-xs dark:border-indigo-800 dark:bg-indigo-950/30">
                               <Tag className="h-3.5 w-3.5 text-tabicon" />
                               <input
                                 type="text"
@@ -1034,7 +1031,7 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
 
                           {/* Sub Questions List with Math Formatting */}
                           {q.sub_questions && q.sub_questions.length > 0 && (
-                            <div className="mt-2.5 space-y-1.5 rounded-xl border border-slate-100 bg-[#f9faff] p-2.5 dark:border-slate-800 dark:bg-slate-900/60">
+                            <div className="mt-2.5 space-y-1.5 rounded-xl border border-slate-100 bg-[#fff] p-2.5 dark:border-slate-800 dark:bg-slate-900/60">
                               <span className="ui-muted-text !text-[10px] font-bold uppercase tracking-wider">
                                 Sub-Questions Breakdown:
                               </span>
@@ -1058,7 +1055,7 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
                           {/* Choice / Either-Or Preview with Math Formatting */}
                           {(q.option_a || q.either_or_content?.option_a) &&
                             (q.option_b || q.either_or_content?.option_b) && (
-                              <div className="mt-2.5 space-y-2 rounded-xl border border-slate-100 bg-[#f9faff] p-2.5 text-xs dark:border-slate-800 dark:bg-slate-900/60">
+                              <div className="mt-2.5 space-y-2 rounded-xl border border-slate-100 bg-[#fff] p-2.5 text-xs dark:border-slate-800 dark:bg-slate-900/60">
                                 <div className="flex items-start justify-between gap-2">
                                   <span>
                                     <strong>Option A:</strong>{" "}
@@ -1152,7 +1149,7 @@ export const CandidatePoolPane: React.FC<CandidatePoolPaneProps> = ({
       {selectedQuestionIds.length > 0 && (
         <div className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:bottom-6 sm:left-1/2 z-40 flex flex-wrap items-center justify-between sm:justify-center gap-3 sm:-translate-x-1/2 rounded-2xl border border-slate-700 bg-slate-900/95 px-4 sm:px-5 py-3 text-white shadow-2xl backdrop-blur-md">
           <div className="flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#1D0EFF] text-xs font-black !text-white">
+            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#015fc6] text-xs font-black !text-white">
               {selectedQuestionIds.length}
             </span>
             <span className="text-xs font-bold !text-slate-100">

@@ -86,7 +86,7 @@ Three evenly spaced colors. Balanced, dynamic.
 ## Quick Reference Palettes
 
 **Tech Professional:**
-Primary: #6366F1 | Secondary: #8B5CF6 | Accent: #06B6D4
+Primary: #0178ca | Secondary: #8B5CF6 | Accent: #06B6D4
 
 **Eco Sustainable:**
 Primary: #228B22 | Secondary: #2E8B57 | Accent: #DEB887

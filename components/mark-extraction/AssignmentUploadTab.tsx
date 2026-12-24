@@ -241,7 +241,7 @@ export default function AssignmentUploadTab({
       {/* Header Banner */}
       <div className="ui-card-compact flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="ui-icon-badge !h-10 !w-10 shrink-0 rounded-xl bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-950/50 dark:text-indigo-400">
+          <span className="ui-icon-badge !h-10 !w-10 shrink-0 rounded-xl bg-[#d0eff4] text-[#003d8e] dark:bg-indigo-950/50 dark:text-indigo-400">
             <FileSpreadsheet className="h-5 w-5" />
           </span>
           <div className="min-w-0">
@@ -353,11 +353,11 @@ export default function AssignmentUploadTab({
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
             className={`flex flex-col items-center justify-center p-10 border-2 border-dashed rounded-2xl cursor-pointer transition-all ${dragOver
-              ? 'border-[#1D0EFF] bg-[#EEF2FF]/70 dark:bg-indigo-950/20'
-              : 'border-[#DDE3FA] dark:border-slate-700 bg-[#f9faff] hover:border-[#8472FF] hover:bg-[#EEF2FF]/35 dark:bg-slate-800/30 dark:hover:bg-slate-800/50'
+              ? 'border-[#003d8e] bg-[#d3f4ff]/70 dark:bg-indigo-950/20'
+              : 'border-[#DDE3FA] dark:border-slate-700 bg-[#fff] hover:border-[#8472FF] hover:bg-[#d3f4ff]/35 dark:bg-slate-800/30 dark:hover:bg-slate-800/50'
               }`}
           >
-            <div className="ui-icon-badge !h-12 !w-12 rounded-2xl bg-[#D9DDFF] text-[#2E24F6] mb-3">
+            <div className="ui-icon-badge !h-12 !w-12 rounded-2xl bg-[#d0eff4] text-[#003d8e] mb-3">
               <Upload className="h-6 w-6" />
             </div>
             <h3 className="section-ti !text-sm sm:!text-base">
@@ -377,9 +377,9 @@ export default function AssignmentUploadTab({
         ) : (
           /* Selected File Preview */
           <div className="space-y-4">
-            <div className="ui-subcard flex items-center justify-between !bg-[#f9faff] !p-4 dark:!bg-slate-800/40">
+            <div className="ui-subcard flex items-center justify-between !bg-[#fff] !p-4 dark:!bg-slate-800/40">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="ui-icon-badge !h-10 !w-10 rounded-xl bg-[#D9DDFF] text-[#2E24F6] shrink-0">
+                <div className="ui-icon-badge !h-10 !w-10 rounded-xl bg-[#d0eff4] text-[#003d8e] shrink-0">
                   <FileText className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">

@@ -472,7 +472,7 @@ export const CourseQuestionBankTab: React.FC<CourseQuestionBankTabProps> = ({
         {/* Top Row: Heading + Action Buttons */}
         <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="ui-icon-badge !h-8 !w-8 rounded-lg bg-[#D9DDFF] text-[#2E24F6] shrink-0">
+            <div className="ui-icon-badge !h-8 !w-8 rounded-lg bg-[#d0eff4] text-[#003d8e] shrink-0">
               <Layers className="h-4 w-4" />
             </div>
             <div className="min-w-0">
@@ -655,7 +655,7 @@ export const CourseQuestionBankTab: React.FC<CourseQuestionBankTabProps> = ({
 
           {loadingQuestions ? (
             <div className="flex h-48 items-center justify-center rounded-2xl border border-slate-200 bg-white p-8 dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex items-center gap-3 text-indigo-600 dark:text-indigo-400">
+              <div className="flex items-center gap-3 text-[#003d8e] dark:text-indigo-400">
                 <div className="h-6 w-6 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" />
                 <span className="text-sm font-bold">Loading questions pool...</span>
               </div>

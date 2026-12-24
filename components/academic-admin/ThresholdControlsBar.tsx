@@ -57,7 +57,7 @@ export default function ThresholdControlsBar({
           }
         }}
         aria-label={`${label} custom percentage`}
-        className="w-14 rounded-lg border border-slate-200 bg-white px-2 py-1 text-center text-xs font-bold text-slate-800 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+        className="w-14 rounded-lg border border-slate-200 bg-white px-2 py-1 text-center text-xs font-bold text-slate-800 focus:!border-[#0178ca] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
       />
     </div>
   );
@@ -65,7 +65,7 @@ export default function ThresholdControlsBar({
   return (
     <div className="ui-card-compact !py-2.5 flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200">
-        <Sliders className="h-3.5 w-3.5 text-indigo-600" />
+        <Sliders className="h-3.5 w-3.5 text-[#003d8e]" />
         <span>Threshold Controls</span>
       </div>
       <div className="flex flex-wrap items-center gap-4">

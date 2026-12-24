@@ -280,8 +280,8 @@ const CourseOfferingModal = ({ open, onClose, initialData, onSuccess, defaultCou
         <div className="ui-modal-backdrop !z-[99999] animate__animated animate__fadeIn">
           <div className="ui-card flex flex-col items-center gap-4 !p-8 shadow-2xl text-center max-w-sm mx-4">
             <div className="relative flex items-center justify-center">
-              <div className="h-16 w-16 rounded-full border-4 border-[#DDE3FA] dark:border-indigo-900/40 border-t-[#1D0EFF] animate-spin" />
-              <Loader2 className="absolute h-8 w-8 text-[#1D0EFF] animate-spin" />
+              <div className="h-16 w-16 rounded-full border-4 border-[#DDE3FA] dark:border-indigo-900/40 border-t-[#003d8e] animate-spin" />
+              <Loader2 className="absolute h-8 w-8 text-[#003d8e] animate-spin" />
             </div>
             <div>
               <h3 className="section-ti !text-base">
@@ -292,7 +292,7 @@ const CourseOfferingModal = ({ open, onClose, initialData, onSuccess, defaultCou
               </p>
             </div>
             <div className="ui-badge-code flex items-center gap-2 !rounded-full !px-3.5 !py-1 text-[11px] font-semibold">
-              <span className="h-2 w-2 rounded-full bg-[#1D0EFF] animate-pulse" />
+              <span className="h-2 w-2 rounded-full bg-[#015fc6] animate-pulse" />
               <span>Communicating with server...</span>
             </div>
           </div>
@@ -302,7 +302,7 @@ const CourseOfferingModal = ({ open, onClose, initialData, onSuccess, defaultCou
       <ModalShell
         title={isEdit ? "Edit Course Offering" : "Create Course Offering"}
         subtitle={isEdit ? "Update classroom configuration and visibility" : "Configure classroom details, programme, and term"}
-        icon={isEdit ? <Edit className="w-4 h-4 text-[#2E24F6]" /> : <PlusIcon className="w-4 h-4 text-[#2E24F6]" />}
+        icon={isEdit ? <Edit className="w-4 h-4 text-[#003d8e]" /> : <PlusIcon className="w-4 h-4 text-[#003d8e]" />}
         open={open}
         onClose={() => {
           if (!isSubmitting) onClose();
@@ -389,7 +389,7 @@ const CourseOfferingModal = ({ open, onClose, initialData, onSuccess, defaultCou
                   <label className="ui-label mb-1.5 block">
                     Course <span className="text-red-500">*</span>
                   </label>
-                  <div className="ui-subcard flex items-center justify-between !bg-[#f9faff] !px-3.5 !py-2.5 text-sm font-medium text-slate-800 dark:!bg-slate-800/60 dark:text-gray-200">
+                  <div className="ui-subcard flex items-center justify-between !bg-[#fff] !px-3.5 !py-2.5 text-sm font-medium text-slate-800 dark:!bg-slate-800/60 dark:text-gray-200">
                     <span className="font-semibold truncate">
                       {state.course?.label || defaultCourseName || `Course #${defaultCourseId}`}
                     </span>
@@ -426,7 +426,7 @@ const CourseOfferingModal = ({ open, onClose, initialData, onSuccess, defaultCou
                     onChange={(e) => setState({ term_visibility: e.target.checked })}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#1D0EFF]"></div>
+                  <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#015fc6]"></div>
                 </label>
               </div>
 

@@ -224,7 +224,7 @@ export const EditQuestionModal = ({
     <ModalShell
       title="Edit Question"
       subtitle={topicLabel}
-      icon={<Edit3 className="h-4 w-4 text-[#2E24F6]" />}
+      icon={<Edit3 className="h-4 w-4 text-[#003d8e]" />}
       open={open}
       onClose={onClose}
       code={code}
@@ -309,7 +309,7 @@ export const EditQuestionModal = ({
         <div className="ui-card space-y-3.5 !p-4">
           <div className="ui-card-header !pb-2.5">
             <div className="flex items-center gap-2">
-              <span className="ui-icon-badge !h-7 !w-7 rounded-lg bg-[#D9DDFF] text-[#2E24F6]">
+              <span className="ui-icon-badge !h-7 !w-7 rounded-lg bg-[#d0eff4] text-[#003d8e]">
                 <BookOpen className="h-3.5 w-3.5" />
               </span>
               <span className="section-ti-sec uppercase tracking-wider !text-xs">Academic Alignment (Fixed)</span>
@@ -473,10 +473,10 @@ export const EditQuestionModal = ({
                     {/* Right: Quick Toolbar + Correct Answer Selector */}
                     <div className="flex items-center gap-1.5 shrink-0">
                       {/* Compact Option Quick Actions (Image, Math, Preview) */}
-                      <div className="flex items-center rounded-lg border border-[#DDE3FA] bg-[#f9faff] p-0.5 dark:border-slate-700 dark:bg-slate-800/90 shadow-2xs">
+                      <div className="flex items-center rounded-lg border border-[#DDE3FA] bg-[#fff] p-0.5 dark:border-slate-700 dark:bg-slate-800/90 shadow-2xs">
                         {/* Direct Option Image Attachment */}
                         <label
-                          className="flex h-6 w-6 items-center justify-center rounded text-slate-500 hover:bg-white hover:text-[#2E24F6] hover:shadow-2xs dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-indigo-300 transition cursor-pointer active:scale-95"
+                          className="flex h-6 w-6 items-center justify-center rounded text-slate-500 hover:bg-white hover:text-[#003d8e] hover:shadow-2xs dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-indigo-300 transition cursor-pointer active:scale-95"
                           title={`Attach image or diagram to Option ${key}`}
                         >
                           <ImageIcon className="h-3.5 w-3.5" />
@@ -504,7 +504,7 @@ export const EditQuestionModal = ({
                         <button
                           type="button"
                           onClick={() => handleOpenFormula(setter as any, `Option ${key}`)}
-                          className="flex h-6 w-6 items-center justify-center rounded text-slate-500 hover:bg-white hover:text-[#2E24F6] hover:shadow-2xs dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-indigo-300 transition cursor-pointer active:scale-95"
+                          className="flex h-6 w-6 items-center justify-center rounded text-slate-500 hover:bg-white hover:text-[#003d8e] hover:shadow-2xs dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-indigo-300 transition cursor-pointer active:scale-95"
                           title={`Insert LaTeX math formula into Option ${key}`}
                         >
                           <Sigma className="h-3.5 w-3.5" />
@@ -516,8 +516,8 @@ export const EditQuestionModal = ({
                           onClick={() => toggleOptionPreview(key)}
                           className={`flex h-6 w-6 items-center justify-center rounded transition cursor-pointer active:scale-95 ${
                             optionPreviews[key]
-                              ? "bg-[#2E24F6] text-white shadow-2xs font-bold"
-                              : "text-slate-500 hover:bg-white hover:text-[#2E24F6] hover:shadow-2xs dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-indigo-300"
+                              ? "bg-[#015fc6] text-white shadow-2xs font-bold"
+                              : "text-slate-500 hover:bg-white hover:text-[#003d8e] hover:shadow-2xs dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-indigo-300"
                           }`}
                           title={
                             optionPreviews[key]
@@ -569,10 +569,10 @@ export const EditQuestionModal = ({
 
                   {/* Live Rendered Preview for this Option */}
                   {optionPreviews[key] && (
-                    <div className="mt-2 rounded-xl border border-[#DDE3FA] bg-[#EEF2FF]/60 p-2.5 text-xs text-slate-900 shadow-2xs dark:border-indigo-900/60 dark:bg-slate-900 dark:text-slate-100">
-                      <div className="flex items-center justify-between mb-1 text-[10px] font-bold uppercase tracking-wider text-[#2E24F6] dark:text-indigo-300">
+                    <div className="mt-2 rounded-xl border border-[#DDE3FA] bg-[#d3f4ff]/60 p-2.5 text-xs text-slate-900 shadow-2xs dark:border-indigo-900/60 dark:bg-slate-900 dark:text-slate-100">
+                      <div className="flex items-center justify-between mb-1 text-[10px] font-bold uppercase tracking-wider text-[#003d8e] dark:text-indigo-300">
                         <span className="flex items-center gap-1 font-bold">
-                          <Sigma className="h-3 w-3 text-[#2E24F6]" />
+                          <Sigma className="h-3 w-3 text-[#003d8e]" />
                           <span>Option {key} Live Rendered Preview:</span>
                         </span>
                         <button
@@ -597,9 +597,9 @@ export const EditQuestionModal = ({
                   )}
 
                   {val && val.includes("<img") && (
-                    <div className="mt-2 flex items-center justify-between gap-1 rounded-md border border-indigo-200/60 bg-indigo-50/60 px-2 py-1 text-[11px] text-[#2E24F6] dark:border-indigo-800/40 dark:bg-indigo-950/30 dark:text-indigo-300">
+                    <div className="mt-2 flex items-center justify-between gap-1 rounded-md border border-indigo-200/60 bg-indigo-50/60 px-2 py-1 text-[11px] text-[#003d8e] dark:border-indigo-800/40 dark:bg-indigo-950/30 dark:text-indigo-300">
                       <span className="flex items-center gap-1.5 font-medium truncate">
-                        <ImageIcon className="h-3 w-3 shrink-0 text-[#2E24F6] dark:text-indigo-400" />
+                        <ImageIcon className="h-3 w-3 shrink-0 text-[#003d8e] dark:text-indigo-400" />
                         <span className="truncate">Image Attached</span>
                       </span>
                       <button

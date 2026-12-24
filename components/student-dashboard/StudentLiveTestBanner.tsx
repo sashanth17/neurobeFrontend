@@ -52,7 +52,7 @@ export default function StudentLiveTestBanner() {
           <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
         </span>
         <Zap className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-        <span>
+        <span className="text-inherit">
           You have {liveCount} live assessment{liveCount > 1 ? "s" : ""} waiting for you.
         </span>
       </div>
@@ -60,7 +60,7 @@ export default function StudentLiveTestBanner() {
       <button
         type="button"
         onClick={() => router.push("/neurobe/student-dashboard?tab=live-tests")}
-        className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 text-xs font-bold shadow-xs transition cursor-pointer"
+        className="ui-btn-success-sm cursor-pointer"
       >
         <span>Live Assessments</span>
         <ArrowRight className="w-3.5 h-3.5" />

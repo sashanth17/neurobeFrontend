@@ -8,7 +8,7 @@ const ActionCell = ({ onEdit, onDelete }: { onEdit?: () => void; onDelete?: () =
     <button
       type="button"
       onClick={onEdit}
-      className="cursor-pointer text-slate-600 transition hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
+      className="cursor-pointer text-slate-600 transition hover:text-[#003d8e] dark:text-slate-300 dark:hover:text-indigo-400"
     >
       <IconEdit className="h-4 w-4" />
     </button>

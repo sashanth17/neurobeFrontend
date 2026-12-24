@@ -256,7 +256,7 @@ const MCQLiveMonitor = () => {
           testTitle ||
           "Monitor active assessments, attendance, and proctoring telemetry in real time"
         }
-        icon={<Activity className="h-6 w-6 text-[#2E24F6]" />}
+        icon={<Activity className="h-6 w-6 text-[#003d8e]" />}
         record3={testId && isCurrentLive ? "• Live Assessment" : undefined}
         draft={testId && !isCurrentLive ? "⏳ Upcoming Assessment" : undefined}
         rightContent={
@@ -292,7 +292,7 @@ const MCQLiveMonitor = () => {
                 onClick={() => router.push(`/neurobe/ins-mcq-report?test_id=${testId}`)}
                 className="ui-btn-secondary-sm"
               >
-                <BarChart2 className="h-3.5 w-3.5 text-[#2E24F6]" />
+                <BarChart2 className="h-3.5 w-3.5 text-[#003d8e]" />
                 <span>Report</span>
               </button>
             )}
@@ -389,7 +389,7 @@ const MCQLiveMonitor = () => {
 
           {currentTestObj?.test_window_start && (
             <span className="ui-badge-neutral !inline-flex !items-center !gap-1.5 !rounded-full font-mono text-[11px]">
-              <Clock className="h-3 w-3 text-[#2E24F6]" />
+              <Clock className="h-3 w-3 text-[#003d8e]" />
               Window: {new Date(currentTestObj.test_window_start).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} – {new Date(currentTestObj.test_window_end).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
             </span>
           )}
@@ -399,7 +399,7 @@ const MCQLiveMonitor = () => {
       {/* Empty State when no assessments exist */}
       {!testId && availableTests.length === 0 && !loadingTests && (
         <div className="ui-empty-state">
-          <div className="ui-icon-badge mb-3 !h-12 !w-12 rounded-2xl bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-950/50 dark:text-indigo-400">
+          <div className="ui-icon-badge mb-3 !h-12 !w-12 rounded-2xl bg-[#d0eff4] text-[#003d8e] dark:bg-indigo-950/50 dark:text-indigo-400">
             <Activity className="h-6 w-6" />
           </div>
           <h2 className="section-ti !text-base">
@@ -431,7 +431,7 @@ const MCQLiveMonitor = () => {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <StatTabCard
           colorTheme="indigo"
-          icon={<Users className="h-7 w-7 text-indigo-600 dark:text-indigo-400" />}
+          icon={<Users className="h-7 w-7 text-[#003d8e] dark:text-indigo-400" />}
           label="Total Enrolled"
           subLabel="Registered Cohort"
           count={displayKpis.totalEnrolled}
@@ -472,7 +472,7 @@ const MCQLiveMonitor = () => {
         <div className="ui-card space-y-4">
           <div className="ui-card-header !mb-0 border-b border-[#DDE3FA] pb-3.5 dark:border-slate-800">
             <div className="flex items-center gap-2.5">
-              <div className="ui-icon-badge !h-8 !w-8 rounded-lg bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-950/50 dark:text-indigo-400">
+              <div className="ui-icon-badge !h-8 !w-8 rounded-lg bg-[#d0eff4] text-[#003d8e] dark:bg-indigo-950/50 dark:text-indigo-400">
                 <Shield className="h-4 w-4" />
               </div>
               <div>
@@ -684,7 +684,7 @@ const MCQLiveMonitor = () => {
 
                       <div className="flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400 font-mono">
                         {evt.viva_score !== undefined && (
-                          <span className="font-bold text-[#2E24F6]">Viva Score: {evt.viva_score}%</span>
+                          <span className="font-bold text-[#003d8e]">Viva Score: {evt.viva_score}%</span>
                         )}
                         {evt.answers_count !== undefined && (
                           <span>Answered: {evt.answers_count} Qs</span>

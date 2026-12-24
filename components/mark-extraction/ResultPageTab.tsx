@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { 
-  FileSpreadsheet, Loader2, CheckCircle2, RefreshCw, Search, 
-  Users, Award, TrendingUp, AlertCircle, ShieldCheck, Eye, 
-  Unlock, ZoomIn, ZoomOut, RotateCw, Maximize2, ChevronLeft, 
+import {
+  FileSpreadsheet, Loader2, CheckCircle2, RefreshCw, Search,
+  Users, Award, TrendingUp, AlertCircle, ShieldCheck, Eye,
+  Unlock, ZoomIn, ZoomOut, RotateCw, Maximize2, ChevronLeft,
   ChevronRight, X, FileText, ArrowRight, Layers
 } from 'lucide-react';
-import { 
-  MarkExtractionService, 
-  VerifiedMarksResponse, 
+import {
+  MarkExtractionService,
+  VerifiedMarksResponse,
   VerifiedMarkStudent,
   VerifiedMarkQuestion
 } from '@/services/markExtraction.service';
@@ -23,11 +23,11 @@ interface ResultPageTabProps {
   onRefreshCiaTests?: () => void;
 }
 
-export default function ResultPageTab({ 
-  ciaTestId, 
-  instanceId, 
+export default function ResultPageTab({
+  ciaTestId,
+  instanceId,
   onGoToExtractedView,
-  onRefreshCiaTests 
+  onRefreshCiaTests
 }: ResultPageTabProps) {
   const [results, setResults] = useState<VerifiedMarksResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -88,8 +88,8 @@ export default function ResultPageTab({
   }, [instanceId]);
 
   const verifiedStudents = useMemo(() => results?.verified_students || [], [results]);
-  const totalEnrolled = (results?.total_enrolled && results.total_enrolled > 0) 
-    ? results.total_enrolled 
+  const totalEnrolled = (results?.total_enrolled && results.total_enrolled > 0)
+    ? results.total_enrolled
     : enrolledCount;
   const totalVerified = verifiedStudents.length;
   const pctVerified = totalEnrolled > 0 ? Math.min(100, Math.round((totalVerified / totalEnrolled) * 100)) : (totalVerified > 0 ? 100 : 0);
@@ -171,10 +171,10 @@ export default function ResultPageTab({
 
   // Performance calculations
   const maxMark = verifiedStudents[0]?.max_mark || 50;
-  const avgMark = totalVerified > 0 
+  const avgMark = totalVerified > 0
     ? (verifiedStudents.reduce((sum, s) => sum + (Number(s.total_mark) || 0), 0) / totalVerified).toFixed(1)
     : '0.0';
-  const highestMark = totalVerified > 0 
+  const highestMark = totalVerified > 0
     ? Math.max(...verifiedStudents.map(s => Number(s.total_mark) || 0))
     : 0;
 
@@ -334,8 +334,8 @@ export default function ResultPageTab({
       coKeys.forEach((co) => {
         const coData = student.co_marks?.[co];
         const maxM = coData?.max_mark ?? coDist[co] ?? 0;
-        const obt = typeof coData === 'object' && coData !== null 
-          ? (coData.obtained ?? 0) 
+        const obt = typeof coData === 'object' && coData !== null
+          ? (coData.obtained ?? 0)
           : (typeof coData === 'number' ? coData : 0);
         rowData[`${co} Marks`] = obt;
         rowData[`${co} Max`] = maxM;
@@ -345,8 +345,8 @@ export default function ResultPageTab({
       // Total and Max mark
       rowData["Total Marks"] = student.total_mark;
       rowData["Max Marks"] = student.max_mark || maxMark;
-      rowData["Percentage (%)"] = student.max_mark 
-        ? Math.round(((student.total_mark / student.max_mark) * 100) * 10) / 10 
+      rowData["Percentage (%)"] = student.max_mark
+        ? Math.round(((student.total_mark / student.max_mark) * 100) * 10) / 10
         : Math.round(((student.total_mark / maxMark) * 100) * 10) / 10;
       rowData["Status"] = "VERIFIED";
 
@@ -496,7 +496,7 @@ export default function ResultPageTab({
 
   return (
     <div className="h-full flex flex-col p-4 sm:p-5 space-y-4 overflow-y-auto">
-      
+
       {/* ── 1. Top Summary Banner - Standard Horizontal Pastel StatTabCards ──── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 flex-shrink-0">
         <StatTabCard
@@ -543,7 +543,7 @@ export default function ResultPageTab({
               placeholder="Search verified student or reg no..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-9 w-full pl-9 pr-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#1D0EFF] shadow-2xs"
+              className="h-9 w-full pl-9 pr-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#003d8e] shadow-2xs"
             />
           </div>
 
@@ -555,7 +555,7 @@ export default function ResultPageTab({
             title="Refresh verified results"
             className="ui-btn-icon cursor-pointer disabled:opacity-50"
           >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-[#1D0EFF]' : 'text-slate-600'}`} />
+            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-[#003d8e]' : 'text-slate-600'}`} />
           </button>
         </div>
 
@@ -589,14 +589,14 @@ export default function ResultPageTab({
       <div className="ui-subcard !p-0 flex-1 overflow-hidden flex flex-col min-h-[380px]">
         {isLoading && !results ? (
           <div className="flex-1 flex flex-col items-center justify-center py-20 text-slate-400">
-            <Loader2 className="h-8 w-8 animate-spin text-[#1D0EFF] mb-3" />
+            <Loader2 className="h-8 w-8 animate-spin text-[#003d8e] mb-3" />
             <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
               Loading verified student results...
             </p>
           </div>
         ) : verifiedStudents.length === 0 ? (
           <div className="ui-empty-state flex-1 border-0">
-            <div className="ui-icon-badge !h-12 !w-12 rounded-2xl bg-[#D9DDFF] text-[#2E24F6] mb-3">
+            <div className="ui-icon-badge !h-12 !w-12 rounded-2xl bg-[#d0eff4] text-[#003d8e] mb-3">
               <ShieldCheck className="w-6 h-6" />
             </div>
             <h4 className="section-ti mb-1">
@@ -665,8 +665,8 @@ export default function ResultPageTab({
                       const pct = stMax > 0 ? Math.round((st.total_mark / stMax) * 100) : 0;
 
                       return (
-                        <tr 
-                          key={st.register_number || idx} 
+                        <tr
+                          key={st.register_number || idx}
                           className="hover:bg-gray-50/80 dark:hover:bg-gray-750/50 transition-colors"
                         >
                           <td className="py-3 px-4 font-mono text-gray-400">
@@ -688,8 +688,8 @@ export default function ResultPageTab({
                           {coKeys.map((co) => {
                             const coData = st.co_marks?.[co];
                             const maxM = coData?.max_mark ?? coDist[co] ?? 0;
-                            const obt = typeof coData === 'object' && coData !== null 
-                              ? (coData.obtained ?? 0) 
+                            const obt = typeof coData === 'object' && coData !== null
+                              ? (coData.obtained ?? 0)
                               : (typeof coData === 'number' ? coData : 0);
                             const roundedObt = Math.round(obt * 100) / 100;
                             const coPct = coData?.percentage ?? (maxM > 0 ? Math.round((roundedObt / maxM) * 1000) / 10 : 0);
@@ -782,7 +782,7 @@ export default function ResultPageTab({
                   <select
                     value={pageSize}
                     onChange={(e) => setPageSize(Number(e.target.value))}
-                    className="py-1 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold focus:outline-none focus:border-[#1D0EFF]"
+                    className="py-1 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold focus:outline-none focus:border-[#003d8e]"
                   >
                     <option value={10}>10</option>
                     <option value={15}>15</option>
@@ -815,11 +815,10 @@ export default function ResultPageTab({
                         key={pageNum}
                         type="button"
                         onClick={() => setCurrentPage(pageNum)}
-                        className={`w-7 h-7 rounded-lg text-xs font-bold transition flex items-center justify-center cursor-pointer ${
-                          currentPage === pageNum
+                        className={`w-7 h-7 rounded-lg text-xs font-bold transition flex items-center justify-center cursor-pointer ${currentPage === pageNum
                             ? 'btn-bg text-white shadow-2xs'
                             : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700'
-                        }`}
+                          }`}
                       >
                         {pageNum}
                       </button>
@@ -850,11 +849,11 @@ export default function ResultPageTab({
       {viewingStudent && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs">
           <div className="bg-white dark:bg-slate-900 border border-[#DDE3FA] dark:border-slate-800 w-full max-w-6xl h-[92vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-            
+
             {/* Modal Header */}
-            <div className="ui-modal-header !mb-0 !gap-3 shrink-0 border-b border-[#DDE3FA] bg-[#f9faff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40 flex-wrap">
+            <div className="ui-modal-header !mb-0 !gap-3 shrink-0 border-b border-[#DDE3FA] bg-[#fff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40 flex-wrap">
               <div className="flex min-w-0 flex-1 items-center gap-3">
-                <div className="ui-icon-badge !h-10 !w-10 shrink-0 rounded-xl bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-950/60 dark:text-indigo-400">
+                <div className="ui-icon-badge !h-10 !w-10 shrink-0 rounded-xl bg-[#d0eff4] text-[#003d8e] dark:bg-indigo-950/60 dark:text-indigo-400">
                   <FileText className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -881,7 +880,7 @@ export default function ResultPageTab({
                 {/* Total Marks Pill */}
                 <div className="ui-badge-neutral !flex !items-center !gap-1.5 !rounded-full !px-3.5 !py-1.5">
                   <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Total:</span>
-                  <span className="font-mono font-black text-sm text-[#1D0EFF] dark:text-indigo-300">
+                  <span className="font-mono font-black text-sm text-[#003d8e] dark:text-indigo-300">
                     {viewingStudent.total_mark}
                   </span>
                   <span className="font-mono text-xs text-slate-400">
@@ -904,7 +903,7 @@ export default function ResultPageTab({
                   type="button"
                   onClick={handleCloseSheetViewer}
                   aria-label="Close modal"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#EEF2FF] hover:text-[#2E24F6] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#d3f4ff] hover:text-[#003d8e] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:hover:text-slate-200 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -913,10 +912,10 @@ export default function ResultPageTab({
 
             {/* Modal Body: Split 2-Panel Layout */}
             <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden bg-gray-100 dark:bg-gray-900">
-              
+
               {/* ── Left Pane: Answer Sheet Image Viewer (7 cols) ───────────── */}
               <div className="lg:col-span-7 flex flex-col border-b lg:border-b-0 lg:border-r border-[#DDE3FA] dark:border-slate-800 h-full overflow-hidden">
-                
+
                 {/* Image Toolbar */}
                 <div className="px-4 py-2.5 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between gap-3 text-xs">
                   {/* Page Navigation */}
@@ -932,11 +931,10 @@ export default function ResultPageTab({
                             setIsImageLoading(true);
                             setImageError(false);
                           }}
-                          className={`px-2.5 py-1 rounded-lg text-xs font-bold transition ${
-                            viewerPage === pageNum
+                          className={`px-2.5 py-1 rounded-lg text-xs font-bold transition ${viewerPage === pageNum
                               ? 'bg-violet-600 text-white shadow-2xs'
                               : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200'
-                          }`}
+                            }`}
                         >
                           {pageNum}
                         </button>
@@ -1007,7 +1005,7 @@ export default function ResultPageTab({
                       </p>
                     </div>
                   ) : (
-                    <div 
+                    <div
                       className="transition-transform duration-150 shadow-xl rounded-lg overflow-hidden bg-white max-w-full"
                       style={{
                         transform: `scale(${zoomLevel}) rotate(${rotation}deg)`,
@@ -1032,7 +1030,7 @@ export default function ResultPageTab({
 
               {/* ── Right Pane: Marks Breakdown & In-Place Editing (5 cols) ────── */}
               <div className="lg:col-span-5 flex flex-col bg-white dark:bg-slate-900 h-full overflow-hidden">
-                
+
                 {/* Pane Title / Editing Header */}
                 {isEditingStudent ? (
                   <div className="p-4 border-b border-amber-200 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/40 flex items-center justify-between">
@@ -1065,7 +1063,7 @@ export default function ResultPageTab({
 
                 {/* Scrollable Questions and Sections */}
                 <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                  
+
                   {/* Subsection Totals Banner (Only displayed if template has genuine named sections) */}
                   {hasRealSectionTotals && viewingStudent.section_totals && (
                     <div className="p-3 bg-violet-50/70 dark:bg-violet-950/40 rounded-xl border border-violet-200/80 dark:border-violet-800/80 space-y-2">
@@ -1074,8 +1072,8 @@ export default function ResultPageTab({
                       </span>
                       <div className="grid grid-cols-2 gap-2">
                         {Object.entries(viewingStudent.section_totals).map(([sectionName, subTotal]) => (
-                          <div 
-                            key={sectionName} 
+                          <div
+                            key={sectionName}
                             className="bg-white dark:bg-gray-800 p-2 rounded-lg border border-violet-150 dark:border-violet-900/60 flex items-center justify-between"
                           >
                             <span className="text-xs font-semibold text-gray-700 dark:text-gray-300">
@@ -1108,8 +1106,8 @@ export default function ResultPageTab({
                       </div>
                       <div className="grid grid-cols-3 gap-2">
                         {Object.entries(modalCoMarks).map(([co, data]) => (
-                          <div 
-                            key={co} 
+                          <div
+                            key={co}
                             className="bg-white dark:bg-gray-800 p-2.5 rounded-lg border border-emerald-100 dark:border-emerald-900/60 flex flex-col justify-between shadow-2xs space-y-1.5"
                           >
                             <div className="flex items-center justify-between">
@@ -1184,10 +1182,10 @@ export default function ResultPageTab({
                                         [qm.q_no]: isNaN(val) ? 0 : val
                                       }));
                                     }}
-                                    className="ui-input !h-8 !w-20 text-right font-mono font-black text-sm text-[#2E24F6]"
+                                    className="ui-input !h-8 !w-20 text-right font-mono font-black text-sm text-[#003d8e]"
                                   />
                                 ) : (
-                                  <span className="font-black text-[#2E24F6] dark:text-indigo-400 text-sm">
+                                  <span className="font-black text-[#003d8e] dark:text-indigo-400 text-sm">
                                     {qm.mark}
                                   </span>
                                 )}
@@ -1200,7 +1198,7 @@ export default function ResultPageTab({
                   </div>
 
                   {/* Final Total Summary Card */}
-                  <div className="ui-subcard !bg-[#f9faff] !p-4 flex items-center justify-between dark:!bg-slate-800/60">
+                  <div className="ui-subcard !bg-[#fff] !p-4 flex items-center justify-between dark:!bg-slate-800/60">
                     <div>
                       <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
                         {isEditingStudent ? "Calculated Grand Total" : "Grand Total"}
@@ -1208,7 +1206,7 @@ export default function ResultPageTab({
                       <p className="ui-muted-text !text-[11px]">Sum of all awarded marks</p>
                     </div>
                     <div className="text-right">
-                      <div className="text-xl font-black font-mono text-[#1D0EFF] dark:text-indigo-400">
+                      <div className="text-xl font-black font-mono text-[#003d8e] dark:text-indigo-400">
                         {editedGrandTotal}{' '}
                         <span className="text-xs font-normal text-slate-400">
                           / {viewingStudent.max_mark || maxMark}
@@ -1219,8 +1217,8 @@ export default function ResultPageTab({
 
                   {/* Helpful Note about Editing */}
                   {isEditingStudent ? (
-                    <div className="ui-subcard !border-[#DDE3FA] !bg-[#EEF2FF]/60 !p-3 text-xs text-slate-800 dark:!border-indigo-900/50 dark:!bg-indigo-950/30 dark:text-indigo-200 space-y-1">
-                      <p className="font-bold flex items-center gap-1.5 text-[#2E24F6] dark:text-indigo-300">
+                    <div className="ui-subcard !border-[#DDE3FA] !bg-[#d3f4ff]/60 !p-3 text-xs text-slate-800 dark:!border-indigo-900/50 dark:!bg-indigo-950/30 dark:text-indigo-200 space-y-1">
+                      <p className="font-bold flex items-center gap-1.5 text-[#003d8e] dark:text-indigo-300">
                         <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />
                         <span>Editing in Place</span>
                       </p>
@@ -1243,7 +1241,7 @@ export default function ResultPageTab({
                 </div>
 
                 {/* Modal Footer with Actions */}
-                <div className="ui-modal-footer !mt-0 !flex-wrap !items-center !justify-between shrink-0 bg-[#f9faff] px-4 py-3.5 dark:bg-slate-900 gap-2">
+                <div className="ui-modal-footer !mt-0 !flex-wrap !items-center !justify-between shrink-0 bg-[#fff] px-4 py-3.5 dark:bg-slate-900 gap-2">
                   {isEditingStudent ? (
                     <>
                       <button
@@ -1321,7 +1319,7 @@ export default function ResultPageTab({
         <div className="ui-modal-backdrop !z-[120] animate-in fade-in duration-150">
           <div className="absolute inset-0" onClick={() => !isUnlocking && setStudentToUnlock(null)} />
           <div className="relative ui-card !max-w-lg w-full !p-0 overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-150">
-            <div className="ui-modal-header !mb-0 border-b border-[#DDE3FA] bg-[#f9faff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+            <div className="ui-modal-header !mb-0 border-b border-[#DDE3FA] bg-[#fff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
               <div className="flex items-center gap-3">
                 <div className="ui-icon-badge !h-10 !w-10 rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400 shrink-0">
                   <Unlock className="w-5 h-5" />
@@ -1344,7 +1342,7 @@ export default function ResultPageTab({
                 type="button"
                 onClick={() => !isUnlocking && setStudentToUnlock(null)}
                 aria-label="Close modal"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#EEF2FF] hover:text-[#2E24F6] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 cursor-pointer"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#d3f4ff] hover:text-[#003d8e] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1366,7 +1364,7 @@ export default function ResultPageTab({
               </div>
             </div>
 
-            <div className="ui-modal-footer !mt-0 !justify-between bg-[#f9faff] px-6 py-4 dark:bg-slate-900">
+            <div className="ui-modal-footer !mt-0 !justify-between bg-[#fff] px-6 py-4 dark:bg-slate-900">
               <button
                 type="button"
                 onClick={() => setStudentToUnlock(null)}

@@ -156,7 +156,7 @@ const FileVersionCard: React.FC<FileVersionCardProps> = ({
                 </span>
               )}
               {version.extraction_version && (
-                <span className="ml-1 font-semibold text-indigo-600 dark:text-indigo-400">
+                <span className="ml-1 font-semibold text-[#003d8e] dark:text-indigo-400">
                   {" • "}Extraction v{version.extraction_version}
                 </span>
               )}
@@ -172,7 +172,7 @@ const FileVersionCard: React.FC<FileVersionCardProps> = ({
             <button
               type="button"
               onClick={() => onActivate(version)}
-              className="text-xs font-semibold text-slate-600 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
+              className="text-xs font-semibold text-slate-600 hover:text-[#003d8e] dark:text-slate-400 dark:hover:text-indigo-400"
             >
               Make Active
             </button>

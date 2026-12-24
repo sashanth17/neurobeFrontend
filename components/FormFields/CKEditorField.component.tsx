@@ -517,7 +517,7 @@ export const CKEditorField: React.FC<CKEditorFieldProps> = ({
                 className="inline-flex items-center gap-1 rounded-md border border-indigo-200/80 bg-indigo-50/80 px-2 py-0.5 text-[10px] font-bold text-indigo-700 hover:bg-indigo-100 hover:text-indigo-800 dark:border-indigo-800/60 dark:bg-indigo-950/40 dark:text-indigo-300 transition cursor-pointer active:scale-95 shadow-2xs"
                 title="Insert mathematical equation or LaTeX formula"
               >
-                <Sigma className="h-2.5 w-2.5 text-indigo-600 dark:text-indigo-400" />
+                <Sigma className="h-2.5 w-2.5 text-[#003d8e] dark:text-indigo-400" />
                 <span>+ LaTeX</span>
               </button>
             )}

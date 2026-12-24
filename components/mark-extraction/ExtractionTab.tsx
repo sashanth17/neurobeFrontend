@@ -1,23 +1,23 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import { 
-  Upload, FileText, Loader2, CheckCircle2, AlertCircle, ArrowRight, 
+import {
+  Upload, FileText, Loader2, CheckCircle2, AlertCircle, ArrowRight,
   X, Trash2, StopCircle, RefreshCw, Layers, ShieldAlert, Sparkles, Clock, AlertTriangle, Lock
 } from 'lucide-react';
 import { MarkExtractionService } from '@/services/markExtraction.service';
 import { Success, Failure } from '@/utils/function.utils';
 
 interface ExtractionTabProps {
-  ciaTestId:                number;
-  initialStatus?:           string | null;
-  initialJobId?:            number | null;
-  hasTemplate?:             boolean;
+  ciaTestId: number;
+  initialStatus?: string | null;
+  initialJobId?: number | null;
+  hasTemplate?: boolean;
   questionPaperTemplateId?: number | null;
-  testName?:                string;
-  courseId?:                string | number;
-  loadingTests?:            boolean;
-  onGoToExtractedView:      () => void;
-  onRefreshCiaTests?:       () => void;
+  testName?: string;
+  courseId?: string | number;
+  loadingTests?: boolean;
+  onGoToExtractedView: () => void;
+  onRefreshCiaTests?: () => void;
 }
 
 export default function ExtractionTab({
@@ -33,19 +33,19 @@ export default function ExtractionTab({
   onRefreshCiaTests,
 }: ExtractionTabProps) {
   const router = useRouter();
-  const [file,            setFile]            = useState<File | null>(null);
-  const [dragOver,        setDragOver]        = useState(false);
-  const [batchId,         setBatchId]         = useState<number | null>(null);
-  const [jobId,           setJobId]           = useState<number | null>(initialJobId ?? null);
-  const [jobStatus,       setJobStatus]       = useState<string | null>(initialStatus ?? null);
-  const [progressPct,     setProgressPct]     = useState<number>(0);
-  const [processedPages,  setProcessedPages]  = useState<number>(0);
-  const [totalPages,      setTotalPages]      = useState<number>(0);
-  const [errorMessage,    setErrorMessage]    = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [dragOver, setDragOver] = useState(false);
+  const [batchId, setBatchId] = useState<number | null>(null);
+  const [jobId, setJobId] = useState<number | null>(initialJobId ?? null);
+  const [jobStatus, setJobStatus] = useState<string | null>(initialStatus ?? null);
+  const [progressPct, setProgressPct] = useState<number>(0);
+  const [processedPages, setProcessedPages] = useState<number>(0);
+  const [totalPages, setTotalPages] = useState<number>(0);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const [isUploading,     setIsUploading]     = useState(false);
-  const [isCancelling,    setIsCancelling]    = useState(false);
-  const [isDeleting,      setIsDeleting]      = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
 
@@ -307,7 +307,7 @@ export default function ExtractionTab({
 
   return (
     <div className="h-full flex flex-col p-4 sm:p-5 overflow-y-auto space-y-4">
-      
+
       {/* ── Header Control Card ────────────────────────────────────────────── */}
       <div className="ui-card-compact flex flex-col sm:flex-row sm:items-center justify-between gap-3 flex-shrink-0">
         <div>
@@ -345,7 +345,7 @@ export default function ExtractionTab({
         <div className="ui-subcard !p-5 !border-indigo-200 dark:!border-indigo-900/50 space-y-4">
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-3">
-              <div className="ui-icon-badge !h-10 !w-10 rounded-xl bg-[#D9DDFF] text-[#2E24F6]">
+              <div className="ui-icon-badge !h-10 !w-10 rounded-xl bg-[#d0eff4] text-[#003d8e]">
                 <Loader2 className="w-5 h-5 animate-spin" />
               </div>
               <div>
@@ -372,22 +372,22 @@ export default function ExtractionTab({
           {/* Progress Bar */}
           <div className="space-y-1.5">
             <div className="flex justify-between items-center text-xs font-semibold text-slate-700 dark:text-slate-300">
-              <span className="flex items-center gap-1.5 text-[#1D0EFF] dark:text-indigo-400">
+              <span className="flex items-center gap-1.5 text-[#003d8e] dark:text-indigo-400">
                 <Clock className="w-3.5 h-3.5" />
                 {progressPct.toFixed(0)}% Completed
               </span>
               <span>{processedPages} / {totalPages > 0 ? `${totalPages} pages` : 'Calculating...'}</span>
             </div>
             <div className="w-full h-2.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-gradient-to-r from-[#1D0EFF] to-[#6E33F9] rounded-full transition-all duration-500" 
+              <div
+                className="h-full bg-gradient-to-r from-[#003d8e] to-[#6E33F9] rounded-full transition-all duration-500"
                 style={{ width: `${Math.max(5, progressPct)}%` }}
               />
             </div>
           </div>
 
-          <div className="p-3 bg-[#f9faff] dark:bg-indigo-950/20 rounded-xl border border-[#eceffb] dark:border-indigo-900/40 text-xs text-slate-700 dark:text-indigo-300 flex items-center gap-2">
-            <Sparkles className="w-4 h-4 shrink-0 text-[#1D0EFF]" />
+          <div className="p-3 bg-[#fff] dark:bg-indigo-950/20 rounded-xl border border-[#eceffb] dark:border-indigo-900/40 text-xs text-slate-700 dark:text-indigo-300 flex items-center gap-2">
+            <Sparkles className="w-4 h-4 shrink-0 text-[#003d8e]" />
             <span>AI is parsing student registration numbers and handwritten question marks. You can navigate between tabs while this runs.</span>
           </div>
         </div>
@@ -395,17 +395,15 @@ export default function ExtractionTab({
 
       {/* ── 2. PREVIOUS COMPLETED / PARTIAL BATCH STATUS BANNER ─────────────── */}
       {!isRunning && (isCompleted || isPartial) && (
-        <div className={`ui-subcard !p-4 sm:!p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-          isPartial 
-            ? '!bg-amber-50/70 dark:!bg-amber-950/30 !border-amber-200 dark:!border-amber-800/60' 
+        <div className={`ui-subcard !p-4 sm:!p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${isPartial
+            ? '!bg-amber-50/70 dark:!bg-amber-950/30 !border-amber-200 dark:!border-amber-800/60'
             : '!bg-emerald-50/60 dark:!bg-emerald-950/30 !border-emerald-200 dark:!border-emerald-800/60'
-        }`}>
+          }`}>
           <div className="flex items-center gap-3.5">
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-              isPartial 
-                ? 'bg-amber-100 text-amber-600 dark:bg-amber-900/50 dark:text-amber-400' 
+            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${isPartial
+                ? 'bg-amber-100 text-amber-600 dark:bg-amber-900/50 dark:text-amber-400'
                 : 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-400'
-            }`}>
+              }`}>
               {isPartial ? <AlertCircle className="w-5 h-5" /> : <CheckCircle2 className="w-5 h-5" />}
             </div>
             <div>
@@ -418,7 +416,7 @@ export default function ExtractionTab({
                 </span>
               </div>
               <p className="section-mini-cap mt-0.5">
-                {isPartial 
+                {isPartial
                   ? 'Some pages completed extraction while some batches encountered issues. You can review the extracted marks or delete this batch.'
                   : `${totalPages > 0 ? `${totalPages} pages processed.` : 'All answer sheets processed.'} Extracted marks are ready for review and locking.`}
               </p>
@@ -528,19 +526,18 @@ export default function ExtractionTab({
 
         {/* Drop Zone */}
         <div
-          className={`relative border-2 border-dashed rounded-2xl flex flex-col items-center justify-center p-8 text-center transition-all duration-200 ${
-            loadingTests
+          className={`relative border-2 border-dashed rounded-2xl flex flex-col items-center justify-center p-8 text-center transition-all duration-200 ${loadingTests
               ? 'border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/40 cursor-wait'
               : !hasTemplate
-              ? 'border-amber-300/80 dark:border-amber-800/60 bg-amber-50/20 dark:bg-amber-950/10 cursor-not-allowed'
-              : isRunning || isUploading
-              ? 'opacity-50 cursor-not-allowed bg-gray-50 dark:bg-gray-800/40 border-gray-200 dark:border-gray-700'
-              : dragOver
-              ? 'border-[#1D0EFF] bg-indigo-50/60 dark:bg-indigo-950/20 cursor-pointer'
-              : file
-              ? 'border-[#1D0EFF] bg-indigo-50/40 dark:bg-indigo-950/10'
-              : 'border-indigo-200 dark:border-slate-600 bg-[#f9faff]/60 hover:border-[#1D0EFF] hover:bg-indigo-50/30 cursor-pointer'
-          }`}
+                ? 'border-amber-300/80 dark:border-amber-800/60 bg-amber-50/20 dark:bg-amber-950/10 cursor-not-allowed'
+                : isRunning || isUploading
+                  ? 'opacity-50 cursor-not-allowed bg-gray-50 dark:bg-gray-800/40 border-gray-200 dark:border-gray-700'
+                  : dragOver
+                    ? 'border-[#003d8e] bg-indigo-50/60 dark:bg-indigo-950/20 cursor-pointer'
+                    : file
+                      ? 'border-[#003d8e] bg-indigo-50/40 dark:bg-indigo-950/10'
+                      : 'border-indigo-200 dark:border-slate-600 bg-[#fff]/60 hover:border-[#003d8e] hover:bg-indigo-50/30 cursor-pointer'
+            }`}
           onDragOver={(e) => { e.preventDefault(); if (!loadingTests && hasTemplate && !isRunning && !isUploading) setDragOver(true); }}
           onDragLeave={() => setDragOver(false)}
           onDrop={handleFileDrop}
@@ -603,12 +600,12 @@ export default function ExtractionTab({
             </div>
           ) : (
             <div className="flex flex-col items-center space-y-2">
-              <div className="ui-icon-badge !h-12 !w-12 rounded-2xl bg-[#D9DDFF] text-[#2E24F6]">
+              <div className="ui-icon-badge !h-12 !w-12 rounded-2xl bg-[#d0eff4] text-[#003d8e]">
                 <Upload className="w-5 h-5" />
               </div>
               <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                {isRunning 
-                  ? 'Extraction is currently running — please wait...' 
+                {isRunning
+                  ? 'Extraction is currently running — please wait...'
                   : 'Click to select or drag and drop evaluated answer sheets (PDF)'}
               </p>
               <p className="section-mini-cap">
@@ -667,7 +664,7 @@ export default function ExtractionTab({
         <div className="ui-modal-backdrop !z-[120] animate-in fade-in duration-150">
           <div className="absolute inset-0" onClick={() => !isCancelling && setShowCancelModal(false)} />
           <div className="relative ui-card !max-w-md w-full !p-0 overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-150">
-            <div className="ui-modal-header !mb-0 border-b border-[#DDE3FA] bg-[#f9faff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+            <div className="ui-modal-header !mb-0 border-b border-[#DDE3FA] bg-[#fff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
               <div className="flex items-center gap-3">
                 <div className="ui-icon-badge !h-10 !w-10 rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
                   <ShieldAlert className="w-5 h-5" />
@@ -686,7 +683,7 @@ export default function ExtractionTab({
                 type="button"
                 onClick={() => !isCancelling && setShowCancelModal(false)}
                 aria-label="Close modal"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#EEF2FF] hover:text-[#2E24F6] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 cursor-pointer"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#d3f4ff] hover:text-[#003d8e] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -698,7 +695,7 @@ export default function ExtractionTab({
               </div>
             </div>
 
-            <div className="ui-modal-footer !mt-0 bg-[#f9faff] px-6 py-4 dark:bg-slate-900">
+            <div className="ui-modal-footer !mt-0 bg-[#fff] px-6 py-4 dark:bg-slate-900">
               <button
                 type="button"
                 onClick={() => setShowCancelModal(false)}
@@ -726,7 +723,7 @@ export default function ExtractionTab({
         <div className="ui-modal-backdrop !z-[120] animate-in fade-in duration-150">
           <div className="absolute inset-0" onClick={() => !isDeleting && setShowDeleteModal(false)} />
           <div className="relative ui-card !max-w-md w-full !p-0 overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-150">
-            <div className="ui-modal-header !mb-0 border-b border-[#DDE3FA] bg-[#f9faff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+            <div className="ui-modal-header !mb-0 border-b border-[#DDE3FA] bg-[#fff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
               <div className="flex items-center gap-3">
                 <div className="ui-icon-badge !h-10 !w-10 rounded-xl bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
                   <Trash2 className="w-5 h-5" />
@@ -745,7 +742,7 @@ export default function ExtractionTab({
                 type="button"
                 onClick={() => !isDeleting && setShowDeleteModal(false)}
                 aria-label="Close modal"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#EEF2FF] hover:text-[#2E24F6] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 cursor-pointer"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#d3f4ff] hover:text-[#003d8e] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -757,7 +754,7 @@ export default function ExtractionTab({
               </div>
             </div>
 
-            <div className="ui-modal-footer !mt-0 bg-[#f9faff] px-6 py-4 dark:bg-slate-900">
+            <div className="ui-modal-footer !mt-0 bg-[#fff] px-6 py-4 dark:bg-slate-900">
               <button
                 type="button"
                 onClick={() => setShowDeleteModal(false)}

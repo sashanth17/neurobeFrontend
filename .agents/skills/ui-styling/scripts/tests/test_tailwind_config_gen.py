@@ -364,7 +364,7 @@ class TestGeneratedConfigIsValidJs:
         """The property preceding ``plugins`` must end with a comma (pure-Python
         check, so the regression is caught even where node is unavailable)."""
         generator = TailwindConfigGenerator(typescript=typescript)
-        generator.add_colors({"brand": "#6366F1"})
+        generator.add_colors({"brand": "#0178ca"})
         generator.add_breakpoints({"3xl": "1920px"})
         config = generator.generate_config_string()
 
@@ -379,7 +379,7 @@ class TestGeneratedConfigIsValidJs:
             pytest.skip("node not available")
 
         generator = TailwindConfigGenerator(typescript=typescript)
-        generator.add_colors({"brand": "#6366F1", "accent": "#10B981"})
+        generator.add_colors({"brand": "#0178ca", "accent": "#10B981"})
         generator.add_fonts({"sans": ["Inter"]})
         generator.add_breakpoints({"3xl": "1920px"})
         generator.add_plugins(["tailwindcss-animate"])

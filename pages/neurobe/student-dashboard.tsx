@@ -94,60 +94,60 @@ const StudentDashboard = () => {
 
   return (
     <div className="min-h-screen space-y-4 pb-8">
-      {/* ── Compact Single-Row Header (modeled after Classroom Dashboard) ── */}
-      <div className="ui-card !py-1.5 !px-3 flex flex-wrap items-center justify-between gap-2">
+      {/* ── Compact Single-Row Header ── */}
+      <div className="ui-card !py-3 !px-4 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5 min-w-0">
-          <GraduationCap className="h-5 w-5 text-[#2E24F6] flex-shrink-0" />
+          <GraduationCap className="ui-icon-badge-2 flex-shrink-0" />
           <div className="min-w-0 flex items-center gap-2 flex-wrap">
-            <h1 className="text-sm font-extrabold text-slate-800 dark:text-slate-100 truncate">
+            <h1 className="section-ti truncate">
               {student?.full_name || student?.first_name || 'Student Dashboard'}
             </h1>
             {student?.register_number && (
-              <span className="ui-badge-code !text-[10px] !py-0.5 !px-1.5">
+              <span className="ui-badge-code shrink-0">
                 {student.register_number}
               </span>
             )}
             {student?.department_name && (
-              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate hidden md:inline">
+              <span className="ui-muted-text font-semibold truncate hidden md:inline">
                 • {student.department_name}
               </span>
             )}
             {student?.semester && (
-              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 hidden sm:inline">
+              <span className="ui-muted-text font-semibold hidden sm:inline">
                 • Sem {student.semester}
               </span>
             )}
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto">
-          {MAIN_TABS.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => handleTabChange(tab.id)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold whitespace-nowrap cursor-pointer transition ${
-                  isActive
-                    ? 'bg-[#2E24F6] text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
+        <div className="flex items-center gap-2 overflow-x-auto">
+          <div className="ui-tab-bar-in !flex-nowrap !gap-0.5 !p-0.5">
+            {MAIN_TABS.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => handleTabChange(tab.id)}
+                  className={`ui-tab-pill cursor-pointer whitespace-nowrap !px-3 !py-1.5 !text-xs ${
+                    isActive ? 'ui-tab-pill-active' : 'ui-tab-pill-idle'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
 
           <button
             type="button"
             onClick={() => fetchOverview(false)}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer ml-1"
+            className="ui-btn-icon cursor-pointer !p-2"
             title="Refresh Dashboard"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin text-color2' : ''}`} />
           </button>
         </div>
       </div>
@@ -194,19 +194,19 @@ const StudentDashboard = () => {
             />
           </div>
 
-          {/* ── Row 1: CIA & MCQ Marks Across Courses ── */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <StudentCiaMarksChart />
-            <StudentMcqMarksChart />
-          </div>
+          {/* ── Row 1: CIA Marks Across Courses ── */}
+          <StudentCiaMarksChart />
 
-          {/* ── Row 2: CIA & MCQ Knowledge Levels (with course tick-box filter) ── */}
+          {/* ── Row 2: MCQ Marks Across Courses ── */}
+          <StudentMcqMarksChart />
+
+          {/* ── Row 3: CIA & MCQ Knowledge Levels (with course tick-box filter) ── */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <StudentCiaKLevelChart />
             <StudentMcqKLevelChart />
           </div>
 
-          {/* ── Row 3: PO1-PO12 Attainment Matrix (spanning 2 columns) ── */}
+          {/* ── Row 4: PO1-PO12 Attainment Matrix (spanning 2 columns) ── */}
           <StudentPoAttainmentMatrix />
         </>
       )}

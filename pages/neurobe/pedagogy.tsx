@@ -518,7 +518,7 @@ const PedagogyPage = () => {
       <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-[#003d8e] dark:bg-indigo-950/40 dark:text-indigo-400">
               <BookOpen className="h-5 w-5" />
             </div>
             <div>
@@ -687,7 +687,7 @@ const PedagogyPage = () => {
                           topicLabel: `${topicCode} — ${topicName}`,
                         })
                       }
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/50 px-3 py-1.5 text-xs font-bold text-indigo-600 transition hover:bg-indigo-100 hover:text-indigo-700 dark:border-indigo-900/40 dark:bg-indigo-950/30 dark:text-indigo-300"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/50 px-3 py-1.5 text-xs font-bold text-[#003d8e] transition hover:bg-indigo-100 hover:text-indigo-700 dark:border-indigo-900/40 dark:bg-indigo-950/30 dark:text-indigo-300"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       <span>Add Teaching Method</span>
@@ -713,7 +713,7 @@ const PedagogyPage = () => {
                             <div>
                               <div className="flex items-start justify-between gap-2">
                                 <div className="flex items-center gap-2">
-                                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-[10px] font-bold text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
+                                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-[10px] font-bold text-[#003d8e] dark:bg-indigo-950/60 dark:text-indigo-400">
                                     {pedIdx + 1}
                                   </span>
                                   <h5 className="text-xs font-bold text-slate-900 dark:text-white">
@@ -780,7 +780,7 @@ const PedagogyPage = () => {
             </span>
             <span className="text-slate-300">&bull;</span>
             <span className="text-xs font-medium text-slate-500">
-              Teaching Methods: <strong className="text-indigo-600 dark:text-indigo-400">{totalMethods}</strong>
+              Teaching Methods: <strong className="text-[#003d8e] dark:text-indigo-400">{totalMethods}</strong>
             </span>
           </div>
 

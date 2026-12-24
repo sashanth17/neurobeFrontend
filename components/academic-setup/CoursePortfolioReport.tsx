@@ -780,7 +780,7 @@ const CoursePortfolioReport: React.FC<CoursePortfolioReportProps> = ({
             <div className="ui-subcard relative flex min-h-[1130px] w-full max-w-[850px] flex-col justify-between !p-8 print:border-none print:bg-white print:text-black print:shadow-none print-avoid-break">
               <div>
                 {/* Header Box on Page 1 */}
-                <div className="rounded-xl border border-[#eceffb] bg-[#f9faff] p-4 text-center dark:border-slate-800 dark:bg-slate-900/60 space-y-1.5">
+                <div className="rounded-xl border border-[#eceffb] bg-[#fff] p-4 text-center dark:border-slate-800 dark:bg-slate-900/60 space-y-1.5">
                   <div className="flex items-center justify-center gap-2">
                     <div className="ui-icon-badge !h-6 !w-6">
                       <Building className="h-4 w-4" />
@@ -900,7 +900,7 @@ const CoursePortfolioReport: React.FC<CoursePortfolioReportProps> = ({
                       ))}
 
                       {/* Column Average Row */}
-                      <tr className="bg-[#EEF2FF] font-bold dark:bg-indigo-950/50">
+                      <tr className="bg-[#d3f4ff] font-bold dark:bg-indigo-950/50">
                         <td colSpan={2} className="section-ti-sec border border-slate-200/80 !px-3 !py-2 !text-right !text-[11px] dark:border-slate-800">
                           Direct Correlation Average
                         </td>
@@ -919,7 +919,7 @@ const CoursePortfolioReport: React.FC<CoursePortfolioReportProps> = ({
                 </div>
 
                 {/* Correlation Scale Legend */}
-                <div className="mt-6 rounded-xl border border-[#eceffb] bg-[#f9faff] p-3 text-[11px] dark:border-slate-800 dark:bg-slate-900/40 space-y-1.5">
+                <div className="mt-6 rounded-xl border border-[#eceffb] bg-[#fff] p-3 text-[11px] dark:border-slate-800 dark:bg-slate-900/40 space-y-1.5">
                   <span className="section-ti-sec !text-xs">
                     Accreditation Mapping Scale &amp; Definitions:
                   </span>
@@ -972,7 +972,7 @@ const CoursePortfolioReport: React.FC<CoursePortfolioReportProps> = ({
             <div className="ui-subcard relative flex min-h-[1130px] w-full max-w-[850px] flex-col justify-between !p-8 print:border-none print:bg-white print:text-black print:shadow-none print-avoid-break">
               <div>
                 {/* Institutional Header on Page 2 */}
-                <div className="rounded-xl border border-[#eceffb] bg-[#f9faff] p-4 text-center dark:border-slate-800 dark:bg-slate-900/60 space-y-1.5">
+                <div className="rounded-xl border border-[#eceffb] bg-[#fff] p-4 text-center dark:border-slate-800 dark:bg-slate-900/60 space-y-1.5">
                   <div className="flex items-center justify-center gap-2">
                     <div className="ui-icon-badge !h-6 !w-6">
                       <Building className="h-4 w-4" />
@@ -1003,7 +1003,7 @@ const CoursePortfolioReport: React.FC<CoursePortfolioReportProps> = ({
                   {lessonPlanUnits.map((unit, uIdx) => (
                     <div key={uIdx} className="ui-subcard overflow-hidden !p-0">
                       {/* Unit Subheader */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-200/80 bg-[#EEF2FF] px-4 py-2.5 dark:border-indigo-900 dark:bg-indigo-950/70">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-200/80 bg-[#d3f4ff] px-4 py-2.5 dark:border-indigo-900 dark:bg-indigo-950/70">
                         <span className="section-ti-sec !text-xs">
                           {unit.unitTitle.toUpperCase()}
                         </span>

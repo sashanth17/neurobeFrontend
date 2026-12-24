@@ -245,7 +245,7 @@ export default function StageVersionHistoryPanel({
       {/* ── Section Header & Generate Controls ── */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3 dark:border-slate-800">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-[#003d8e] dark:bg-indigo-950/40 dark:text-indigo-400">
             <GitBranch className="h-5 w-5" />
           </div>
           <div>
@@ -254,7 +254,7 @@ export default function StageVersionHistoryPanel({
             </h4>
             <p className="text-[11px] text-slate-500">
               Active version:{" "}
-              <span className="font-bold text-indigo-600 dark:text-indigo-400">
+              <span className="font-bold text-[#003d8e] dark:text-indigo-400">
                 v{activeVersion || 1}
               </span>{" "}
               &bull; {versions.length} total version{versions.length === 1 ? "" : "s"}
@@ -372,7 +372,7 @@ export default function StageVersionHistoryPanel({
                 }}
                 className={`flex shrink-0 min-w-[280px] items-center justify-between gap-3 rounded-xl border p-3 transition-all cursor-pointer ${
                   isCurrentLoaded
-                    ? "border-indigo-500 bg-indigo-50/50 shadow-sm ring-1 ring-indigo-400 dark:border-indigo-500 dark:bg-indigo-950/30"
+                    ? "!border-[#0178ca] bg-indigo-50/50 shadow-sm ring-1 ring-indigo-400 dark:!border-[#0178ca] dark:bg-indigo-950/30"
                     : "border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50/70 hover:shadow-xs dark:border-slate-800 dark:bg-slate-800/40"
                 }`}
               >
@@ -440,7 +440,7 @@ export default function StageVersionHistoryPanel({
                     className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-all ${
                       isCurrentLoaded
                         ? "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 cursor-default"
-                        : "border border-slate-200 bg-white text-slate-700 shadow-xs hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-600 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                        : "border border-slate-200 bg-white text-slate-700 shadow-xs hover:border-indigo-300 hover:bg-indigo-50 hover:text-[#003d8e] active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
                     }`}
                   >
                     {isLoadingThis ? (

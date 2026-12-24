@@ -192,8 +192,8 @@ export const StyledSelect: React.FC<StyledSelectProps> = ({
                   disabled={opt.disabled}
                   onClick={() => handleSelect(opt)}
                   className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm transition-colors ${isSelected
-                    ? "bg-[#DED1FF] !text-black font-bold shadow-2xs"
-                    : "bg-[#EEEAFC] !text-black  font-medium"
+                    ? "bg-[#bdd0f7] !text-black font-bold shadow-2xs"
+                    : "bg-[#e6eeff] !text-black  font-medium"
                     } ${opt.disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
                 >
                   <span className="truncate !text-black">{opt.label}</span>

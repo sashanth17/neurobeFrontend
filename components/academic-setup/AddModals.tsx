@@ -96,7 +96,7 @@ export const ModalShell = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-500 shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-500 shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-[#003d8e] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
           >
             <X className="h-4 w-4" />
           </button>
@@ -105,7 +105,7 @@ export const ModalShell = ({
           {children}
         </div>
         {footer && (
-          <div className="ui-modal-footer !mt-0 shrink-0 bg-[#f9faff] px-6 py-4 dark:bg-slate-900/95">
+          <div className="ui-modal-footer !mt-0 shrink-0 bg-[#fff] px-6 py-4 dark:bg-slate-900/95">
             {footer}
           </div>
         )}
@@ -316,7 +316,7 @@ const UploadInstructorsModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-500 shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-500 shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-[#003d8e] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
           >
             <X className="h-4 w-4" />
           </button>
@@ -804,9 +804,9 @@ export const CreateCourseModal = ({
               isClearable
             />
             {state.coordinator && (
-              <div className="mt-2.5 flex items-center justify-between rounded-xl border border-indigo-200/80 bg-[#EEF2FF]/70 px-3 py-2 text-xs dark:border-indigo-800 dark:bg-indigo-950/30">
+              <div className="mt-2.5 flex items-center justify-between rounded-xl border border-indigo-200/80 bg-[#d3f4ff]/70 px-3 py-2 text-xs dark:border-indigo-800 dark:bg-indigo-950/30">
                 <div className="flex items-center gap-2">
-                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1D0EFF] text-[10px] font-bold text-white">
+                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#015fc6] text-[10px] font-bold text-white">
                     {(state.coordinator.label || "C").charAt(0).toUpperCase()}
                   </div>
                   <div>
@@ -860,7 +860,7 @@ export const CreateCourseModal = ({
                     key={ins.value}
                     className="inline-flex items-center gap-1.5 rounded-full border border-[#DDE3FA] bg-white px-3 py-1 text-xs font-semibold text-[#111044] shadow-2xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                   >
-                    <Users className="h-3.5 w-3.5 text-[#2E24F6] dark:text-indigo-400" />
+                    <Users className="h-3.5 w-3.5 text-[#003d8e] dark:text-indigo-400" />
                     <span>{ins.label}</span>
                     <button
                       type="button"
@@ -989,7 +989,7 @@ export const CreateDepartmentModal = ({
             setFacultyList(mapped);
           }
         })
-        .catch(() => {});
+        .catch(() => { });
     }
   }, [open, facultyOptions]);
 
@@ -1639,12 +1639,12 @@ export const EnrollStudentsModal = ({
     <ModalShell
       title="Enroll Students"
       subtitle={`Select existing students to add to ${courseCode} — ${courseTitle}.`}
-      icon={<Users className="h-4 w-4 text-[#2E24F6]" />}
+      icon={<Users className="h-4 w-4 text-[#003d8e]" />}
       open={open}
       onClose={onClose}
       footer={
         <div className="flex w-full items-center justify-between gap-3">
-          <div className="text-xs font-bold text-[#2E24F6] dark:text-indigo-400">
+          <div className="text-xs font-bold text-[#003d8e] dark:text-indigo-400">
             {count > 0 ? (
               <span className="ui-badge-code !rounded-full">
                 {count} student{count > 1 ? "s" : ""} selected
@@ -1706,26 +1706,24 @@ export const EnrollStudentsModal = ({
                 key={student.id}
                 type="button"
                 onClick={() => toggle(student.id)}
-                className={`ui-subcard flex w-full items-center gap-3 !p-3.5 text-left transition-all cursor-pointer ${
-                  isSelected
-                    ? "!border-2 !border-[#1D0EFF] !bg-[#EEF2FF]/50 shadow-xs dark:!border-indigo-500 dark:!bg-indigo-950/30"
+                className={`ui-subcard flex w-full items-center gap-3 !p-3.5 text-left transition-all cursor-pointer ${isSelected
+                    ? "!border-2 !border-[#003d8e] !bg-[#d3f4ff]/50 shadow-xs dark:!!border-[#0178ca] dark:!bg-indigo-950/30"
                     : "hover:!border-[#8472FF]/50"
-                }`}
+                  }`}
               >
                 {/* checkbox */}
                 <span
-                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-all ${
-                    isSelected
-                      ? "border-[#1D0EFF] bg-[#1D0EFF] text-white"
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-all ${isSelected
+                      ? "border-[#003d8e] bg-[#015fc6] text-white"
                       : "border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-800"
-                  }`}
+                    }`}
                 >
                   {isSelected && <Check className="h-3 w-3 stroke-[3] text-white" />}
                 </span>
 
                 {/* info */}
                 <div className="min-w-0 flex-1">
-                  <p className={`text-xs sm:text-sm font-bold ${isSelected ? "text-[#2E24F6] dark:text-indigo-300" : "text-slate-900 dark:text-white"}`}>
+                  <p className={`text-xs sm:text-sm font-bold ${isSelected ? "text-[#003d8e] dark:text-indigo-300" : "text-slate-900 dark:text-white"}`}>
                     {student.regNo} — {student.name}
                   </p>
                   <p className="ui-muted-text !text-xs">
@@ -1898,7 +1896,7 @@ export const CreatePSOModal = ({
           </label>
           <textarea
             rows={3}
-            className="ui-input !mt-0 !rounded-xl !border-[#DDE3FA] !p-3 !text-xs !font-medium !text-[#0F172A] shadow-2xs transition placeholder:text-slate-400 hover:!border-indigo-300 focus:!border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:!border-slate-700 dark:!bg-slate-800 dark:!text-slate-100"
+            className="ui-input !mt-0 !rounded-xl !border-[#DDE3FA] !p-3 !text-xs !font-medium !text-[#0F172A] shadow-2xs transition placeholder:text-slate-400 hover:!border-indigo-300 focus:!!border-[#0178ca] focus:ring-2 focus:ring-indigo-500/15 dark:!border-slate-700 dark:!bg-slate-800 dark:!text-slate-100"
             placeholder="Enter detailed outcome description..."
             value={state.description}
             onChange={(e) => setState({ description: e.target.value })}

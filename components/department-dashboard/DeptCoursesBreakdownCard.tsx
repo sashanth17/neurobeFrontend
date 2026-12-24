@@ -43,15 +43,17 @@ export default function DeptCoursesBreakdownCard({
   const courses = data?.courses || [];
 
   return (
-    <div className="ui-card !p-3.5">
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <div className="flex items-center gap-2">
-          <BookOpen className="w-4 h-4 text-[#2E24F6]" />
+    <div className="ui-card">
+      <div className="ui-card-header mb-3">
+        <div className="flex items-center gap-2.5">
+          <div className="ui-icon-badge shrink-0">
+            <BookOpen />
+          </div>
           <div>
-            <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100">
+            <h3 className="section-ti">
               Courses Performance Across Selected Departments
             </h3>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400">
+            <p className="ui-muted-text">
               Course-level CIA and MCQ averages across active classrooms
             </p>
           </div>
@@ -60,11 +62,11 @@ export default function DeptCoursesBreakdownCard({
 
       {loading ? (
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-5 h-5 animate-spin text-[#2E24F6]" />
+          <Loader2 className="w-5 h-5 animate-spin text-[#003d8e]" />
         </div>
       ) : courses.length > 0 ? (
         <div className="overflow-x-auto">
-          <table className="ui-table min-w-[680px]">
+          <table className="ui-table !mt-0 min-w-[680px]">
             <thead>
               <tr>
                 <th>Course Code</th>

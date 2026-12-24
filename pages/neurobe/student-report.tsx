@@ -342,7 +342,7 @@ const StudentReportPage = () => {
     return (
       <div className="flex min-h-[60vh] items-center justify-center p-6">
         <div className="ui-card flex w-full max-w-sm flex-col items-center justify-center py-10 text-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#2E24F6] border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#003d8e] border-t-transparent" />
           <p className="section-ti-sec mt-3">Loading student assessment report…</p>
           <p className="ui-muted-text mt-1">Fetching evaluation summary and breakdown</p>
         </div>
@@ -410,7 +410,7 @@ const StudentReportPage = () => {
           className="ui-hero-card-curve-bottom !mb-0"
           title={valOrDash(reportData.title)}
           subtitle={`Student Evaluation Report &bull; Candidate: <span class="font-semibold text-slate-700 dark:text-slate-200">${valOrDash(reportData.student_email)}</span>${reportData.test_window_start ? ` &bull; Window: <span class="font-mono text-slate-700 dark:text-slate-200">${formatDateTime(reportData.test_window_start)}</span>` : ''}`}
-          icon={<Award className="h-6 w-6 text-[#2E24F6]" />}
+          icon={<Award className="h-6 w-6 text-[#003d8e]" />}
           records={reportData.test_code ? `Code: ${reportData.test_code}` : undefined}
           record2={valOrDash(reportData.status)}
           record3={isPassed !== undefined ? (isPassed ? "Passed" : "Needs Review") : undefined}
@@ -436,8 +436,8 @@ const StudentReportPage = () => {
 
         {/* ── System / API Message Banner ─────────────────────────────────── */}
         {reportData.message && (
-          <div className="ui-subcard flex items-start gap-2.5 !border-indigo-200/80 !bg-[#EEF2FF]/60 p-3 text-xs text-[#111044] dark:!border-indigo-900/40 dark:!bg-indigo-950/20 dark:text-indigo-200">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#2E24F6] dark:text-indigo-400" />
+          <div className="ui-subcard flex items-start gap-2.5 !border-indigo-200/80 !bg-[#d3f4ff]/60 p-3 text-xs text-[#111044] dark:!border-indigo-900/40 dark:!bg-indigo-950/20 dark:text-indigo-200">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#003d8e] dark:text-indigo-400" />
             <p className="leading-relaxed">{reportData.message}</p>
           </div>
         )}
@@ -481,7 +481,7 @@ const StudentReportPage = () => {
 
           {/* Correct */}
           <StatTabCard
-            icon={<CheckCircle className="h-8 w-8 shrink-0 text-emerald-600 dark:text-emerald-400" />}
+            icon={<CheckCircle className="h-8 w-8 shrink-0 text-[#ba3de7] dark:text-[#ba3de7] dark:text-emerald-400" />}
             label="Correct Answers"
             subLabel={`${score_summary?.correct_count ?? 0} of ${totalQuestions} questions`}
             count={score_summary?.correct_count ?? "—"}
@@ -518,7 +518,7 @@ const StudentReportPage = () => {
 
           {/* Result / Status */}
           <StatTabCard
-            icon={<Target className="h-8 w-8 shrink-0 text-purple-600 dark:text-purple-400" />}
+            icon={<Target className="h-8 w-8 shrink-0 text-[#ea9e33] dark:text-purple-400" />}
             label="Assessment Status"
             subLabel={isPassed !== undefined ? (isPassed ? "Completed & Passed" : "Requires Attention") : "Evaluation Completed"}
             count={isPassed !== undefined ? (isPassed ? "Passed" : "Needs Review") : "Evaluated"}
@@ -629,7 +629,7 @@ const StudentReportPage = () => {
                 {/* Case A: Window is Still Open (Answers Locked) */}
                 {!can_view_detailed_answers && (
                   <div className="ui-subcard flex flex-col items-center space-y-3 py-8 text-center">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-950/60 dark:text-indigo-300">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#d0eff4] text-[#003d8e] dark:bg-indigo-950/60 dark:text-indigo-300">
                       <Lock className="h-5 w-5" />
                     </div>
                     <div className="mx-auto max-w-md space-y-1.5">
@@ -753,8 +753,8 @@ const StudentReportPage = () => {
                             </div>
 
                             {/* Explanation Box */}
-                            <div className="rounded-xl border border-indigo-200/80 bg-[#EEF2FF]/70 p-3.5 text-xs leading-relaxed text-[#111044] dark:border-indigo-900/40 dark:bg-indigo-950/20 dark:text-indigo-200">
-                              <strong className="ui-label mb-1 block !text-[10px] uppercase tracking-wider !text-[#2E24F6] dark:!text-indigo-400">
+                            <div className="rounded-xl border border-indigo-200/80 bg-[#d3f4ff]/70 p-3.5 text-xs leading-relaxed text-[#111044] dark:border-indigo-900/40 dark:bg-indigo-950/20 dark:text-indigo-200">
+                              <strong className="ui-label mb-1 block !text-[10px] uppercase tracking-wider !text-[#003d8e] dark:!text-indigo-400">
                                 Rationale &amp; Explanation:
                               </strong>
                               <div

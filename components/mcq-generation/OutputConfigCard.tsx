@@ -119,7 +119,7 @@ export const OutputConfigCard: React.FC<OutputConfigCardProps> = ({
                 onChange={(e) =>
                   onQuestionCountChange(Math.min(50, Math.max(1, parseInt(e.target.value) || 1)))
                 }
-                className="w-14 rounded-lg border border-gray-200 bg-white py-1.5 text-center text-xs font-bold text-gray-900 focus:border-indigo-500 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                className="w-14 rounded-lg border border-gray-200 bg-white py-1.5 text-center text-xs font-bold text-gray-900 focus:!border-[#0178ca] focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white"
               />
               <button
                 type="button"
@@ -223,7 +223,7 @@ export const OutputConfigCard: React.FC<OutputConfigCardProps> = ({
             <select
               value={marksPerQuestion}
               onChange={(e) => onMarksChange(e.target.value)}
-              className="h-8 rounded-lg border border-gray-200 bg-gray-50 px-2.5 text-xs font-bold text-gray-900 focus:border-indigo-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              className="h-8 rounded-lg border border-gray-200 bg-gray-50 px-2.5 text-xs font-bold text-gray-900 focus:!border-[#0178ca] focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
             >
               <option value="0.5">0.5 Mark</option>
               <option value="1">1 Mark</option>

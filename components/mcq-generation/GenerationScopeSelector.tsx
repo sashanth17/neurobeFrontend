@@ -65,7 +65,7 @@ export const GenerationScopeSelector: React.FC<GenerationScopeSelectorProps> = (
       {/* ── Card Header ── */}
       <div className="flex flex-col gap-2 border-b border-gray-100 px-6 py-4 dark:border-gray-800 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-[#003d8e] dark:bg-indigo-950/60 dark:text-indigo-400">
             <Globe2 className="h-5 w-5" />
           </div>
           <div>
@@ -93,7 +93,7 @@ export const GenerationScopeSelector: React.FC<GenerationScopeSelectorProps> = (
             onClick={() => onScopeModeChange("all_units")}
             className={`flex flex-col items-start rounded-xl border p-4 text-left transition-all ${
               scopeMode === "all_units"
-                ? "border-indigo-600 bg-indigo-50/50 shadow-sm ring-1 ring-indigo-600 dark:border-indigo-500 dark:bg-indigo-950/30"
+                ? "border-indigo-600 bg-indigo-50/50 shadow-sm ring-1 ring-indigo-600 dark:!border-[#0178ca] dark:bg-indigo-950/30"
                 : "border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-800/40 dark:hover:border-gray-700"
             }`}
           >
@@ -125,7 +125,7 @@ export const GenerationScopeSelector: React.FC<GenerationScopeSelectorProps> = (
             onClick={() => onScopeModeChange("single_unit")}
             className={`flex flex-col items-start rounded-xl border p-4 text-left transition-all ${
               scopeMode === "single_unit"
-                ? "border-indigo-600 bg-indigo-50/50 shadow-sm ring-1 ring-indigo-600 dark:border-indigo-500 dark:bg-indigo-950/30"
+                ? "border-indigo-600 bg-indigo-50/50 shadow-sm ring-1 ring-indigo-600 dark:!border-[#0178ca] dark:bg-indigo-950/30"
                 : "border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-800/40 dark:hover:border-gray-700"
             }`}
           >
@@ -157,7 +157,7 @@ export const GenerationScopeSelector: React.FC<GenerationScopeSelectorProps> = (
             onClick={() => onScopeModeChange("dynamic_topics")}
             className={`flex flex-col items-start rounded-xl border p-4 text-left transition-all ${
               scopeMode === "dynamic_topics"
-                ? "border-indigo-600 bg-indigo-50/50 shadow-sm ring-1 ring-indigo-600 dark:border-indigo-500 dark:bg-indigo-950/30"
+                ? "border-indigo-600 bg-indigo-50/50 shadow-sm ring-1 ring-indigo-600 dark:!border-[#0178ca] dark:bg-indigo-950/30"
                 : "border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-800/40 dark:hover:border-gray-700"
             }`}
           >
@@ -189,7 +189,7 @@ export const GenerationScopeSelector: React.FC<GenerationScopeSelectorProps> = (
             onClick={() => onScopeModeChange("micro_topics")}
             className={`flex flex-col items-start rounded-xl border p-4 text-left transition-all ${
               scopeMode === "micro_topics"
-                ? "border-indigo-600 bg-indigo-50/50 shadow-sm ring-1 ring-indigo-600 dark:border-indigo-500 dark:bg-indigo-950/30"
+                ? "border-indigo-600 bg-indigo-50/50 shadow-sm ring-1 ring-indigo-600 dark:!border-[#0178ca] dark:bg-indigo-950/30"
                 : "border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-800/40 dark:hover:border-gray-700"
             }`}
           >
@@ -231,7 +231,7 @@ export const GenerationScopeSelector: React.FC<GenerationScopeSelectorProps> = (
                 <button
                   type="button"
                   onClick={onSelectAllUnits}
-                  className="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                  className="text-xs font-medium text-[#003d8e] hover:underline dark:text-indigo-400"
                 >
                   {selectedUnitIds.length === activeUnits.length ? "Deselect All" : "Select All Units"}
                 </button>
@@ -291,7 +291,7 @@ export const GenerationScopeSelector: React.FC<GenerationScopeSelectorProps> = (
                       onClick={() => onSingleUnitChange(u.unitId)}
                       className={`flex items-start gap-3 rounded-xl border p-3 text-left transition-all ${
                         isSelected
-                          ? "border-indigo-600 bg-indigo-50 shadow-sm dark:border-indigo-500 dark:bg-indigo-950/40"
+                          ? "border-indigo-600 bg-indigo-50 shadow-sm dark:!border-[#0178ca] dark:bg-indigo-950/40"
                           : "border-gray-200 bg-white hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700/60"
                       }`}
                     >
@@ -371,7 +371,7 @@ export const GenerationScopeSelector: React.FC<GenerationScopeSelectorProps> = (
               {/* Tag Chips Selected */}
               {microTopics.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2 rounded-xl bg-white p-3 border border-indigo-100 dark:bg-gray-800 dark:border-gray-700">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#003d8e] dark:text-indigo-400">
                     Selected ({microTopics.length}):
                   </span>
                   {microTopics.map((topic) => (

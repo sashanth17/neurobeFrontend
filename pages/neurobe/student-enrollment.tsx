@@ -324,7 +324,7 @@ const StudentEnrollment = () => {
         className="ui-hero-card-curve-bottom !mb-0"
         title="Student Enrollment"
         subtitle="Manage student roster and course offering enrollments."
-        icon={<Users className="h-6 w-6 text-[#2E24F6]" />}
+        icon={<Users className="h-6 w-6 text-[#003d8e]" />}
         records={`${filteredRecords.length} Students`}
         actionBtn1={{
           label: "Enroll Students",

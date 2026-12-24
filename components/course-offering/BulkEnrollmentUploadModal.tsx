@@ -153,7 +153,7 @@ export const BulkEnrollmentUploadModal: React.FC<BulkEnrollmentUploadModalProps>
     <ModalShell
       title={step === "upload" ? "Bulk Student Enrollment" : "Enrollment Validation Results"}
       subtitle={courseName ? `Course: ${courseName}` : "Upload register numbers to validate and enroll"}
-      icon={<FileSpreadsheet className="h-4 w-4 text-[#2E24F6]" />}
+      icon={<FileSpreadsheet className="h-4 w-4 text-[#003d8e]" />}
       open={open}
       onClose={handleClose}
       maxWidth="max-w-2xl"
@@ -238,13 +238,12 @@ export const BulkEnrollmentUploadModal: React.FC<BulkEnrollmentUploadModalProps>
               onDragLeave={() => setIsDragging(false)}
               onDrop={handleDrop}
               onClick={() => fileInputRef.current?.click()}
-              className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center cursor-pointer transition ${
-                isDragging
-                  ? "border-[#1D0EFF] bg-[#EEF2FF]/60"
+              className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center cursor-pointer transition ${isDragging
+                  ? "border-[#003d8e] bg-[#d3f4ff]/60"
                   : selectedFile
-                  ? "border-emerald-400 bg-emerald-50/40 dark:bg-emerald-950/20"
-                  : "border-[#DDE3FA] bg-[#f9faff] hover:border-[#8472FF] hover:bg-[#EEF2FF]/35 dark:border-slate-700 dark:bg-slate-800/40 dark:hover:bg-slate-800"
-              }`}
+                    ? "border-emerald-400 bg-emerald-50/40 dark:bg-emerald-950/20"
+                    : "border-[#DDE3FA] bg-[#fff] hover:border-[#8472FF] hover:bg-[#d3f4ff]/35 dark:border-slate-700 dark:bg-slate-800/40 dark:hover:bg-slate-800"
+                }`}
             >
               <input
                 ref={fileInputRef}
@@ -253,7 +252,7 @@ export const BulkEnrollmentUploadModal: React.FC<BulkEnrollmentUploadModalProps>
                 onChange={handleFileChange}
                 className="hidden"
               />
-              <div className="ui-icon-badge !h-12 !w-12 rounded-2xl bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-950/50 dark:text-indigo-400">
+              <div className="ui-icon-badge !h-12 !w-12 rounded-2xl bg-[#d0eff4] text-[#003d8e] dark:bg-indigo-950/50 dark:text-indigo-400">
                 <Upload className="h-6 w-6" />
               </div>
 
@@ -278,8 +277,8 @@ export const BulkEnrollmentUploadModal: React.FC<BulkEnrollmentUploadModalProps>
               )}
             </div>
 
-            <div className="ui-subcard !border-[#DDE3FA] !bg-[#EEF2FF]/60 !p-4 text-xs text-slate-700 dark:!border-indigo-900/40 dark:!bg-indigo-950/20 dark:text-indigo-200">
-              <p className="font-bold text-[#2E24F6] dark:text-indigo-300 mb-1">Expected Format:</p>
+            <div className="ui-subcard !border-[#DDE3FA] !bg-[#d3f4ff]/60 !p-4 text-xs text-slate-700 dark:!border-indigo-900/40 dark:!bg-indigo-950/20 dark:text-indigo-200">
+              <p className="font-bold text-[#003d8e] dark:text-indigo-300 mb-1">Expected Format:</p>
               <p>
                 The file must include a column containing student register numbers with header{" "}
                 <code className="ui-table-code">register_number</code> or{" "}
@@ -333,8 +332,8 @@ export const BulkEnrollmentUploadModal: React.FC<BulkEnrollmentUploadModalProps>
                             isValid
                               ? ""
                               : isEnrolled
-                              ? "!bg-amber-50/30 dark:!bg-amber-950/10"
-                              : "!bg-rose-50/30 dark:!bg-rose-950/10"
+                                ? "!bg-amber-50/30 dark:!bg-amber-950/10"
+                                : "!bg-rose-50/30 dark:!bg-rose-950/10"
                           }
                         >
                           <td className="text-center font-semibold text-slate-400">{idx + 1}</td>

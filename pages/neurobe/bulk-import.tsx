@@ -140,8 +140,8 @@ const BulkImport = () => {
         response?.data instanceof Blob
           ? response.data
           : response instanceof Blob
-          ? response
-          : new Blob([response?.data || response], {
+            ? response
+            : new Blob([response?.data || response], {
               type: response?.headers?.["content-type"] || "text/csv;charset=utf-8;",
             });
 
@@ -184,8 +184,8 @@ const BulkImport = () => {
         response?.data instanceof Blob
           ? response.data
           : response instanceof Blob
-          ? response
-          : new Blob([response?.data || response], {
+            ? response
+            : new Blob([response?.data || response], {
               type: response?.headers?.["content-type"] || "text/csv;charset=utf-8;",
             });
 
@@ -661,16 +661,16 @@ const BulkImport = () => {
         const errorMsg = rowError?.error || "";
         const isDuplicate = Boolean(
           errorMsg.toLowerCase().includes("duplicate") ||
-            errorMsg.toLowerCase().includes("already exist")
+          errorMsg.toLowerCase().includes("already exist")
         );
 
         const suggestionVal = isError
           ? extractSuggestion(
-              rowError,
-              rowError?.field || "course_code",
-              errorMsg,
-              true
-            )
+            rowError,
+            rowError?.field || "course_code",
+            errorMsg,
+            true
+          )
           : "—";
 
         records.push({
@@ -809,16 +809,16 @@ const BulkImport = () => {
             errDetails.ltpc !== "—"
               ? errDetails.ltpc
               : prevDetails.ltpc !== "—"
-              ? prevDetails.ltpc
-              : formatLtpc(err) !== "—"
-              ? formatLtpc(err)
-              : formatLtpc(prev);
+                ? prevDetails.ltpc
+                : formatLtpc(err) !== "—"
+                  ? formatLtpc(err)
+                  : formatLtpc(prev);
           const theoryHours =
             errDetails.theoryHours !== "—"
               ? errDetails.theoryHours
               : prevDetails.theoryHours !== "—"
-              ? prevDetails.theoryHours
-              : err.theory_hours ??
+                ? prevDetails.theoryHours
+                : err.theory_hours ??
                 err.total_theory_hours ??
                 err.theory ??
                 prev.theory_hours ??
@@ -829,8 +829,8 @@ const BulkImport = () => {
             errDetails.labHours !== "—"
               ? errDetails.labHours
               : prevDetails.labHours !== "—"
-              ? prevDetails.labHours
-              : err.lab_hours ??
+                ? prevDetails.labHours
+                : err.lab_hours ??
                 err.total_lab_hours ??
                 err.lab ??
                 prev.lab_hours ??
@@ -839,7 +839,7 @@ const BulkImport = () => {
                 0;
           const isDuplicate = Boolean(
             (err.error || "").toLowerCase().includes("duplicate") ||
-              (err.error || "").toLowerCase().includes("already exist")
+            (err.error || "").toLowerCase().includes("already exist")
           );
 
           const suggestionVal = extractSuggestion(
@@ -925,9 +925,9 @@ const BulkImport = () => {
                 details.theoryHours !== "—"
                   ? details.theoryHours
                   : item.theory_hours ??
-                    item.total_theory_hours ??
-                    item.theory ??
-                    0,
+                  item.total_theory_hours ??
+                  item.theory ??
+                  0,
               labHours:
                 details.labHours !== "—"
                   ? details.labHours
@@ -1185,17 +1185,17 @@ const BulkImport = () => {
     <div className="min-h-screen">
       {/* Header — compact right-side tab switcher left of Reset */}
       <PageHeader
-        className="ui-hero-card-curve-bottom"
+        plain
         title="Bulk Import"
-        icon={<Upload className="h-5 w-5 text-color2" />}
+        icon={<Upload className="h-4 w-4" />}
         records={state.importType === "user" ? "User Import" : "Course Import"}
         record3={STEP_STATUS_LABELS[state.currentStep]}
         rightContent={
-          <div className="ui-tab-bar-in">
+          <div className="ui-tab-bar-in !flex-nowrap !gap-0.5 !p-0.5">
             <button
               type="button"
               onClick={() => handleImportTypeChange("user")}
-              className={`ui-tab-pill !px-3 !py-1.5 ${
+              className={`ui-tab-pill cursor-pointer whitespace-nowrap !px-3 !py-1.5 !text-xs ${
                 state.importType === "user" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
               }`}
             >
@@ -1209,7 +1209,7 @@ const BulkImport = () => {
             <button
               type="button"
               onClick={() => handleImportTypeChange("course")}
-              className={`ui-tab-pill !px-3 !py-1.5 ${
+              className={`ui-tab-pill cursor-pointer whitespace-nowrap !px-3 !py-1.5 !text-xs ${
                 state.importType === "course" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
               }`}
             >
@@ -1225,11 +1225,11 @@ const BulkImport = () => {
         actionBtn1={
           state.selectedFile || state.currentStep > 1
             ? {
-                label: "Reset",
-                icon: <RotateCcw className="h-4 w-4" />,
-                onClick: handleCancel,
-                outline: true,
-              }
+              label: "Reset",
+              icon: <RotateCcw className="h-4 w-4" />,
+              onClick: handleCancel,
+              outline: true,
+            }
             : undefined
         }
       />
@@ -1326,8 +1326,8 @@ const BulkImport = () => {
 
                 {state.importType === "user" && (
                   <div className="mt-4 border-t border-slate-100 pt-3 dark:border-slate-800">
-                    <div className="flex items-center gap-2 rounded-xl border border-indigo-200/80 bg-[#EEF2FF]/60 px-3.5 py-2.5 text-xs font-medium text-[#111044] dark:border-indigo-900/50 dark:bg-indigo-950/30 dark:text-indigo-200">
-                      <CheckCircle className="h-4 w-4 shrink-0 text-[#2E24F6] dark:text-indigo-400" />
+                    <div className="flex items-center gap-2 rounded-xl border border-indigo-200/80 bg-[#d3f4ff]/60 px-3.5 py-2.5 text-xs font-medium text-[#111044] dark:border-indigo-900/50 dark:bg-indigo-950/30 dark:text-indigo-200">
+                      <CheckCircle className="h-4 w-4 shrink-0 text-[#003d8e] dark:text-indigo-400" />
                       <span>Passwords are auto-generated and emailed to newly imported users upon completion.</span>
                     </div>
                   </div>
@@ -1337,7 +1337,7 @@ const BulkImport = () => {
 
             {state.loading && (
               <div className="ui-card flex flex-col items-center justify-center py-10 text-center">
-                <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#2E24F6] border-t-transparent" />
+                <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#003d8e] border-t-transparent" />
                 <p className="section-ti-sec mt-3">
                   Validating {state.importType === "user" ? "users" : "courses"} data...
                 </p>
@@ -1359,7 +1359,7 @@ const BulkImport = () => {
                   </div>
 
                   <div className="stat-card stat-card-emerald">
-                    <CheckCircle className="h-8 w-8 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    <CheckCircle className="h-8 w-8 shrink-0 text-[#ba3de7] dark:text-[#ba3de7] dark:text-emerald-400" />
                     <div>
                       <p className="stat-value !text-emerald-700 dark:!text-emerald-300">{validRows}</p>
                       <p className="stat-label">Ready to Move</p>
@@ -1398,7 +1398,7 @@ const BulkImport = () => {
                             type="checkbox"
                             checked={state.skipInvalid}
                             onChange={(e) => setState({ skipInvalid: e.target.checked })}
-                            className="h-4 w-4 rounded border-slate-300 accent-[#1D0EFF] focus:ring-indigo-500"
+                            className="h-4 w-4 rounded border-slate-300 accent-[#003d8e] focus:ring-indigo-500"
                           />
                           <span>
                             Skip invalid rows ({invalidRows}) and import valid{" "}
@@ -1447,9 +1447,8 @@ const BulkImport = () => {
                           <span>
                             {state.isImporting
                               ? "Importing..."
-                              : `Import Valid ${
-                                  state.importType === "user" ? "Users" : "Courses"
-                                } (${validRows})`}
+                              : `Import Valid ${state.importType === "user" ? "Users" : "Courses"
+                              } (${validRows})`}
                           </span>
                           <ArrowRight className="h-4 w-4" />
                         </button>

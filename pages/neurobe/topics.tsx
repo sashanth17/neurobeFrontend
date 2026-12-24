@@ -1623,7 +1623,7 @@ const Topics = () => {
           label: "Add Subtopic",
           icon: <Plus className="h-3.5 w-3.5" />,
           className:
-            "flex items-center gap-1 rounded-md border border-dashed border-indigo-400 bg-indigo-50/70 px-2 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 hover:border-indigo-500 cursor-pointer shadow-xs transition-all",
+            "flex items-center gap-1 rounded-md border border-dashed border-indigo-400 bg-indigo-50/70 px-2 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 hover:!border-[#0178ca] cursor-pointer shadow-xs transition-all",
           onClick: () => openAddSubtopicModal(topicObj),
         },
         {
@@ -1831,7 +1831,7 @@ const Topics = () => {
       {/* ── Empty state OR full content ── */}
       {state.generatingTopics ? (
         <div className="panel flex flex-col items-center justify-center p-16 text-center rounded-2xl border border-dashed border-indigo-200 bg-indigo-50/30 dark:border-indigo-800/40 dark:bg-indigo-950/20">
-          <RefreshCw className="h-10 w-10 text-indigo-600 mb-3 animate-spin dark:text-indigo-400" />
+          <RefreshCw className="h-10 w-10 text-[#003d8e] mb-3 animate-spin dark:text-indigo-400" />
           <h4 className="text-base font-bold text-gray-900 dark:text-white">NEURO AI Topic Generation in Progress</h4>
           <p className="mt-1 text-sm text-gray-500 max-w-md">Decomposing syllabus units into topics and subtopics with Knowledge Level calibration...</p>
           <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">

@@ -71,7 +71,7 @@ const CustomSelect = (props: SelectProps) => {
   }, [onSearch]);
 
   const isFilterInput = className?.includes("filter-input");
-  const focusColor = isUiVariant ? "#6366f1" : isFilterInput ? "#7c3aed" : "#7c3aed";
+  const focusColor = isUiVariant ? "#0178ca" : isFilterInput ? "#7c3aed" : "#7c3aed";
 
   const customStyles = {
     control: (provided: any, state: any) => ({
@@ -142,11 +142,11 @@ const CustomSelect = (props: SelectProps) => {
       cursor: "pointer",
       backgroundColor: state.isSelected
         ? isUiVariant
-          ? "#DED1FF"
+          ? "#bdd0f7"
           : "#d8c7fc"
         : state.isFocused
         ? isUiVariant
-          ? "#EEEAFC"
+          ? "#e6eeff"
           : "#f5f3ff"
         : "transparent",
       color: "#0F172A",

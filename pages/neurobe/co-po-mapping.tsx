@@ -695,7 +695,7 @@ const COPOMapping = () => {
         title="CO–PO Mapping Matrix"
         records={state.versionNumber ? `Version ${state.versionNumber} (Syllabus v${state.parentExtractionVersion || "—"})` : undefined}
         subtitle="AI-assisted alignment matrix connecting Course Outcomes (CO) with Program Outcomes (PO1-PO12 & PSOs) with Bloom taxonomy compliance."
-        icon={<Cable className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />}
+        icon={<Cable className="h-5 w-5 text-[#003d8e] dark:text-indigo-400" />}
       />
 
       {/* Version Selector & Generation Bar */}
@@ -704,7 +704,7 @@ const COPOMapping = () => {
           {/* Left: Version pills */}
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500 uppercase tracking-wider mr-1">
-              <Layers className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+              <Layers className="h-4 w-4 text-[#003d8e] dark:text-indigo-400" />
               <span>CO-PO Versions:</span>
             </div>
 
@@ -749,7 +749,7 @@ const COPOMapping = () => {
                 <select
                   value={state.selectedExtractionForGen || ""}
                   onChange={(e) => setState({ selectedExtractionForGen: Number(e.target.value) })}
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:!border-[#0178ca] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                 >
                   {state.availableExtractions.map((ext) => (
                     <option key={ext.id} value={ext.id}>
@@ -889,7 +889,7 @@ const COPOMapping = () => {
         {/* Matrix Loading / Empty / Content */}
         {state.generatingCopo ? (
           <div className="flex flex-col items-center justify-center p-16 text-center">
-            <RotateCw className="h-10 w-10 text-indigo-600 mb-3 animate-spin dark:text-indigo-400" />
+            <RotateCw className="h-10 w-10 text-[#003d8e] mb-3 animate-spin dark:text-indigo-400" />
             <h4 className="text-base font-bold text-slate-900 dark:text-white">
               NEURO AI Mapping Generation in Progress
             </h4>
@@ -1037,7 +1037,7 @@ const COPOMapping = () => {
                                   {co.co_code} × {po.code}
                                 </span>
                                 {co.bloom_level && (
-                                  <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400">
+                                  <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-[#003d8e] dark:bg-indigo-950/40 dark:text-indigo-400">
                                     {co.bloom_level}
                                   </span>
                                 )}
@@ -1072,7 +1072,7 @@ const COPOMapping = () => {
                             </div>
 
                             <div className="mt-2.5 rounded-lg border border-slate-100 bg-slate-50 p-2 dark:border-slate-800 dark:bg-slate-800/60">
-                              <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                              <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#003d8e] dark:text-indigo-400">
                                 <Sparkles className="h-3 w-3" /> Academic Rationale
                               </p>
                               <p className="mt-1 text-xs leading-relaxed text-slate-700 dark:text-slate-300 break-words whitespace-normal">
@@ -1083,7 +1083,7 @@ const COPOMapping = () => {
                             <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-1.5 text-[10px] text-slate-400 dark:border-slate-800">
                               <span>Click cell: 0 → 1 → 2 → 3</span>
                               {cell.is_ai_suggested && (
-                                <span className="font-semibold text-indigo-600 dark:text-indigo-400">NEURO AI</span>
+                                <span className="font-semibold text-[#003d8e] dark:text-indigo-400">NEURO AI</span>
                               )}
                             </div>
                           </div>
@@ -1181,7 +1181,7 @@ const COPOMapping = () => {
                       });
                     }}
                     placeholder={`Provide academic rationale why ${po.code} is not directly mapped...`}
-                    className="mt-2 w-full rounded-lg border border-slate-200 p-2 text-xs text-slate-800 placeholder-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    className="mt-2 w-full rounded-lg border border-slate-200 p-2 text-xs text-slate-800 placeholder-slate-400 focus:!border-[#0178ca] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                   />
                 </div>
               ))}

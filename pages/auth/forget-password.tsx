@@ -104,17 +104,17 @@ const RecoverIdBox = () => {
   const { t, i18n } = useTranslation();
 
   return (
-    <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#F7F9FE] p-4 font-inter selection:bg-[#5C28CA] selection:text-white dark:bg-[#060818] sm:p-6">
+    <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#F7F9FE] p-4 font-inter selection:bg-[#082A56] selection:text-white dark:bg-[#060818] sm:p-6">
       {/* Background ambient lighting effects */}
       <div className="pointer-events-none absolute -left-40 -top-40 h-[460px] w-[460px] rounded-full bg-[#5C28CA]/10 blur-3xl filter dark:bg-[#5C28CA]/20" />
-      <div className="pointer-events-none absolute -bottom-40 -right-40 h-[460px] w-[460px] rounded-full bg-[#1D0EFF]/10 blur-3xl filter dark:bg-[#1D0EFF]/15" />
+      <div className="pointer-events-none absolute -bottom-40 -right-40 h-[460px] w-[460px] rounded-full bg-[#015fc6]/10 blur-3xl filter dark:bg-[#015fc6]/15" />
 
       <div className="relative z-10 w-full max-w-[460px]">
         {/* NeuroBE Brand Logo */}
         {/* <div className="mb-6 flex items-center justify-center">
           <div
             className="inline-flex items-center rounded-2xl px-5 py-2.5 shadow-md"
-            style={{ background: "linear-gradient(145deg, #0b0736 0%, #170e68 50%, #5C28CA 100%)" }}
+            style={{ background: "linear-gradient(120deg, #015fc6 0%, #015fc6 48%, #015fc6 100%)" }}
           >
             <img
               src="/assets/images/neurobe/white_logo.webp"
@@ -127,7 +127,7 @@ const RecoverIdBox = () => {
         <div className="rounded-3xl border border-[#eceffb] bg-white px-6 py-8 shadow-[0_20px_50px_-15px_rgba(29,14,255,0.12)] dark:border-gray-800 dark:bg-[#0e1726] sm:px-9 sm:py-9">
           <div className="mx-auto w-full">
             <div className="mb-6 text-center">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#c7d2fe] bg-[#EEF2FF] px-3 py-1 !text-xs font-bold tracking-wide !text-[#1D0EFF] dark:border-indigo-800 dark:bg-[#5C28CA]/20 dark:!text-[#c4a6ff]">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#c7d2fe] bg-[#d3f4ff] px-3 py-1 !text-xs font-bold tracking-wide !text-[#003d8e] dark:border-indigo-800 dark:bg-[#5C28CA]/20 dark:!text-[#c4a6ff]">
                 <KeyRound className="h-3.5 w-3.5 shrink-0" />
                 Account Recovery
               </div>
@@ -149,7 +149,7 @@ const RecoverIdBox = () => {
                 onChange={(e) => setState({ email: e.target.value })}
                 error={state.errors?.email}
                 icon={<IconMail fill={true} />}
-                className="!h-11 !rounded-xl !border-[#DDE3FA] bg-[#f9faff]/70 !text-sm font-medium text-slate-800 placeholder:text-slate-400 transition focus:bg-white focus:!border-[#1D0EFF] focus:!ring-2 focus:!ring-[#1D0EFF]/15 dark:!border-gray-700 dark:bg-[#121e32] dark:text-white"
+                className="!h-11 !rounded-xl !border-[#DDE3FA] bg-[#fff]/70 !text-sm font-medium text-slate-800 placeholder:text-slate-400 transition focus:bg-white focus:!border-[#003d8e] focus:!ring-2 focus:!ring-[#003d8e]/15 dark:!border-gray-700 dark:bg-[#121e32] dark:text-white"
               />
 
               <button
@@ -157,7 +157,7 @@ const RecoverIdBox = () => {
                 type="button"
                 disabled={state.btnLoading}
                 className="!mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-xl border-0 !text-sm font-bold !text-white [&_span]:!text-sm [&_span]:!font-bold [&_span]:!text-white shadow-[0_10px_24px_-6px_rgba(29,14,255,0.45)] transition hover:opacity-95 hover:shadow-[0_14px_28px_-6px_rgba(110,51,249,0.5)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
-                style={{ background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }}
+                style={{ background: "linear-gradient(120deg, #015fc6 0%, #015fc6 48%, #015fc6 100%)" }}
               >
                 {state.btnLoading ? (
                   <Loader className="h-4 w-4 animate-spin text-white" />
@@ -173,7 +173,7 @@ const RecoverIdBox = () => {
                 <button
                   type="button"
                   onClick={() => router.push("/auth/signin")}
-                  className="inline-flex items-center gap-1.5 !text-[13px] font-bold text-[#1D0EFF] transition hover:text-[#6E33F9] hover:underline dark:text-[#a884f7]"
+                  className="inline-flex items-center gap-1.5 !text-[13px] font-bold text-[#003d8e] transition hover:text-[#6E33F9] hover:underline dark:text-[#a884f7]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
                   <span>Back to Sign In</span>

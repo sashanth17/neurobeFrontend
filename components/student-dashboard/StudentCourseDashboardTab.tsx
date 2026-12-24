@@ -36,7 +36,7 @@ export default function StudentCourseDashboardTab({
   if (loading) {
     return (
       <div className="flex items-center justify-center py-16">
-        <Loader2 className="w-6 h-6 animate-spin text-[#2E24F6]" />
+        <Loader2 className="w-6 h-6 animate-spin text-[#003d8e]" />
       </div>
     );
   }

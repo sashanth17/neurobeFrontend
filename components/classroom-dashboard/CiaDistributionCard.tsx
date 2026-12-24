@@ -62,19 +62,30 @@ export default function CiaDistributionCard({
         sparkline: { enabled: false },
         fontFamily: "inherit",
       },
-      colors: ["#2E24F6"],
+      colors: ["#345df0"],
+      fill: { opacity: 1 },
       stroke: { curve: "smooth", width: chartType === "line" ? 2.5 : 0 },
       markers: { size: chartType === "line" ? 3.5 : 0 },
       plotOptions:
         chartType === "bar"
-          ? { bar: { borderRadius: 4, columnWidth: "52%" } }
+          ? {
+              bar: {
+                borderRadius: 6,
+                borderRadiusApplication: "end",
+                columnWidth: "36%",
+              },
+            }
           : {},
       dataLabels: { enabled: false },
       xaxis: {
         categories,
+        axisBorder: { show: true, color: "rgba(15, 23, 42, 0.3)", height: 1 },
+        axisTicks: { show: true, color: "rgba(15, 23, 42, 0.2)" },
         labels: { style: { fontSize: "9px", colors: "#64748b" } },
       },
       yaxis: {
+        axisBorder: { show: true, color: "rgba(15, 23, 42, 0.3)", width: 1 },
+        axisTicks: { show: true, color: "rgba(15, 23, 42, 0.2)" },
         labels: { style: { fontSize: "9px", colors: "#64748b" } },
         min: 0,
         forceNiceScale: true,
@@ -113,44 +124,40 @@ export default function CiaDistributionCard({
   );
 
   return (
-    <div className="ui-card !p-3.5 flex flex-col justify-between h-full min-h-[300px]">
-      <div className="flex items-center justify-between gap-2 mb-2.5">
-        <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">
+    <div className="ui-card flex flex-col justify-between h-full min-h-[385px]">
+      <div className="ui-card-header !pb-2.5 mb-3">
+        <h3 className="section-ti truncate">
           CIA Mark Range Distribution
         </h3>
-        <div className="flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-0.5 flex-shrink-0">
+        <div className="ui-tab-bar-in !flex-nowrap !gap-0.5 !p-0.5 flex-shrink-0">
           <button
             type="button"
             onClick={() => setChartType("line")}
             title="Line Chart"
-            className={`px-1.5 py-0.5 rounded text-[10px] font-bold flex items-center gap-1 cursor-pointer transition ${
-              chartType === "line"
-                ? "bg-[#2E24F6] text-white"
-                : "text-slate-500 hover:text-slate-800 dark:text-slate-400"
+            className={`ui-tab-pill cursor-pointer !gap-1 !px-2.5 !py-1 !text-[11px] ${
+              chartType === "line" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
             }`}
           >
-            <LineChart className="w-3 h-3" />
-            Line
+            <LineChart className="w-3.5 h-3.5" />
+            <span>Line</span>
           </button>
           <button
             type="button"
             onClick={() => setChartType("bar")}
             title="Bar Chart"
-            className={`px-1.5 py-0.5 rounded text-[10px] font-bold flex items-center gap-1 cursor-pointer transition ${
-              chartType === "bar"
-                ? "bg-[#2E24F6] text-white"
-                : "text-slate-500 hover:text-slate-800 dark:text-slate-400"
+            className={`ui-tab-pill cursor-pointer !gap-1 !px-2.5 !py-1 !text-[11px] ${
+              chartType === "bar" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
             }`}
           >
-            <BarChart3 className="w-3 h-3" />
-            Bar
+            <BarChart3 className="w-3.5 h-3.5" />
+            <span>Bar</span>
           </button>
         </div>
       </div>
 
       {/* 3 Small Stat Cards */}
-      <div className="grid grid-cols-3 gap-2 mb-2.5 flex-shrink-0">
-        <div className="rounded-lg border border-slate-200/80 dark:border-slate-700/70 bg-slate-50/70 dark:bg-slate-800/50 p-1.5 flex items-center gap-1.5">
+      <div className="grid grid-cols-3 gap-2 mb-3 flex-shrink-0">
+        <div className="ui-subcard !p-2 flex items-center gap-1.5">
           <div className="w-9 h-9 flex-shrink-0">
             {pieSeries.some((v) => v > 0) ? (
               <ReactApexChart options={pieOptions} series={pieSeries} type="pie" height={36} width={36} />
@@ -159,26 +166,26 @@ export default function CiaDistributionCard({
             )}
           </div>
           <div className="min-w-0">
-            <div className="text-[9px] font-semibold text-slate-500 dark:text-slate-400 leading-tight">Pass %</div>
-            <div className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 leading-tight">
+            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 leading-tight">Pass %</div>
+            <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400 leading-tight">
               {passInfo.pass_pct}%
             </div>
-            <div className="text-[8px] text-slate-400 truncate">
+            <div className="text-[10px] text-slate-400 truncate">
               F:{passInfo.fail_count} A:{passInfo.absent_count}
             </div>
           </div>
         </div>
 
-        <div className="rounded-lg border border-slate-200/80 dark:border-slate-700/70 bg-slate-50/70 dark:bg-slate-800/50 p-1.5 flex flex-col justify-center">
-          <div className="text-[9px] font-semibold text-slate-500 dark:text-slate-400 leading-tight">Class Avg</div>
-          <div className="text-sm font-extrabold text-indigo-600 dark:text-indigo-400 mt-0.5">
+        <div className="ui-subcard !p-2 flex flex-col justify-center">
+          <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 leading-tight">Class Avg</div>
+          <div className="text-base font-bold text-color2 dark:text-indigo-400 mt-0.5">
             {data?.has_data ? `${data.class_average}%` : "—"}
           </div>
         </div>
 
-        <div className="rounded-lg border border-slate-200/80 dark:border-slate-700/70 bg-slate-50/70 dark:bg-slate-800/50 p-1.5 flex flex-col justify-center">
-          <div className="text-[9px] font-semibold text-slate-500 dark:text-slate-400 leading-tight">High / Low</div>
-          <div className="text-[11px] font-extrabold text-slate-800 dark:text-slate-100 mt-0.5">
+        <div className="ui-subcard !p-2 flex flex-col justify-center">
+          <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 leading-tight">High / Low</div>
+          <div className="text-xs font-bold text-slate-800 dark:text-slate-100 mt-0.5">
             {data?.has_data ? (
               <>
                 <span className="text-emerald-600 dark:text-emerald-400">{data.highest_mark}%</span>
@@ -193,9 +200,9 @@ export default function CiaDistributionCard({
       </div>
 
       {/* Distribution Chart */}
-      <div className="flex-1 min-h-[165px] flex items-center justify-center">
+      <div className="flex-1 min-h-[240px] flex items-center justify-center">
         {loading ? (
-          <Loader2 className="w-5 h-5 animate-spin text-[#2E24F6]" />
+          <Loader2 className="w-5 h-5 animate-spin text-[#003d8e]" />
         ) : data?.has_data ? (
           <div className="w-full h-full">
             <ReactApexChart
@@ -203,11 +210,11 @@ export default function CiaDistributionCard({
               options={chartOptions}
               series={series}
               type={chartType}
-              height={170}
+              height={245}
             />
           </div>
         ) : (
-          <p className="text-[11px] text-slate-400 font-medium">No confirmed CIA marks for selection</p>
+          <p className="no-content-text">No confirmed CIA marks for selection</p>
         )}
       </div>
     </div>

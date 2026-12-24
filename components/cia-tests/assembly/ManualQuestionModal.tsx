@@ -209,7 +209,7 @@ export const ManualQuestionModal: React.FC<ManualQuestionModalProps> = ({
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           {/* Syllabus Topic Selector (Hierarchical: Unit -> Topic) */}
-          <div className="ui-subcard space-y-2.5 bg-[#f9faff] p-3.5 dark:bg-slate-900/40">
+          <div className="ui-subcard space-y-2.5 bg-[#fff] p-3.5 dark:bg-slate-900/40">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="ui-label flex items-center gap-1.5">
                 <BookOpen className="h-3.5 w-3.5 text-tabicon" />
@@ -228,7 +228,7 @@ export const ManualQuestionModal: React.FC<ManualQuestionModalProps> = ({
 
             {/* Currently Selected Topic Banner */}
             {topicName ? (
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-[#EEF2FF] px-3 py-2 text-xs font-bold text-color2 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-[#d3f4ff] px-3 py-2 text-xs font-bold text-color2 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
                 <div className="flex items-center gap-2 min-w-0">
                   <Check className="h-4 w-4 shrink-0 text-color2 dark:text-indigo-400" />
                   <span className="truncate">
@@ -270,7 +270,7 @@ export const ManualQuestionModal: React.FC<ManualQuestionModalProps> = ({
                           isUnitActive
                             ? "ui-tab-pill-2-active"
                             : hasSelectedTopic
-                            ? "border border-indigo-300 bg-[#EEF2FF] text-[#2E24F6] dark:border-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300"
+                            ? "border border-indigo-300 bg-[#d3f4ff] text-[#003d8e] dark:border-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300"
                             : "ui-tab-pill-2-idle !bg-white dark:!bg-slate-800"
                         }`}
                       >

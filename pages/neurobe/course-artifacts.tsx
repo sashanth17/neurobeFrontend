@@ -1689,7 +1689,7 @@ const InsCourseArtifacts = () => {
             }));
           }
         })
-        .catch(() => {});
+        .catch(() => { });
     }
   }, [activeTab, courseIdParam, mcqUserCourseKey]);
 
@@ -2183,7 +2183,7 @@ const InsCourseArtifacts = () => {
                   }))
                 }
                 className={`ui-btn-secondary-sm ${isExpanded
-                  ? "!border-indigo-400 !bg-indigo-50/70 !text-indigo-700 dark:!bg-indigo-950/60 dark:!text-indigo-300"
+                  ? "!border-[#0178ca] !bg-indigo-50/70 !text-[#002a4b] dark:!bg-indigo-950/60 dark:!text-indigo-300"
                   : ""
                   }`}
                 title="Toggle version history card drawer"
@@ -2231,7 +2231,7 @@ const InsCourseArtifacts = () => {
                   <div
                     key={itemId}
                     className={`flex min-w-[230px] max-w-[260px] shrink-0 flex-col justify-between gap-3 rounded-xl border p-3.5 transition ${isSelected
-                      ? "border-indigo-500 bg-indigo-50/60 shadow-sm ring-1 ring-indigo-500/20 dark:border-indigo-500 dark:bg-indigo-950/40"
+                      ? "!border-[#0178ca] bg-indigo-50/60 shadow-sm ring-1 ring-indigo-500/20 dark:!border-[#0178ca] dark:bg-indigo-950/40"
                       : "border-slate-200 bg-[#F8FAFC] hover:border-indigo-300 hover:bg-white dark:border-slate-700 dark:bg-slate-800/50"
                       }`}
                   >
@@ -3167,48 +3167,48 @@ const InsCourseArtifacts = () => {
   return (
     <div className="min-h-screen space-y-3 pb-8">
       {/* Compact 10% Course Header & Navigation Panel (Shared Across All Sections) */}
-      <div className="ui-card !py-2 !px-3 space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="ui-card space-y-3 !py-3 !px-4">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           {/* Left: Back + Title + Badges */}
-          <div className="flex min-w-0 items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
               onClick={() => router.push("/neurobe/my-assigned-courses")}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
+              className="ui-btn-secondary-sm cursor-pointer"
               title="Back to My Courses"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Back
+              <span>Back</span>
             </button>
-            <GraduationCap className="h-5 w-5 text-[#2E24F6] shrink-0" />
-            <h1 className="text-sm font-extrabold text-slate-800 dark:text-slate-100 truncate">
+            <GraduationCap className="ui-icon-badge-2 shrink-0" />
+            <h1 className="section-ti truncate">
               {course.course_title ?? "Course Artifacts"}
             </h1>
-            <span className="ui-badge-code !text-[10px] !py-0.5 !px-1.5 shrink-0">
+            <span className="ui-badge-code shrink-0">
               {course.course_code ?? "Course"}
             </span>
             {isCoord ? (
-              <span className="ui-badge-success !text-[10px] !py-0.5 !px-1.5 shrink-0">
-                <ShieldCheck className="h-3 w-3" />
+              <span className="ui-badge-success shrink-0">
+                <ShieldCheck className="h-3.5 w-3.5" />
                 Coordinator
               </span>
             ) : (
-              <span className="ui-badge-info !text-[10px] !py-0.5 !px-1.5 shrink-0">
-                <UserCheck className="h-3 w-3" />
+              <span className="ui-badge-info shrink-0">
+                <UserCheck className="h-3.5 w-3.5" />
                 Instructor
               </span>
             )}
           </div>
 
-          {/* Right: Compact Action Buttons */}
-          <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+          {/* Right: Action Buttons */}
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             {activeSyllabus && isSplitViewAllowed && (
               <button
                 type="button"
                 onClick={() => setSplitScreenView(!splitScreenView)}
-                className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold cursor-pointer transition ${splitScreenView
-                  ? "border-indigo-400 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
-                  : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className={`cursor-pointer ${splitScreenView
+                  ? "ui-btn-pill-soft !rounded-xl border border-indigo-300"
+                  : "ui-btn-secondary-sm"
                   }`}
                 title={splitScreenView ? "Close split screen view" : "View source document in split screen"}
               >
@@ -3228,16 +3228,16 @@ const InsCourseArtifacts = () => {
                   setShowUploadModal(true);
                 }}
                 disabled={isExtractionBusy}
-                className="inline-flex items-center gap-1 rounded-lg bg-[#2E24F6] hover:bg-[#2319d4] disabled:opacity-60 text-white px-2.5 py-1 text-[11px] font-bold cursor-pointer transition"
+                className="ui-btn-primary-sm cursor-pointer"
               >
                 {isExtractionBusy ? (
                   <>
-                    <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                    <RefreshCw className="h-4 w-4 animate-spin" />
                     <span>Extracting...</span>
                   </>
                 ) : (
                   <>
-                    <Upload className="h-3.5 w-3.5" />
+                    <Upload className="h-4 w-4" />
                     <span>Upload Syllabus</span>
                   </>
                 )}
@@ -3248,7 +3248,7 @@ const InsCourseArtifacts = () => {
               type="button"
               onClick={() => fetchPortfolio(true)}
               disabled={refreshing || loading}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1 text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition"
+              className="ui-btn-secondary-sm cursor-pointer"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin text-color2" : ""}`} />
               <span>{refreshing ? "Refreshing..." : "Refresh"}</span>
@@ -3267,17 +3267,17 @@ const InsCourseArtifacts = () => {
                       [activeTab]: !prev[activeTab],
                     }))
                   }
-                  className="inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 p-1 text-gray-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                  className="ui-btn-icon cursor-pointer !p-1.5"
                   title="Toggle version history"
                 >
-                  <MoreHorizontal className="h-3.5 w-3.5" />
+                  <MoreHorizontal className="h-4 w-4" />
                 </button>
               )}
           </div>
         </div>
 
-        {/* Compact Pill Navigation Bar */}
-        <nav className="flex items-center gap-1 overflow-x-auto pt-1 border-t border-slate-100 dark:border-slate-800">
+        {/* Navigation Pill Bar */}
+        <nav className="flex items-center gap-1.5 overflow-x-auto pt-2 border-t border-slate-100 dark:border-slate-800">
           {[
             { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, active: activeTab === "dashboard" },
             { id: "syllabus", label: "1. Syllabus", icon: BookOpen, active: activeTab === "syllabus" },
@@ -3295,9 +3295,9 @@ const InsCourseArtifacts = () => {
                 key={tabItem.id}
                 type="button"
                 onClick={() => handleTabChange(tabItem.id as any)}
-                className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold whitespace-nowrap cursor-pointer transition ${tabItem.active
-                  ? "bg-[#2E24F6] text-white"
-                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className={`ui-tab-pill cursor-pointer whitespace-nowrap !px-3 !py-1.5 !text-xs ${tabItem.active
+                  ? "ui-tab-pill-active"
+                  : "ui-tab-pill-idle"
                   }`}
               >
                 <TabIcon className="h-3.5 w-3.5" />
@@ -3350,7 +3350,7 @@ const InsCourseArtifacts = () => {
 
                     <div className="flex flex-wrap items-center gap-3">
                       <div className="flex items-center gap-2.5">
-                        <Layers className="ui-icon-badge !text-[#2C49FF] !w-6 !h-6" />
+                        <Layers className="ui-icon-badge !text-[#003d8e] !w-6 !h-6" />
                         <span className="section-ti">Syllabus</span>
                       </div>
 
@@ -3554,7 +3554,7 @@ const InsCourseArtifacts = () => {
                           }))
                         }
                         className={`ui-btn-secondary-sm ${expandedVersionHistory.syllabus
-                          ? "!border-indigo-400 !bg-indigo-50/70 !text-indigo-700 dark:!bg-indigo-950/60 dark:!text-indigo-300"
+                          ? "!border-[#0178ca] !bg-indigo-50/70 !text-[#002a4b] dark:!bg-indigo-950/60 dark:!text-indigo-300"
                           : ""
                           }`}
                         title="Toggle version history card drawer"
@@ -3838,7 +3838,7 @@ const InsCourseArtifacts = () => {
                           <div className="stat-card stat-card-purple">
                             <Users
                               aria-hidden="true"
-                              className="h-8 w-8 shrink-0 text-purple-600 dark:text-purple-400"
+                              className="h-8 w-8 shrink-0 text-[#ea9e33] dark:text-purple-400"
                             />
                             <div>
                               <p className="stat-value">
@@ -3850,7 +3850,7 @@ const InsCourseArtifacts = () => {
                           <div className="stat-card stat-card-emerald">
                             <Settings
                               aria-hidden="true"
-                              className="h-8 w-8 shrink-0 text-emerald-600 dark:text-emerald-400"
+                              className="h-8 w-8 shrink-0 text-[#ba3de7] dark:text-[#ba3de7] dark:text-emerald-400"
                             />
                             <div>
                               <p className="stat-value">
@@ -4728,7 +4728,7 @@ const InsCourseArtifacts = () => {
                                                         {t.topic_name}
                                                       </span>
                                                       {t.knowledge_level && (
-                                                        <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-bold !text-indigo-700 dark:bg-indigo-950/60 dark:!text-indigo-300">
+                                                        <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-bold !text-[#002a4b] dark:bg-indigo-950/60 dark:!text-indigo-300">
                                                           {t.knowledge_level}
                                                         </span>
                                                       )}
@@ -4810,9 +4810,9 @@ const InsCourseArtifacts = () => {
                                                   {topicHours !== undefined &&
                                                     topicHours !== null &&
                                                     topicHours !== "" && (
-                                                      <span className="inline-flex items-center gap-1 rounded-full border border-indigo-100 bg-indigo-50/70 px-2.5 py-1 text-[11px] font-semibold !text-indigo-700 dark:border-indigo-900/50 dark:bg-indigo-950/50 dark:!text-indigo-300">
+                                                      <span className="inline-flex items-center gap-1 rounded-full border border-indigo-100 bg-indigo-50/70 px-2.5 py-1 text-[11px] font-semibold !text-[#002a4b] dark:border-indigo-900/50 dark:bg-indigo-950/50 dark:!text-indigo-300">
                                                         <Clock className="h-3 w-3" />
-                                                        <span className="text-[11px] font-semibold !text-indigo-700 dark:!text-indigo-300">
+                                                        <span className="text-[11px] font-semibold !text-[#002a4b] dark:!text-indigo-300">
                                                           {topicHours} Hours
                                                         </span>
                                                       </span>
@@ -5230,7 +5230,7 @@ const InsCourseArtifacts = () => {
                             <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-600">
                               <div>
                                 {canEditMatrix ? (
-                                  <span className="ui-badge-code">
+                                  <span className="ui-badge-code !py-2">
                                     Click any cell to edit score & justification
                                   </span>
                                 ) : (
@@ -5314,17 +5314,13 @@ const InsCourseArtifacts = () => {
                                         : entry.justification ?? "";
                                     const isDirty = dirty !== undefined;
 
-                                    let colorClass =
-                                      "bg-slate-100 text-slate-600 border-slate-300/80 font-semibold dark:bg-slate-800 dark:text-slate-400";
+                                    let colorClass = "ui-level-none";
                                     if (currentVal === 3)
-                                      colorClass =
-                                        "bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950 dark:text-emerald-300 font-bold";
+                                      colorClass = "ui-level-high";
                                     else if (currentVal === 2)
-                                      colorClass =
-                                        "bg-sky-100 text-sky-800 border-sky-300 dark:bg-sky-950 dark:text-sky-300 font-bold";
+                                      colorClass = "ui-level-mid";
                                     else if (currentVal === 1)
-                                      colorClass =
-                                        "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950 dark:text-amber-300 font-bold";
+                                      colorClass = "ui-level-low";
 
                                     return (
                                       <td
@@ -5348,7 +5344,7 @@ const InsCourseArtifacts = () => {
                                               ? `${co.co_code} → ${po.po_code}: ${currentJust}`
                                               : `${co.co_code} → ${po.po_code} (${currentVal})`
                                           }
-                                          className={`inline-flex h-8 w-8 items-center justify-center rounded-full border text-[13px] transition ${colorClass} ${canEditMatrix
+                                          className={`ui-level-circle-sm ${colorClass} ${canEditMatrix
                                             ? "cursor-pointer hover:scale-110 hover:shadow-sm"
                                             : "cursor-default"
                                             } ${isDirty
@@ -5411,7 +5407,7 @@ const InsCourseArtifacts = () => {
                                 return (
                                   <div key={e.id} className="ui-subcard">
                                     <div className="flex items-center justify-between gap-1">
-                                      <span className="section-ti-sec !text-indigo-700 dark:!text-indigo-400">
+                                      <span className="section-ti-sec !text-[#002a4b] dark:!text-indigo-400">
                                         {e.co_code ??
                                           `CO${e.course_outcome_id}`}{" "}
                                         → {e.po_code ?? `PO${e.po_id}`}
@@ -6693,7 +6689,7 @@ const InsCourseArtifacts = () => {
               <h3 className="section-ti">Upload Course Syllabus</h3>
             </div>
             <form onSubmit={handleUploadSyllabus} className="mt-4 space-y-3">
-              <div className="rounded-xl border-2 border-dashed border-slate-300 p-5 text-center transition hover:border-indigo-500 dark:border-slate-700">
+              <div className="rounded-xl border-2 border-dashed border-slate-300 p-5 text-center transition hover:!border-[#0178ca] dark:border-slate-700">
                 <input
                   type="file"
                   accept=".pdf,.docx,.doc"

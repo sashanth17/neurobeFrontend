@@ -495,7 +495,7 @@ export default function CourseCard(props: any) {
             <button
               type="button"
               onClick={() => setIsEditingCredits(!isEditingCredits)}
-              className="inline-flex items-center justify-center p-1 rounded-md text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition-colors"
+              className="inline-flex items-center justify-center p-1 rounded-md text-slate-400 hover:text-[#003d8e] hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition-colors"
               title="Edit Course Credits & L-T-P"
             >
               <Pencil className="h-3 w-3" />
@@ -605,7 +605,7 @@ export default function CourseCard(props: any) {
         <h3 className="text-xl font-bold text-[#000] dark:text-white truncate">
           {data?.course_title || title}
         </h3>
-        <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-indigo-600 dark:text-indigo-400">
+        <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-[#003d8e] dark:text-indigo-400">
           <TrendingUp className="h-4 w-4" /> {readinessPct}% Ready
         </span>
       </div>
@@ -682,7 +682,7 @@ export default function CourseCard(props: any) {
                               e.stopPropagation();
                               router.push(`/neurobe/syllabus?course_id=${targetCourseId}&step=1`);
                             }}
-                            className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-dashed border-indigo-400 bg-indigo-50/70 text-indigo-600 hover:bg-indigo-100 hover:border-indigo-500 active:scale-95 transition-all dark:border-indigo-600 dark:bg-indigo-950/30 dark:text-indigo-400"
+                            className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-dashed border-indigo-400 bg-indigo-50/70 text-[#003d8e] hover:bg-indigo-100 hover:!border-[#0178ca] active:scale-95 transition-all dark:border-indigo-600 dark:bg-indigo-950/30 dark:text-indigo-400"
                             title="Add Syllabus"
                           >
                             <Plus className="h-3.5 w-3.5" />
@@ -710,7 +710,7 @@ export default function CourseCard(props: any) {
                                 e.stopPropagation();
                                 router.push(`/neurobe/syllabus?course_id=${targetCourseId}&step=1`);
                               }}
-                              className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-dashed border-indigo-400 bg-indigo-50/70 text-indigo-600 hover:bg-indigo-100 hover:border-indigo-500 active:scale-95 transition-all dark:border-indigo-600 dark:bg-indigo-950/30 dark:text-indigo-400"
+                              className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-dashed border-indigo-400 bg-indigo-50/70 text-[#003d8e] hover:bg-indigo-100 hover:!border-[#0178ca] active:scale-95 transition-all dark:border-indigo-600 dark:bg-indigo-950/30 dark:text-indigo-400"
                               title="Upload New Version"
                             >
                               <Plus className="h-3.5 w-3.5" />
@@ -745,7 +745,7 @@ export default function CourseCard(props: any) {
                                         onClick={(e) => handleActivateSyllabusVersion(vNum, e)}
                                         className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-all ${
                                           isCurrent
-                                            ? "bg-indigo-50 font-bold text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400"
+                                            ? "bg-indigo-50 font-bold text-[#003d8e] dark:bg-indigo-950/40 dark:text-indigo-400"
                                             : "text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-700"
                                         }`}
                                       >
@@ -776,7 +776,7 @@ export default function CourseCard(props: any) {
                                           )}
                                         </div>
                                         {isCurrent && (
-                                          <CheckCircle className="h-3.5 w-3.5 shrink-0 text-indigo-600 dark:text-indigo-400" />
+                                          <CheckCircle className="h-3.5 w-3.5 shrink-0 text-[#003d8e] dark:text-indigo-400" />
                                         )}
                                       </button>
                                     );
@@ -795,7 +795,7 @@ export default function CourseCard(props: any) {
                             e.stopPropagation();
                             handleOpenSection(item);
                           }}
-                          className="inline-flex items-center gap-0.5 rounded-md border border-dashed border-indigo-400 bg-indigo-50/60 px-1.5 py-0.5 text-[10px] font-bold text-indigo-600 hover:bg-indigo-100 hover:border-indigo-500 dark:border-indigo-600 dark:bg-indigo-950/30 dark:text-indigo-400"
+                          className="inline-flex items-center gap-0.5 rounded-md border border-dashed border-indigo-400 bg-indigo-50/60 px-1.5 py-0.5 text-[10px] font-bold text-[#003d8e] hover:bg-indigo-100 hover:!border-[#0178ca] dark:border-indigo-600 dark:bg-indigo-950/30 dark:text-indigo-400"
                           title={`Create ${item.label}`}
                         >
                           <Plus className="h-2.5 w-2.5" />
@@ -842,7 +842,7 @@ export default function CourseCard(props: any) {
                                       onClick={(e) => handleToggleVersion(item.stageKey, v, e)}
                                       className={`flex w-full items-center justify-between rounded px-2 py-1 text-xs ${
                                         v === item.version
-                                          ? "bg-indigo-50 font-bold text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400"
+                                          ? "bg-indigo-50 font-bold text-[#003d8e] dark:bg-indigo-950/40 dark:text-indigo-400"
                                           : "text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-700"
                                       }`}
                                     >
@@ -860,7 +860,7 @@ export default function CourseCard(props: any) {
                                           </span>
                                         )}
                                       </div>
-                                      {v === item.version && <CheckCircle className="h-3 w-3 text-indigo-600" />}
+                                      {v === item.version && <CheckCircle className="h-3 w-3 text-[#003d8e]" />}
                                     </button>
                                   );
                                 })}
@@ -881,7 +881,7 @@ export default function CourseCard(props: any) {
                               e.stopPropagation();
                               handleOpenSection(item);
                             }}
-                            className="inline-flex h-5 w-5 items-center justify-center rounded-md border border-dashed border-indigo-400 bg-indigo-50/70 text-indigo-600 hover:bg-indigo-100 hover:border-indigo-500 active:scale-95 transition-all dark:border-indigo-600 dark:bg-indigo-950/30 dark:text-indigo-400"
+                            className="inline-flex h-5 w-5 items-center justify-center rounded-md border border-dashed border-indigo-400 bg-indigo-50/70 text-[#003d8e] hover:bg-indigo-100 hover:!border-[#0178ca] active:scale-95 transition-all dark:border-indigo-600 dark:bg-indigo-950/30 dark:text-indigo-400"
                             title={`Add / Generate New ${item.label} Version`}
                           >
                             <Plus className="h-3 w-3" />
@@ -908,7 +908,7 @@ export default function CourseCard(props: any) {
                             type="button"
                             title={`Regenerate ${item.label}`}
                             onClick={(e) => handleRegenerate(item.stageKey, e)}
-                            className="opacity-0 group-hover:opacity-100 rounded p-1 text-slate-400 hover:bg-indigo-50 hover:text-indigo-600 transition-all dark:hover:bg-slate-700"
+                            className="opacity-0 group-hover:opacity-100 rounded p-1 text-slate-400 hover:bg-indigo-50 hover:text-[#003d8e] transition-all dark:hover:bg-slate-700"
                           >
                             <Sparkles className="h-3.5 w-3.5" />
                           </button>

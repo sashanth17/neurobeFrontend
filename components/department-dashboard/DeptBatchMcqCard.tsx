@@ -53,13 +53,37 @@ export default function DeptBatchMcqCard({
   const chartOptions: any = useMemo(
     () => ({
       chart: { type: chartType, toolbar: { show: false }, fontFamily: "inherit" },
-      colors: ["#6E33F9", "#10b981"],
-      stroke: { curve: "smooth", width: chartType === "line" ? 2.5 : 0 },
+      colors: ["#345df0", "#2ac661"],
+      fill: { opacity: 1 },
+      stroke:
+        chartType === "line"
+          ? { curve: "smooth", width: 2.5 }
+          : { show: true, width: 4, colors: ["transparent"] },
       markers: { size: chartType === "line" ? 3.5 : 0 },
-      plotOptions: chartType === "bar" ? { bar: { borderRadius: 4, columnWidth: "56%" } } : {},
+      plotOptions:
+        chartType === "bar"
+          ? {
+              bar: {
+                borderRadius: 6,
+                borderRadiusApplication: "end",
+                columnWidth: "46%",
+              },
+            }
+          : {},
       dataLabels: { enabled: false },
-      xaxis: { categories, labels: { style: { fontSize: "10px", colors: "#64748b" } } },
-      yaxis: { min: 0, max: 100, labels: { formatter: (v: number) => `${v}%`, style: { fontSize: "9px", colors: "#64748b" } } },
+      xaxis: {
+        categories,
+        axisBorder: { show: true, color: "rgba(15, 23, 42, 0.3)", height: 1 },
+        axisTicks: { show: true, color: "rgba(15, 23, 42, 0.2)" },
+        labels: { style: { fontSize: "10px", colors: "#64748b" } },
+      },
+      yaxis: {
+        min: 0,
+        max: 100,
+        axisBorder: { show: true, color: "rgba(15, 23, 42, 0.3)", width: 1 },
+        axisTicks: { show: true, color: "rgba(15, 23, 42, 0.2)" },
+        labels: { formatter: (v: number) => `${v}%`, style: { fontSize: "9px", colors: "#64748b" } },
+      },
       legend: { position: "bottom", fontSize: "10px" },
       grid: { borderColor: "#f1f5f9" },
       tooltip: {
@@ -75,42 +99,44 @@ export default function DeptBatchMcqCard({
   );
 
   return (
-    <div className="ui-card !p-3.5 flex flex-col justify-between h-full min-h-[290px]">
-      <div className="flex items-center justify-between gap-2 mb-2">
-        <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">
+    <div className="ui-card flex flex-col justify-between h-full min-h-[365px]">
+      <div className="ui-card-header !pb-2.5 mb-2.5">
+        <h3 className="section-ti truncate">
           Batch-Wise MCQ Performance
         </h3>
-        <div className="flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-0.5 flex-shrink-0">
+        <div className="ui-tab-bar-in !flex-nowrap !gap-0.5 !p-0.5 flex-shrink-0">
           <button
             type="button"
             onClick={() => setChartType("bar")}
-            className={`px-1.5 py-0.5 rounded text-[10px] font-bold flex items-center gap-1 cursor-pointer transition ${
-              chartType === "bar" ? "bg-[#6E33F9] text-white" : "text-slate-500 dark:text-slate-400"
+            className={`ui-tab-pill cursor-pointer !gap-1 !px-2.5 !py-1 !text-[11px] ${
+              chartType === "bar" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
             }`}
           >
-            <BarChart3 className="w-3 h-3" /> Bar
+            <BarChart3 className="w-3.5 h-3.5" />
+            <span>Bar</span>
           </button>
           <button
             type="button"
             onClick={() => setChartType("line")}
-            className={`px-1.5 py-0.5 rounded text-[10px] font-bold flex items-center gap-1 cursor-pointer transition ${
-              chartType === "line" ? "bg-[#6E33F9] text-white" : "text-slate-500 dark:text-slate-400"
+            className={`ui-tab-pill cursor-pointer !gap-1 !px-2.5 !py-1 !text-[11px] ${
+              chartType === "line" ? "ui-tab-pill-active" : "ui-tab-pill-idle"
             }`}
           >
-            <LineChart className="w-3 h-3" /> Line
+            <LineChart className="w-3.5 h-3.5" />
+            <span>Line</span>
           </button>
         </div>
       </div>
 
-      <div className="flex-1 min-h-[210px] flex items-center justify-center">
+      <div className="flex-1 min-h-[260px] flex items-center justify-center">
         {loading ? (
           <Loader2 className="w-5 h-5 animate-spin text-[#6E33F9]" />
         ) : data?.has_data ? (
           <div className="w-full h-full">
-            <ReactApexChart key={`batch-mcq-${chartType}`} options={chartOptions} series={series} type={chartType} height={220} />
+            <ReactApexChart key={`batch-mcq-${chartType}`} options={chartOptions} series={series} type={chartType} height={265} />
           </div>
         ) : (
-          <p className="text-[11px] text-slate-400 font-medium">No batch-wise MCQ submissions for selection</p>
+          <p className="no-content-text">No batch-wise MCQ submissions for selection</p>
         )}
       </div>
     </div>

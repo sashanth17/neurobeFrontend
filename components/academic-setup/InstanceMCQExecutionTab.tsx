@@ -477,7 +477,7 @@ export default function InstanceMCQExecutionTab({
       {/* Top Action & Filter Strip */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-5 border-b border-gray-100 dark:border-gray-700 bg-slate-50/60 dark:bg-gray-850">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-[#003d8e] dark:text-indigo-400">
             <Activity className="h-5 w-5" />
           </div>
           <div>
@@ -521,7 +521,7 @@ export default function InstanceMCQExecutionTab({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search test by title or code..."
-            className="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 py-1.5 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+            className="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 py-1.5 text-xs text-slate-900 focus:!border-[#0178ca] focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
           />
         </div>
 
@@ -616,7 +616,7 @@ export default function InstanceMCQExecutionTab({
           <div className="relative w-full max-w-2xl rounded-3xl bg-white p-6 shadow-2xl dark:bg-slate-900 border border-slate-100 dark:border-slate-800 space-y-5 my-8">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-[#003d8e] dark:bg-indigo-950/60 dark:text-indigo-400">
                   <Sparkles className="h-5 w-5" />
                 </div>
                 <div>
@@ -700,7 +700,7 @@ export default function InstanceMCQExecutionTab({
                   type="text"
                   value={createModal.secureCode}
                   onChange={(e) => setCreateModal((prev) => ({ ...prev, secureCode: e.target.value.toUpperCase() }))}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-mono text-xs font-bold text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-indigo-400"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-mono text-xs font-bold text-[#003d8e] dark:border-slate-700 dark:bg-slate-800 dark:text-indigo-400"
                 />
               </div>
 
@@ -781,7 +781,7 @@ export default function InstanceMCQExecutionTab({
                   type="checkbox"
                   checked={createModal.randomizeQuestions}
                   onChange={(e) => setCreateModal((prev) => ({ ...prev, randomizeQuestions: e.target.checked }))}
-                  className="rounded text-indigo-600"
+                  className="rounded text-[#003d8e]"
                 />
                 <span>Shuffle Questions</span>
               </label>
@@ -791,7 +791,7 @@ export default function InstanceMCQExecutionTab({
                   type="checkbox"
                   checked={createModal.randomizeOptions}
                   onChange={(e) => setCreateModal((prev) => ({ ...prev, randomizeOptions: e.target.checked }))}
-                  className="rounded text-indigo-600"
+                  className="rounded text-[#003d8e]"
                 />
                 <span>Shuffle Options</span>
               </label>
@@ -801,7 +801,7 @@ export default function InstanceMCQExecutionTab({
                   type="checkbox"
                   checked={createModal.haveViva}
                   onChange={(e) => setCreateModal((prev) => ({ ...prev, haveViva: e.target.checked }))}
-                  className="rounded text-indigo-600"
+                  className="rounded text-[#003d8e]"
                 />
                 <span>Enable AI Viva</span>
               </label>

@@ -137,7 +137,7 @@ export const QuestionAssemblyStudio: React.FC<QuestionAssemblyStudioProps> = ({
         const name = u?.organization_name || u?.organization?.organization_name || u?.organization?.name || u?.institution_name;
         if (name) setOrganizationName((prev) => prev || name);
       }
-    } catch {}
+    } catch { }
 
     const orgId = getOrganizationId();
     if (orgId) {
@@ -147,7 +147,7 @@ export const QuestionAssemblyStudio: React.FC<QuestionAssemblyStudioProps> = ({
           const name = res.data?.organization_name || res.data?.name;
           if (name) setOrganizationName((prev) => prev || name);
         })
-        .catch(() => {});
+        .catch(() => { });
     }
   }, [validCourseId]);
 
@@ -276,11 +276,10 @@ export const QuestionAssemblyStudio: React.FC<QuestionAssemblyStudioProps> = ({
                     ? "Proceed to schedule this CIA test"
                     : `Assign questions to all ${assemblyStats.totalSlots} template slots first (${assemblyStats.assignedSlots}/${assemblyStats.totalSlots} assigned)`
                 }
-                className={`ui-btn-primary !h-7 !px-3 !text-[11px] ${
-                  !allAssigned
+                className={`ui-btn-primary !h-7 !px-3 !text-[11px] ${!allAssigned
                     ? "!opacity-45 !cursor-not-allowed !shadow-none"
                     : "cursor-pointer"
-                }`}
+                  }`}
               >
                 <span>
                   {allAssigned
@@ -332,7 +331,7 @@ export const QuestionAssemblyStudio: React.FC<QuestionAssemblyStudioProps> = ({
 
       {/* Live AI Question Generation Banner */}
       {isGenerating && (
-        <div className="ui-card-compact space-y-3 border-indigo-200 bg-[#EEF2FF]/70 dark:border-indigo-800 dark:bg-indigo-950/30">
+        <div className="ui-card-compact space-y-3 border-indigo-200 bg-[#d3f4ff]/70 dark:border-indigo-800 dark:bg-indigo-950/30">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">
               <div className="ui-icon-badge shrink-0">
@@ -383,7 +382,7 @@ export const QuestionAssemblyStudio: React.FC<QuestionAssemblyStudioProps> = ({
               className="h-full transition-all duration-300"
               style={{
                 width: `${Math.max(5, jobProgress)}%`,
-                background: "linear-gradient(90deg, #1D0EFF 0%, #6E33F9 100%)",
+                background: "linear-gradient(120deg, #015fc6 0%, #015fc6 48%, #015fc6 100%)",
               }}
             />
           </div>

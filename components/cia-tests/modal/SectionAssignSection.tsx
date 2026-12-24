@@ -123,7 +123,7 @@ export const SectionAssignSection: React.FC<SectionAssignSectionProps> = ({
         <>
           {/* Collapsed Compact Overview */}
           {!isExpanded && (
-            <div className="rounded-xl border border-[#eceffb] bg-[#f9faff] p-3 dark:border-slate-700 dark:bg-slate-800/60 space-y-2">
+            <div className="rounded-xl border border-[#eceffb] bg-[#fff] p-3 dark:border-slate-700 dark:bg-slate-800/60 space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="ui-body-text !text-xs font-semibold">
                   {selectedInstanceIds.length} of {availableInstances.length} Section{availableInstances.length !== 1 ? "s" : ""} Assigned ({totalSelectedStudents} Students)
@@ -156,7 +156,7 @@ export const SectionAssignSection: React.FC<SectionAssignSectionProps> = ({
 
           {/* Expanded Compact Section List */}
           {isExpanded && (
-            <div className="space-y-1.5 max-h-60 overflow-y-auto rounded-xl border border-[#eceffb] bg-[#f9faff] p-2 dark:border-slate-700 dark:bg-slate-900/40">
+            <div className="space-y-1.5 max-h-60 overflow-y-auto rounded-xl border border-[#eceffb] bg-[#fff] p-2 dark:border-slate-700 dark:bg-slate-900/40">
               {availableInstances.map((inst) => {
                 const isSelected = selectedInstanceIds.includes(inst.id);
                 const displayName = getSectionDisplayName(inst);
@@ -169,7 +169,7 @@ export const SectionAssignSection: React.FC<SectionAssignSectionProps> = ({
                     onClick={() => onToggle(inst.id)}
                     className={`flex items-center justify-between rounded-xl px-3 py-2 cursor-pointer transition-all ${
                       isSelected
-                        ? "border border-[#4338CA] bg-[#EEF2FF] text-[#2E24F6] shadow-sm dark:border-indigo-500 dark:bg-indigo-950/40 dark:text-indigo-200"
+                        ? "border border-[#4338CA] bg-[#d3f4ff] text-[#003d8e] shadow-sm dark:!border-[#0178ca] dark:bg-indigo-950/40 dark:text-indigo-200"
                         : "border border-slate-200/80 bg-white text-slate-800 hover:border-indigo-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                     }`}
                   >

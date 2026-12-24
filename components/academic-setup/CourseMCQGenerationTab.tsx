@@ -358,7 +358,7 @@ export const CourseMCQGenerationTab: React.FC<CourseMCQGenerationTabProps> = ({
       {/* Tab Navigation header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-[#003d8e] dark:bg-indigo-950/50 dark:text-indigo-400">
             <Sparkles className="h-5 w-5" />
           </div>
           <div>
@@ -378,7 +378,7 @@ export const CourseMCQGenerationTab: React.FC<CourseMCQGenerationTabProps> = ({
               onClick={() => setSubTab("generator")}
               className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
                 subTab === "generator"
-                  ? "bg-white text-indigo-600 shadow-xs dark:bg-slate-700 dark:text-white"
+                  ? "bg-white text-[#003d8e] shadow-xs dark:bg-slate-700 dark:text-white"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
               }`}
             >
@@ -390,7 +390,7 @@ export const CourseMCQGenerationTab: React.FC<CourseMCQGenerationTabProps> = ({
               onClick={() => setSubTab("review")}
               className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
                 subTab === "review"
-                  ? "bg-white text-indigo-600 shadow-xs dark:bg-slate-700 dark:text-white"
+                  ? "bg-white text-[#003d8e] shadow-xs dark:bg-slate-700 dark:text-white"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
               }`}
             >

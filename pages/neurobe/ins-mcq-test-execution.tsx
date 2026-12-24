@@ -515,8 +515,8 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
     const defaultInstanceId = effectiveInstanceId
       ? String(effectiveInstanceId)
       : state.courseInstances?.[0]?.id
-      ? String(state.courseInstances[0].id)
-      : "";
+        ? String(state.courseInstances[0].id)
+        : "";
 
     setCreateModal({
       open: true,
@@ -956,17 +956,15 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
                     onClick={() =>
                       setState({ activeTab: tab.key as string, statusFilter: tab.key as string })
                     }
-                    className={`ui-tab-pill !px-3 !py-1.5 cursor-pointer ${
-                      active ? "ui-tab-pill-active" : "ui-tab-pill-idle"
-                    }`}
+                    className={`ui-tab-pill !px-3 !py-1.5 cursor-pointer ${active ? "ui-tab-pill-active" : "ui-tab-pill-idle"
+                      }`}
                   >
                     <span>{tab.label}</span>
                     <span
-                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
-                        active
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${active
                           ? "bg-white/20 !text-white"
                           : "bg-[#E8EBFE] !text-[#281EFC] dark:bg-indigo-950/60 dark:!text-indigo-300"
-                      }`}
+                        }`}
                     >
                       {tab.count}
                     </span>
@@ -977,77 +975,77 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
           </div>
         </div>
 
-      {/* 6. Test Cards List inside ui-card */}
-      <div className="ui-card space-y-4">
-        <div className="ui-card-header">
-          <div className="flex items-center gap-2.5">
-            <div className="ui-icon-badge">
-              <BookOpen className="h-4 w-4" />
+        {/* 6. Test Cards List inside ui-card */}
+        <div className="ui-card space-y-4">
+          <div className="ui-card-header">
+            <div className="flex items-center gap-2.5">
+              <div className="ui-icon-badge">
+                <BookOpen className="h-4 w-4" />
+              </div>
+              <div>
+                <h3 className="section-ti">
+                  MCQ Test Schedules &amp; Proctoring Sessions
+                </h3>
+                <p className="section-mini-cap">
+                  Monitor live sessions, preview randomized question pools, and view student results.
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="section-ti">
-                MCQ Test Schedules &amp; Proctoring Sessions
-              </h3>
-              <p className="section-mini-cap">
-                Monitor live sessions, preview randomized question pools, and view student results.
+
+            <span className="ui-badge-code">
+              {filteredTests.length} {filteredTests.length === 1 ? "Assessment" : "Assessments"}
+            </span>
+          </div>
+
+          {state.loadingTests ? (
+            <div className="space-y-4">
+              {[1, 2, 3].map((i) => (
+                <div
+                  key={i}
+                  className="ui-subcard h-40 animate-pulse"
+                />
+              ))}
+            </div>
+          ) : filteredTests.length === 0 ? (
+            <div className="ui-empty-state">
+              <BookOpen className="h-10 w-10 text-slate-300 dark:text-slate-600" />
+              <h4 className="section-ti mt-3">
+                No MCQ Tests Found
+              </h4>
+              <p className="section-mini-cap mt-1 max-w-sm">
+                {state.search
+                  ? `No tests match "${state.search}". Try clearing the search query.`
+                  : "No assessments scheduled for this filter. Create and schedule a new test to get started."}
               </p>
+              <button
+                type="button"
+                onClick={openCreateTest}
+                className="ui-btn-primary mt-4 cursor-pointer"
+              >
+                <Plus className="h-4 w-4" />
+                <span>Create New Test</span>
+              </button>
             </div>
-          </div>
-
-          <span className="ui-badge-code">
-            {filteredTests.length} {filteredTests.length === 1 ? "Assessment" : "Assessments"}
-          </span>
-        </div>
-
-        {state.loadingTests ? (
-          <div className="space-y-4">
-            {[1, 2, 3].map((i) => (
-              <div
-                key={i}
-                className="ui-subcard h-40 animate-pulse"
-              />
-            ))}
-          </div>
-        ) : filteredTests.length === 0 ? (
-          <div className="ui-empty-state">
-            <BookOpen className="h-10 w-10 text-slate-300 dark:text-slate-600" />
-            <h4 className="section-ti mt-3">
-              No MCQ Tests Found
-            </h4>
-            <p className="section-mini-cap mt-1 max-w-sm">
-              {state.search
-                ? `No tests match "${state.search}". Try clearing the search query.`
-                : "No assessments scheduled for this filter. Create and schedule a new test to get started."}
-            </p>
-            <button
-              type="button"
-              onClick={openCreateTest}
-              className="ui-btn-primary mt-4 cursor-pointer"
-            >
-              <Plus className="h-4 w-4" />
-              <span>Create New Test</span>
-            </button>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {filteredTests.map((testItem) => (
-              <MCQTestExecutionCard
-                key={testItem.id}
-                test={testItem}
-                onPreviewQuestions={handlePreviewQuestions}
-                onEditSettings={(t) => setEditModal({ open: true, data: t })}
-                onConfigureTest={(t) => setEditModal({ open: true, data: t })}
-                onViewResults={handleViewReport}
-                onCopyCode={handleCopyCode}
-                onMonitorLive={handleMonitorLive}
-                onViewReport={handleViewReport}
-                onCancelTest={handleCancelTest}
-                onCompleteTest={handleCompleteTest}
-                onDeleteTest={handleDeleteTest}
-              />
-            ))}
-          </div>
-        )}
+          ) : (
+            <div className="space-y-4">
+              {filteredTests.map((testItem) => (
+                <MCQTestExecutionCard
+                  key={testItem.id}
+                  test={testItem}
+                  onPreviewQuestions={handlePreviewQuestions}
+                  onEditSettings={(t) => setEditModal({ open: true, data: t })}
+                  onConfigureTest={(t) => setEditModal({ open: true, data: t })}
+                  onViewResults={handleViewReport}
+                  onCopyCode={handleCopyCode}
+                  onMonitorLive={handleMonitorLive}
+                  onViewReport={handleViewReport}
+                  onCancelTest={handleCancelTest}
+                  onCompleteTest={handleCompleteTest}
+                  onDeleteTest={handleDeleteTest}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
@@ -1097,9 +1095,9 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
           />
           <div className="relative w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden rounded-2xl border border-[#DDE3FA] bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 animate-slideUp">
             {/* Header */}
-            <div className="ui-modal-header !mb-0 !gap-4 shrink-0 border-b border-[#DDE3FA] bg-[#f9faff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+            <div className="ui-modal-header !mb-0 !gap-4 shrink-0 border-b border-[#DDE3FA] bg-[#fff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
               <div className="flex min-w-0 flex-1 items-center gap-3">
-                <div className="ui-icon-badge !h-10 !w-10 shrink-0 rounded-xl bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-950/50 dark:text-indigo-400">
+                <div className="ui-icon-badge !h-10 !w-10 shrink-0 rounded-xl bg-[#d0eff4] text-[#003d8e] dark:bg-indigo-950/50 dark:text-indigo-400">
                   <Calendar className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
@@ -1120,7 +1118,7 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
                 type="button"
                 onClick={() => setCreateModal((prev) => ({ ...prev, open: false }))}
                 aria-label="Close modal"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#EEF2FF] hover:text-[#2E24F6] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#d3f4ff] hover:text-[#003d8e] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:hover:text-slate-200 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1158,9 +1156,9 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
                   </div>
 
                   {isFixedInstance ? (
-                    <div className="ui-subcard flex items-center justify-between !border-[#DDE3FA] !bg-[#EEF2FF]/60 !p-3 text-xs dark:!border-indigo-900/50 dark:!bg-indigo-950/30">
+                    <div className="ui-subcard flex items-center justify-between !border-[#DDE3FA] !bg-[#d3f4ff]/60 !p-3 text-xs dark:!border-indigo-900/50 dark:!bg-indigo-950/30">
                       <div className="flex items-center gap-2.5">
-                        <div className="ui-icon-badge !h-8 !w-8 shrink-0 rounded-lg bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-900 dark:text-indigo-200">
+                        <div className="ui-icon-badge !h-8 !w-8 shrink-0 rounded-lg bg-[#d0eff4] text-[#003d8e] dark:bg-indigo-900 dark:text-indigo-200">
                           <Layers className="h-4 w-4" />
                         </div>
                         <div>
@@ -1169,7 +1167,7 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
                               fixedInstanceObj?.name ||
                               `Classroom #${effectiveInstanceId}`}
                           </p>
-                          <p className="text-[11px] text-[#2E24F6] dark:text-indigo-300">
+                          <p className="text-[11px] text-[#003d8e] dark:text-indigo-300">
                             {fixedInstanceObj?.course_code ? `${fixedInstanceObj.course_code} • ` : ""}
                             {fixedInstanceObj?.semester
                               ? `Semester ${fixedInstanceObj.semester}`
@@ -1207,7 +1205,7 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
               <div className="ui-card !p-4 space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                    <Layers className="h-4 w-4 text-[#2E24F6]" />
+                    <Layers className="h-4 w-4 text-[#003d8e]" />
                     <span>Assign Question Set <span className="text-rose-500">*</span></span>
                   </label>
                   <span className="ui-badge-code !rounded-full !text-[10px]">
@@ -1306,7 +1304,7 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
                         const rand = `${prefix}-${Math.floor(1000 + Math.random() * 9000).toString(36).toUpperCase().slice(0, 4)}`;
                         setCreateModal((p) => ({ ...p, secureCode: rand }));
                       }}
-                      className="text-[11px] font-bold text-[#2E24F6] hover:underline cursor-pointer"
+                      className="text-[11px] font-bold text-[#003d8e] hover:underline cursor-pointer"
                     >
                       Generate New Code
                     </button>
@@ -1320,7 +1318,7 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
                         setCreateModal((p) => ({ ...p, secureCode: e.target.value.toUpperCase() }))
                       }
                       placeholder="e.g. CN-9J2R"
-                      className="ui-input !h-10 !pl-10 font-mono !text-xs !font-bold text-[#2E24F6] dark:text-indigo-300"
+                      className="ui-input !h-10 !pl-10 font-mono !text-xs !font-bold text-[#003d8e] dark:text-indigo-300"
                     />
                   </div>
                   <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
@@ -1357,26 +1355,26 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
                     />
                   </div>
 
-                  <label htmlFor="randomize_q" className="ui-subcard flex items-center gap-2 !bg-[#f9faff] !px-3 !py-2 cursor-pointer">
+                  <label htmlFor="randomize_q" className="ui-subcard flex items-center gap-2 !bg-[#fff] !px-3 !py-2 cursor-pointer">
                     <input
                       type="checkbox"
                       id="randomize_q"
                       checked={createModal.randomizeQuestions}
                       onChange={(e) => setCreateModal((p) => ({ ...p, randomizeQuestions: e.target.checked }))}
-                      className="h-4 w-4 rounded text-[#1D0EFF] focus:ring-[#1D0EFF] cursor-pointer"
+                      className="h-4 w-4 rounded text-[#003d8e] focus:ring-[#003d8e] cursor-pointer"
                     />
                     <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                       Shuffle Questions
                     </span>
                   </label>
 
-                  <label htmlFor="randomize_opt" className="ui-subcard flex items-center gap-2 !bg-[#f9faff] !px-3 !py-2 cursor-pointer">
+                  <label htmlFor="randomize_opt" className="ui-subcard flex items-center gap-2 !bg-[#fff] !px-3 !py-2 cursor-pointer">
                     <input
                       type="checkbox"
                       id="randomize_opt"
                       checked={createModal.randomizeOptions}
                       onChange={(e) => setCreateModal((p) => ({ ...p, randomizeOptions: e.target.checked }))}
-                      className="h-4 w-4 rounded text-[#1D0EFF] focus:ring-[#1D0EFF] cursor-pointer"
+                      className="h-4 w-4 rounded text-[#003d8e] focus:ring-[#003d8e] cursor-pointer"
                     />
                     <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                       Shuffle Options
@@ -1389,7 +1387,7 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
               <div className="ui-card !p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <label className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
-                    <Sparkles className="h-4 w-4 text-[#2E24F6]" />
+                    <Sparkles className="h-4 w-4 text-[#003d8e]" />
                     <span>AI Viva Voce Integration</span>
                   </label>
                   <label className="relative inline-flex items-center cursor-pointer">
@@ -1399,12 +1397,12 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
                       onChange={(e) => setCreateModal((p) => ({ ...p, haveViva: e.target.checked }))}
                       className="sr-only peer"
                     />
-                    <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1D0EFF]"></div>
+                    <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#015fc6]"></div>
                   </label>
                 </div>
 
                 {createModal.haveViva && (
-                  <div className="ui-subcard flex items-center gap-3 !bg-[#EEF2FF]/50 !p-3">
+                  <div className="ui-subcard flex items-center gap-3 !bg-[#d3f4ff]/50 !p-3">
                     <label className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                       Viva Score Threshold (% to trigger viva):
                     </label>
@@ -1414,7 +1412,7 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
                       max={100}
                       value={createModal.vivaThreshold}
                       onChange={(e) => setCreateModal((p) => ({ ...p, vivaThreshold: Number(e.target.value) || 50 }))}
-                      className="ui-input !h-8 !w-20 text-center font-bold text-[#2E24F6]"
+                      className="ui-input !h-8 !w-20 text-center font-bold text-[#003d8e]"
                     />
                     <span className="ui-muted-text !text-xs">% minimum</span>
                   </div>
@@ -1423,7 +1421,7 @@ const MCQTestExecution = ({ courseId: propCourseId, instanceId: propInstanceId }
             </div>
 
             {/* Footer */}
-            <div className="ui-modal-footer !mt-0 !justify-between shrink-0 bg-[#f9faff] px-6 py-4 dark:bg-slate-900">
+            <div className="ui-modal-footer !mt-0 !justify-between shrink-0 bg-[#fff] px-6 py-4 dark:bg-slate-900">
               <button
                 type="button"
                 onClick={() => setCreateModal((prev) => ({ ...prev, open: false }))}

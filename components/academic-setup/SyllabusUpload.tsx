@@ -79,11 +79,11 @@ const SyllabusUpload: React.FC<SyllabusUploadProps> = ({
         onClick={() => inputRef.current?.click()}
         className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed py-8 px-4 text-center transition-all ${
           dragging
-            ? "border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/20"
+            ? "!border-[#0178ca] bg-indigo-50/50 dark:bg-indigo-950/20"
             : "border-slate-200 hover:border-indigo-300 hover:bg-slate-50/50 dark:border-slate-700 dark:hover:border-indigo-600 dark:hover:bg-slate-800/50"
         }`}
       >
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-[#003d8e] dark:bg-indigo-950/50 dark:text-indigo-400">
           <Upload className="h-6 w-6" />
         </div>
 

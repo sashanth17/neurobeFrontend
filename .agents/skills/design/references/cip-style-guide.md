@@ -9,7 +9,7 @@
 
 ## Modern Tech
 **Industries:** Tech, SaaS, Startups, AI
-**Colors:** Purple (#6366F1), Cyan (#0EA5E9), Green (#10B981)
+**Colors:** Purple (#0178ca), Cyan (#0EA5E9), Green (#10B981)
 **Typography:** Geometric sans (Outfit, Poppins)
 **Materials:** Smooth surfaces, gradient prints
 **Finishes:** Gloss, metallic accents

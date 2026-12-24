@@ -29,32 +29,32 @@ export default function StudentCourseDetailView({
   return (
     <div className="space-y-4">
       {/* Compact Course Header + Sub-tabs */}
-      <div className="ui-card !py-2 !px-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="ui-card !py-3 !px-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="ui-btn-secondary-sm cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            My Courses
+            <span>My Courses</span>
           </button>
           <div className="min-w-0 flex items-center gap-2">
             <span className="ui-badge-code !text-[10px] !py-0.5 !px-1.5 flex-shrink-0">
               {course.course_code}
             </span>
-            <h2 className="text-sm font-extrabold text-slate-800 dark:text-slate-100 truncate">
+            <h2 className="section-ti truncate">
               {course.course_name}
             </h2>
             {course.instance_name && (
-              <span className="text-[11px] text-slate-500 hidden sm:inline truncate">
+              <span className="ui-muted-text !text-[11px] hidden sm:inline truncate">
                 • {course.instance_name}
               </span>
             )}
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="ui-tab-bar-in !flex-nowrap !gap-0.5 !p-0.5">
           {SUB_TABS.map((t) => {
             const Icon = t.icon;
             const active = subTab === t.id;
@@ -63,10 +63,8 @@ export default function StudentCourseDetailView({
                 key={t.id}
                 type="button"
                 onClick={() => setSubTab(t.id)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer transition ${
-                  active
-                    ? "bg-[#2E24F6] text-white shadow-xs"
-                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className={`ui-tab-pill cursor-pointer whitespace-nowrap !px-3 !py-1.5 !text-xs ${
+                  active ? "ui-tab-pill-active" : "ui-tab-pill-idle"
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />

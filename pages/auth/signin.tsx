@@ -191,11 +191,11 @@ const LoginBoxed = () => {
   };
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-white font-inter selection:bg-[#5C28CA] selection:text-white dark:bg-[#0e1726] lg:flex-row">
+    <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-white font-inter selection:bg-[#082A56] selection:text-white dark:bg-[#0e1726] lg:flex-row">
       {/* LEFT PANEL: Brand Hero Showcase (Desktop Full-Height) */}
       <div
         className="relative hidden min-h-screen w-full flex-col justify-between overflow-hidden p-10 text-white lg:flex lg:w-1/2 xl:w-7/12 xl:p-14"
-        style={{ background: "linear-gradient(145deg, #0b0736 0%, #170e68 50%, #5C28CA 100%)" }}
+        style={{ background: "linear-gradient(120deg, #015fc6 0%, #015fc6 48%, #015fc6 100%)" }}
       >
         {/* Subtle Grid Pattern Overlay */}
         <div
@@ -209,14 +209,14 @@ const LoginBoxed = () => {
 
         {/* Decorative glowing gradient accents */}
         <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#6E33F9]/40 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-[#1D0EFF]/30 blur-2xl" />
+        <div className="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-[#015fc6]/30 blur-2xl" />
 
         {/* Top Brand Logo */}
         <div className="relative z-10">
           <div className="flex flex-wrap items-center gap-3">
             <div className="inline-flex items-center">
               <img
-                src="/assets/images/neurobe/white_logo.webp"
+                src="/assets/images/neurobe/white_logo.png"
                 alt="Neurobe Logo"
                 className="h-12 w-auto object-contain xl:h-14"
               />
@@ -267,110 +267,110 @@ const LoginBoxed = () => {
               className="h-7 w-auto object-contain"
             />
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#c7d2fe] bg-[#EEF2FF] px-3 py-1 !text-xs font-bold tracking-wide !text-[#1D0EFF] dark:border-indigo-800 dark:bg-[#5C28CA]/20 dark:!text-[#c4a6ff]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#c7d2fe] bg-[#d3f4ff] px-3 py-1 !text-xs font-bold tracking-wide !text-[#003d8e] dark:border-indigo-800 dark:bg-[#5C28CA]/20 dark:!text-[#c4a6ff]">
             <Sparkles className="h-3.5 w-3.5 shrink-0" /> OBE Academic Platform
           </span>
         </div>
 
         <div className="mx-auto w-full max-w-[440px]">
-            {/* Form Title & Subtitle */}
-            <div className="mb-6">
-              <div className="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-[#c7d2fe] bg-[#EEF2FF] px-3 py-1 !text-xs font-bold tracking-wide !text-[#1D0EFF] dark:border-indigo-800 dark:bg-[#5C28CA]/20 dark:!text-[#c4a6ff]">
-                <GraduationCap className="h-3.5 w-3.5 shrink-0" />
-                Institutional Sign In
-              </div>
-              <h2 className="mt-2.5 !text-2xl font-extrabold tracking-tight text-[#040e1d] dark:text-white sm:!text-[26px]">
-                Welcome Back
-              </h2>
-              <p className="mt-1.5 !text-[13.5px] !font-normal leading-relaxed text-slate-500 dark:text-gray-400">
-                Enter your institutional credentials to access your academic workspace.
-              </p>
+          {/* Form Title & Subtitle */}
+          <div className="mb-6">
+            <div className="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-[#c7d2fe] bg-[#d3f4ff] px-3 py-1 !text-xs font-bold tracking-wide !text-[#003d8e] dark:border-indigo-800 dark:bg-[#5C28CA]/20 dark:!text-[#c4a6ff]">
+              <GraduationCap className="h-3.5 w-3.5 shrink-0" />
+              Institutional Sign In
+            </div>
+            <h2 className="mt-2.5 !text-2xl font-extrabold tracking-tight text-[#040e1d] dark:text-white sm:!text-[26px]">
+              Welcome Back
+            </h2>
+            <p className="mt-1.5 !text-[13.5px] !font-normal leading-relaxed text-slate-500 dark:text-gray-400">
+              Enter your institutional credentials to access your academic workspace.
+            </p>
+          </div>
+
+          {/* Sign In Form */}
+          <form onSubmit={submitForm} className="space-y-4">
+            {/* Email Address */}
+            <div>
+              <TextInput
+                name="email"
+                type="email"
+                title="Institutional Email"
+                placeholder="e.g. coordinator@institution.edu"
+                value={state.email}
+                onChange={(e) =>
+                  setState({
+                    email: e.target.value,
+                    error: { ...state.error, email: undefined },
+                  })
+                }
+                error={state.error?.email}
+                icon={<IconMail fill={true} />}
+                className="!h-11 !rounded-xl !border-[#DDE3FA] bg-[#fff]/70 !text-sm font-medium text-slate-800 placeholder:text-slate-400 transition focus:bg-white focus:!border-[#003d8e] focus:!ring-2 focus:!ring-[#003d8e]/15 dark:!border-gray-700 dark:bg-[#121e32] dark:text-white"
+              />
             </div>
 
-            {/* Sign In Form */}
-            <form onSubmit={submitForm} className="space-y-4">
-              {/* Email Address */}
-              <div>
-                <TextInput
-                  name="email"
-                  type="email"
-                  title="Institutional Email"
-                  placeholder="e.g. coordinator@institution.edu"
-                  value={state.email}
-                  onChange={(e) =>
-                    setState({
-                      email: e.target.value,
-                      error: { ...state.error, email: undefined },
-                    })
-                  }
-                  error={state.error?.email}
-                  icon={<IconMail fill={true} />}
-                  className="!h-11 !rounded-xl !border-[#DDE3FA] bg-[#f9faff]/70 !text-sm font-medium text-slate-800 placeholder:text-slate-400 transition focus:bg-white focus:!border-[#1D0EFF] focus:!ring-2 focus:!ring-[#1D0EFF]/15 dark:!border-gray-700 dark:bg-[#121e32] dark:text-white"
-                />
-              </div>
-
-              {/* Password */}
-              <div>
-                <TextInput
-                  id="Password"
-                  title="Password"
-                  name="password"
-                  type={state.showPassword ? "text" : "password"}
-                  placeholder="Enter your password"
-                  value={state.password}
-                  onChange={(e) =>
-                    setState({
-                      password: e.target.value,
-                      error: { ...state.error, password: undefined },
-                    })
-                  }
-                  error={state.error?.password}
-                  icon={<IconLockDots fill={true} />}
-                  rightIcon={state.showPassword ? <IconEyeOff /> : <IconEye />}
-                  rightIconOnlick={() =>
-                    setState({ showPassword: !state.showPassword })
-                  }
-                  className="!h-11 !rounded-xl !border-[#DDE3FA] bg-[#f9faff]/70 !text-sm font-medium text-slate-800 placeholder:text-slate-400 transition focus:bg-white focus:!border-[#1D0EFF] focus:!ring-2 focus:!ring-[#1D0EFF]/15 dark:!border-gray-700 dark:bg-[#121e32] dark:text-white"
-                />
-              </div>
-
-              {/* Forgot Password Row */}
-              <div className="flex items-center justify-end pt-0.5">
-                <button
-                  type="button"
-                  onClick={() => router.push("/auth/forget-password")}
-                  className="!text-[13px] font-bold text-[#1D0EFF] transition hover:text-[#6E33F9] hover:underline dark:text-[#a884f7]"
-                >
-                  Forgot Password?
-                </button>
-              </div>
-
-              {/* Submit Button */}
-              <div className="pt-1">
-                <PrimaryButton
-                  type="submit"
-                  className="!mt-0 flex h-11 w-full items-center justify-center gap-2 !rounded-xl border-0 !text-sm font-bold !text-white [&_span]:!text-sm [&_span]:!font-bold [&_span]:!text-white shadow-[0_10px_24px_-6px_rgba(29,14,255,0.45)] transition hover:opacity-95 hover:shadow-[0_14px_28px_-6px_rgba(110,51,249,0.5)] active:scale-[0.99] disabled:opacity-60"
-                  style={{ background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }}
-                  loading={state.btnLoading}
-                >
-                  <span>Sign In to Portal</span>
-                  <ArrowRight className="h-4 w-4 text-white shrink-0" />
-                </PrimaryButton>
-              </div>
-            </form>
-
-            {/* Portal Footer / Help Notice */}
-            <div className="mt-7 border-t border-[#eceffb] pt-5 text-center dark:border-gray-800">
-              <p className="flex items-center justify-center gap-1.5 !text-xs font-medium text-slate-500 dark:text-gray-400">
-                <Lock className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                <span>Protected by 256-bit SSL Academic Encryption</span>
-              </p>
-              <p className="mt-1.5 !text-xs !font-normal text-slate-400 dark:text-gray-500">
-                Need help or role provisioning? Contact your Institutional Administrator.
-              </p>
+            {/* Password */}
+            <div>
+              <TextInput
+                id="Password"
+                title="Password"
+                name="password"
+                type={state.showPassword ? "text" : "password"}
+                placeholder="Enter your password"
+                value={state.password}
+                onChange={(e) =>
+                  setState({
+                    password: e.target.value,
+                    error: { ...state.error, password: undefined },
+                  })
+                }
+                error={state.error?.password}
+                icon={<IconLockDots fill={true} />}
+                rightIcon={state.showPassword ? <IconEyeOff /> : <IconEye />}
+                rightIconOnlick={() =>
+                  setState({ showPassword: !state.showPassword })
+                }
+                className="!h-11 !rounded-xl !border-[#DDE3FA] bg-[#fff]/70 !text-sm font-medium text-slate-800 placeholder:text-slate-400 transition focus:bg-white focus:!border-[#003d8e] focus:!ring-2 focus:!ring-[#003d8e]/15 dark:!border-gray-700 dark:bg-[#121e32] dark:text-white"
+              />
             </div>
+
+            {/* Forgot Password Row */}
+            <div className="flex items-center justify-end pt-0.5">
+              <button
+                type="button"
+                onClick={() => router.push("/auth/forget-password")}
+                className="!text-[13px] font-bold text-[#003d8e] transition hover:text-[#6E33F9] hover:underline dark:text-[#a884f7]"
+              >
+                Forgot Password?
+              </button>
+            </div>
+
+            {/* Submit Button */}
+            <div className="pt-1">
+              <PrimaryButton
+                type="submit"
+                className="!mt-0 flex h-11 w-full items-center justify-center gap-2 !rounded-xl border-0 !text-sm font-bold !text-white [&_span]:!text-sm [&_span]:!font-bold [&_span]:!text-white shadow-[0_10px_24px_-6px_rgba(29,14,255,0.45)] transition hover:opacity-95 hover:shadow-[0_14px_28px_-6px_rgba(110,51,249,0.5)] active:scale-[0.99] disabled:opacity-60"
+                style={{ background: "linear-gradient(120deg, #015fc6 0%, #015fc6 48%, #015fc6 100%)" }}
+                loading={state.btnLoading}
+              >
+                <span>Sign In to Portal</span>
+                <ArrowRight className="h-4 w-4 text-white shrink-0" />
+              </PrimaryButton>
+            </div>
+          </form>
+
+          {/* Portal Footer / Help Notice */}
+          <div className="mt-7 border-t border-[#eceffb] pt-5 text-center dark:border-gray-800">
+            <p className="flex items-center justify-center gap-1.5 !text-xs font-medium text-slate-500 dark:text-gray-400">
+              <Lock className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+              <span>Protected by 256-bit SSL Academic Encryption</span>
+            </p>
+            <p className="mt-1.5 !text-xs !font-normal text-slate-400 dark:text-gray-500">
+              Need help or role provisioning? Contact your Institutional Administrator.
+            </p>
           </div>
         </div>
+      </div>
 
       {/* Redesigned Restricted Applicant Modal */}
       {showApplicantModal && (
@@ -394,7 +394,7 @@ const LoginBoxed = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold !text-white shadow-md transition hover:opacity-95 hover:shadow-lg"
-                style={{ background: "linear-gradient(135deg, #1D0EFF 0%, #6E33F9 100%)" }}
+                style={{ background: "linear-gradient(120deg, #015fc6 0%, #015fc6 48%, #015fc6 100%)" }}
               >
                 <span>Go to Faculty Candidate Portal</span>
                 <ArrowRight className="h-4 w-4 text-white" />

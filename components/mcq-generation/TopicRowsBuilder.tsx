@@ -23,7 +23,7 @@ export const TopicRowsBuilder: React.FC<TopicRowsBuilderProps> = ({
     <div className="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
       <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4 dark:border-gray-800">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600/10 text-indigo-600">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600/10 text-[#003d8e]">
             <Target className="h-5 w-5" />
           </div>
           <div>
@@ -60,7 +60,7 @@ export const TopicRowsBuilder: React.FC<TopicRowsBuilderProps> = ({
                 <select
                   value={row.unitId}
                   onChange={(e) => onUpdateRow(row.id, { unitId: e.target.value })}
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-medium text-gray-900 focus:border-indigo-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-medium text-gray-900 focus:!border-[#0178ca] focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                 >
                   {activeUnits.map((u) => (
                     <option key={u.unitId} value={u.unitId}>
@@ -75,7 +75,7 @@ export const TopicRowsBuilder: React.FC<TopicRowsBuilderProps> = ({
                 <select
                   value={row.topicName}
                   onChange={(e) => onUpdateRow(row.id, { topicName: e.target.value })}
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-medium text-gray-900 focus:border-indigo-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-medium text-gray-900 focus:!border-[#0178ca] focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                 >
                   <option value="">— Select topic —</option>
                   {topics.map((t) => (
@@ -102,7 +102,7 @@ export const TopicRowsBuilder: React.FC<TopicRowsBuilderProps> = ({
                     max={50}
                     value={row.questionCount}
                     onChange={(e) => onUpdateRow(row.id, { questionCount: Math.max(1, Number(e.target.value)) })}
-                    className="h-7 w-10 rounded-lg border border-gray-200 bg-white text-center text-xs font-bold text-gray-900 focus:border-indigo-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="h-7 w-10 rounded-lg border border-gray-200 bg-white text-center text-xs font-bold text-gray-900 focus:!border-[#0178ca] focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                   />
                   <button
                     type="button"

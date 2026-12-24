@@ -75,9 +75,8 @@ const scoreColor = (pct: number) => {
 const ScoreBar = ({ pct }: { pct: number }) => (
   <div className="relative h-1.5 w-full rounded-full bg-gray-200 dark:bg-gray-700">
     <div
-      className={`absolute left-0 top-0 h-1.5 rounded-full transition-all duration-700 ${
-        pct >= 75 ? "bg-emerald-500" : pct >= 40 ? "bg-amber-500" : "bg-red-500"
-      }`}
+      className={`absolute left-0 top-0 h-1.5 rounded-full transition-all duration-700 ${pct >= 75 ? "bg-emerald-500" : pct >= 40 ? "bg-amber-500" : "bg-red-500"
+        }`}
       style={{ width: `${Math.min(100, pct)}%` }}
     />
   </div>
@@ -143,7 +142,7 @@ const MCQTestReport = () => {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="space-y-3 text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-[#1D0EFF] border-t-transparent" />
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-[#003d8e] border-t-transparent" />
           <p className="ui-muted-text">Loading assessment report…</p>
         </div>
       </div>
@@ -177,7 +176,7 @@ const MCQTestReport = () => {
         className="ui-hero-card-curve-bottom !mb-0"
         title="Assessment Report"
         subtitle={report.title || testTitle}
-        icon={<FileBarChart className="h-6 w-6 text-[#2E24F6]" />}
+        icon={<FileBarChart className="h-6 w-6 text-[#003d8e]" />}
         records={report.test_code}
         actionBtn2={{
           label: "Back",
@@ -196,7 +195,7 @@ const MCQTestReport = () => {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatTabCard
           colorTheme="indigo"
-          icon={<Users className="h-7 w-7 text-indigo-600 dark:text-indigo-400" />}
+          icon={<Users className="h-7 w-7 text-[#003d8e] dark:text-indigo-400" />}
           label="Total Students"
           subLabel="Assigned Cohort"
           count={report.total_students}
@@ -339,11 +338,10 @@ const MCQTestReport = () => {
                           </td>
                           <td className="text-center">
                             <span
-                              className={`font-bold ${
-                                s.tab_switch_count > 0
+                              className={`font-bold ${s.tab_switch_count > 0
                                   ? "text-amber-600 dark:text-amber-400"
                                   : "text-slate-400"
-                              }`}
+                                }`}
                             >
                               {s.tab_switch_count}
                             </span>

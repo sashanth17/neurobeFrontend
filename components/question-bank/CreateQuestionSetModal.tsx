@@ -224,9 +224,9 @@ export const CreateQuestionSetModal: React.FC<CreateQuestionSetModalProps> = ({
     <div className="ui-modal-backdrop animate-in fade-in duration-200">
       <div className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#DDE3FA] bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
         {/* Modal Header */}
-        <div className="ui-modal-header !mb-0 !gap-4 border-b border-[#DDE3FA] bg-[#f9faff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+        <div className="ui-modal-header !mb-0 !gap-4 border-b border-[#DDE3FA] bg-[#fff] px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
           <div className="flex min-w-0 flex-1 items-center gap-3">
-            <div className="ui-icon-badge !h-10 !w-10 shrink-0 rounded-xl bg-[#D9DDFF] text-[#2E24F6] dark:bg-indigo-950/50 dark:text-indigo-400">
+            <div className="ui-icon-badge !h-10 !w-10 shrink-0 rounded-xl bg-[#d0eff4] text-[#003d8e] dark:bg-indigo-950/50 dark:text-indigo-400">
               <Layers className="h-5 w-5" />
             </div>
             <div className="min-w-0">
@@ -249,13 +249,13 @@ export const CreateQuestionSetModal: React.FC<CreateQuestionSetModalProps> = ({
               }}
               className="ui-btn-secondary-sm whitespace-nowrap"
             >
-              <Sparkles className="h-3.5 w-3.5 text-[#2E24F6]" />
+              <Sparkles className="h-3.5 w-3.5 text-[#003d8e]" />
               <span>Generate MCQs with AI</span>
             </button>
 
             {/* Live Selected Counter Badge */}
             <div className="ui-badge-code !flex !items-center !gap-2 !rounded-full !px-3 !py-1.5 !text-xs !font-bold whitespace-nowrap">
-              <span className="flex h-2 w-2 rounded-full bg-[#2E24F6] animate-pulse" />
+              <span className="flex h-2 w-2 rounded-full bg-[#015fc6] animate-pulse" />
               <span>{selectedIds.length} Questions Selected</span>
               <span className="text-indigo-400">•</span>
               <span>{totalMarks} Marks</span>
@@ -265,7 +265,7 @@ export const CreateQuestionSetModal: React.FC<CreateQuestionSetModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#EEF2FF] hover:text-[#2E24F6] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:hover:text-slate-200"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDE3FA] bg-white text-slate-400 transition hover:bg-[#d3f4ff] hover:text-[#003d8e] dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:hover:text-slate-200"
             >
               <X className="h-4 w-4" />
             </button>
@@ -308,7 +308,7 @@ export const CreateQuestionSetModal: React.FC<CreateQuestionSetModalProps> = ({
           <div className="ui-card !p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <span className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-200">
-                <Filter className="h-3.5 w-3.5 text-[#2E24F6]" />
+                <Filter className="h-3.5 w-3.5 text-[#003d8e]" />
                 Filter Available Course Questions ({filteredQuestions.length} Matches)
               </span>
 
@@ -414,22 +414,20 @@ export const CreateQuestionSetModal: React.FC<CreateQuestionSetModalProps> = ({
                 return (
                   <div
                     key={q.id}
-                    className={`ui-subcard !p-4 transition-all duration-150 ${
-                      isSelected
-                        ? "!border-2 !border-[#1D0EFF] !bg-[#EEF2FF]/45 shadow-xs dark:!border-indigo-500 dark:!bg-indigo-950/30"
+                    className={`ui-subcard !p-4 transition-all duration-150 ${isSelected
+                        ? "!border-2 !border-[#003d8e] !bg-[#d3f4ff]/45 shadow-xs dark:!!border-[#0178ca] dark:!bg-indigo-950/30"
                         : "hover:!border-[#8472FF]/50"
-                    }`}
+                      }`}
                   >
                     <div className="flex items-start gap-3.5">
                       {/* Checkbox */}
                       <button
                         type="button"
                         onClick={() => toggleSelect(q.id)}
-                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors cursor-pointer ${
-                          isSelected
-                            ? "border-[#1D0EFF] bg-[#1D0EFF] text-white"
-                            : "border-slate-300 bg-white hover:border-[#2E24F6] dark:border-slate-700 dark:bg-slate-800"
-                        }`}
+                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors cursor-pointer ${isSelected
+                            ? "border-[#003d8e] bg-[#015fc6] text-white"
+                            : "border-slate-300 bg-white hover:border-[#003d8e] dark:border-slate-700 dark:bg-slate-800"
+                          }`}
                       >
                         {isSelected && <Check className="h-3.5 w-3.5 stroke-[3]" />}
                       </button>
@@ -465,11 +463,10 @@ export const CreateQuestionSetModal: React.FC<CreateQuestionSetModalProps> = ({
                             {q.marks || 2} M
                           </span>
                           <span
-                            className={`!rounded-full ${
-                              (q.status || "").toLowerCase() === "approved"
+                            className={`!rounded-full ${(q.status || "").toLowerCase() === "approved"
                                 ? "ui-badge-success"
                                 : "ui-badge-warning"
-                            }`}
+                              }`}
                           >
                             {(q.status || "").toLowerCase() === "approved" ? "Approved" : "Draft"}
                           </span>
@@ -479,13 +476,13 @@ export const CreateQuestionSetModal: React.FC<CreateQuestionSetModalProps> = ({
                         {(q.question || q.text || "").includes("<") ? (
                           <div
                             onClick={() => toggleSelect(q.id)}
-                            className="rich-text-content block text-xs sm:text-sm font-bold text-slate-900 dark:text-white cursor-pointer hover:text-[#2E24F6] transition-colors leading-relaxed"
+                            className="rich-text-content block text-xs sm:text-sm font-bold text-slate-900 dark:text-white cursor-pointer hover:text-[#003d8e] transition-colors leading-relaxed"
                             dangerouslySetInnerHTML={{ __html: q.question || q.text }}
                           />
                         ) : (
                           <p
                             onClick={() => toggleSelect(q.id)}
-                            className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white cursor-pointer hover:text-[#2E24F6] transition-colors leading-relaxed"
+                            className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white cursor-pointer hover:text-[#003d8e] transition-colors leading-relaxed"
                           >
                             {q.question || q.text}
                           </p>
@@ -496,7 +493,7 @@ export const CreateQuestionSetModal: React.FC<CreateQuestionSetModalProps> = ({
                           <button
                             type="button"
                             onClick={() => togglePreview(q.id)}
-                            className="flex items-center gap-1 text-[11px] font-bold text-[#2E24F6] hover:underline dark:text-indigo-400 cursor-pointer"
+                            className="flex items-center gap-1 text-[11px] font-bold text-[#003d8e] hover:underline dark:text-indigo-400 cursor-pointer"
                           >
                             <span>{isExpanded ? "Hide Preview" : "Preview Options & Rationale"}</span>
                             <ChevronDown
@@ -507,7 +504,7 @@ export const CreateQuestionSetModal: React.FC<CreateQuestionSetModalProps> = ({
                           <button
                             type="button"
                             onClick={() => toggleSelect(q.id)}
-                            className={`text-xs font-bold cursor-pointer ${isSelected ? "text-rose-600 hover:underline" : "text-[#2E24F6] hover:underline"}`}
+                            className={`text-xs font-bold cursor-pointer ${isSelected ? "text-rose-600 hover:underline" : "text-[#003d8e] hover:underline"}`}
                           >
                             {isSelected ? "Remove from Set" : "+ Select"}
                           </button>
@@ -515,7 +512,7 @@ export const CreateQuestionSetModal: React.FC<CreateQuestionSetModalProps> = ({
 
                         {/* Expanded Preview Details */}
                         {isExpanded && (
-                          <div className="ui-subcard mt-3 !bg-[#f9faff] !p-3.5 text-xs dark:!bg-slate-900/60 space-y-2.5">
+                          <div className="ui-subcard mt-3 !bg-[#fff] !p-3.5 text-xs dark:!bg-slate-900/60 space-y-2.5">
                             {/* Options */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                               {(q.options || []).map((opt: any, oIdx: number) => {
@@ -524,16 +521,14 @@ export const CreateQuestionSetModal: React.FC<CreateQuestionSetModalProps> = ({
                                 return (
                                   <div
                                     key={oIdx}
-                                    className={`flex items-center gap-2 rounded-lg p-2.5 text-xs ${
-                                      isCorrect
+                                    className={`flex items-center gap-2 rounded-lg p-2.5 text-xs ${isCorrect
                                         ? "border border-emerald-400 bg-emerald-50 font-bold text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200"
                                         : "border border-[#DDE3FA] bg-white text-slate-700 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-300"
-                                    }`}
+                                      }`}
                                   >
                                     <span
-                                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded text-[10px] font-black ${
-                                        isCorrect ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-700"
-                                      }`}
+                                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded text-[10px] font-black ${isCorrect ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-700"
+                                        }`}
                                     >
                                       {key}
                                     </span>
@@ -553,8 +548,8 @@ export const CreateQuestionSetModal: React.FC<CreateQuestionSetModalProps> = ({
 
                             {/* Rationale */}
                             {q.explanation && (
-                              <div className="flex items-start gap-2 rounded-lg border border-indigo-200/80 bg-[#EEF2FF]/60 p-2.5 text-[11px] text-indigo-950 dark:border-indigo-900/50 dark:bg-indigo-950/20 dark:text-indigo-200">
-                                <Sparkles className="h-3.5 w-3.5 text-[#2E24F6] shrink-0 mt-0.5" />
+                              <div className="flex items-start gap-2 rounded-lg border border-indigo-200/80 bg-[#d3f4ff]/60 p-2.5 text-[11px] text-indigo-950 dark:border-indigo-900/50 dark:bg-indigo-950/20 dark:text-indigo-200">
+                                <Sparkles className="h-3.5 w-3.5 text-[#003d8e] shrink-0 mt-0.5" />
                                 <div className="flex-1">
                                   <strong>Rationale: </strong>
                                   {(q.explanation || "").includes("<") ? (
@@ -608,11 +603,10 @@ export const CreateQuestionSetModal: React.FC<CreateQuestionSetModalProps> = ({
                         key={pNum}
                         type="button"
                         onClick={() => setCurrentPage(pNum)}
-                        className={`h-8 min-w-[32px] rounded-lg px-2 text-xs font-bold transition cursor-pointer ${
-                          safeCurrentPage === pNum
+                        className={`h-8 min-w-[32px] rounded-lg px-2 text-xs font-bold transition cursor-pointer ${safeCurrentPage === pNum
                             ? "btn-bg text-white shadow-xs"
-                            : "border border-[#DDE3FA] bg-white text-slate-700 hover:bg-[#EEF2FF] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                        }`}
+                            : "border border-[#DDE3FA] bg-white text-slate-700 hover:bg-[#d3f4ff] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                          }`}
                       >
                         {pNum}
                       </button>
@@ -642,10 +636,10 @@ export const CreateQuestionSetModal: React.FC<CreateQuestionSetModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="ui-modal-footer !mt-0 !justify-between bg-[#f9faff] px-6 py-4 dark:bg-slate-800/40">
+        <div className="ui-modal-footer !mt-0 !justify-between bg-[#fff] px-6 py-4 dark:bg-slate-800/40">
           <div className="text-xs text-slate-500 dark:text-slate-400 font-semibold">
             {selectedIds.length > 0 ? (
-              <span className="text-[#2E24F6] dark:text-indigo-400 font-bold">
+              <span className="text-[#003d8e] dark:text-indigo-400 font-bold">
                 ✓ Ready to create set with {selectedIds.length} questions ({totalMarks} marks)
               </span>
             ) : (

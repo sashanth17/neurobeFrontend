@@ -661,7 +661,7 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
       </div>
 
       {/* ── 2. Live CO Budget Tracker Header ─────────────────────────────────── */}
-      <div className="ui-subcard mb-2.5 space-y-1.5 border-indigo-200/80 bg-[#EEF2FF]/45 !p-2.5 dark:border-slate-700 dark:bg-slate-800/60">
+      <div className="ui-subcard mb-2.5 space-y-1.5 border-indigo-200/80 bg-[#d3f4ff]/45 !p-2.5 dark:border-slate-700 dark:bg-slate-800/60">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             <Award className="h-3.5 w-3.5 text-tabicon" />
@@ -785,7 +785,7 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                     return (
                       <div
                         key={slot.id}
-                        className="ui-subcard group relative space-y-3 bg-[#f9faff] p-3.5 transition-all dark:bg-slate-800/70"
+                        className="ui-subcard group relative space-y-3 bg-[#fff] p-3.5 transition-all dark:bg-slate-800/70"
                       >
                         {/* Slot Header: Question Number, Marks, Target CO, Type */}
                         <div className="ui-card-header !pb-2.5">
@@ -940,12 +940,12 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                                           }
                                           className={`rounded-xl border p-3 transition-all duration-150 ${
                                             isOverThisSub
-                                              ? "border-indigo-500 bg-[#EEF2FF] ring-2 ring-indigo-500"
+                                              ? "!border-[#0178ca] bg-[#d3f4ff] ring-2 ring-indigo-500"
                                               : isTargetActive
-                                              ? "border-[#4338CA] bg-[#EEF2FF]/60 ring-2 ring-indigo-400/40 dark:border-indigo-500 dark:bg-indigo-950/30"
+                                              ? "border-[#4338CA] bg-[#d3f4ff]/60 ring-2 ring-indigo-400/40 dark:!border-[#0178ca] dark:bg-indigo-950/30"
                                               : isSubAssigned
                                               ? "border-emerald-200 bg-white dark:border-emerald-900/40 dark:bg-slate-800"
-                                              : "border-dashed border-slate-300 bg-[#f9faff] hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-800/60"
+                                              : "border-dashed border-slate-300 bg-[#fff] hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-800/60"
                                           }`}
                                         >
                                           {/* Sub-question Header Row */}
@@ -1028,7 +1028,7 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
 
                                           {/* Sub-Question Body: Assigned Question Preview OR Drop Zone */}
                                           {isSubAssigned && assignedQ ? (
-                                            <div className="mt-2 rounded-xl border border-slate-100 bg-[#f9faff] p-2.5 text-xs dark:border-slate-700 dark:bg-slate-900/60">
+                                            <div className="mt-2 rounded-xl border border-slate-100 bg-[#fff] p-2.5 text-xs dark:border-slate-700 dark:bg-slate-900/60">
                                               <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1.5">
                                                 <div className="flex items-center gap-1.5">
                                                   {(assignedQ.course_outcome || assignedQ.co_level) && (
@@ -1059,7 +1059,7 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                                               />
                                             </div>
                                           ) : isTargetActive ? (
-                                            <div className="mt-2 flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-indigo-400 bg-[#EEF2FF] p-2.5 text-xs font-semibold text-color2 dark:bg-indigo-950/30 dark:text-indigo-300 animate-pulse">
+                                            <div className="mt-2 flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-indigo-400 bg-[#d3f4ff] p-2.5 text-xs font-semibold text-color2 dark:bg-indigo-950/30 dark:text-indigo-300 animate-pulse">
                                               <Sparkles className="h-4 w-4 shrink-0" />
                                               <span>Active Target — Drop {currentSubMarks}M question or click Assign in candidate pool</span>
                                             </div>
@@ -1160,12 +1160,12 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                                           }
                                           className={`rounded-xl border p-3 transition-all duration-150 ${
                                             isOverThisSub
-                                              ? "border-indigo-500 bg-[#EEF2FF] ring-2 ring-indigo-500"
+                                              ? "!border-[#0178ca] bg-[#d3f4ff] ring-2 ring-indigo-500"
                                               : isTargetActive
-                                              ? "border-[#4338CA] bg-[#EEF2FF]/60 ring-2 ring-indigo-400/40 dark:border-indigo-500 dark:bg-indigo-950/30"
+                                              ? "border-[#4338CA] bg-[#d3f4ff]/60 ring-2 ring-indigo-400/40 dark:!border-[#0178ca] dark:bg-indigo-950/30"
                                               : isSubAssigned
                                               ? "border-emerald-200 bg-white dark:border-emerald-900/40 dark:bg-slate-800"
-                                              : "border-dashed border-slate-300 bg-[#f9faff] hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-800/60"
+                                              : "border-dashed border-slate-300 bg-[#fff] hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-800/60"
                                           }`}
                                         >
                                           {/* Sub-question Header Row */}
@@ -1248,7 +1248,7 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
 
                                           {/* Sub-Question Body: Assigned Question Preview OR Drop Zone */}
                                           {isSubAssigned && assignedQ ? (
-                                            <div className="mt-2 rounded-xl border border-slate-100 bg-[#f9faff] p-2.5 text-xs dark:border-slate-700 dark:bg-slate-900/60">
+                                            <div className="mt-2 rounded-xl border border-slate-100 bg-[#fff] p-2.5 text-xs dark:border-slate-700 dark:bg-slate-900/60">
                                               <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1.5">
                                                 <div className="flex items-center gap-1.5">
                                                   {(assignedQ.course_outcome || assignedQ.co_level) && (
@@ -1279,7 +1279,7 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                                               />
                                             </div>
                                           ) : isTargetActive ? (
-                                            <div className="mt-2 flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-indigo-400 bg-[#EEF2FF] p-2.5 text-xs font-semibold text-color2 dark:bg-indigo-950/30 dark:text-indigo-300 animate-pulse">
+                                            <div className="mt-2 flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-indigo-400 bg-[#d3f4ff] p-2.5 text-xs font-semibold text-color2 dark:bg-indigo-950/30 dark:text-indigo-300 animate-pulse">
                                               <Sparkles className="h-4 w-4 shrink-0" />
                                               <span>Active Target — Drop {currentSubMarks}M question or click Assign in candidate pool</span>
                                             </div>
@@ -1354,9 +1354,9 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                                     }
                                     className={`rounded-xl border p-2.5 transition-all text-xs ${
                                       isOverThisSub
-                                        ? "border-indigo-500 bg-[#EEF2FF] ring-2 ring-indigo-500"
+                                        ? "!border-[#0178ca] bg-[#d3f4ff] ring-2 ring-indigo-500"
                                         : isTargetActive
-                                        ? "border-[#4338CA] bg-[#EEF2FF]/60 ring-2 ring-indigo-400/40"
+                                        ? "border-[#4338CA] bg-[#d3f4ff]/60 ring-2 ring-indigo-400/40"
                                         : isSubAssigned
                                         ? "border-emerald-200 bg-white dark:border-emerald-900/40 dark:bg-slate-800"
                                         : "border-dashed border-slate-300 bg-white hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-800"
@@ -1464,7 +1464,7 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                             }
                             className={`rounded-xl transition-all ${
                               dragOverSlotKey === slotKey
-                                ? "border border-indigo-500 bg-[#EEF2FF] p-3 ring-2 ring-indigo-500"
+                                ? "border !border-[#0178ca] bg-[#d3f4ff] p-3 ring-2 ring-indigo-500"
                                 : ""
                             }`}
                           >
@@ -1505,7 +1505,7 @@ export const BlueprintSlotsPane: React.FC<BlueprintSlotsPaneProps> = ({
                                 />
                               </div>
                             ) : activeSlotId === slot.id && !activeSubId ? (
-                              <div className="flex items-center gap-1.5 rounded-xl border border-dashed border-indigo-400 bg-[#EEF2FF] p-3 text-xs font-semibold text-color2 dark:text-indigo-300 animate-pulse">
+                              <div className="flex items-center gap-1.5 rounded-xl border border-dashed border-indigo-400 bg-[#d3f4ff] p-3 text-xs font-semibold text-color2 dark:text-indigo-300 animate-pulse">
                                 <Sparkles className="h-4 w-4 shrink-0" />
                                 <span>
                                   Active Target — Drop matching {slot.max_marks}M {targetCo ? `(${targetCo})` : ""} question here

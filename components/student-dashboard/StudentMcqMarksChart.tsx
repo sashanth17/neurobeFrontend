@@ -5,7 +5,7 @@ import Models from "@/imports/models.import";
 
 const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
-const BAR_COLORS = ["#0EA5E9", "#10B981", "#8B5CF6", "#F59E0B", "#2E24F6", "#EC4899"];
+const BAR_COLORS = ["#345df0", "#2ac661", "#7a38e0", "#ff9517", "#2fbdbd", "#ee433d"];
 
 export default function StudentMcqMarksChart() {
   const [loading, setLoading] = useState(true);
@@ -58,8 +58,15 @@ export default function StudentMcqMarksChart() {
     () => ({
       chart: { type: "bar", toolbar: { show: false }, fontFamily: "inherit" },
       colors: BAR_COLORS,
+      fill: { opacity: 1 },
+      stroke: { show: true, width: 2, colors: ["transparent"] },
       plotOptions: {
-        bar: { borderRadius: 4, columnWidth: "60%", dataLabels: { position: "top" } },
+        bar: {
+          borderRadius: 6,
+          borderRadiusApplication: "end",
+          columnWidth: "68%",
+          dataLabels: { position: "top" },
+        },
       },
       dataLabels: {
         enabled: true,
@@ -69,18 +76,22 @@ export default function StudentMcqMarksChart() {
       },
       xaxis: {
         categories,
+        axisBorder: { show: true, color: "rgba(15, 23, 42, 0.3)", height: 1 },
+        axisTicks: { show: true, color: "rgba(15, 23, 42, 0.2)" },
         labels: { style: { fontSize: "10px", fontWeight: 600, colors: "#64748b" } },
       },
       yaxis: {
         title: { text: "Marks Scored", style: { fontSize: "10px", color: "#64748b" } },
+        axisBorder: { show: true, color: "rgba(15, 23, 42, 0.3)", width: 1 },
+        axisTicks: { show: true, color: "rgba(15, 23, 42, 0.2)" },
         labels: { style: { fontSize: "10px", colors: "#64748b" } },
         min: 0,
         forceNiceScale: true,
       },
       legend: {
         position: "top",
-        horizontalAlign: "right",
-        fontSize: "10px",
+        horizontalAlign: "center",
+        fontSize: "11px",
       },
       grid: { borderColor: "#f1f5f9", padding: { top: 0, bottom: 0, left: 6, right: 6 } },
       tooltip: {
@@ -98,33 +109,35 @@ export default function StudentMcqMarksChart() {
   );
 
   return (
-    <div className="ui-card !p-4 flex flex-col h-full min-h-[290px]">
-      <div className="flex items-center justify-between gap-2 mb-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <Layers className="w-4 h-4 text-sky-600 flex-shrink-0" />
+    <div className="ui-card flex flex-col h-full min-h-[360px]">
+      <div className="ui-card-header mb-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="ui-icon-badge shrink-0">
+            <Layers />
+          </div>
           <div className="min-w-0">
-            <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">
+            <h3 className="section-ti truncate">
               MCQ Performance Across Courses
             </h3>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+            <p className="ui-muted-text truncate">
               Submitted MCQ test scores per course
             </p>
           </div>
         </div>
-        <span className="ui-badge-code !text-[10px] !py-0.5 !px-2 flex-shrink-0">
+        <span className="ui-badge-code flex-shrink-0">
           MCQ Marks
         </span>
       </div>
 
-      <div className="flex-1 min-h-[220px] flex items-center justify-center">
+      <div className="flex-1 min-h-[260px] flex items-center justify-center">
         {loading ? (
-          <Loader2 className="w-5 h-5 animate-spin text-sky-600" />
+          <Loader2 className="w-5 h-5 animate-spin text-[#003d8e]" />
         ) : data?.has_data && series.length > 0 ? (
           <div className="w-full">
-            <ReactApexChart options={chartOptions} series={series} type="bar" height={235} />
+            <ReactApexChart options={chartOptions} series={series} type="bar" height={300} />
           </div>
         ) : (
-          <p className="text-xs text-slate-400">No submitted MCQ test scores available yet.</p>
+          <p className="no-content-text">No submitted MCQ test scores available yet.</p>
         )}
       </div>
     </div>

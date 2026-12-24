@@ -276,7 +276,7 @@ const QuestionDetailCard: React.FC<QuestionDetailCardProps> = ({
 
         {/* Question Statement (Clickable to toggle expand) */}
         <div className="mt-3.5 cursor-pointer" onClick={() => setIsExpanded(!isExpanded)}>
-          <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed tracking-tight hover:text-indigo-600 transition-colors">
+          <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed tracking-tight hover:text-[#003d8e] transition-colors">
             {/<[a-z][\s\S]*>/i.test(questionStatement || "") ? (
               <span
                 className="rich-text-content block"

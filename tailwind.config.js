@@ -17,7 +17,7 @@ module.exports = {
         extend: {
             colors: {
                 accent: {
-                    DEFAULT: '#6366f1',
+                    DEFAULT: '#0178ca',
                     light: 'rgba(99,102,241,0.15)',
                 },
                 surface: {

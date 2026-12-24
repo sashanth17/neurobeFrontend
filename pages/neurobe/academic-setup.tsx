@@ -783,9 +783,9 @@ const AcademicSetup = () => {
     <div className="min-h-screen">
       {/* Header */}
       <PageHeader
-        className="ui-hero-card-curve-bottom"
+        plain
         title="Academic Setup"
-        icon={<Settings className="text-color2 h-5 w-5" />}
+        icon={<Settings className="h-4 w-4" />}
         records={`${current.records.length} Records`}
         record3={activeTabMeta?.label}
         actionBtn2={{

@@ -20,7 +20,7 @@ const getColor = (name: string) =>
 export const AvatarCell = ({ name, sub }: { name: string; sub: string }) => (
   <div className="flex items-center gap-2.5">
     <div
-      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#D9DDFF] text-xs font-bold text-[#2E24F6] dark:bg-indigo-950/60 dark:text-indigo-300"
+      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#d0eff4] text-xs font-bold text-[#003d8e] dark:bg-indigo-950/60 dark:text-indigo-300"
     >
       {name
         .split(" ")
@@ -286,7 +286,7 @@ export const makeUserListColumns = (
         <button
           type="button"
           onClick={() => onEdit(row)}
-          className="cursor-pointer text-slate-600 transition hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
+          className="cursor-pointer text-slate-600 transition hover:text-[#003d8e] dark:text-slate-300 dark:hover:text-indigo-400"
           title="Edit"
         >
           <IconEdit className="h-4 w-4" />

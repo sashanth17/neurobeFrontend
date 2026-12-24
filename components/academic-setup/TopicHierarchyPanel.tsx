@@ -309,7 +309,7 @@ const TopicHierarchyPanel: React.FC<TopicHierarchyPanelProps> = ({
         {
           key: "add_subtopic",
           label: "Add Subtopic",
-          icon: <Plus className="h-3 w-3 text-indigo-600" />,
+          icon: <Plus className="h-3 w-3 text-[#003d8e]" />,
           className: "flex items-center gap-1 rounded border border-indigo-200 bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 cursor-pointer shadow-xs",
           onClick: () => openAddSubtopicModal(topic),
         },
@@ -317,7 +317,7 @@ const TopicHierarchyPanel: React.FC<TopicHierarchyPanelProps> = ({
           key: "edit",
           label: "",
           icon: <EditIcon className="h-3.5 w-3.5" />,
-          className: "flex items-center rounded border border-gray-300 bg-white p-1 text-gray-500 hover:border-indigo-600 hover:text-indigo-600 cursor-pointer shadow-xs",
+          className: "flex items-center rounded border border-gray-300 bg-white p-1 text-gray-500 hover:border-indigo-600 hover:text-[#003d8e] cursor-pointer shadow-xs",
           onClick: () => openEditTopicModal(topic, "Approved"),
         },
         {
@@ -337,7 +337,7 @@ const TopicHierarchyPanel: React.FC<TopicHierarchyPanelProps> = ({
       {/* ── Section Header ── */}
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-[#003d8e] dark:bg-indigo-950/40">
             <BookOpen className="h-4.5 w-4.5" />
           </div>
           <div>
@@ -369,7 +369,7 @@ const TopicHierarchyPanel: React.FC<TopicHierarchyPanelProps> = ({
           onChange={(key) => handleTabChange(String(key))}
           rightContent={
             loadingUnits || loadingDetail ? (
-              <div className="flex items-center gap-1.5 text-xs text-indigo-600 font-semibold">
+              <div className="flex items-center gap-1.5 text-xs text-[#003d8e] font-semibold">
                 <RefreshCw className="h-3.5 w-3.5 animate-spin" /> Loading units...
               </div>
             ) : null
@@ -394,7 +394,7 @@ const TopicHierarchyPanel: React.FC<TopicHierarchyPanelProps> = ({
           </span>
         }
         footerContent={
-          <span className="flex items-center gap-1.5 text-xs text-indigo-600 font-medium">
+          <span className="flex items-center gap-1.5 text-xs text-[#003d8e] font-medium">
             <Sparkles className="h-3.5 w-3.5" /> NEURO AI extracted and mapped topics with Knowledge Levels and Contact Hours.
           </span>
         }

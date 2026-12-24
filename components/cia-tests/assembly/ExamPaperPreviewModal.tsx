@@ -382,7 +382,7 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Top Bar (Hidden during printing) */}
-        <div className="border-b border-slate-100 bg-[#f9faff] px-4 py-3.5 dark:border-slate-800 dark:bg-slate-900 sm:px-5 print:hidden">
+        <div className="border-b border-slate-100 bg-[#fff] px-4 py-3.5 dark:border-slate-800 dark:bg-slate-900 sm:px-5 print:hidden">
           <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2.5">
               <div className="ui-icon-badge shrink-0">
