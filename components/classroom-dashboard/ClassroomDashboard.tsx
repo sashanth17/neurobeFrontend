@@ -461,7 +461,7 @@ export default function ClassroomDashboard({
       {/* ── Dashboard Grid (Spacious, Gently Scrollable) ── */}
       <div className="flex flex-col gap-4">
         {/* Row 1: Components #3, #4, #5, #6 */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-4 items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 items-stretch">
           <CiaDistributionCard instanceId={instanceId} selectedCiaIds={selectedCiaIds} />
           <McqDistributionCard instanceId={instanceId} selectedMcqIds={selectedMcqIds} />
           <CiaKLevelCard

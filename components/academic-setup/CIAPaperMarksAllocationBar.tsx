@@ -54,7 +54,7 @@ export const CIAPaperMarksAllocationBar: React.FC<
             badgeColor
               ? {
                   background: badgeColor,
-                  color: "#fff",
+                  color: "#D2F7FF",
                 }
               : undefined
           }

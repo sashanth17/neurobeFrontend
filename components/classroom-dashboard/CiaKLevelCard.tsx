@@ -113,7 +113,7 @@ export default function CiaKLevelCard({
   );
 
   return (
-    <div className="ui-card flex flex-col justify-between h-full min-h-[385px]">
+    <div className="ui-card ui-chart-card">
       <div className="ui-card-header !pb-2.5 mb-2.5">
         <h3 className="section-ti truncate">
           K-Level Distribution (CIA)
@@ -155,12 +155,12 @@ export default function CiaKLevelCard({
         </div>
       </div>
 
-      <div className="flex-1 min-h-[260px] flex items-center justify-center">
+      <div className="flex-1 min-h-[195px] flex items-center justify-center">
         {loading ? (
           <Loader2 className="w-5 h-5 animate-spin text-[#003d8e]" />
         ) : data?.has_data ? (
           <div className="w-full h-full">
-            <ReactApexChart options={chartOptions} series={series} type="bar" height={265} />
+            <ReactApexChart options={chartOptions} series={series} type="bar" height={200} />
           </div>
         ) : (
           <p className="no-content-text">No CIA K-level data for selection</p>

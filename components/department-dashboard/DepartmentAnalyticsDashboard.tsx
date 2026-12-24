@@ -556,7 +556,7 @@ export default function DepartmentAnalyticsDashboard({
       </div>
 
       {/* ── Distributions & Per-Department K-Level Stats ── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-4 items-stretch">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 items-stretch">
         <DeptCiaDistributionCard
           selectedDeptIds={selectedDeptIds}
           selectedCourseIds={selectedCourseIds}

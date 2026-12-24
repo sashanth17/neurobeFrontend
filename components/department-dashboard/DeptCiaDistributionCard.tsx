@@ -110,7 +110,7 @@ export default function DeptCiaDistributionCard({
   );
 
   return (
-    <div className="ui-card flex flex-col justify-between h-full min-h-[385px]">
+    <div className="ui-card ui-chart-card">
       <div className="ui-card-header !pb-2.5 mb-3">
         <h3 className="section-ti truncate">
           CIA Mark Distribution
@@ -176,12 +176,12 @@ export default function DeptCiaDistributionCard({
         </div>
       </div>
 
-      <div className="flex-1 min-h-[240px] flex items-center justify-center">
+      <div className="flex-1 min-h-[180px] flex items-center justify-center">
         {loading ? (
           <Loader2 className="w-5 h-5 animate-spin text-[#003d8e]" />
         ) : data?.has_data ? (
           <div className="w-full h-full">
-            <ReactApexChart key={`dept-cia-${chartType}`} options={chartOptions} series={series} type={chartType} height={245} />
+            <ReactApexChart key={`dept-cia-${chartType}`} options={chartOptions} series={series} type={chartType} height={185} />
           </div>
         ) : (
           <p className="no-content-text">No confirmed CIA marks for selection</p>

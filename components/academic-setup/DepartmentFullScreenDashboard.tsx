@@ -195,7 +195,7 @@ export default function DepartmentFullScreenDashboard({
             y: kLevelThreshold,
             borderColor: "#ec4899",
             strokeDashArray: 3,
-            label: { borderColor: "#ec4899", style: { color: "#fff", background: "#ec4899", fontSize: "10px" }, text: `Target: ${kLevelThreshold}%` },
+            label: { borderColor: "#ec4899", style: { color: "#D2F7FF", background: "#ec4899", fontSize: "10px" }, text: `Target: ${kLevelThreshold}%` },
           },
         ],
       },

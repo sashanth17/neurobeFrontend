@@ -1734,7 +1734,11 @@ h6 {
 }
 
 .ui-card {
-  @apply rounded-2xl border border-[#eceffb] bg-[#fff] p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5;
+  @apply rounded-2xl border border-[#eceffb] bg-[#d7eef3] p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5;
+}
+
+.ui-chart-card {
+  @apply flex flex-col justify-between h-full min-h-[300px] !p-3.5;
 }
 
 .ui-card-compact {
@@ -2255,12 +2259,12 @@ select option:hover,
 }
 
 .ui-table thead tr {
-  @apply border-b border-indigo-200/80 !bg-[#d3f4ff] dark:border-slate-700 dark:!bg-slate-800/60;
+  @apply border-b border-teal-200/80 !bg-[#b8f8f0] dark:border-slate-700 dark:!bg-slate-800/60;
 }
 
 .ui-table thead tr th {
-  @apply !py-4 !px-3 text-xs font-bold uppercase tracking-wider !text-[#fff] !bg-[#015fc6] dark:!text-slate-100 dark:!bg-slate-800/60;
-  border-bottom: 1px solid rgb(199 210 254 / 0.8) !important;
+  @apply !py-4 !px-3 text-xs font-bold uppercase tracking-wider !text-slate-800 !bg-[#b8f8f0] dark:!text-slate-100 dark:!bg-slate-800/60;
+  border-bottom: 1px solid rgb(153 246 228 / 0.8) !important;
 }
 
 .ui-table thead tr:first-child th:first-child,
@@ -2353,12 +2357,12 @@ select option:hover,
 /* Mantine DataTable & Table-Style standard Repute UI theme */
 .table-style thead tr,
 .mantine-DataTable-root thead tr {
-  @apply border-b border-indigo-200/80 !bg-[#d3f4ff] dark:border-slate-700 dark:!bg-slate-800/60;
+  @apply border-b border-teal-200/80 !bg-[#b8f8f0] dark:border-slate-700 dark:!bg-slate-800/60;
 }
 
 .table-style thead tr th,
 .mantine-DataTable-root thead tr th {
-  @apply !py-3.5 !px-4 text-xs font-bold uppercase tracking-wider !text-slate-800 dark:!text-slate-100 !bg-[#d3f4ff] dark:!bg-slate-800/60 border-b border-indigo-200/80 dark:border-slate-700;
+  @apply !py-3.5 !px-4 text-xs font-bold uppercase tracking-wider !text-slate-800 dark:!text-slate-100 !bg-[#b8f8f0] dark:!bg-slate-800/60 border-b border-teal-200/80 dark:border-slate-700;
 }
 
 .table-style tbody tr,

@@ -4,8 +4,8 @@ table > thead > tr > th,
 .table-style thead tr th,
 .mantine-Table-root thead tr th {
     @apply !py-3.5 !px-4 text-xs font-bold uppercase tracking-wider !text-slate-800;
-    background-color: #d3f4ff !important;
-    border-bottom: 1px solid #c7d2fe !important;
+    background-color: #b8f8f0 !important;
+    border-bottom: 1px solid #99e6dc !important;
 }
 
 .dark table > thead > tr > th,

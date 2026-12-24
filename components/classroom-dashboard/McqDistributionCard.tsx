@@ -124,7 +124,7 @@ export default function McqDistributionCard({
   );
 
   return (
-    <div className="ui-card flex flex-col justify-between h-full min-h-[385px]">
+    <div className="ui-card ui-chart-card">
       <div className="ui-card-header !pb-2.5 mb-3">
         <h3 className="section-ti truncate">
           MCQ Mark Range Distribution
@@ -200,7 +200,7 @@ export default function McqDistributionCard({
       </div>
 
       {/* Distribution Chart */}
-      <div className="flex-1 min-h-[240px] flex items-center justify-center">
+      <div className="flex-1 min-h-[180px] flex items-center justify-center">
         {loading ? (
           <Loader2 className="w-5 h-5 animate-spin text-[#6E33F9]" />
         ) : data?.has_data ? (
@@ -210,7 +210,7 @@ export default function McqDistributionCard({
               options={chartOptions}
               series={series}
               type={chartType}
-              height={245}
+              height={185}
             />
           </div>
         ) : (

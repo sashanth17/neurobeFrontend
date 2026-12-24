@@ -319,7 +319,7 @@ export default function CourseCoordinatorDashboard({
       </div>
 
       {/* ── #3, #4, #5, #6: Distributions & Per-Classroom K-Level Stats ── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-4 items-stretch">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 items-stretch">
         <CourseCiaDistributionCard
           courseId={courseId}
           selectedInstanceIds={selectedInstanceIds}
