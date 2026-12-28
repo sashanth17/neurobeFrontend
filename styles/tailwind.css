@@ -1734,7 +1734,7 @@ h6 {
 }
 
 .ui-card {
-  @apply rounded-2xl border border-[#eceffb] bg-[#d7eef3] p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5;
+  @apply rounded-2xl border border-[#eceffb] bg-[#F1F9FF] p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5;
 }
 
 .ui-chart-card {
