@@ -280,13 +280,14 @@ const InsStudentEnrollment = () => {
     <div className="min-h-screen">
       {/* Header */}
       <PageHeader
+        compact
         title="Student Enrollment (Instructor View)"
         subtitle="View and manage enrolled students for your assigned Classrooms."
-        icon={<Users className="h-5 w-5 text-color2" />}
+        icon={<Users className="h-4 w-4 text-color2" />}
         records={`${filteredRecords.length} Students`}
         actionBtn1={{
           label: "Enroll Students",
-          icon: <IconPlus className="h-4 w-4" />,
+          icon: <IconPlus className="h-3.5 w-3.5" />,
           onClick: () => setEnrollModal(true),
         }}
       />

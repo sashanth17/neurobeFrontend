@@ -2237,23 +2237,23 @@ select option:hover,
 }
 
 .ui-modal {
-  @apply w-full max-w-md rounded-2xl bg-white p-5 shadow-xl dark:bg-slate-900;
+  @apply w-full max-w-md rounded-2xl bg-[#E9F5FF] p-5 shadow-xl dark:bg-slate-900;
 }
 
 .ui-modal-lg {
-  @apply w-full max-w-lg rounded-2xl bg-white p-5 shadow-xl dark:bg-slate-900;
+  @apply w-full max-w-lg rounded-2xl bg-[#E9F5FF] p-5 shadow-xl dark:bg-slate-900;
 }
 
 .ui-modal-xl {
-  @apply relative flex max-h-[92vh] w-full max-w-7xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl dark:bg-slate-900;
+  @apply relative flex max-h-[92vh] w-full max-w-7xl flex-col overflow-hidden rounded-2xl bg-[#E9F5FF] shadow-xl dark:bg-slate-900;
 }
 
 .ui-modal-footer {
-  @apply mt-5 flex items-center justify-end gap-2.5 border-t border-slate-100 pt-4 dark:border-slate-800;
+  @apply mt-5 flex items-center justify-end gap-2.5 border-t border-slate-200/70 pt-4 dark:border-slate-800;
 }
 
 .ui-modal-header {
-  @apply flex items-center justify-between rounded-t-2xl border-b border-indigo-100/80 bg-gradient-to-r from-[#f3f5fb] to-[#f9f8fd] px-6 py-4 dark:border-slate-800 dark:from-slate-900 dark:to-slate-900;
+  @apply flex items-center justify-between rounded-t-2xl border-b border-indigo-100/80 bg-[#E9F5FF] px-6 py-4 dark:border-slate-800 dark:bg-slate-900;
 }
 
 /* Unit Accordion Gradient Header */

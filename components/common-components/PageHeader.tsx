@@ -7,6 +7,7 @@ interface PageBannerProps {
   image?: string;
   hideImage?: boolean;
   plain?: boolean;
+  compact?: boolean;
   actionBtn1?: {
     label: string;
     icon?: React.ReactNode;
@@ -63,6 +64,7 @@ const PageHeader = ({
   image,
   hideImage,
   plain,
+  compact,
   actionBtn1,
   records,
   actionBtn2,
@@ -181,47 +183,67 @@ const PageHeader = ({
   }
 
   return (
-    <div className={`ui-hero-card mb-6 ${className ?? ""}`}>
+    <div
+      className={`ui-hero-card ${
+        compact ? "!py-3 !px-4 mb-3" : "mb-6"
+      } ${className ?? ""}`}
+    >
       <img
         src="/assets/images/neurobe/pageHeader/header-book.png"
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute -top-2 left-[57%] h-44 w-auto -translate-x-1/2 select-none object-contain opacity-90 dark:opacity-40 sm:h-52"
+        className={`pointer-events-none absolute -top-2 left-[57%] w-auto -translate-x-1/2 select-none object-contain opacity-90 dark:opacity-40 ${
+          compact ? "h-24 sm:h-28" : "h-44 sm:h-52"
+        }`}
       />
-      <div className="relative z-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-        <div className="flex min-w-0 items-center gap-3.5">
+      <div
+        className={`relative z-10 flex flex-col justify-between lg:flex-row lg:items-center ${
+          compact ? "gap-2.5" : "gap-4"
+        }`}
+      >
+        <div className={`flex min-w-0 items-center ${compact ? "gap-2.5" : "gap-3.5"}`}>
         {!hideImage ? (
           <img
             src={image || "/assets/images/neurobe-new/header/classroom-head.webp"}
             alt={title || "Page Header"}
-            className="h-14 w-24 shrink-0 rounded-xl object-cover shadow-sm sm:h-24 sm:w-32"
+            className={
+              compact
+                ? "h-10 w-14 shrink-0 rounded-lg object-cover shadow-sm"
+                : "h-14 w-24 shrink-0 rounded-xl object-cover shadow-sm sm:h-24 sm:w-32"
+            }
           />
         ) : icon ? (
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#d0eff4] text-[#003d8e]">
+          <div
+            className={
+              compact
+                ? "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#d0eff4] text-[#003d8e]"
+                : "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#d0eff4] text-[#003d8e]"
+            }
+          >
             {icon}
           </div>
         ) : null}
         <div className="min-w-0">
-          <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-            <h1 className="page-ti">{title}</h1>
+          <div className={`flex min-w-0 flex-wrap items-center ${compact ? "gap-2" : "gap-2.5"}`}>
+            <h1 className={compact ? "section-ti truncate" : "page-ti"}>{title}</h1>
             {records && (
-              <span className="ui-badge-code">
+              <span className={compact ? "ui-badge-code !text-[10px] !py-0.5 !px-2 shrink-0" : "ui-badge-code"}>
                 {records}
               </span>
             )}
             {record2 && (
-              <span className="ui-badge-code">
+              <span className={compact ? "ui-badge-code !text-[10px] !py-0.5 !px-2 shrink-0" : "ui-badge-code"}>
                 {record2}
               </span>
             )}
             {record3 && (
-              <span className="ui-badge-success">
+              <span className={compact ? "ui-badge-success !text-[10px] !py-0.5 !px-2 shrink-0" : "ui-badge-success"}>
                 {record3}
               </span>
             )}
             {/* gray record */}
             {record4 && (
-              <span className="ui-badge-info">
+              <span className={compact ? "ui-badge-info !text-[10px] !py-0.5 !px-2 shrink-0" : "ui-badge-info"}>
                 {record4}
               </span>
             )}
@@ -233,7 +255,11 @@ const PageHeader = ({
           </div>
           {subtitle && (
             <p
-              className="mt-1.5 text-xs text-slate-600 dark:text-slate-300"
+              className={
+                compact
+                  ? "mt-0.5 truncate text-[11px] text-slate-600 dark:text-slate-300"
+                  : "mt-1.5 text-xs text-slate-600 dark:text-slate-300"
+              }
               dangerouslySetInnerHTML={{ __html: subtitle }}
             />
           )}
@@ -287,14 +313,22 @@ const PageHeader = ({
         </div>
       </div>
       {(rightContent || actionButtons.length > 0) && (
-        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+        <div className={`flex shrink-0 flex-wrap items-center ${compact ? "gap-2" : "gap-2.5"}`}>
           {rightContent}
           {actionButtons.map((btn, idx) => (
             <button
               key={`${btn.label}-${idx}`}
               type="button"
               onClick={btn.onClick}
-              className={btn.outline || btn.view ? "ui-btn-secondary" : "ui-btn-primary"}
+              className={
+                compact
+                  ? btn.outline || btn.view
+                    ? "ui-btn-secondary-sm cursor-pointer"
+                    : "ui-btn-primary-sm !py-1.5 cursor-pointer"
+                  : btn.outline || btn.view
+                  ? "ui-btn-secondary"
+                  : "ui-btn-primary"
+              }
             >
               {btn.icon}
               <span>{btn.label}</span>

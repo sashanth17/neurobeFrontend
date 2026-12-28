@@ -77,7 +77,7 @@ export const ModalShell = ({
       {/* backdrop */}
       <div className="absolute inset-0" onClick={onClose} />
       <div
-        className={`relative flex max-h-[90vh] w-full ${maxWidth} flex-col overflow-hidden rounded-2xl border border-[#DDE3FA] bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900`}
+        className={`relative flex max-h-[90vh] w-full ${maxWidth} flex-col overflow-hidden rounded-2xl border border-[#DDE3FA] bg-[#E9F5FF] shadow-2xl dark:border-slate-800 dark:bg-slate-900`}
         style={{ animation: closing ? "slideDown 0.22s ease forwards" : "slideUp 0.22s ease" }}
       >
         <div className="ui-modal-header shrink-0">
@@ -101,11 +101,11 @@ export const ModalShell = ({
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto bg-white px-6 py-5 dark:bg-slate-900">
+        <div className="flex-1 overflow-y-auto bg-[#E9F5FF] px-6 py-5 dark:bg-slate-900">
           {children}
         </div>
         {footer && (
-          <div className="ui-modal-footer !mt-0 shrink-0 bg-[#fff] px-6 py-4 dark:bg-slate-900/95">
+          <div className="ui-modal-footer !mt-0 shrink-0 bg-[#E9F5FF] px-6 py-4 dark:bg-slate-900/95">
             {footer}
           </div>
         )}

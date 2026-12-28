@@ -55,12 +55,12 @@ export default function Modal(props: any) {
               <Dialog.Panel
                 className={`panel w-full ${
                   isFullWidth ? "" : maxWidth
-                } rounded-lg border-0 p-0 text-black dark:text-white-dark`}
+                } rounded-lg border-0 !bg-[#E9F5FF] p-0 text-black dark:!bg-slate-900 dark:text-white-dark`}
                 style={{ overflow: "visible" }}
               >
                 {/* SUBTITLE */}
                 {subTitle || closeIcon ? (
-                  <div className="flex items-center justify-between border-b border-gray-200 bg-[#fbfbfb] px-5 py-3 dark:border-gray-700 dark:bg-[#121c2c]">
+                  <div className="flex items-center justify-between border-b border-gray-200 bg-[#E9F5FF] px-5 py-3 dark:border-gray-700 dark:bg-[#121c2c]">
                     <div className="flex-1 flex items-center gap-3">
                       {modalIcon && (
                         <div className="flex-shrink-0">
