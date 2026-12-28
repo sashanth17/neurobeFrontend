@@ -321,11 +321,10 @@ const StudentEnrollment = () => {
 
       {/* Header */}
       <PageHeader
-        compact
-        className="ui-hero-card-curve-bottom !mb-0"
+        plain
+        className="!mb-0"
         title="Student Enrollment"
-        subtitle="Manage student roster and course offering enrollments."
-        icon={<Users className="h-5 w-5 text-[#003d8e]" />}
+        icon={<Users className="h-4 w-4" />}
         records={`${filteredRecords.length} Students`}
         actionBtn1={{
           label: "Enroll Students",

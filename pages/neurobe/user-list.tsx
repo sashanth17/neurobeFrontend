@@ -21,6 +21,55 @@ import useDebounce from "@/hook/useDebounce";
 import { useRouter } from "next/router";
 import { DROPDOWN_ROLES, ROLES } from "@/utils/constant.utils";
 
+const normalizeUserRoleBucket = (rawRole: any): string => {
+  const norm = String(rawRole === "ERP_ADMIN" ? ROLES.ERP_ADMIN : rawRole || "")
+    .trim()
+    .toLowerCase();
+  if (
+    norm === ROLES.FACULTY.toLowerCase() ||
+    norm === "course coordinator" ||
+    norm === "course_coordinator" ||
+    norm === "course instructor" ||
+    norm === "course_instructor" ||
+    norm === "hod" ||
+    norm === "head of department"
+  ) {
+    return ROLES.FACULTY;
+  }
+  if (norm === ROLES.STUDENT.toLowerCase()) {
+    return ROLES.STUDENT;
+  }
+  if (
+    norm === ROLES.ACADEMIC_ADMIN.toLowerCase() ||
+    norm === "academic_admin" ||
+    norm === "academic admin" ||
+    norm === "principal"
+  ) {
+    return ROLES.ACADEMIC_ADMIN;
+  }
+  if (norm === ROLES.ERP_ADMIN.toLowerCase() || norm === "erp_admin") {
+    return ROLES.ERP_ADMIN;
+  }
+  return norm;
+};
+
+const computeRoleCountsFromList = (list: any[]): Record<string, number> => {
+  const counts: Record<string, number> = {
+    "All Roles": list.length,
+    [ROLES.FACULTY]: 0,
+    [ROLES.STUDENT]: 0,
+    [ROLES.ACADEMIC_ADMIN]: 0,
+    [ROLES.ERP_ADMIN]: 0,
+  };
+  list.forEach((u: any) => {
+    const bucket = normalizeUserRoleBucket(u?.role);
+    if (bucket in counts) {
+      counts[bucket] += 1;
+    }
+  });
+  return counts;
+};
+
 const USER_TABS = [
   { key: "All Roles", label: "All Users", subLabel: "User Directory", colorTheme: "indigo", icon: Users },
   { key: ROLES.FACULTY, label: "Faculty", subLabel: "Teaching Staff", colorTheme: "cyan", icon: UserCheck },
@@ -198,38 +247,26 @@ const UserList = () => {
     try {
       setState({ loading: true });
       const body = bodyData();
-      const res: any = await Models.users.list(body, 1);
+      const [listResult, countsResult] = await Promise.allSettled([
+        Models.users.list(body, 1),
+        Models.users.counts(body),
+      ]);
+
+      const res: any = listResult.status === "fulfilled" ? listResult.value : [];
       const list = Array.isArray(res) ? res : res?.data ?? res?.results ?? [];
-      const isUnfiltered =
-        !body.search &&
-        !body.status &&
-        !body.role &&
-        !body.department_id &&
-        !body.programme_id &&
-        !body.batch_id;
-      if (isUnfiltered) {
+
+      if (countsResult.status === "fulfilled" && countsResult.value) {
+        const c: any = countsResult.value;
         const counts: Record<string, number> = {
-          "All Roles": list.length,
-          [ROLES.FACULTY]: 0,
-          [ROLES.STUDENT]: 0,
-          [ROLES.ACADEMIC_ADMIN]: 0,
-          [ROLES.ERP_ADMIN]: 0,
+          "All Roles": Number(c.all ?? c.total ?? list.length),
+          [ROLES.FACULTY]: Number(c[ROLES.FACULTY] ?? 0),
+          [ROLES.STUDENT]: Number(c[ROLES.STUDENT] ?? 0),
+          [ROLES.ACADEMIC_ADMIN]: Number(c[ROLES.ACADEMIC_ADMIN] ?? 0),
+          [ROLES.ERP_ADMIN]: Number(c[ROLES.ERP_ADMIN] ?? 0),
         };
-        list.forEach((u: any) => {
-          const normRole = String(u.role === "ERP_ADMIN" ? ROLES.ERP_ADMIN : u.role || "").toLowerCase();
-          if (normRole === ROLES.FACULTY.toLowerCase()) counts[ROLES.FACULTY] += 1;
-          else if (normRole === ROLES.STUDENT.toLowerCase()) counts[ROLES.STUDENT] += 1;
-          else if (
-            normRole === ROLES.ACADEMIC_ADMIN.toLowerCase() ||
-            normRole === "academic_admin" ||
-            normRole === "academic admin" ||
-            normRole === "principal"
-          ) {
-            counts[ROLES.ACADEMIC_ADMIN] += 1;
-          }
-          else if (normRole === ROLES.ERP_ADMIN.toLowerCase()) counts[ROLES.ERP_ADMIN] += 1;
-        });
         setState({ userList: list, roleCounts: counts, loading: false });
+      } else if (!body.role) {
+        setState({ userList: list, roleCounts: computeRoleCountsFromList(list), loading: false });
       } else {
         setState({ userList: list, loading: false });
       }
@@ -341,11 +378,12 @@ const UserList = () => {
     const regNo = (r.register_number || r.regNo || (r.id ? `USR-${String(r.id).padStart(4, "0")}` : "")).toLowerCase();
     const matchSearch = !s || fullName.includes(s) || email.includes(s) || regNo.includes(s);
 
-    const rRole = (r.role === "ERP_ADMIN" ? "ERP Admin" : r.role || "").toLowerCase();
+    const rRoleBucket = normalizeUserRoleBucket(r.role);
     const matchRole =
       !state.roleFilter ||
       state.roleFilter.value === "All Roles" ||
-      rRole === String(state.roleFilter.value).toLowerCase();
+      rRoleBucket === state.roleFilter.value ||
+      rRoleBucket === String(state.roleFilter.value).toLowerCase();
 
     const deptFilterVal = state.deptFilter?.value;
     const matchDept =
