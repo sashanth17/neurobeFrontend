@@ -1795,12 +1795,53 @@ h6 {
   @apply text-xs font-medium text-slate-500 dark:text-slate-400;
 }
 
+/* Unified Icon Colors */
+.ui-icon {
+  color: #003d8e;
+}
+
+.dark .ui-icon {
+  color: #93c5fd;
+}
+
 .ui-icon-badge {
-  @apply flex h-8 w-8 items-center justify-center text-tabicon
+  @apply ui-icon flex h-8 w-8 items-center justify-center;
 }
 
 .ui-icon-badge-2 {
-  @apply flex h-6 w-6 text-color2
+  @apply ui-icon flex h-6 w-6;
+}
+
+.ui-icon-muted {
+  color: #64748b;
+}
+
+.dark .ui-icon-muted {
+  color: #94a3b8;
+}
+
+.ui-icon-success {
+  color: #059669;
+}
+
+.dark .ui-icon-success {
+  color: #34d399;
+}
+
+.ui-icon-warning {
+  color: #d97706;
+}
+
+.dark .ui-icon-warning {
+  color: #fbbf24;
+}
+
+.ui-icon-danger {
+  color: #e11d48;
+}
+
+.dark .ui-icon-danger {
+  color: #fb7185;
 }
 
 /* Stat Cards */

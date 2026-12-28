@@ -287,7 +287,7 @@ const MyAssignedCourses = () => {
           {mainTab === "courses" ? (
             <BookOpen className="ui-icon-badge-2 shrink-0" />
           ) : (
-            <Building2 className="h-6 w-6 text-[#6E33F9] shrink-0" />
+            <Building2 className="ui-icon-badge-2 shrink-0" />
           )}
           <h1 className="section-ti truncate">
             {mainTab === "courses" ? "My Assigned Courses" : "My Assigned Departments"}
@@ -345,8 +345,8 @@ const MyAssignedCourses = () => {
             className="ui-btn-secondary-sm cursor-pointer"
           >
             <RefreshCw
-              className={`h-3.5 w-3.5 ${
-                (mainTab === "courses" ? loading : deptLoading) ? "animate-spin text-color2" : ""
+              className={`ui-icon h-3.5 w-3.5 ${
+                (mainTab === "courses" ? loading : deptLoading) ? "animate-spin" : ""
               }`}
             />
             <span>{(mainTab === "courses" ? loading : deptLoading) ? "Refreshing..." : "Refresh"}</span>
@@ -425,7 +425,7 @@ const MyAssignedCourses = () => {
             {/* Right: Search + Semester + Sort + View Mode */}
             <div className="flex flex-wrap items-center gap-2">
               <div className="ui-search-wrap flex-1 sm:w-56 md:w-60">
-                <IconSearch className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-slate-400" />
+                <IconSearch className="ui-icon-muted pointer-events-none absolute left-3 h-3.5 w-3.5" />
                 <input
                   type="text"
                   value={search}
@@ -437,7 +437,7 @@ const MyAssignedCourses = () => {
                   <button
                     type="button"
                     onClick={() => setSearch("")}
-                    className="absolute right-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                    className="ui-icon-muted absolute right-2.5 hover:opacity-75"
                     title="Clear search"
                   >
                     <X className="h-3.5 w-3.5" />
@@ -558,11 +558,11 @@ const MyAssignedCourses = () => {
           {error && !loading && (
             <div className="ui-card flex flex-wrap items-center justify-between gap-3 border-rose-200 bg-rose-50/70 text-xs text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300">
               <div className="flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 shrink-0 text-rose-500" />
+                <AlertCircle className="ui-icon-danger h-4 w-4 shrink-0" />
                 <span className="font-semibold">{error}</span>
               </div>
               <button type="button" onClick={fetchCourses} className="ui-btn-secondary-sm">
-                <RefreshCw className="h-3.5 w-3.5" />
+                <RefreshCw className="ui-icon h-3.5 w-3.5" />
                 <span>Try Again</span>
               </button>
             </div>
@@ -623,7 +623,7 @@ const MyAssignedCourses = () => {
           {/* Department KPI Summary Banner */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             <div className="stat-card stat-card-purple">
-              <Building2 aria-hidden="true" className="h-7 w-7 shrink-0 text-tabicon" />
+              <Building2 aria-hidden="true" className="ui-icon h-7 w-7 shrink-0" />
               <div>
                 <p className="stat-value">
                   {departmentsData?.summary?.total_departments ?? deptList.length}
@@ -633,7 +633,7 @@ const MyAssignedCourses = () => {
             </div>
 
             <div className="stat-card stat-card-indigo">
-              <BookOpen aria-hidden="true" className="h-7 w-7 shrink-0 text-color2" />
+              <BookOpen aria-hidden="true" className="ui-icon h-7 w-7 shrink-0" />
               <div>
                 <p className="stat-value">
                   {deptList.reduce((acc, d) => acc + (d.courses_count || 0), 0)}
@@ -643,7 +643,7 @@ const MyAssignedCourses = () => {
             </div>
 
             <div className="stat-card stat-card-emerald">
-              <GraduationCap aria-hidden="true" className="h-7 w-7 shrink-0 text-emerald-600" />
+              <GraduationCap aria-hidden="true" className="ui-icon-success h-7 w-7 shrink-0" />
               <div>
                 <p className="stat-value">
                   {departmentsData?.summary?.total_classrooms ??
@@ -654,7 +654,7 @@ const MyAssignedCourses = () => {
             </div>
 
             <div className="stat-card stat-card-amber">
-              <ShieldCheck aria-hidden="true" className="h-7 w-7 shrink-0 text-amber-600" />
+              <ShieldCheck aria-hidden="true" className="ui-icon-warning h-7 w-7 shrink-0" />
               <div>
                 <p className="stat-value">
                   {deptList.reduce((acc, d) => acc + (d.faculties_count || 0), 0)}
@@ -664,7 +664,7 @@ const MyAssignedCourses = () => {
             </div>
 
             <div className="stat-card stat-card-cyan">
-              <Users aria-hidden="true" className="h-7 w-7 shrink-0 text-teal-600" />
+              <Users aria-hidden="true" className="ui-icon h-7 w-7 shrink-0" />
               <div>
                 <p className="stat-value">
                   {departmentsData?.summary?.total_enrolled_students ??
@@ -678,7 +678,7 @@ const MyAssignedCourses = () => {
           {/* Unified Compact Control Bar */}
           <div className="ui-card flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <div className="ui-search-wrap flex-1 sm:max-w-xs">
-              <IconSearch className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-slate-400" />
+              <IconSearch className="ui-icon-muted pointer-events-none absolute left-3 h-3.5 w-3.5" />
               <input
                 type="text"
                 value={deptSearch}
@@ -690,7 +690,7 @@ const MyAssignedCourses = () => {
                 <button
                   type="button"
                   onClick={() => setDeptSearch("")}
-                  className="absolute right-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  className="ui-icon-muted absolute right-2.5 hover:opacity-75"
                   title="Clear search"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -727,7 +727,7 @@ const MyAssignedCourses = () => {
           {/* Loading */}
           {deptLoading && (
             <div className="ui-card flex flex-col items-center justify-center py-16">
-              <RefreshCw className="h-6 w-6 animate-spin text-tabicon" />
+              <RefreshCw className="ui-icon h-6 w-6 animate-spin" />
               <p className="ui-muted-text mt-2">Loading assigned departments...</p>
             </div>
           )}
@@ -736,7 +736,7 @@ const MyAssignedCourses = () => {
           {deptError && !deptLoading && (
             <div className="ui-card flex flex-wrap items-center justify-between gap-3 border-rose-200 bg-rose-50/70 text-xs text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300">
               <div className="flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 shrink-0 text-rose-500" />
+                <AlertCircle className="ui-icon-danger h-4 w-4 shrink-0" />
                 <span className="font-semibold">{deptError}</span>
               </div>
               <button
@@ -939,7 +939,7 @@ const MyAssignedCourses = () => {
             <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain p-6">
               {deptDashboardLoading && (
                 <div className="ui-empty-state">
-                  <Loader2 className="mb-2 h-8 w-8 animate-spin text-tabicon" />
+                  <Loader2 className="ui-icon mb-2 h-8 w-8 animate-spin" />
                   <p className="ui-muted-text">Aggregating department classroom telemetry...</p>
                 </div>
               )}
@@ -988,7 +988,7 @@ const MyAssignedCourses = () => {
                     </div>
 
                     <div className="stat-card stat-card-amber">
-                      <div className="ui-icon-badge shrink-0 text-amber-600 dark:text-amber-400">
+                      <div className="ui-icon-badge ui-icon-warning shrink-0">
                         <ShieldCheck className="h-5 w-5" />
                       </div>
                       <div className="min-w-0">
@@ -1003,7 +1003,7 @@ const MyAssignedCourses = () => {
                     </div>
 
                     <div className="stat-card stat-card-emerald">
-                      <div className="ui-icon-badge shrink-0 text-emerald-600 dark:text-emerald-400">
+                      <div className="ui-icon-badge ui-icon-success shrink-0">
                         <CheckCircle2 className="h-5 w-5" />
                       </div>
                       <div className="min-w-0">
@@ -1144,7 +1144,7 @@ const MyAssignedCourses = () => {
                       {/* Batch Performance Segmentation (Section 4.2) */}
                       <div className="ui-card">
                         <h3 className="section-ti-sec mb-2 flex items-center gap-1.5">
-                          <GraduationCap className="h-4 w-4 text-tabicon" /> Batch Assessment Segmentation
+                          <GraduationCap className="ui-icon h-4 w-4" /> Batch Assessment Segmentation
                         </h3>
                         {deptDashboardData.batch_performance?.length > 0 ? (
                           <div className="overflow-x-auto">
@@ -1199,7 +1199,7 @@ const MyAssignedCourses = () => {
                       {/* Course-Wise Performance Breakdown (Section 4.2) */}
                       <div className="ui-card">
                         <h3 className="section-ti-sec mb-2 flex items-center gap-1.5">
-                          <BookOpen className="h-4 w-4 text-color2" /> Course-Wise Performance Breakdown
+                          <BookOpen className="ui-icon h-4 w-4" /> Course-Wise Performance Breakdown
                         </h3>
                         {deptDashboardData.courses_breakdown?.length > 0 ? (
                           <div className="overflow-x-auto">
@@ -1342,7 +1342,7 @@ const MyAssignedCourses = () => {
                           </div>
                         </div>
                         <div className="stat-card stat-card-emerald">
-                          <div className="ui-icon-badge shrink-0 text-emerald-600 dark:text-emerald-400">
+                          <div className="ui-icon-badge ui-icon-success shrink-0">
                             <TrendingUp className="h-5 w-5" />
                           </div>
                           <div>
@@ -1355,7 +1355,7 @@ const MyAssignedCourses = () => {
                           </div>
                         </div>
                         <div className="stat-card stat-card-rose">
-                          <div className="ui-icon-badge shrink-0 text-rose-600 dark:text-rose-400">
+                          <div className="ui-icon-badge ui-icon-danger shrink-0">
                             <TrendingDown className="h-5 w-5" />
                           </div>
                           <div>
@@ -1372,7 +1372,7 @@ const MyAssignedCourses = () => {
                       {/* Top Performers (Classrooms above mu + sigma) */}
                       <div className="ui-card">
                         <h4 className="section-ti-sec mb-2 flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
-                          <TrendingUp className="h-4 w-4" /> Top Performers (Above Upper Threshold)
+                          <TrendingUp className="ui-icon-success h-4 w-4" /> Top Performers (Above Upper Threshold)
                         </h4>
                         {(deptDashboardData.outlier_analysis?.top_performers || []).length > 0 ? (
                           <div className="overflow-x-auto">
@@ -1416,7 +1416,7 @@ const MyAssignedCourses = () => {
                       {/* Top Dips (Classrooms below mu - sigma) */}
                       <div className="ui-card">
                         <h4 className="section-ti-sec mb-2 flex items-center gap-1.5 text-rose-700 dark:text-rose-400">
-                          <TrendingDown className="h-4 w-4" /> Top Dips / Low Performers (Below Lower Threshold)
+                          <TrendingDown className="ui-icon-danger h-4 w-4" /> Top Dips / Low Performers (Below Lower Threshold)
                         </h4>
                         {(deptDashboardData.outlier_analysis?.top_dips || []).length > 0 ? (
                           <div className="overflow-x-auto">

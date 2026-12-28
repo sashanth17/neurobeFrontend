@@ -129,21 +129,21 @@ const AssignedCourseCard: React.FC<AssignedCourseCardProps> = ({
         {/* Middle: 3 Required Metrics Only */}
         <div className="flex shrink-0 flex-wrap items-center gap-4 sm:gap-5">
           <div className="flex items-center gap-1.5 text-xs">
-            <Building2 className="h-4 w-4 text-tabicon" />
+            <Building2 className="ui-icon h-4 w-4" />
             <span className="stat-label">Classrooms:</span>
             <span className="stat-value !text-[20px]">{classroomsCount}</span>
             
           </div>
 
           <div className="flex items-center gap-1.5 text-xs">
-            <Users className="h-4 w-4 text-tabicon" />
+            <Users className="ui-icon h-4 w-4" />
             <span className="stat-label">Instructors:</span>
             <span className="stat-value  !text-[20px]">{instructorsCount}</span>
             
           </div>
 
           <div className="flex items-center gap-1.5 text-xs">
-            <GraduationCap className="h-4 w-4 text-tabicon" />
+            <GraduationCap className="ui-icon h-4 w-4" />
              <span className="stat-label">Students:</span>
             <span className="stat-value !text-[20px]">{studentsCount}</span>
            

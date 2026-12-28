@@ -844,13 +844,13 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
               <img
                 src="/assets/images/neurobe/white_logo.png"
                 alt="NEUROBE Academic Curriculum Intelligence"
-                className="h-[36px] w-auto object-contain "
+                className="h-[42px] w-auto object-contain lg:h-[46px]"
               />
             ) : (
               <img
                 src="/assets/images/neurobe/white_logo.png"
                 alt="NEUROBE"
-                className="h-[34px] w-[32px] rounded-full object-cover object-left"
+                className="h-[40px] w-[40px] rounded-full object-cover object-left"
               />
             )}
           </Link>
@@ -930,9 +930,9 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
                   <p
                     key={idx}
                     id={anchorId}
-                    className={`whitespace-nowrap px-2 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[1.6px] ${disabled ? "select-none opacity-30" : ""
+                    className={`whitespace-nowrap px-2 pb-1.5 pt-3.5 text-[11px] font-semibold uppercase tracking-[1.6px] ${disabled ? "select-none opacity-30" : ""
                       }`}
-                    style={{ color: "rgba(191,208,244,0.62)" }}
+                    style={{ color: "rgba(191,208,244,0.78)" }}
                   >
                     {item.label}
                   </p>
@@ -960,7 +960,7 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
                   key={idx}
                   href={disabled ? "#" : item.href || "#"}
                   title={!showLabels ? item.label : undefined}
-                  className={`neurobe-sidebar-item neurobe-sidebar-label flex items-center ${showLabels ? "gap-3 px-3.5 py-2.5" : "justify-center px-0 py-2.5"
+                  className={`neurobe-sidebar-item neurobe-sidebar-label flex min-h-[46px] items-center ${showLabels ? "gap-3 px-3.5 py-3" : "justify-center px-0 py-3"
                     } ${active ? "neurobe-sidebar-item-active" : ""} ${disabledClass}`}
                   onClick={(e) => {
                     if (disabled) {
@@ -982,13 +982,13 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
                   }}
                 >
                   <span
-                    className="flex shrink-0 items-center justify-center group-hover:!text-[#000E3B]"
-                    style={{ width: 20, color: "#fff" }}
+                    className="neurobe-sidebar-item-icon flex h-6 w-6 shrink-0 items-center justify-center group-hover:!text-[#000E3B]"
+                    style={{ color: "#fff" }}
                   >
                     <Icon />
                   </span>
                   {showLabels && (
-                    <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold leading-snug group-hover:!text-[#000E3B]" style={{ color: "#fff" }}>
+                    <span className="min-w-0 flex-1 truncate text-[14.5px] font-semibold leading-snug group-hover:!text-[#000E3B]" style={{ color: "#fff" }}>
                       {item.label}
                     </span>
                   )}
@@ -1023,9 +1023,9 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
                       title={!showLabels ? subItem.label : undefined}
                       className={`neurobe-sidebar-item flex w-full items-center cursor-pointer ${level === 1
                         ? showLabels
-                          ? "gap-2.5 px-3.5 py-2.5 text-[13.5px] font-semibold"
-                          : "justify-center px-0 py-2.5"
-                        : "gap-2.5 px-3 py-2 text-[12.5px] font-medium"
+                          ? "min-h-[46px] gap-3 px-3.5 py-3 text-[14.5px] font-semibold"
+                          : "min-h-[46px] justify-center px-0 py-3"
+                        : "min-h-[40px] gap-2.5 px-3 py-2.5 text-[13.5px] font-medium"
                         } ${isHighlighted && level === 1 ? "neurobe-sidebar-item-active" : ""}`}
                       style={{
                         background: isHighlighted && level > 1 ? "rgba(255, 255, 255, 0.12)" : undefined,
@@ -1034,7 +1034,7 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
                         if (!disabled && showLabels) toggleKey(key);
                       }}
                     >
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center">
+                      <span className={`flex shrink-0 items-center justify-center ${level === 1 ? "neurobe-sidebar-item-icon h-6 w-6" : "neurobe-sidebar-subitem-icon h-5 w-5"}`}>
                         <Icon />
                       </span>
                       {showLabels && (
@@ -1079,7 +1079,7 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
                             <Link
                               key={ci}
                               href={child.href || "#"}
-                              className="neurobe-sidebar-item flex items-center gap-2 px-3 py-2 text-[12.5px] font-medium"
+                              className="neurobe-sidebar-item flex min-h-[40px] items-center gap-2.5 px-3 py-2.5 text-[13.5px] font-medium"
                               style={{
                                 color: "#fff",
                                 background: active ? "rgba(255, 255, 255, 0.18)" : "transparent",
@@ -1092,7 +1092,7 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
                                 }
                               }}
                             >
-                              <span className="flex shrink-0 items-center justify-center opacity-75" style={{ width: 15 }}>
+                              <span className="neurobe-sidebar-subitem-icon flex h-5 w-5 shrink-0 items-center justify-center opacity-80">
                                 <ChildIcon />
                               </span>
                               <span className="truncate">{child.label}</span>
