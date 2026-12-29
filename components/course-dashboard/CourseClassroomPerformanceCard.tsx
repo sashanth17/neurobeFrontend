@@ -128,7 +128,7 @@ export default function CourseClassroomPerformanceCard({
                     <button
                       type="button"
                       onClick={() =>
-                        router.push(`/neurobe/course-instance/${c.instance_id}?courseId=${courseId}`)
+                        router.push(`/auraiq/course-instance/${c.instance_id}?courseId=${courseId}`)
                       }
                       className="ui-btn-secondary-sm cursor-pointer inline-flex items-center gap-1"
                     >

@@ -268,7 +268,7 @@ export default function CourseCard(props: any) {
       availableVersions: sSyllabus.availableVersions,
       versions: sSyllabus.versions,
       extra: syllabusFiles && syllabusFiles.length > 0 ? `${syllabusFiles.length} file${syllabusFiles.length > 1 ? "s" : ""}` : undefined,
-      route: `/neurobe/syllabus?course_id=${targetCourseId}`,
+      route: `/auraiq/syllabus?course_id=${targetCourseId}`,
       artifactsTab: "syllabus",
       isUnlocked: true,
       unlockMessage: "",
@@ -281,7 +281,7 @@ export default function CourseCard(props: any) {
       totalVersions: copoTotalVers,
       availableVersions: copoAvailableVersions,
       versions: sCopo.versions,
-      route: `/neurobe/co-po-mapping?course_id=${targetCourseId}`,
+      route: `/auraiq/co-po-mapping?course_id=${targetCourseId}`,
       artifactsTab: "copo",
       isUnlocked: isSyllabusApproved,
       unlockMessage: "Requires Syllabus Extraction to be approved first.",
@@ -294,7 +294,7 @@ export default function CourseCard(props: any) {
       totalVersions: sPedagogy.totalVers,
       availableVersions: sPedagogy.availableVersions,
       versions: sPedagogy.versions,
-      route: `/neurobe/course-artifacts?course_id=${targetCourseId}&tab=pedagogy`,
+      route: `/auraiq/course-artifacts?course_id=${targetCourseId}&tab=pedagogy`,
       artifactsTab: "pedagogy",
       isUnlocked: isSyllabusApproved,
       unlockMessage: "Requires Syllabus Extraction to be approved first.",
@@ -307,7 +307,7 @@ export default function CourseCard(props: any) {
       totalVersions: sLesson.totalVers,
       availableVersions: sLesson.availableVersions,
       versions: sLesson.versions,
-      route: `/neurobe/lesson-plan?course_id=${targetCourseId}`,
+      route: `/auraiq/lesson-plan?course_id=${targetCourseId}`,
       artifactsTab: "lesson-plan",
       isUnlocked: isPedagogyApproved,
       unlockMessage: "Requires Pedagogy Recommendations to be approved first.",
@@ -316,7 +316,7 @@ export default function CourseCard(props: any) {
       label: "LEARNING MATERIALS",
       stageKey: "learning-materials",
       status: data?.academic_preparation?.learning_materials?.state || "not_started",
-      route: `/neurobe/learning-materials?course_id=${targetCourseId}`,
+      route: `/auraiq/learning-materials?course_id=${targetCourseId}`,
       artifactsTab: "learning-materials",
       isUnlocked: isLessonApproved,
       unlockMessage: "Requires Lesson Plan to be approved first.",
@@ -329,7 +329,7 @@ export default function CourseCard(props: any) {
       totalVersions: sQuestionBank.totalVers,
       availableVersions: sQuestionBank.availableVersions,
       extra: qbCount !== undefined ? `${qbCount} Questions` : undefined,
-      route: `/neurobe/course-artifacts?course_id=${targetCourseId}&tab=mcq_generation`,
+      route: `/auraiq/course-artifacts?course_id=${targetCourseId}&tab=mcq_generation`,
       artifactsTab: "question-bank",
       isUnlocked: isSyllabusApproved,
       unlockMessage: "Requires Syllabus Extraction to be approved first.",
@@ -338,7 +338,7 @@ export default function CourseCard(props: any) {
       label: "CIA QUESTION PAPER",
       stageKey: "cia-papers",
       status: data?.academic_preparation?.cia_question_paper?.state || "not_started",
-      route: `/neurobe/course-artifacts?course_id=${targetCourseId}&tab=cia`,
+      route: `/auraiq/course-artifacts?course_id=${targetCourseId}&tab=cia`,
       artifactsTab: "cia-papers",
       isUnlocked: isSyllabusApproved,
       unlockMessage: "Requires Syllabus Extraction to be approved first.",
@@ -363,13 +363,13 @@ export default function CourseCard(props: any) {
       return;
     }
     if (item.stageKey === "extraction") {
-      router.push(`/neurobe/syllabus?course_id=${targetCourseId}`);
+      router.push(`/auraiq/syllabus?course_id=${targetCourseId}`);
     } else if (item.stageKey === "copo") {
-      router.push(`/neurobe/co-po-mapping?course_id=${targetCourseId}`);
+      router.push(`/auraiq/co-po-mapping?course_id=${targetCourseId}`);
     } else if (item.route) {
       router.push(item.route);
     } else {
-      router.push(`/neurobe/course-artifacts?code=${courseCode}&course_id=${targetCourseId}&stage=${item.stageKey}`);
+      router.push(`/auraiq/course-artifacts?code=${courseCode}&course_id=${targetCourseId}&stage=${item.stageKey}`);
     }
   };
 
@@ -444,7 +444,7 @@ export default function CourseCard(props: any) {
       Success(`Started extraction from syllabus v${versionNum}`);
       setActiveMenu(null);
       await refetch();
-      router.push(`/neurobe/syllabus?course_id=${targetCourseId}`);
+      router.push(`/auraiq/syllabus?course_id=${targetCourseId}`);
     } catch (err: any) {
       Failure(typeof err === "string" ? err : err?.message || "Failed to start extraction");
     } finally {
@@ -680,7 +680,7 @@ export default function CourseCard(props: any) {
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              router.push(`/neurobe/syllabus?course_id=${targetCourseId}&step=1`);
+                              router.push(`/auraiq/syllabus?course_id=${targetCourseId}&step=1`);
                             }}
                             className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-dashed border-indigo-400 bg-indigo-50/70 text-[#003d8e] hover:bg-indigo-100 hover:!border-[#0178ca] active:scale-95 transition-all dark:border-indigo-600 dark:bg-indigo-950/30 dark:text-indigo-400"
                             title="Add Syllabus"
@@ -708,7 +708,7 @@ export default function CourseCard(props: any) {
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                router.push(`/neurobe/syllabus?course_id=${targetCourseId}&step=1`);
+                                router.push(`/auraiq/syllabus?course_id=${targetCourseId}&step=1`);
                               }}
                               className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-dashed border-indigo-400 bg-indigo-50/70 text-[#003d8e] hover:bg-indigo-100 hover:!border-[#0178ca] active:scale-95 transition-all dark:border-indigo-600 dark:bg-indigo-950/30 dark:text-indigo-400"
                               title="Upload New Version"
@@ -927,9 +927,9 @@ export default function CourseCard(props: any) {
       <div
         onClick={() => {
           if (computedNextAction.toLowerCase().includes("syllabus")) {
-            router.push(`/neurobe/syllabus?course_id=${targetCourseId}`);
+            router.push(`/auraiq/syllabus?course_id=${targetCourseId}`);
           } else {
-            router.push(`/neurobe/course-artifacts?code=${courseCode}&course_id=${targetCourseId}`);
+            router.push(`/auraiq/course-artifacts?code=${courseCode}&course_id=${targetCourseId}`);
           }
         }}
         className="flex cursor-pointer items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-sm text-amber-800 transition-all hover:bg-amber-100/70 dark:border-amber-800/40 dark:bg-amber-950/30 dark:text-amber-300"
@@ -952,7 +952,7 @@ export default function CourseCard(props: any) {
         <button
           type="button"
           onClick={() =>
-            router.push(`/neurobe/ins-course-artifacts?course_id=${targetCourseId}&from=my-courses`)
+            router.push(`/auraiq/ins-course-artifacts?course_id=${targetCourseId}&from=my-courses`)
           }
           className="rounded-xl border border-purple-600 bg-white px-4 py-2 text-xs font-bold text-purple-700 shadow-sm transition-all hover:bg-purple-50 active:scale-95 dark:bg-gray-800 dark:text-purple-300 dark:hover:bg-purple-900/30"
         >

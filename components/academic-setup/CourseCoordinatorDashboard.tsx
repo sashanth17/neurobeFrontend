@@ -257,7 +257,7 @@ export default function CourseCoordinatorDashboard({
                 return (
                   <label
                     key={c.instance_id}
-                    className={`neurobe-filter-choice shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer transition whitespace-nowrap ${
+                    className={`auraiq-filter-choice shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer transition whitespace-nowrap ${
                       checked
                         ? "bg-sky-50 border-[#b8d4f4] text-[#003d8e] dark:bg-indigo-950/60 dark:border-indigo-700 dark:text-indigo-300"
                         : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-400"

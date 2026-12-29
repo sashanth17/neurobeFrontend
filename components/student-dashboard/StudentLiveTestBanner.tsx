@@ -59,7 +59,7 @@ export default function StudentLiveTestBanner() {
 
       <button
         type="button"
-        onClick={() => router.push("/neurobe/student-dashboard?tab=live-tests")}
+        onClick={() => router.push("/auraiq/student-dashboard?tab=live-tests")}
         className="ui-btn-success-sm cursor-pointer"
       >
         <span>Live Assessments</span>

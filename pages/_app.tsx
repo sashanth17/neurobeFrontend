@@ -32,7 +32,7 @@ const App = ({ Component, pageProps }: AppPropsWithLayout) => {
     return (
         <Provider store={store}>
             <Head>
-                <title>NEUROBE</title>
+                <title>AURAIQ</title>
                 <meta charSet="UTF-8" />
                 <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
                 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -54,8 +54,8 @@ const App = ({ Component, pageProps }: AppPropsWithLayout) => {
                 closeOnClick
                 pauseOnHover
                 draggable
-                toastClassName="neurobe-toast"
-                progressClassName="neurobe-toast-progress"
+                toastClassName="auraiq-toast"
+                progressClassName="auraiq-toast-progress"
             />
         </Provider>
     );

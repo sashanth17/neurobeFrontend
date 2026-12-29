@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { APP_NAME } from "@/utils/constant.utils";
 import { useDispatch } from "react-redux";
 import { useEffect, useRef, useState } from "react";
 import { setPageTitle } from "../../store/themeConfigSlice";
@@ -118,7 +119,7 @@ const LoginBoxed = () => {
   });
 
   useEffect(() => {
-    dispatch(setPageTitle("Sign In | NEUROBE"));
+    dispatch(setPageTitle("Sign In | AURAIQ"));
   }, [dispatch]);
 
   const submitForm = async (e: any) => {
@@ -216,8 +217,8 @@ const LoginBoxed = () => {
           <div className="flex flex-wrap items-center gap-3">
             <div className="inline-flex items-center">
               <img
-                src="/assets/images/neurobe/white_logo.png"
-                alt="Neurobe Logo"
+                src="/assets/images/auraiq/white_logo.png"
+                alt={`${APP_NAME} Logo`}
                 className="h-12 w-auto object-contain xl:h-14"
               />
             </div>
@@ -239,8 +240,8 @@ const LoginBoxed = () => {
           <div className="relative flex items-center justify-center py-2">
             <div className="pointer-events-none absolute h-72 w-72 rounded-full bg-[#6E33F9]/40 blur-3xl filter" />
             <img
-              src="/assets/images/neurobe/singin_img.png"
-              alt="Neurobe Academic Platform"
+              src="/assets/images/auraiq/singin_img.png"
+              alt={`${APP_NAME} Academic Platform`}
               className="relative z-10 max-h-[340px] w-auto object-contain drop-shadow-[0_20px_35px_rgba(0,0,0,0.45)] transition-transform duration-500 hover:scale-105 xl:max-h-[380px]"
             />
           </div>
@@ -262,8 +263,8 @@ const LoginBoxed = () => {
         <div className="mb-5 flex flex-col items-center text-center lg:hidden">
           <div className="mb-2.5 inline-flex items-center rounded-xl border border-[#eceffb] bg-white p-2.5 shadow-sm dark:border-gray-800 dark:bg-[#181f32]">
             <img
-              src="/assets/images/neurobe/logo.png"
-              alt="Neurobe Logo"
+              src="/assets/images/auraiq/logo.png"
+              alt={`${APP_NAME} Logo`}
               className="h-7 w-auto object-contain"
             />
           </div>

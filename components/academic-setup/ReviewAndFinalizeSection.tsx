@@ -37,7 +37,7 @@ const ReviewAndFinalizeSection = ({
       {/* Paper Preview Image */}
       <div className="flex justify-center py-4">
         <Image
-          src="/assets/images/neurobe/cia-review.png"
+          src="/assets/images/auraiq/cia-review.png"
           alt="CIA Question Paper Preview"
           width={500}
           height={800}

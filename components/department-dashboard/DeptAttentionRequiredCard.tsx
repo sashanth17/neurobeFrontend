@@ -104,7 +104,7 @@ export default function DeptAttentionRequiredCard({
                         <button
                           type="button"
                           onClick={() =>
-                            router.push(`/neurobe/course-instance/${c.instance_id}?courseId=${c.course_id}`)
+                            router.push(`/auraiq/course-instance/${c.instance_id}?courseId=${c.course_id}`)
                           }
                           className="ui-btn-icon !p-1 cursor-pointer"
                           title="View Classroom"
@@ -157,7 +157,7 @@ export default function DeptAttentionRequiredCard({
                         <button
                           type="button"
                           onClick={() =>
-                            router.push(`/neurobe/course-instance/${c.instance_id}?courseId=${c.course_id}`)
+                            router.push(`/auraiq/course-instance/${c.instance_id}?courseId=${c.course_id}`)
                           }
                           className="ui-btn-icon !p-1 cursor-pointer"
                           title="View Classroom"
@@ -210,7 +210,7 @@ export default function DeptAttentionRequiredCard({
                         <button
                           type="button"
                           onClick={() =>
-                            router.push(`/neurobe/course-instance/${c.instance_id}?courseId=${c.course_id}`)
+                            router.push(`/auraiq/course-instance/${c.instance_id}?courseId=${c.course_id}`)
                           }
                           className="ui-btn-icon !p-1 cursor-pointer"
                           title="View Classroom"

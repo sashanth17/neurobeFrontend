@@ -284,7 +284,7 @@ const Header = () => {
         className={`relative z-50 bg-[#c7c7c72e]/10 px-4 pt-3 backdrop-blur-sm dark:bg-[#060818]/10 lg:px-5 lg:pt-4 ${themeConfig.semidark && themeConfig.menu === "horizontal" ? "dark" : ""
           }`}
       >
-        <div className="neurobe-header-bar dark:bg-black dark:border-slate-800">
+        <div className="auraiq-header-bar dark:bg-black dark:border-slate-800">
           <div className="relative flex w-full items-center justify-between gap-3 px-4 py-2.5 lg:px-5">
 
             {/* Left: Mobile toggle + greeting */}
@@ -298,7 +298,7 @@ const Header = () => {
                 <IconMenu className="h-5 w-5" />
               </button>
 
-              <p className="neurobe-header-greeting flex items-center gap-2 truncate capitalize">
+              <p className="auraiq-header-greeting flex items-center gap-2 truncate capitalize">
                 <span className="truncate">{getGreeting()}, {state.name}</span>
                 <span className="shrink-0"><IconHandWave /></span>
               </p>
@@ -312,10 +312,10 @@ const Header = () => {
                   e.preventDefault();
                   const q = headerSearch.trim();
                   if (q) {
-                    router.push(`/neurobe/my-assigned-courses?search=${encodeURIComponent(q)}`);
+                    router.push(`/auraiq/my-assigned-courses?search=${encodeURIComponent(q)}`);
                   }
                 }}
-                className="neurobe-header-search hidden md:flex items-center gap-2 h-9 px-3.5 w-60 lg:w-72 xl:w-80"
+                className="auraiq-header-search hidden md:flex items-center gap-2 h-9 px-3.5 w-60 lg:w-72 xl:w-80"
               >
                 <IconSearch className="h-4 w-4 shrink-0 text-slate-400" />
                 <input
@@ -349,10 +349,10 @@ const Header = () => {
                         {(state.name || "U").trim().charAt(0).toUpperCase()}
                       </div>
                       <div className="hidden text-left sm:block">
-                        <p className="neurobe-header-username truncate capitalize">
+                        <p className="auraiq-header-username truncate capitalize">
                           {state.name || "User"}
                         </p>
-                        <p className="neurobe-header-role truncate capitalize">
+                        <p className="auraiq-header-role truncate capitalize">
                           {state.user_type || "ERP Admin"}
                         </p>
                       </div>

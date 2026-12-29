@@ -176,7 +176,7 @@ export default function DeptClassesPerformanceCard({
                         type="button"
                         onClick={() =>
                           router.push(
-                            `/neurobe/course-instance/${c.instance_id}${c.course_id ? `?courseId=${c.course_id}` : ""}`
+                            `/auraiq/course-instance/${c.instance_id}${c.course_id ? `?courseId=${c.course_id}` : ""}`
                           )
                         }
                         className="ui-btn-secondary-sm cursor-pointer inline-flex items-center gap-1"

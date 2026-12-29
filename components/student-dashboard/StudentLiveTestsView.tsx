@@ -40,7 +40,7 @@ export default function StudentLiveTestsView({ onBack }: StudentLiveTestsViewPro
     const codeQuery = test.secure_code ? `&code=${encodeURIComponent(test.secure_code)}` : "";
     const emailQuery = student?.email ? `&email=${encodeURIComponent(student.email)}` : "";
     router.push(
-      `/neurobe/student-mcq-test?test_id=${test.raw_id}${codeQuery}&student_id=${student?.id || ""}${emailQuery}`
+      `/auraiq/student-mcq-test?test_id=${test.raw_id}${codeQuery}&student_id=${student?.id || ""}${emailQuery}`
     );
   };
 

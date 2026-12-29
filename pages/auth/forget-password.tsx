@@ -1,4 +1,5 @@
 import { useRouter } from "next/router";
+import { APP_NAME } from "@/utils/constant.utils";
 import { useDispatch, useSelector } from "react-redux";
 import { IRootState } from "../../store";
 import { useEffect, useState } from "react";
@@ -23,7 +24,7 @@ import { ArrowLeft, ArrowRight, KeyRound, Loader, Lock } from "lucide-react";
 const RecoverIdBox = () => {
   const dispatch = useDispatch();
   useEffect(() => {
-    dispatch(setPageTitle("Forgot Password | NEUROBE"));
+    dispatch(setPageTitle("Forgot Password | AURAIQ"));
   }, [dispatch]);
   const router = useRouter();
 
@@ -110,15 +111,15 @@ const RecoverIdBox = () => {
       <div className="pointer-events-none absolute -bottom-40 -right-40 h-[460px] w-[460px] rounded-full bg-[#015fc6]/10 blur-3xl filter dark:bg-[#015fc6]/15" />
 
       <div className="relative z-10 w-full max-w-[460px]">
-        {/* NeuroBE Brand Logo */}
+        {/* AuraIQ Brand Logo */}
         {/* <div className="mb-6 flex items-center justify-center">
           <div
             className="inline-flex items-center rounded-2xl px-5 py-2.5 shadow-md"
             style={{ background: "linear-gradient(120deg, #015fc6 0%, #015fc6 48%, #015fc6 100%)" }}
           >
             <img
-              src="/assets/images/neurobe/white_logo.webp"
-              alt="Neurobe Logo"
+              src="/assets/images/auraiq/white_logo.webp"
+              alt={`${APP_NAME} Logo`}
               className="h-10 w-auto object-contain"
             />
           </div>

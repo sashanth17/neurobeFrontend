@@ -606,7 +606,7 @@ export const SimplifiedMCQGenerator: React.FC<SimplifiedMCQGeneratorProps> = ({
                   if (onViewBank) {
                     onViewBank();
                   } else if (courseId) {
-                    router.push(`/neurobe/course-artifacts?course_id=${courseId}&tab=mcq_generation`);
+                    router.push(`/auraiq/course-artifacts?course_id=${courseId}&tab=mcq_generation`);
                   }
                 }}
                 className="ui-btn-secondary-sm !rounded-full"

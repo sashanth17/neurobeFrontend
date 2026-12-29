@@ -15,7 +15,7 @@ Refactor `CourseAttainmentReport.tsx` and `attainmentReportService.ts` to suppor
 
 ## Phase 1 — Service Layer Changes
 
-### File: [`attainmentReportService.ts`](file:///c:/D/neurobe_1/neurobeFrontend/services/attainmentReportService.ts)
+### File: [`attainmentReportService.ts`](file:///c:/D/auraiq_1/auraiqFrontend/services/attainmentReportService.ts)
 
 ### 1.1 Add `testType` parameter to `fetchComprehensiveExtractionResults`
 
@@ -113,7 +113,7 @@ Result: `attainmentValue = weightedSum / totalWeight` = average of `(CO_att × m
 
 ## Phase 2 — Component State Changes
 
-### File: [`CourseAttainmentReport.tsx`](file:///c:/D/neurobe_1/neurobeFrontend/components/academic-setup/CourseAttainmentReport.tsx)
+### File: [`CourseAttainmentReport.tsx`](file:///c:/D/auraiq_1/auraiqFrontend/components/academic-setup/CourseAttainmentReport.tsx)
 
 ### 2.1 New State Variables
 

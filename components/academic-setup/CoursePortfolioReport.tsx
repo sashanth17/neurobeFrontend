@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import { APP_NAME } from "@/utils/constant.utils";
 import {
   FileText,
   Download,
@@ -400,7 +401,7 @@ const CoursePortfolioReport: React.FC<CoursePortfolioReportProps> = ({
         doc.setFontSize(6.5);
         doc.setTextColor(100, 116, 139);
         doc.text(
-          `Generated via Neurobe OBE Platform  •  Coordinator: ${coordinatorName}  •  Date: ${new Date().toLocaleDateString()}`,
+          `Generated via ${APP_NAME} OBE Platform  •  Coordinator: ${coordinatorName}  •  Date: ${new Date().toLocaleDateString()}`,
           margin,
           pageHeight - margin
         );
@@ -961,7 +962,7 @@ const CoursePortfolioReport: React.FC<CoursePortfolioReportProps> = ({
 
               {/* Page 1 Footer */}
               <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-2 dark:border-slate-900">
-                <span className="ui-muted-text !text-[10px]">Neurobe OBE Accreditation Platform • Confidential</span>
+                <span className="ui-muted-text !text-[10px]">{APP_NAME} OBE Accreditation Platform • Confidential</span>
                 <span className="ui-muted-text !text-[10px] font-bold">Page 1 of {lessonPlanUnits.length > 0 ? "2+" : "1"}</span>
               </div>
             </div>
@@ -1107,7 +1108,7 @@ const CoursePortfolioReport: React.FC<CoursePortfolioReportProps> = ({
 
               {/* Page 2 Footer */}
               <div className="mt-8 flex items-center justify-between border-t border-slate-100 pt-2 dark:border-slate-900">
-                <span className="ui-muted-text !text-[10px]">Neurobe OBE Accreditation Platform • Lesson Plan Schedule</span>
+                <span className="ui-muted-text !text-[10px]">{APP_NAME} OBE Accreditation Platform • Lesson Plan Schedule</span>
                 <span className="ui-muted-text !text-[10px] font-bold">Page 2 of 2</span>
               </div>
             </div>

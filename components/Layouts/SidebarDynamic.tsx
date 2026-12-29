@@ -615,8 +615,8 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
   const pathnameRef = useRef(router.pathname);
   const isFirstMount = useRef(true);
 
-  const COORDINATOR_DEFAULT = "/neurobe/syllabus";
-  const INSTRUCTOR_DEFAULT = "/neurobe/course-artifacts";
+  const COORDINATOR_DEFAULT = "/auraiq/syllabus";
+  const INSTRUCTOR_DEFAULT = "/auraiq/course-artifacts";
   const APPLICATION_PAGES = [
     "/faculty/my_application",
     "/faculty/admin_application",
@@ -767,10 +767,10 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
     if (queryString) {
       const targetParams = new URLSearchParams(queryString);
       const currentParams = new URLSearchParams(router.asPath.split("?")[1] || "");
-      if (basePath === "/neurobe/my-assigned-courses" && targetParams.get("tab") === "courses") {
+      if (basePath === "/auraiq/my-assigned-courses" && targetParams.get("tab") === "courses") {
         if (
-          router.pathname === "/neurobe/course-artifacts" ||
-          router.pathname.startsWith("/neurobe/course-instance")
+          router.pathname === "/auraiq/course-artifacts" ||
+          router.pathname.startsWith("/auraiq/course-instance")
         ) {
           return true;
         }
@@ -778,14 +778,14 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
         const currentTab = currentParams.get("tab") || "courses";
         return currentTab === "courses";
       }
-      if (basePath === "/neurobe/my-assigned-courses" && targetParams.get("tab") === "departments") {
-        if (router.pathname === "/neurobe/my-assigned-departments") return true;
+      if (basePath === "/auraiq/my-assigned-courses" && targetParams.get("tab") === "departments") {
+        if (router.pathname === "/auraiq/my-assigned-departments") return true;
         if (router.pathname !== basePath) return false;
         const currentTab = currentParams.get("tab");
         return currentTab === "departments" || currentTab === "my-assigned-departments";
       }
       if (router.pathname !== basePath) return false;
-      if (basePath === "/neurobe/academic-admin" && targetParams.get("tab") === "cia") {
+      if (basePath === "/auraiq/academic-admin" && targetParams.get("tab") === "cia") {
         const currentTab = currentParams.get("tab") || "mcq";
         return currentTab === "cia" || currentTab === "mcq";
       }
@@ -796,9 +796,9 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
     }
     if (router.pathname === href || router.pathname.startsWith(href + "/")) return true;
     if (
-      href === "/neurobe/my-assigned-courses" &&
-      (router.pathname === "/neurobe/course-artifacts" ||
-        router.pathname.startsWith("/neurobe/course-instance"))
+      href === "/auraiq/my-assigned-courses" &&
+      (router.pathname === "/auraiq/course-artifacts" ||
+        router.pathname.startsWith("/auraiq/course-instance"))
     ) {
       return true;
     }
@@ -825,7 +825,7 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
   return (
     <div className={semidark ? "dark" : ""}>
       <nav
-        className="sidebar neurobe-sidebar fixed bottom-0 top-0 z-50 flex h-screen flex-col overflow-hidden transition-[width] duration-300 ease-in-out"
+        className="sidebar auraiq-sidebar fixed bottom-0 top-0 z-50 flex h-screen flex-col overflow-hidden transition-[width] duration-300 ease-in-out"
         style={{ width: showLabels ? "270px" : "60px" }}
         onMouseEnter={() => {
           if (!isMobile) setHovered(true);
@@ -842,14 +842,14 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
           <Link href="/" className="flex items-center justify-center overflow-hidden">
             {showLabels ? (
               <img
-                src="/assets/images/neurobe/white_logo.png"
-                alt="NEUROBE Academic Curriculum Intelligence"
+                src="/assets/images/auraiq/white_logo.png"
+                alt="AURAIQ Academic Curriculum Intelligence"
                 className="h-[42px] w-auto object-contain lg:h-[46px]"
               />
             ) : (
               <img
-                src="/assets/images/neurobe/white_logo.png"
-                alt="NEUROBE"
+                src="/assets/images/auraiq/white_logo.png"
+                alt="AURAIQ"
                 className="h-[40px] w-[40px] rounded-full object-cover object-left"
               />
             )}
@@ -871,7 +871,7 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
         <div className={`shrink-0 pb-4 pt-5 ${showLabels ? "px-3.5" : "px-2"}`}>
           <div
             className={`flex items-center transition-all duration-300 ${showLabels
-              ? "neurobe-sidebar-usercard gap-3 px-3.5 py-3"
+              ? "auraiq-sidebar-usercard gap-3 px-3.5 py-3"
               : "justify-center py-1.5"
               }`}
           >
@@ -881,10 +881,10 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
             {showLabels && (
               <>
                 <div className="min-w-0 flex-1">
-                  <p className="neurobe-sidebar-username truncate">
+                  <p className="auraiq-sidebar-username truncate">
                     {userProfile.name}
                   </p>
-                  <p className="neurobe-sidebar-role mt-0.5 truncate">
+                  <p className="auraiq-sidebar-role mt-0.5 truncate">
                     {userProfile.role}
                   </p>
                 </div>
@@ -960,8 +960,8 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
                   key={idx}
                   href={disabled ? "#" : item.href || "#"}
                   title={!showLabels ? item.label : undefined}
-                  className={`neurobe-sidebar-item neurobe-sidebar-label flex min-h-[46px] items-center ${showLabels ? "gap-3 px-3.5 py-3" : "justify-center px-0 py-3"
-                    } ${active ? "neurobe-sidebar-item-active" : ""} ${disabledClass}`}
+                  className={`auraiq-sidebar-item auraiq-sidebar-label flex min-h-[46px] items-center ${showLabels ? "gap-3 px-3.5 py-3" : "justify-center px-0 py-3"
+                    } ${active ? "auraiq-sidebar-item-active" : ""} ${disabledClass}`}
                   onClick={(e) => {
                     if (disabled) {
                       e.preventDefault();
@@ -982,7 +982,7 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
                   }}
                 >
                   <span
-                    className="neurobe-sidebar-item-icon flex h-6 w-6 shrink-0 items-center justify-center group-hover:!text-[#000E3B]"
+                    className="auraiq-sidebar-item-icon flex h-6 w-6 shrink-0 items-center justify-center group-hover:!text-[#000E3B]"
                     style={{ color: "#fff" }}
                   >
                     <Icon />
@@ -1021,12 +1021,12 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
                       type="button"
                       disabled={disabled}
                       title={!showLabels ? subItem.label : undefined}
-                      className={`neurobe-sidebar-item flex w-full items-center cursor-pointer ${level === 1
+                      className={`auraiq-sidebar-item flex w-full items-center cursor-pointer ${level === 1
                         ? showLabels
                           ? "min-h-[46px] gap-3 px-3.5 py-3 text-[14.5px] font-semibold"
                           : "min-h-[46px] justify-center px-0 py-3"
                         : "min-h-[40px] gap-2.5 px-3 py-2.5 text-[13.5px] font-medium"
-                        } ${isHighlighted && level === 1 ? "neurobe-sidebar-item-active" : ""}`}
+                        } ${isHighlighted && level === 1 ? "auraiq-sidebar-item-active" : ""}`}
                       style={{
                         background: isHighlighted && level > 1 ? "rgba(255, 255, 255, 0.12)" : undefined,
                       }}
@@ -1034,7 +1034,7 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
                         if (!disabled && showLabels) toggleKey(key);
                       }}
                     >
-                      <span className={`flex shrink-0 items-center justify-center ${level === 1 ? "neurobe-sidebar-item-icon h-6 w-6" : "neurobe-sidebar-subitem-icon h-5 w-5"}`}>
+                      <span className={`flex shrink-0 items-center justify-center ${level === 1 ? "auraiq-sidebar-item-icon h-6 w-6" : "auraiq-sidebar-subitem-icon h-5 w-5"}`}>
                         <Icon />
                       </span>
                       {showLabels && (
@@ -1079,7 +1079,7 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
                             <Link
                               key={ci}
                               href={child.href || "#"}
-                              className="neurobe-sidebar-item flex min-h-[40px] items-center gap-2.5 px-3 py-2.5 text-[13.5px] font-medium"
+                              className="auraiq-sidebar-item flex min-h-[40px] items-center gap-2.5 px-3 py-2.5 text-[13.5px] font-medium"
                               style={{
                                 color: "#fff",
                                 background: active ? "rgba(255, 255, 255, 0.18)" : "transparent",
@@ -1092,7 +1092,7 @@ const SidebarDynamic = ({ onHoverChange }: SidebarDynamicProps) => {
                                 }
                               }}
                             >
-                              <span className="neurobe-sidebar-subitem-icon flex h-5 w-5 shrink-0 items-center justify-center opacity-80">
+                              <span className="auraiq-sidebar-subitem-icon flex h-5 w-5 shrink-0 items-center justify-center opacity-80">
                                 <ChildIcon />
                               </span>
                               <span className="truncate">{child.label}</span>

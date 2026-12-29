@@ -97,7 +97,7 @@ export default function DeptCoursesBreakdownCard({
                     <td className="text-right">
                       <button
                         type="button"
-                        onClick={() => router.push(`/neurobe/course-artifacts?course_id=${c.course_id}`)}
+                        onClick={() => router.push(`/auraiq/course-artifacts?course_id=${c.course_id}`)}
                         className="ui-btn-secondary-sm cursor-pointer inline-flex items-center gap-1"
                       >
                         <span>View Full Page</span>

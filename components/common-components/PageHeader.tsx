@@ -189,7 +189,7 @@ const PageHeader = ({
       } ${className ?? ""}`}
     >
       <img
-        src="/assets/images/neurobe/pageHeader/header-book.png"
+        src="/assets/images/auraiq/pageHeader/header-book.png"
         alt=""
         aria-hidden="true"
         className={`pointer-events-none absolute -top-2 left-[57%] w-auto -translate-x-1/2 select-none object-contain opacity-90 dark:opacity-40 ${
@@ -204,7 +204,7 @@ const PageHeader = ({
         <div className={`flex min-w-0 items-center ${compact ? "gap-2.5" : "gap-3.5"}`}>
         {!hideImage ? (
           <img
-            src={image || "/assets/images/neurobe-new/header/classroom-head.webp"}
+            src={image || "/assets/images/auraiq-new/header/classroom-head.webp"}
             alt={title || "Page Header"}
             className={
               compact

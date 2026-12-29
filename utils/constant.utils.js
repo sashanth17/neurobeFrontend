@@ -1,3 +1,5 @@
+export const APP_NAME = "AuraIQ";
+
 export const CLIENT_ID =
   "625052261407-4p8ihs05c67d778mr5d91lqjvnvpkd8k.apps.googleusercontent.com";
 
@@ -88,34 +90,34 @@ export const OwnmenuConfig = {
       type: "link",
       icon: "IconMenuDashboard",
       label: "Academic Setup",
-      href: "/neurobe/academic-setup",
+      href: "/auraiq/academic-setup",
     },
     {
       type: "link",
       icon: "IconMenuUsers",
       label: "User Management",
-      href: "/neurobe/user-list",
+      href: "/auraiq/user-list",
     },
 
     // {
     //   type: "link",
     //   icon: "IconMenuTables",
     //   label: "Roles & Permissions",
-    //   href: "/neurobe/roles-permissions",
+    //   href: "/auraiq/roles-permissions",
     //   notifyKey: "new_application_count",
     // },
     {
       type: "link",
       icon: "IconMenuNotes",
       label: "Bulk Import",
-      href: "/neurobe/bulk-import",
+      href: "/auraiq/bulk-import",
     },
 
     // {
     //   type: "link",
     //   icon: "IconMenuNotes",
     //   label: "Audit Trial",
-    //   href: "/neurobe/audit-trial",
+    //   href: "/auraiq/audit-trial",
     // },
 
     // {
@@ -150,19 +152,19 @@ OwnmenuConfig.FACULTY = [
     type: "link",
     icon: "IconMenuDashboard",
     label: "My Courses",
-    href: "/neurobe/my-assigned-courses?tab=courses",
+    href: "/auraiq/my-assigned-courses?tab=courses",
   },
   {
     type: "link",
     icon: "IconMenuUsers",
     label: "My Assigned Departments",
-    href: "/neurobe/my-assigned-courses?tab=departments",
+    href: "/auraiq/my-assigned-courses?tab=departments",
   },
   {
     type: "link",
     icon: "IconMenuUsers",
     label: "Classrooms",
-    href: "/neurobe/course-offering",
+    href: "/auraiq/course-offering",
   },
 ];
 
@@ -174,20 +176,20 @@ OwnmenuConfig.STUDENT = [
     type: "link",
     icon: "IconMenuDashboard",
     label: "Dashboard",
-    href: "/neurobe/student-dashboard",
+    href: "/auraiq/student-dashboard",
     className: "pb-2",
   },
   {
     type: "link",
     icon: "IconMenuNotes",
     label: "Live tests",
-    href: "/neurobe/student-dashboard?tab=live-tests",
+    href: "/auraiq/student-dashboard?tab=live-tests",
   },
   {
     type: "link",
     icon: "IconMenuNotes",
     label: "My Courses",
-    href: "/neurobe/student-dashboard?tab=courses",
+    href: "/auraiq/student-dashboard?tab=courses",
   },
 ];
 
@@ -196,7 +198,7 @@ OwnmenuConfig.ACADEMIC_ADMIN = [
     type: "link",
     icon: "IconMenuDashboard",
     label: "Dashboard",
-    href: "/neurobe/academic-admin",
+    href: "/auraiq/academic-admin",
   },
 ];
 
@@ -283,11 +285,11 @@ export const getDefaultRouteByRole = (role) => {
     normalized === "ACADEMIC_ADMIN" ||
     normalized === "ACADEMIC_ADMINISTRATOR" || normalized === "PRINCIPAL"
   ) {
-    return "/neurobe/academic-admin";
+    return "/auraiq/academic-admin";
   }
 
   if (normalized === "STUDENT") {
-    return "/neurobe/student-dashboard";
+    return "/auraiq/student-dashboard";
   }
 
   if (
@@ -299,11 +301,11 @@ export const getDefaultRouteByRole = (role) => {
     normalized === "HOD" ||
     normalized === "HEAD_OF_DEPARTMENT"
   ) {
-    return "/neurobe/my-assigned-courses";
+    return "/auraiq/my-assigned-courses";
   }
 
   // Default for ERP Admin and Super Admin
-  return "/neurobe/academic-setup";
+  return "/auraiq/academic-setup";
 };
 
 export const UNIT_TABS = [

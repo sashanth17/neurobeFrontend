@@ -76,7 +76,7 @@ const AssignedCourseCard: React.FC<AssignedCourseCardProps> = ({
     if (onOpenCourse) {
       onOpenCourse(cid);
     } else {
-      router.push(`/neurobe/course-artifacts?course_id=${cid}`);
+      router.push(`/auraiq/course-artifacts?course_id=${cid}`);
     }
   };
 

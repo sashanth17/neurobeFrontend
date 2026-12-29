@@ -375,7 +375,7 @@ export const CourseQuestionBankTab: React.FC<CourseQuestionBankTabProps> = ({
       // 2. Clear any legacy localStorage entry
       try {
         if (typeof window !== "undefined") {
-          localStorage.removeItem(`neurobe_manual_questions_${courseKey}`);
+          localStorage.removeItem(`auraiq_manual_questions_${courseKey}`);
         }
       } catch {}
 
@@ -493,7 +493,7 @@ export const CourseQuestionBankTab: React.FC<CourseQuestionBankTabProps> = ({
                 if (onGenerateClick) {
                   onGenerateClick();
                 } else {
-                  router.push(courseKey ? `/neurobe/mcq-generation?course_id=${courseKey}` : "/neurobe/mcq-generation");
+                  router.push(courseKey ? `/auraiq/mcq-generation?course_id=${courseKey}` : "/auraiq/mcq-generation");
                 }
               }}
               className="ui-btn-secondary !h-8 !py-1 !px-3 !text-xs cursor-pointer"

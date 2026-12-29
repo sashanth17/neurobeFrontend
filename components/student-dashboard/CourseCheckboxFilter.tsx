@@ -92,7 +92,7 @@ export default function CourseCheckboxFilter({
                 return (
                   <label
                     key={c.course_id}
-                    className="neurobe-filter-choice flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer text-[11px]"
+                    className="auraiq-filter-choice flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer text-[11px]"
                   >
                     <input
                       type="checkbox"

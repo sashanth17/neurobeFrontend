@@ -1,5 +1,5 @@
 /**
- * KaTeX dynamic loader and math renderer utility for Neurobe
+ * KaTeX dynamic loader and math renderer utility for AuraIQ
  * Handles inline ($...$, \(...\)) and block ($$...$$, \[...\]) math formulas
  * Automatically decodes rich-text HTML entities inside math delimiters.
  */

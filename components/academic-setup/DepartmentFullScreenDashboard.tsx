@@ -963,7 +963,7 @@ export default function DepartmentFullScreenDashboard({
                     return (
                       <label
                         key={cid}
-                        className={`neurobe-filter-choice inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-xs select-none ${
+                        className={`auraiq-filter-choice inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-xs select-none ${
                           checked
                             ? "border-indigo-400 bg-indigo-50 text-indigo-900 dark:border-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-100"
                             : "border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
@@ -1128,7 +1128,7 @@ export default function DepartmentFullScreenDashboard({
                     return (
                       <label
                         key={iid}
-                        className={`neurobe-filter-choice inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-xs select-none ${
+                        className={`auraiq-filter-choice inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-xs select-none ${
                           checked
                             ? "border-emerald-400 bg-emerald-50 text-emerald-900 dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-100"
                             : "border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"

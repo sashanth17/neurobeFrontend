@@ -134,10 +134,10 @@ export interface GenerateSuggestionInput {
   scopeSelection?: ScopedFilterSelection;
 }
 
-const DB_NAME = "neurobe_academic_ai_db";
+const DB_NAME = "auraiq_academic_ai_db";
 const STORE_NAME = "suggestions_store";
 const DB_VERSION = 1;
-const LOCAL_STORAGE_KEY = "neurobe_academic_ai_suggestions_history_v3";
+const LOCAL_STORAGE_KEY = "auraiq_academic_ai_suggestions_history_v3";
 
 /**
  * Open or initialize IndexedDB instance

@@ -42,7 +42,7 @@ export const MarqueeFilterText: React.FC<MarqueeFilterTextProps> = ({
   }, [text, maxWidth]);
 
   useEffect(() => {
-    const target = containerRef.current?.closest(".neurobe-filter-choice") || containerRef.current;
+    const target = containerRef.current?.closest(".auraiq-filter-choice") || containerRef.current;
     if (!target) return;
 
     const onEnter = () => {
@@ -88,7 +88,7 @@ export const MarqueeFilterText: React.FC<MarqueeFilterTextProps> = ({
                 } as React.CSSProperties)
               : undefined
           }
-          className={`neurobe-filter-marquee-track ${isRunning ? "is-running" : ""}`}
+          className={`auraiq-filter-marquee-track ${isRunning ? "is-running" : ""}`}
         >
           {text}
         </span>

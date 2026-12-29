@@ -83,7 +83,7 @@ export const PaperLinkSection: React.FC<PaperLinkSectionProps> = ({
             type="text"
             value={formData.question_paper_file_url || ""}
             onChange={(e) => onChange("question_paper_file_url", e.target.value)}
-            placeholder="e.g. s3://neurobe-bucket/cia/cs301_cia1_qp.pdf"
+            placeholder="e.g. s3://auraiq-bucket/cia/cs301_cia1_qp.pdf"
             className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-xs font-mono text-gray-800 transition-colors focus:border-purple-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
           />
         </div> */}

@@ -245,7 +245,7 @@ export const CreateQuestionSetModal: React.FC<CreateQuestionSetModalProps> = ({
               type="button"
               onClick={() => {
                 onClose();
-                router.push(courseId ? `/neurobe/mcq-generation?course_id=${courseId}` : "/neurobe/mcq-generation");
+                router.push(courseId ? `/auraiq/mcq-generation?course_id=${courseId}` : "/auraiq/mcq-generation");
               }}
               className="ui-btn-secondary-sm whitespace-nowrap"
             >

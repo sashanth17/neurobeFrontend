@@ -7981,7 +7981,7 @@ body>div[style*="z-index: 2000000000"]>div:not(:has(iframe)),
 
 /* ── Toast styles ── */
 
-.neurobe-toast {
+.auraiq-toast {
   background: #0d1b4b !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 12px !important;
@@ -7996,80 +7996,80 @@ body>div[style*="z-index: 2000000000"]>div:not(:has(iframe)),
   gap: 10px !important;
 }
 
-.neurobe-toast .Toastify__toast-icon svg {
+.auraiq-toast .Toastify__toast-icon svg {
   width: 18px;
   height: 18px;
 }
 
 /* type-specific left border accent */
 
-.Toastify__toast--success.neurobe-toast {
+.Toastify__toast--success.auraiq-toast {
   border-left: 3px solid #10b981 !important;
 }
 
-.Toastify__toast--error.neurobe-toast {
+.Toastify__toast--error.auraiq-toast {
   border-left: 3px solid #ef4444 !important;
 }
 
-.Toastify__toast--warning.neurobe-toast {
+.Toastify__toast--warning.auraiq-toast {
   border-left: 3px solid #f59e0b !important;
 }
 
-.Toastify__toast--info.neurobe-toast {
+.Toastify__toast--info.auraiq-toast {
   border-left: 3px solid #6c8fff !important;
 }
 
 /* icon colors */
 
-.Toastify__toast--success.neurobe-toast .Toastify__toast-icon svg {
+.Toastify__toast--success.auraiq-toast .Toastify__toast-icon svg {
   color: #10b981;
 }
 
-.Toastify__toast--error.neurobe-toast .Toastify__toast-icon svg {
+.Toastify__toast--error.auraiq-toast .Toastify__toast-icon svg {
   color: #ef4444;
 }
 
-.Toastify__toast--warning.neurobe-toast .Toastify__toast-icon svg {
+.Toastify__toast--warning.auraiq-toast .Toastify__toast-icon svg {
   color: #f59e0b;
 }
 
-.Toastify__toast--info.neurobe-toast .Toastify__toast-icon svg {
+.Toastify__toast--info.auraiq-toast .Toastify__toast-icon svg {
   color: #6c8fff;
 }
 
 /* close button */
 
-.neurobe-toast .Toastify__close-button {
+.auraiq-toast .Toastify__close-button {
   color: rgba(255, 255, 255, 0.4) !important;
   align-self: center !important;
   opacity: 1 !important;
 }
 
-.neurobe-toast .Toastify__close-button:hover {
+.auraiq-toast .Toastify__close-button:hover {
   color: #fff !important;
 }
 
 /* progress bar */
 
-.neurobe-toast-progress {
+.auraiq-toast-progress {
   height: 2px !important;
   border-radius: 0 0 12px 12px !important;
   background: rgba(255, 255, 255, 0.2) !important;
 }
 
-.Toastify__toast--success .neurobe-toast-progress {
+.Toastify__toast--success .auraiq-toast-progress {
   background: #10b981 !important;
 }
 
-.Toastify__toast--error .neurobe-toast-progress {
+.Toastify__toast--error .auraiq-toast-progress {
   background: #ef4444 !important;
 }
 
-.Toastify__toast--warning .neurobe-toast-progress {
+.Toastify__toast--warning .auraiq-toast-progress {
   background: #f59e0b !important;
 }
 
-.Toastify__toast--info .neurobe-toast-progress {
+.Toastify__toast--info .auraiq-toast-progress {
   background: #6c8fff !important;
 }
 
@@ -18332,7 +18332,7 @@ select:focus,
   }
 }
 
-/* neurobe common css */
+/* auraiq common css */
 
 .bg-color1 {
   background: linear-gradient(120deg, #015fc6 0%, #015fc6 48%, #015fc6 100%);
@@ -18786,7 +18786,7 @@ h6 {
 .ui-hero-card {
   /* background-color: #BBADFB26; */
   background: linear-gradient(to right, #f3f5fb, #f9f8fd);
-  background-image: url("/assets/images/neurobe/pageHeader/header-abstarct.png");
+  background-image: url("/assets/images/auraiq/pageHeader/header-abstarct.png");
   background-size: 62% 100%;
   background-position: right center;
   background-repeat: no-repeat;
@@ -18795,7 +18795,7 @@ h6 {
 
 .dark .ui-hero-card {
   background-color: rgba(30, 27, 75, 0.35);
-  background-image: url("/assets/images/neurobe/pageHeader/header-abstarct.png");
+  background-image: url("/assets/images/auraiq/pageHeader/header-abstarct.png");
   background-size: 62% 100%;
   background-position: right center;
   background-repeat: no-repeat;
@@ -21059,7 +21059,7 @@ select option:hover,
   }
 }
 
-/* Unified Neurobe Success / Failure / Warning Toast Notifications */
+/* Unified AuraIQ Success / Failure / Warning Toast Notifications */
 
 .ui-toast-container {
   z-index: 99999 !important;
